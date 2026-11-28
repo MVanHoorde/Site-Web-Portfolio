@@ -15,6 +15,14 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 28/11/2026 — Signalements d'élèves : « ↺ Refaire » par exercice, notes manuscrites de la frise
+
+| Date | Décision | Statut |
+|---|---|---|
+| 28/11/2026 | **Plus de « Recommencer » de séance**, sur tout le site (moteur partagé) : il effaçait tout pour refaire un exercice, et laissait repiocher le sujet de la frise de l'IA. À la place, **« ↺ Refaire » par exercice** (textes à trous, menus à « Vérifier ») : vide l'exercice à l'écran et en base, l'étape validée le reste. Le QCM garde son « Refaire le QCM ». Demandé par un élève de 1re, validé par Loïc. | ✅ |
+| 28/11/2026 | **Frise de l'IA : les notes manuscrites comptent comme du travail.** Jusqu'à trois photos (étape 2.2, `FRIA-NOTES1` à `3`, 1400 px), lues dans l'audit et jointes à l'export pour l'IA ; elles peuvent compléter une réponse tapée sous son seuil (grille « Assez développée »). Jamais publiées sur la frise. Le minimum tapé de chaque question reste exigé. | ✅ |
+| 28/11/2026 | **Câbles sous-marins (Internet, séance 4)** : provenance = un pays, et pour Apollo les États-Unis comme le Royaume-Uni sont justes (« les deux sont des départs et des arrivées », Loïc). Amitié : EXA Infrastructure, qui a racheté Aqua Comms ; les deux noms sont acceptés. | ✅ |
+
 ## 15/11/2026 — Le quiz en classe remplace Kahoot (047)
 
 | Date | Décision | Statut |

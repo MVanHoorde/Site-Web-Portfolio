@@ -20,6 +20,17 @@ Statuts : 💡 à trier · 👍 retenu · 🔄 en cours · ✅ fait · ❌ aband
 - 💡 **Des catégories, des bibliothèques de quiz** (Loïc, 15/11/2026) : ranger
   les quiz par niveau, matière, chapitre (BTS MS2, SNT…), au lieu d'une seule
   liste.
+- 💡 **Refonte : Diapason relié aux comptes des cours, parcours de récompenses**
+  (Loïc, 28/11/2026, né de 8 signalements de 1re 2 du 27/11). Des **parcours de
+  récompense** selon les points et les places obtenus d'un Diapason à l'autre.
+  Préalable : Diapason **reconnaît automatiquement** le compte que l'élève a
+  déjà sur les cours — entrée depuis la page de son cours, ou par le QR projeté
+  au tableau, qui le connecte avec son identifiant et son mot de passe. Les
+  idées des élèves, à trier dans ce cadre : avatars ou personnage à
+  personnaliser (masques), réactions pendant les questions (cœur, bravo,
+  pouce, emojis), un « pass » qui débloque des fonctions et des récompenses,
+  pénaliser qui quitte la page pour tricher. La **couleur de la réponse
+  sélectionnée sur le téléphone** rejoint le point ci-dessus.
 
 **Accessibilité**
 

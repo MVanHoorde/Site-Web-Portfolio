@@ -173,14 +173,15 @@ récapitulatif de réponses que le moteur SNT sait produire **n'existe pas ici**
 il n'a aucun intérêt sur un outil, où la fiche s'imprime complète et où l'élève
 n'a rien à déposer.
 
-Le moteur, lui, le propose à **trois** endroits — la barre d'actions de fin de
-partie, la modale de « Recommencer » et la pop-up de fin de séance. **Ne pas
+Le moteur, lui, le propose à **deux** endroits — la barre d'actions de fin de
+partie et la pop-up de fin de séance. **Ne pas
 modifier le moteur pour autant** : il est partagé par huit pages, et le §5
 l'interdit. On retire ses boutons **en local**, par le script de la page :
 recopier telle quelle la fonction `retirerFichePDF()` de `o1` ou `o2`, qui
 balaie la barre et installe un `MutationObserver` sur la modale — les deux
 dernières sont construites à la demande, un simple balayage au chargement les
-manquerait. Le bouton « Recommencer », lui, reste : il est utile.
+manquerait. Il n'y a plus de « Recommencer » de séance (28/11/2026) : chaque
+texte à trous et chaque jeu de menus porte son « ↺ Refaire », posé par le moteur.
 
 ⚠ **La case `<input type="checkbox" id="teacherMode" hidden>` de `nav.seances`
 doit rester dans la page**, même quand le bloc `.ens-zone` du mode enseignant

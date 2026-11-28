@@ -18,8 +18,8 @@
   var FICHE = [
     ['Complète', 3, 'Le titre, la date, le résumé pour la frise, les six questions, au moins une image, deux sources.',
      'Titre, date et résumé : 1 · six questions : 1 · une image et deux sources : 1'],
-    ['Assez développée', 3, 'Au moins 400 caractères pour les questions 1 à 5, 200 pour la question 6.',
-     '−0,5 par question sous son seuil'],
+    ['Assez développée', 3, 'Au moins 400 caractères pour les questions 1 à 5, 200 pour la question 6. Tes notes manuscrites, déposées en photo, peuvent compléter une réponse plus courte.',
+     '−0,5 par question sous son seuil, sauf si les notes manuscrites déposées la complètent'],
     ['Avec tes mots', 4, 'Tu reformules, avec ton vocabulaire, tu expliques les termes techniques. Un copier-coller ou un texte d’IA ne vaut rien.',
      'Copier-coller ou texte d’IA avéré : 0'],
     ['Des images légendées et sourcées', 2, 'Chaque image dit ce qu’elle montre et d’où elle vient.',

@@ -778,6 +778,23 @@
       if(all){verdict(field,'ok','✅ Tout est juste — étape validée.');markDone(btn);}
       else{verdict(field,'no','Pas tout à fait : les menus en rouge sont à revoir.');}
     });
+    /* ↺ Refaire cet exercice (28/11/2026) : même geste que pour les textes à
+       trous (initCloze). Menus vidés à l'écran et en base, étape inchangée. */
+    var refaire=document.createElement('button');
+    refaire.type='button'; refaire.className='btn ghost refaire-exo';
+    refaire.textContent='↺ Refaire'; refaire.hidden=true;
+    btn.insertAdjacentElement('afterend',refaire);
+    btn.addEventListener('click',function(){ refaire.hidden=false; });
+    refaire.addEventListener('click',function(){
+      champ.querySelectorAll('select').forEach(function(s){
+        s.value=''; if(s.value!=='') s.selectedIndex=0;
+        s.classList.toggle('ok',false); s.classList.toggle('no',false);
+      });
+      var v=champ.querySelector('.verdict'); if(v && v.textContent){ v.className='verdict'; v.textContent=''; }
+      menusNoter(champ);
+      refaire.hidden=true;
+      var s0=champ.querySelector('select'); if(s0) s0.focus();
+    });
   });
 
   /* ---------- texte libre ----------
@@ -3299,68 +3316,7 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
   }
 
-  /* ---------- recommencer une séance ---------- */
-  function resetSeance(sec){
-    sec.querySelectorAll('[data-step]').forEach(function(s){s.classList.remove('is-done','is-wait');
-      var p=s.querySelector('.step-pip'); if(p){p.style.background='';p.style.borderColor='';}});
-    sec.querySelectorAll('.opt').forEach(function(o){o.disabled=false;o.classList.remove('correct','wrong');});
-    sec.querySelectorAll('textarea').forEach(function(t){t.value='';t.readOnly=false;});
-    sec.querySelectorAll('.cloze input').forEach(function(i){i.value='';i.classList.remove('ok','no','juste','presque','revoir');});
-    sec.querySelectorAll('.cloze select').forEach(function(s){s.selectedIndex=0;s.classList.remove('juste','presque','revoir');});
-    sec.querySelectorAll('[data-depot-apercu]').forEach(function(a){a.innerHTML='';});
-    sec.querySelectorAll('[data-bilan-wrap]').forEach(function(b){b.hidden=true;delete b.dataset.ouvert;});
-    sec.querySelectorAll('[data-reveal-bilan]').forEach(function(b){b.style.display='';b.disabled=true;});
-    sec.querySelectorAll('.cloze-msg').forEach(function(m){m.innerHTML='';});
-    sec.querySelectorAll('.indice').forEach(function(b){b.disabled=false;b.dataset.niveau='0';});
-    sec.querySelectorAll('.indice-txt').forEach(function(z){z.style.display='none';z.textContent='';});
-    /* variante « étiquette compacte » : vider le pied d'indices et remasquer les
-       numéros de trou, sinon un « recommencer » les laisserait affichés */
-    sec.querySelectorAll('.indices-pied').forEach(function(pd){pd.innerHTML='';});
-    sec.querySelectorAll('.cloze .num-trou').forEach(function(nb){nb.hidden=true;});
-    sec.querySelectorAll('.cloze .indice').forEach(function(b){b.hidden=true;});
-    sec.querySelectorAll('.qcm-recap').forEach(function(r){r.innerHTML='';r.style.display='none';});
-    sec.querySelectorAll('.qcm-lanceur button').forEach(function(b){b.textContent='Commencer';});
-    sec.querySelectorAll('.qcm-fait').forEach(function(c){c.remove();});
-    sec.querySelectorAll('.qcm-consigne').forEach(function(c){c.style.display='';});
-    sec.querySelectorAll('[data-focus]').forEach(function(f){
-      f.classList.remove('rempli','corrige','brouillon');
-      if(f._scene){ if(scene===f._scene) fermerFocus(); else { f._scene.remove(); f._scene=null; libelleBouton(f); } }
-      var e=f.querySelector('[data-focus-echo]'); if(e){e.textContent='';e.style.display='';}
-      var a=f.querySelector('.gaction'); if(a)a.style.display='';
-      var z=f.querySelector('[data-sortie]'); if(z){z.classList.remove('show');z.innerHTML='';}
-    });
-    sec.querySelectorAll('.osi-drag li,.tri-drag li').forEach(function(li){li.classList.remove('bon','mauvais','survol','en-cours');});
-    sec.querySelectorAll('[data-tri-verdict]').forEach(function(v){v.textContent='';v.style.color='';});
-    /* scores gardés en dataset pour la vue enseignant : ils repartent aussi */
-    sec.querySelectorAll('[data-step]').forEach(function(s){delete s.dataset.qcmScore;delete s.dataset.clozeScore;});
-    sec.querySelectorAll('.cloze').forEach(function(c){delete c.dataset.verifie;});
-    sec.querySelectorAll('.qcmbox').forEach(function(q){delete q.dataset.fait;});
-    sec.querySelectorAll('.etape-reste').forEach(function(z){z.remove();});
-    sec.querySelectorAll('.label-selects select').forEach(function(s){s.value='';s.classList.remove('ok','no');});
-    sec.querySelectorAll('.verdict').forEach(function(v){v.className='verdict';v.textContent='';});
-    sec.querySelectorAll('[data-reveal],[data-reveal-juste]').forEach(function(r){r.classList.remove('show');});
-    sec.querySelectorAll('[data-send-free]').forEach(function(b){b.disabled=true;});
-    sec.querySelectorAll('[data-share]').forEach(function(b){b.disabled=false;});
-    sec.querySelectorAll('[data-share-note]').forEach(function(n){n.textContent='';});
-    sec.querySelectorAll('[data-trap]').forEach(function(b){b.disabled=false;b.style.opacity='';b.style.animation='';});
-    sec.querySelectorAll('[data-trap-reveal]').forEach(function(r){r.classList.remove('show');});
-    var id=sec.getAttribute('data-seance'); seanceWasComplete[id]=false;
-    /* Recommencer, c'est aussi effacer en base : sans cette purge, le
-       rechargement suivant ressusciterait tout le travail effacé
-       (l'état, et le contenu des textes à trous). */
-    sec.querySelectorAll('[data-step]').forEach(function(s){
-      delete s.dataset.triScore; delete s.dataset.dejaVu;
-      s.classList.remove('replie');
-      if(window.EtatSNT) EtatSNT.oublier(s);
-    });
-    refresh();
-    /* les pages qui tiennent un état dérivé des étapes faites (glossaire
-       du chapitre en ES) l'apprennent ici : sans cela, les mots de la
-       séance recommencée restaient ouverts (03/10/2026, « 15 sur 15 ») */
-    sec.dispatchEvent(new CustomEvent('seance-recommencee',{bubbles:true}));
-  }
-
-  /* barre d'actions (télécharger / recommencer) à la fin de chaque séance à valider.
+  /* barre d'actions (télécharger la fiche) à la fin de chaque séance à valider.
      <body data-fiche="non"> retire la fiche de la page — barre, fin de séance,
      messages — sans rien retirer d'autre : l'interrupteur d'une page dont la
      fiche n'est pas encore relue (ES 1re, 13/09/2026). */
@@ -3370,27 +3326,18 @@
   function sansFiche(sec){ return SANS_FICHE || sec.getAttribute('data-fiche')==='non'; }
   document.querySelectorAll('.seance').forEach(function(sec){
     if(!sec.querySelector('[data-gate]')) return;
-    var SANS_FICHE = sansFiche(sec);
+    /* Plus de « Recommencer » de séance (28/11/2026, décision de Loïc) : il
+       effaçait tout pour refaire un exercice, et laissait repiocher le sujet
+       de la frise de l'IA. Chaque texte à trous et chaque jeu de menus a
+       désormais son « ↺ Refaire » ; le QCM a son « Refaire le QCM ». La
+       barre ne porte plus que la fiche : sans fiche, pas de barre. */
+    if(sansFiche(sec)) return;
     var host=sec.querySelector('.lockable'); if(!host) return;
     var bar=document.createElement('div'); bar.className='seance-actions';
-    bar.innerHTML = SANS_FICHE
-      ? '<span class="sa-label">Besoin de reprendre cette séance depuis le début&nbsp;?</span>'
-      : '<span class="sa-label">💾 Ta fiche de séance en PDF, à enregistrer sur ton OneDrive.</span>';
+    bar.innerHTML = '<span class="sa-label">💾 Ta fiche de séance en PDF, à enregistrer sur ton OneDrive.</span>';
     var dl=document.createElement('button'); dl.className='btn dl sm'; dl.textContent='📄 Ma fiche (PDF)';
     dl.addEventListener('click',function(){downloadFiche(sec);});
-    var rs=document.createElement('button'); rs.className='btn reset sm'; rs.textContent='🔁 Recommencer';
-    rs.addEventListener('click',function(){
-      if(SANS_FICHE) openModal('🔁','Recommencer cette séance ?',
-        '<p>Tu vas repartir de zéro pour cette séance. Tes réponses actuelles seront effacées.</p>',
-        [{label:'Annuler',cls:'ghost'},
-         {label:'Recommencer',cls:'reset',fn:function(){resetSeance(sec);}}]);
-      else openModal('🔁','Recommencer cette séance ?',
-        '<p>Tu vas repartir d\'une fiche vierge pour cette séance. Tes réponses actuelles seront effacées de l\'écran.<br><b>Enregistre d\'abord ta fiche</b> si tu veux garder tes réponses et tes corrections.</p>',
-        [{label:'📄 Ma fiche d\'abord',cls:'dl',close:false,fn:function(){downloadFiche(sec);}},
-         {label:'Recommencer',cls:'reset',fn:function(){resetSeance(sec);}}]);
-    });
-    if(!SANS_FICHE) bar.appendChild(dl);
-    bar.appendChild(rs);
+    bar.appendChild(dl);
     bar.hidden=true;              /* révélée par majBarreFiche() — voir T0-5 */
     host.appendChild(bar);
   });
@@ -5040,6 +4987,11 @@ function jouerQcm(data,box,recap,lanceur,reprise){
     });
     recap.innerHTML=h; recap.style.display='block';
     lanceur.querySelector('button').textContent='Refaire le QCM';
+    /* « ✓ Déjà fait — 5/7 », posé au rechargement par cocheQcm(), gardait le
+       score du premier essai quand on refaisait le QCM (signalé en terminale
+       le 19/11/2026). Il prend le score qu'on vient de faire. */
+    var dejaFait=lanceur.querySelector('.qcm-fait');
+    if(dejaFait) dejaFait.textContent='✓ Déjà fait — '+n+'/'+data.length;
     /* QCM fini, quelle que soit l'étape : la garde de fin d'étape le lit, et
        on le garde en base pour qu'il le reste après un rechargement — même
        si l'étape, elle, attend encore une réponse rédigée (11/10/2026). */
@@ -5212,6 +5164,35 @@ function initCloze(){
     bloc._piedIndices = pied;
 
     if(!btn) return;
+    /* ↺ REFAIRE CET EXERCICE (28/11/2026) — remplace le « Recommencer » de la
+       séance, qui effaçait tout pour s'entraîner sur un seul exercice (demandé
+       par un élève de 1re le 23/11, validé par Loïc). Vide les trous, les
+       indices, le message et la correction révélée, à l'écran et en base.
+       L'étape déjà validée le reste : une étape faite n'est jamais défaite.
+       Le bouton apparaît après le premier « Vérifier ». Écritures de classe
+       par toggle(t,false) : rien n'est réécrit quand rien ne change. */
+    var refaire=document.createElement('button');
+    refaire.type='button'; refaire.className='btn ghost refaire-exo';
+    refaire.textContent='↺ Refaire'; refaire.hidden=true;
+    btn.insertAdjacentElement('afterend',refaire);
+    refaire.addEventListener('click',function(){
+      clozeChamps(bloc).forEach(function(e){
+        if(e.tagName==='SELECT') e.selectedIndex=0; else e.value='';
+        ['juste','presque','revoir','ok','no'].forEach(function(t){ e.classList.toggle(t,false); });
+      });
+      $$('.indice',bloc).forEach(function(b){ b.hidden=true; b.disabled=false; b.dataset.niveau='0'; });
+      $$('.num-trou',bloc).forEach(function(nb){ nb.hidden=true; });
+      pied.innerHTML='';
+      msg.innerHTML='';
+      delete bloc.dataset.essaisFaits; delete bloc.dataset.correctionForcee; delete bloc.dataset.verifie;
+      $$('[data-reveal-juste]',conteneur).forEach(function(r){ r.classList.toggle('show',false); });
+      var bc=conteneur.querySelector('[data-voir-correction]'); if(bc) bc.hidden=true;
+      var v=conteneur.querySelector('.verdict'); if(v && v.textContent){ v.className='verdict'; v.textContent=''; }
+      var k=clozeCle(bloc); if(k && window.EtatSNT) EtatSNT.noterChamps(k, clozeLire(bloc));
+      refaire.hidden=true;
+      var premier=clozeChamps(bloc)[0]; if(premier) premier.focus();
+    });
+    btn.addEventListener('click',function(){ refaire.hidden=false; });
     btn.addEventListener('click',function(){
       /* Instantané AVANT correction : le moteur réécrit la valeur des
          réponses « presque » avec la bonne orthographe. Capturer après
@@ -5703,7 +5684,11 @@ function initDepot(){
     input.addEventListener('change',function(){
       var f=input.files&&input.files[0]; if(!f) return;
       if(!/^image\//.test(f.type)){ depotVerdict(zone,'no','Choisis un fichier image (une copie d\'écran ou une photo).'); return; }
-      elemRedimensionne(f,DEPOT_COTE,function(url){
+      /* data-depot-cote="1400" : une page de notes manuscrites doit rester
+         lisible, par le professeur comme par l'IA (frise de l'IA, 28/11/2026).
+         Plafond 1600 px : le stockage refuse au-delà de 600 Ko (bdd/schema/025). */
+      var cote=Math.min(1600, parseInt(zone.getAttribute('data-depot-cote'),10)||DEPOT_COTE);
+      elemRedimensionne(f,cote,function(url){
         montrer(url);
         depotValide(zone);
         depotVerdict(zone,'ok',DEPOT_MSG.envoi);

@@ -1313,7 +1313,11 @@ body.teacher .ens-actif{display:flex}
   .prog-voile{display:block;position:fixed;inset:0;z-index:59;background:rgba(22,31,51,.35);
         opacity:0;pointer-events:none;transition:opacity .25s ease;touch-action:none}
   body:not(.prog-reduit) .prog-voile{opacity:1;pointer-events:auto}
-  html:has(body:not(.prog-reduit)), body:not(.prog-reduit){overflow:hidden}
+  /* … mais seulement là où la feuille existe (28/11/2026) : le hub SNT
+     charge cette feuille sans construire de sommaire, son body n'a donc
+     jamais .prog-reduit — la règle nue figeait toute la page sur iPad
+     (signalé le 26/11 : « le scroll n'est plus possible sur le menu »). */
+  html:has(body:not(.prog-reduit) > #prog), body:not(.prog-reduit):has(> #prog){overflow:hidden}
   .prog-poignee{display:block}
   #prog .ph .reduire{display:none}          /* la poignée et le ☰ suffisent */
   #prog a.it{min-height:44px;align-items:center;padding:6px 7px}
@@ -1808,3 +1812,6 @@ details.corrige-prof>.cp-x{padding:0 12px 12px}
 
 /* Ancre d'étape (#etape-<clé>, liens « Revoir » de Diapason, 21/11/2026) */
 .step.ancre-visee, .seance.ancre-visee { outline: 3px solid var(--ok); outline-offset: 4px; border-radius: 12px; transition: outline-color .6s; }
+
+/* « ↺ Refaire » d'un exercice, posé juste après « Vérifier » (28/11/2026) */
+.refaire-exo{margin-left:8px}

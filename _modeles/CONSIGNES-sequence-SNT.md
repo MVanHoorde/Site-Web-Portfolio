@@ -182,8 +182,11 @@ foi sur celui gardé en mémoire.
   `bdd/schema/026`).
 - **Mode enseignant** : interrupteur qui déverrouille tout — télécommande de
   coordination, et sortie de secours quand un élève est coincé.
-- **Télécharger ma fiche** (récap HTML) + **Recommencer** + **pop-up de fin de
-  séance**.
+- **Télécharger ma fiche** (récap HTML) + **pop-up de fin de séance**. Pas de
+  « Recommencer » de séance (retiré le 28/11/2026) : chaque texte à trous et
+  chaque jeu de menus a son **« ↺ Refaire »**, à côté de « Vérifier », qui vide
+  cet exercice à l'écran et en base sans défaire l'étape ; le QCM a son
+  « Refaire le QCM ».
 - **Encadrés spéciaux** : « fierté française » 🇫🇷 (bandeau tricolore), « le
   sais-tu » (histoire), **biblio** (liens sources) — la biblio est à ajouter
   **systématiquement** dès qu'on ouvre un point d'histoire.
@@ -455,7 +458,7 @@ Code.
     texte libre (en attente → validé), réflexion perso (jamais de verdict)
   □ « Ma fiche (PDF) » : le PDF se prépare, porte la trace de l'élève, tient
     dans la longueur visée (§17.2) et s'enregistre (partage iOS ou téléchargement)
-  □ « Recommencer » : remet tout à zéro
+  □ « ↺ Refaire » : apparaît après « Vérifier », vide l'exercice, l'étape reste faite
   □ captures bureau (1280px) + iPad (820px) + mobile (390px)
 □ Contrôle visuel des captures AVANT livraison
 ```
@@ -764,9 +767,9 @@ classeur numérique**, sous le nom proposé (`fiche-<thème>-seance-N.pdf`).
 
 **Couper la fiche d'une page** : `<body data-fiche="non">` ; **d'une seule séance** :
 `<section class="seance" data-fiche="non">` (la révision de la nucléosynthèse). Le moteur retire alors
-tout ce qui parle de la fiche — bouton de la barre de fin de séance, fenêtre « Séance
-terminée », fenêtre « Recommencer », messages « pense à télécharger ta fiche » — et
-garde le reste (« Recommencer » compris). Sert à une page dont la fiche n'est pas
+tout ce qui parle de la fiche — la barre de fin de séance (qui ne porte qu'elle),
+la fenêtre « Séance terminée », les messages « pense à télécharger ta fiche » — et
+garde le reste. Sert à une page dont la fiche n'est pas
 encore relue, ou à une séance qui n'en a pas besoin (une séance de révision). Les
 fiches d'ES 1re sont rétablies depuis le 03/10/2026 (`_suivi/es1-verification.md`
 §0bis).

@@ -5198,3 +5198,15 @@ DIAG q13 (« constante gravitationnelle g »). Images Getty retirées : photos d
 gestionnaire). Liens posés : page (5 liens, Kahoot retiré), fiche (5 QR, la clôture porte le bilan).
 `verifier_revoir.py` accepte désormais `#ancre-N` (parties des chapitres PC). Journaux d'audit :
 `_quiz/kahoot/journal-modifs/kh-pc2-mvt-*.md`.
+
+## 28/11/2026 — Signalements des élèves : état des lieux et corrections
+
+76 signalements relus (71 site, 5 Résonance), sans lire de nom : la ligne de nom est retirée à la requête, mais des élèves signent aussi dans le message. Corrigés et vérifiés au navigateur :
+- **Hub SNT figé sur iPad** : la règle `overflow:hidden` du sommaire en feuille (23/11) s'appliquait à toute page sans sommaire ; restreinte aux pages qui ont `#prog`.
+- **Score d'un QCM refait** : « ✓ Déjà fait — x/y » gardait le premier score.
+- **Glossaire des cristaux** : aucun mot n'avait d'`etape`, tout s'affichait d'emblée ; 33 mots rattachés à l'étape où ils sont vus.
+- **Câbles sous-marins** : « Provenance (pays) », Royaume-Uni accepté pour Apollo, EXA Infrastructure (carte TeleGeography vérifiée), référence de la pré-correction IA mise à jour.
+- **« Recommencer » de séance retiré** partout (fonction `resetSeance` supprimée), **« ↺ Refaire » par exercice** (trous et menus) ; tutoriel t0 : capture régénérée, légende et 3e question du QCM SYS-Q8 réécrites (proposition, à valider par Loïc) ; consignes SNT et outils PC à jour ; Nouveautés n° 16.
+- **Frise de l'IA** : dépôt de notes manuscrites (3 photos, `data-depot-cote`, nouvel attribut du moteur), audit et export pour l'IA (consigne complétée, notes pleine largeur dans le PDF), grille « Assez développée ».
+- Résonance : ± expliqué dans l'exercice 6.1 du parcours Python.
+Non reproduits : figure 8 des cristaux, « cours épinglé » (pas de fonction d'épinglage sur le site), QCM non enregistré (rien de perdu en base). En base : 14 signalements sans bonus marqués traités ; les 12 retenus pour le +0,5 laissés ouverts pour le clic de Loïc. Idées Diapason des élèves rangées dans `IDEES.md` (refonte : comptes des cours, récompenses).

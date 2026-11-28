@@ -35,6 +35,13 @@
     { c: 'FRIA-IMG1L', t: 'Image 1 · légende et source', img: 'FRIA-IMG1', bloc: 'Les images', a: 'Légende : ce qu’on voit sur l’image. Puis la source : auteur ou organisme, site, licence s’il y en a une.' },
     { c: 'FRIA-IMG2L', t: 'Image 2 · légende et source', img: 'FRIA-IMG2', bloc: 'Les images', facultatif: true, a: 'Légende puis source (image facultative).' },
     { c: 'FRIA-IMG3L', t: 'Image 3 · légende et source', img: 'FRIA-IMG3', bloc: 'Les images', facultatif: true, a: 'Légende puis source (image facultative).' },
+    /* Les notes manuscrites (28/11/2026) : des photos sans texte, déposées à
+       l'étape 2.2. Elles comptent comme du travail et peuvent compléter une
+       réponse tapée sous son seuil — décision de Loïc. photo: true = pas de
+       copie dans reponses_libres, seulement l'image du stockage. */
+    { c: 'FRIA-NOTES1', t: 'Notes manuscrites · page 1', img: 'FRIA-NOTES1', photo: true, bloc: 'Les notes manuscrites', facultatif: true, a: 'Photo des notes de recherche de l’élève. Elles comptent comme du travail et peuvent compléter une réponse tapée plus courte.' },
+    { c: 'FRIA-NOTES2', t: 'Notes manuscrites · page 2', img: 'FRIA-NOTES2', photo: true, bloc: 'Les notes manuscrites', facultatif: true, a: 'Photo des notes de recherche (page 2).' },
+    { c: 'FRIA-NOTES3', t: 'Notes manuscrites · page 3', img: 'FRIA-NOTES3', photo: true, bloc: 'Les notes manuscrites', facultatif: true, a: 'Photo des notes de recherche (page 3).' },
     { c: 'FRIA-SRC1', t: 'Source 1', lien: true, bloc: 'Les sources', a: 'Une source écrite selon l’aide : auteur ou organisme, « titre », site, date, adresse, consulté le… Encyclopédies collaboratives et assistants IA refusés.' },
     { c: 'FRIA-SRC2', t: 'Source 2', lien: true, bloc: 'Les sources', a: 'Une deuxième source, différente de la première (un autre site ou document).' }
   ];
@@ -52,6 +59,7 @@
     'Tu aides un professeur d’enseignement scientifique (terminale, programme 3.5 : histoire de l’IA) à préparer le retour sur des fiches de recherche d’élèves. Ces fiches serviront à une frise collective et à un oral de 1 min à 1 min 30 par élève.',
     'Pour CHAQUE fiche, produis un retour formatif. Tu ne donnes JAMAIS de note ni d’appréciation chiffrée : c’est le professeur qui évalue.',
     'Juge chaque réponse contre la consigne indiquée sous elle et contre son seuil de caractères quand il y en a un (le nombre de caractères est donné) et contre le sujet de la fiche. Vérifie l’exactitude des faits, les sources (fiabilité ; encyclopédies collaboratives et assistants IA refusés) et la cohérence des images avec le sujet.',
+    'Certaines fiches sont accompagnées de photos des notes manuscrites de l’élève (champs FRIA-NOTES, visibles dans la version PDF de l’export). Elles font partie de son travail : tiens-en compte pour juger si la fiche est complète et assez développée — une réponse tapée sous son seuil peut être complétée par ces notes, dis-le alors — et vérifie aussi l’exactitude de ce qu’elles contiennent.',
     'Un texte qui semble copié ou produit par une IA se signale comme « à vérifier par le professeur », jamais comme une certitude.',
     'Le mot à l’élève tutoie, reste bienveillant et précis : ce qui va, puis ce qu’il faut faire, en une ou deux phrases par réponse.',
     'Réponds exactement dans ce format, une section par fiche, dans l’ordre :',
@@ -101,6 +109,21 @@
     if (!liste.length) { alert('Aucune fiche à exporter : ces élèves n’ont encore rien écrit.'); return; }
     var w = global.open('', '_blank');
     if (!w) { alert('La fenêtre d’export a été bloquée : autorise les fenêtres pour ce site, puis recommence.'); return; }
+    /* Les notes manuscrites n'existent que dans le stockage : on cherche
+       d'abord qui en a déposé, pour ne les annoncer (texte et PDF) que là où
+       elles sont. La fenêtre s'ouvre tout de suite (sinon le navigateur la
+       bloque) et s'écrit ensuite. */
+    w.document.write('<p style="font:15px system-ui,sans-serif;padding:20px">Préparation de l’export…</p>');
+    w.document.close();
+    var PHOTOS = CHAMPS.filter(function (f) { return f.photo; }).map(function (f) { return f.c; });
+    var notes = {};
+    Promise.all(liste.map(function (e) {
+      return Promise.all(PHOTOS.map(function (c) { return e.auth_id ? image(e, c) : null; }))
+        .then(function (us) { notes[e.id] = PHOTOS.filter(function (c, i) { return us[i]; }); });
+    })).then(function () { ecrire(liste, w, titreExport, notes); });
+  }
+
+  function ecrire(liste, w, titreExport, notes) {
     var jour = new Date().toLocaleDateString('fr-FR');
 
     var md = ['# Frise de l’IA — ' + titreExport + ' — export du ' + jour, '', '## Consigne', ''];
@@ -118,6 +141,13 @@
       var h = '<section class="fiche"><h2>' + code(e) + ' <span>' + esc(sujet) + '</span></h2><p class="etat">Fiche ' + esc(etatFiche) + '</p>';
       CHAMPS.forEach(function (f) {
         var x = r[f.c];
+        if (f.photo) {
+          if ((notes[e.id] || []).indexOf(f.c) < 0) return;
+          md.push('### ' + f.c + ' · ' + f.t, '_' + f.a + '_', '', '(photo : visible dans la version PDF de cet export)', '');
+          h += '<div class="champ"><h3>' + esc(f.c) + ' · ' + esc(f.t) + '</h3><p class="consigne">' + esc(f.a) + '</p>' +
+            '<div class="img notes" data-img="' + e.id + '|' + f.img + '"></div></div>';
+          return;
+        }
         if (!x && f.facultatif) return;
         var txt = x ? x.texte : '(pas de réponse)';
         var marque = x && x.statut === 'signale' ? ' [déjà renvoyée à l’élève : « ' + (x.commentaire_prof || '') + ' »]' : x && x.version > 1 ? ' [réécrite après un retour]' : '';
@@ -133,6 +163,7 @@
     }).join('');
 
     var texte = md.join('\n');
+    w.document.open();
     w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Frise de l’IA — export ' + esc(titreExport) + '</title><style>' +
       'body{font:15px/1.5 Georgia,serif;color:#141a26;max-width:820px;margin:0 auto;padding:20px}' +
       'h1{font:700 22px system-ui,sans-serif;margin:0 0 4px}h2{font:700 18px system-ui,sans-serif;border-bottom:2px solid #141a26;padding-bottom:4px;margin:0 0 4px}' +
@@ -144,7 +175,7 @@
       '.consigne-ia p{margin:4px 0}.consigne-ia pre{white-space:pre-wrap;font:12.5px ui-monospace,monospace;background:#f3f1ea;padding:8px;border-radius:6px}' +
       '.fiche{margin-top:22px}.champ{border-left:3px solid #d8d1bf;padding:2px 0 2px 10px;margin:10px 0}' +
       '.consigne{font:12.5px system-ui,sans-serif;color:#5f6472;margin:2px 0}.rep{white-space:pre-wrap;margin:4px 0}' +
-      '.img img{max-width:100%;max-height:300px;border:1px solid #d8d1bf;border-radius:6px;margin:4px 0}.etat{font:13px system-ui,sans-serif;color:#5f6472;margin:0 0 6px}' +
+      '.img img{max-width:100%;max-height:300px;border:1px solid #d8d1bf;border-radius:6px;margin:4px 0}.img.notes img{max-height:none;width:100%}.etat{font:13px system-ui,sans-serif;color:#5f6472;margin:0 0 6px}' +
       '@media print{.barre{display:none}.fiche{break-before:page}body{padding:0}@page{size:A4;margin:14mm}}' +
       '</style></head><body>' +
       '<div class="barre"><button id="pdf">🖨️ Imprimer en PDF (avec les images)</button><button class="g" id="dl">⬇ Texte (.md)</button><button class="g" id="cp">📋 Copier le texte</button><span id="ok"></span></div>' +

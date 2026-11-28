@@ -23,6 +23,22 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 16,
+    date: '2026-11-28',
+    espaces: ['snt', 'es1', 'est', 'pc2'],
+    titre: 'Refaire un exercice, sans effacer la séance',
+    points: [
+      {
+        titre: '↺ Refaire',
+        texte: 'Chaque texte à trous et chaque jeu de menus a son bouton « ↺ Refaire », à côté de « Vérifier » : l’élève s’entraîne de nouveau sur cet exercice seul. Le « Recommencer » de fin de séance, qui effaçait tout, disparaît. Une étape validée le reste.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span class="nv-bouton">Vérifier</span><span class="nv-bouton">↺ Refaire</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 15,
     date: '2026-11-25',
     titre: 'Diapason : indice, calculatrice, étiquettes à glisser',
