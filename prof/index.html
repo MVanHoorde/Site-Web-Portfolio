@@ -110,19 +110,6 @@ main{flex:1;padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
     border-radius:0 14px 14px 14px;padding:20px}
 .panneau.actif{display:block}
 .vide{text-align:center;padding:34px 16px;color:var(--ink-soft)}
-/* corrigées en lot pour toi (054, 28/11/2026) */
-.lot-bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:10px 12px;
-    border:1px solid var(--ok);border-radius:var(--r);background:var(--ok-wash);color:#0c5c42;font-size:14px}
-.lot-bandeau[hidden],#lot-vue[hidden]{display:none}
-.lot-bandeau span{flex:1 1 260px}
-#lot-vue select{max-width:100%;min-width:0}
-#p-correction.en-lot #k-grille,#p-correction.en-lot #file-vide,#p-correction.en-lot #annuler-zone{display:none!important}
-.lot-copie{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
-.lot-copie .lot-tete{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:14px}
-.lot-copie .lot-q{margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
-.lot-copie blockquote{margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--line);font-size:14px}
-.lot-copie .lot-msg{margin:8px 0 0;font-size:14px}
-.lot-copie .lot-msg b{font-weight:600}
 .vide .g{font-size:15px;color:var(--ink);font-weight:600;margin-bottom:6px}
 .rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .pastille{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
@@ -212,6 +199,24 @@ button.dec{border:0;cursor:pointer;flex:0 0 auto}
 .k-liste button:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 .k-liste button[aria-current="true"]{background:var(--surface);border-color:var(--link);
     box-shadow:0 0 0 1px var(--link) inset}
+/* tri par question : un intertitre par question, qui n'est pas une copie */
+.k-groupe{padding:9px 9px 3px;font-size:12px;font-weight:600;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-groupe:first-child{padding-top:3px}
+/* corrigées en lot pour toi (054, 28/11/2026) */
+.lot-bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:10px 12px;
+    border:1px solid var(--ok);border-radius:var(--r);background:var(--ok-wash);color:#0c5c42;font-size:14px}
+.lot-bandeau[hidden],#lot-vue[hidden]{display:none}
+.lot-bandeau span{flex:1 1 260px}
+#lot-vue select{max-width:100%;min-width:0}
+#p-correction.en-lot #k-grille,#p-correction.en-lot #file-vide,#p-correction.en-lot #annuler-zone{display:none!important}
+.lot-copie{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.lot-copie .lot-tete{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:14px}
+.lot-copie .lot-q{margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
+.lot-copie blockquote{margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--line);font-size:14px}
+.lot-copie .lot-msg{margin:8px 0 0;font-size:14px}
+.lot-copie .lot-msg b{font-weight:600}
+.k-groupe span{font-weight:400;text-transform:none;letter-spacing:0}
 .k-age{grid-row:1 / span 2;align-self:stretch;border-radius:3px}
 .k-nom{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .k-sous{grid-column:2;font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -405,6 +410,12 @@ table.grille thead th{white-space:nowrap}
         <label for="k-classe" style="margin:0">Classe</label>
         <select id="k-classe"></select>
         <span class="code-eleves" id="k-code"></span>
+        <label for="k-tri" style="margin:0">Trier par</label>
+        <select id="k-tri" title="L'ordre de la file des copies">
+          <option value="eleve">Élève</option>
+          <option value="date">Date de dépôt</option>
+          <option value="question">Question (ordre du cours)</option>
+        </select>
         <button id="btn-recharger">Recharger la file</button>
         <button id="btn-lot" hidden title="Les copies corrigées en lot dans tes classes, avec le message envoyé à chaque élève">🤝 Corrigées pour toi</button>
         <span id="etat-file" class="muet"></span>
@@ -434,7 +445,6 @@ table.grille thead th{white-space:nowrap}
           Si une décision ne te convient pas, « Rouvrir » remet la copie dans ta file : le message est retiré et tu corriges toi-même.</p>
         <div id="lot-liste"></div>
       </div>
-
 
       <div id="file-vide" class="vide" style="display:none">
         <div class="g" id="file-vide-titre">Rien à corriger</div>
@@ -801,7 +811,7 @@ table.grille thead th{white-space:nowrap}
 <script src="../assets/js/sequences-espaces.js?v=2"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
 <script src="../assets/js/lire-xlsx.js?v=1"></script>
-<script src="../assets/js/prof-nouveautes.js?v=12"></script>
+<script src="../assets/js/prof-nouveautes.js?v=13"></script>
 <script src="../assets/js/prof-gestion.js?v=2"></script>
 <script>
 (function(){
@@ -1526,15 +1536,55 @@ table.grille thead th{white-space:nowrap}
   /* Filtre + tri + liste + copie ouverte. On garde la copie ouverte par
      son id et non par son rang : un rechargement automatique qui fait
      entrer une nouvelle copie ne doit pas changer celle qu'on lit. */
+  /* ---------- l'ordre de la file (27/11/2026, demande de Loïc) ----------
+     eleve    : par nom, puis date — l'ordre d'origine ;
+     date     : la plus ancienne en tête ;
+     question : dans l'ordre du cours, puis par nom. Toutes les copies
+                d'une même question se suivent : on garde une réponse
+                type et on l'enchaîne. L'ordre du cours est celui des
+                clés de questions-snt.js, généré page par page (t0 → t7,
+                puis les transversaux) ; un code inconnu va en fin.
+     Le choix vit sur l'appareil (localStorage), comme une préférence
+     d'affichage : il ne dit rien des élèves. */
+  var TRI_CLE = 'prof.correction.tri';
+  var kTri = 'eleve';
+  try { var t0 = localStorage.getItem(TRI_CLE); if(/^(eleve|date|question)$/.test(t0)) kTri = t0; } catch(e){}
+  $('#k-tri').value = kTri;
+  $('#k-tri').addEventListener('change', function(){
+    if(enTrainDeDecider() && !window.confirm('Ton message pour cette copie n’est pas envoyé. Changer l’ordre quand même ?')){
+      this.value = kTri; return;
+    }
+    kTri = this.value;
+    try { localStorage.setItem(TRI_CLE, kTri); } catch(e){}
+    rendreCorrection();
+  });
+
+  var rangQuestion = null;
+  function ordreQuestion(code){
+    if(!rangQuestion){
+      rangQuestion = {};
+      Object.keys(window.QUESTIONS_SNT || {}).forEach(function(k, i){ rangQuestion[k] = i; });
+    }
+    return code in rangQuestion ? rangQuestion[code] : Infinity;
+  }
+  function comparerDate(a, b){ return String(a.envoye_le).localeCompare(String(b.envoye_le)); }
+  function comparerNom(a, b){ return comparerPseudos(pseudoCopie(a), pseudoCopie(b)); }
+  function comparerCopies(a, b){
+    if(kTri === 'date') return comparerDate(a, b) || comparerNom(a, b);
+    if(kTri === 'question'){
+      var qa = ordreQuestion(a.code_activite), qb = ordreQuestion(b.code_activite);
+      if(qa !== qb) return qa < qb ? -1 : 1;
+      if(a.code_activite !== b.code_activite) return String(a.code_activite).localeCompare(String(b.code_activite));
+      return comparerNom(a, b) || comparerDate(a, b);
+    }
+    return comparerNom(a, b) || comparerDate(a, b);
+  }
+
   function rendreCorrection(){
     var ouverte = file[rang] && file[rang].id;
     file = toutes.filter(function(c){
       return kClasse === null || kClasse === CLASSE_TOUTES || classeDe(c) === kClasse;
-    }).sort(function(a, b){
-      var n = comparerPseudos(pseudoCopie(a), pseudoCopie(b));
-      if(n) return n;
-      return String(a.envoye_le).localeCompare(String(b.envoye_le));
-    });
+    }).sort(comparerCopies);
     var i = ouverte ? file.findIndex(function(c){ return c.id === ouverte; }) : -1;
     rang = i >= 0 ? i : Math.min(rang, Math.max(0, file.length - 1));
     majSelecteurClasse();
@@ -1614,7 +1664,23 @@ table.grille thead th{white-space:nowrap}
   function rendreListe(){
     var ol = $('#k-liste');
     ol.innerHTML = '';
+    /* En tri par question, un intertitre ouvre chaque question : son
+       repère, son titre et le nombre de copies. Il ne porte pas de
+       bouton, donc la navigation clavier (querySelectorAll('button'))
+       garde les mêmes rangs que la file. */
+    var compteQ = {};
+    if(kTri === 'question') file.forEach(function(c){ compteQ[c.code_activite] = (compteQ[c.code_activite] || 0) + 1; });
     file.forEach(function(c, i){
+      if(kTri === 'question' && (i === 0 || file[i - 1].code_activite !== c.code_activite)){
+        var g = document.createElement('li');
+        g.className = 'k-groupe';
+        var q = (window.QUESTIONS_SNT || {})[c.code_activite] || {};
+        var n = compteQ[c.code_activite];
+        g.textContent = repereCopie(c).court + ' — ' + n + (n > 1 ? ' copies' : ' copie');
+        if(q.titre){ var st = document.createElement('span'); st.textContent = ' · ' + q.titre; g.appendChild(st); }
+        g.title = repereCopie(c).long;
+        ol.appendChild(g);
+      }
       var li = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button';

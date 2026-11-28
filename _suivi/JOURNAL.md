@@ -5199,6 +5199,16 @@ gestionnaire). Liens posés : page (5 liens, Kahoot retiré), fiche (5 QR, la cl
 `verifier_revoir.py` accepte désormais `#ancre-N` (parties des chapitres PC). Journaux d'audit :
 `_quiz/kahoot/journal-modifs/kh-pc2-mvt-*.md`.
 
+## 27/11/2026 — Tableau de bord : trier la file « À corriger »
+
+Menu « Trier par » à côté de la classe (`prof/index.html`) : élève (l'ordre d'avant), date de
+dépôt (la plus ancienne en tête), question dans l'ordre du cours — l'ordre des clés de
+`questions-snt.js`, généré page par page ; un code inconnu va en fin. En tri par question, un
+intertitre par question (repère, nombre de copies, titre), sans bouton : la navigation clavier
+garde ses rangs. Choix gardé dans le `localStorage` de l'appareil. Demande de Loïc : enchaîner
+une réponse gardée sur toutes les copies d'une question. Éprouvé au navigateur (fausse base,
+1280 px et iPad portrait). Guide SNT révisé, Nouveautés n° 17 (espace SNT).
+
 ## 28/11/2026 — Signalements des élèves : état des lieux et corrections
 
 76 signalements relus (71 site, 5 Résonance), sans lire de nom : la ligne de nom est retirée à la requête, mais des élèves signent aussi dans le message. Corrigés et vérifiés au navigateur :

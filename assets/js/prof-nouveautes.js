@@ -23,6 +23,23 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 19,
+    date: '2026-11-27',
+    espaces: ['snt'],
+    titre: 'Trier les copies à corriger',
+    points: [
+      {
+        titre: '↕️ Par élève, par date ou par question',
+        texte: 'Onglet « À corriger », menu « Trier par ». Par question, les copies d’une même question se suivent dans l’ordre du cours : une réponse gardée sert d’une copie à l’autre.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Trier par</span><span class="nv-bouton">Question (ordre du cours) ▾</span></div>' +
+            '<div class="nv-ligne"><span class="nv-puce">T1 · S4 · Q2 — 3 copies</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 18,
     date: '2026-11-28',
     espaces: ['snt'],
