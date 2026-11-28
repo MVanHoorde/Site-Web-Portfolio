@@ -23,6 +23,31 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 18,
+    date: '2026-11-28',
+    espaces: ['snt'],
+    titre: 'Des copies corrigées pour toi',
+    points: [
+      {
+        titre: '🤝 Corrigées pour toi',
+        texte: 'Quand Loïc corrige un lot de copies dans tes classes, à ta demande et avec une grille commune, elles sont rendues aux élèves avec un message. Onglet « À corriger », bouton « Corrigées pour toi » : tu vois chaque copie, la décision et le message envoyé.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span class="nv-bouton">🤝 Corrigées pour toi (363)</span></div>' +
+            '<div class="nv-ligne"><span class="nv-puce">✓ validée</span><span class="nv-puce">↺ renvoyée</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '↩️ Pas d’accord ? Rouvrir',
+        texte: '« Rouvrir » retire le message et remet la copie dans ta file : tu la corriges toi-même.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span class="nv-bouton">Rouvrir</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 16,
     date: '2026-11-28',
     espaces: ['snt', 'es1', 'est', 'pc2'],

@@ -23,6 +23,15 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 | 28/11/2026 | **Frise de l'IA : les notes manuscrites comptent comme du travail.** Jusqu'à trois photos (étape 2.2, `FRIA-NOTES1` à `3`, 1400 px), lues dans l'audit et jointes à l'export pour l'IA ; elles peuvent compléter une réponse tapée sous son seuil (grille « Assez développée »). Jamais publiées sur la frise. Le minimum tapé de chaque question reste exigé. | ✅ |
 | 28/11/2026 | **Câbles sous-marins (Internet, séance 4)** : provenance = un pays, et pour Apollo les États-Unis comme le Royaume-Uni sont justes (« les deux sont des départs et des arrivées », Loïc). Amitié : EXA Infrastructure, qui a racheté Aqua Comms ; les deux noms sont acceptés. | ✅ |
 
+## 28/11/2026 — Correction en lot des copies SNT (054)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 28/11/2026 | **Une grille commune par question** (`_suivi/grille-correction-snt.md`, Internet + `REP-R1`) : réponse type, minimum pour valider, messages, erreurs typiques. Validé = « Pour l'évaluation : … » en une phrase ; renvoi en une ou deux phrases sans donner la réponse ; NET-1a et NET-R3a en diagnostic ; orthographe signalée au-delà de deux fautes par phrase ; copie manifeste renvoyée ; opinion argumentée. Arbitrages de Loïc consignés dans la grille (Corrèze, ADSL, satellite, glossaire S4, évolution, écologie). | ✅ |
+| 28/11/2026 | **Claude prépare, Loïc autorise** : décisions et messages préparés par lot, cas limites tranchés par Loïc, essai d'une trentaine de copies avant le reste. Ses classes d'abord, puis celles de **M. Couvrat, à sa demande** (ses 5 copies de l'introduction lui restent). | ✅ |
+| 28/11/2026 | **`corriger_en_lot`, réservée au gestionnaire** (`bdd/schema/054`) : copie encore en attente et dans la version lue, message obligatoire, marque `lot_le`/`lot_par`/`lot_version`. Plutôt que d'écrire sous l'identité du collègue. | ✅ |
+| 28/11/2026 | **L'enseignant voit ce qui a été fait** : bandeau une fois, puis bouton *🤝 Corrigées pour toi* dans *À corriger* (copie, décision, message, filtres), et **Rouvrir** remet la copie dans sa file. Texte du bandeau : « par Loïc, avec l'aide de Claude ». Nouveautés n° 17. | ✅ |
+
 ## 15/11/2026 — Le quiz en classe remplace Kahoot (047)
 
 | Date | Décision | Statut |

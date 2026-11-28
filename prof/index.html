@@ -110,6 +110,19 @@ main{flex:1;padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
     border-radius:0 14px 14px 14px;padding:20px}
 .panneau.actif{display:block}
 .vide{text-align:center;padding:34px 16px;color:var(--ink-soft)}
+/* corrigées en lot pour toi (054, 28/11/2026) */
+.lot-bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;padding:10px 12px;
+    border:1px solid var(--ok);border-radius:var(--r);background:var(--ok-wash);color:#0c5c42;font-size:14px}
+.lot-bandeau[hidden],#lot-vue[hidden]{display:none}
+.lot-bandeau span{flex:1 1 260px}
+#lot-vue select{max-width:100%;min-width:0}
+#p-correction.en-lot #k-grille,#p-correction.en-lot #file-vide,#p-correction.en-lot #annuler-zone{display:none!important}
+.lot-copie{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.lot-copie .lot-tete{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:14px}
+.lot-copie .lot-q{margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
+.lot-copie blockquote{margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--line);font-size:14px}
+.lot-copie .lot-msg{margin:8px 0 0;font-size:14px}
+.lot-copie .lot-msg b{font-weight:600}
 .vide .g{font-size:15px;color:var(--ink);font-weight:600;margin-bottom:6px}
 .rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .pastille{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
@@ -393,8 +406,35 @@ table.grille thead th{white-space:nowrap}
         <select id="k-classe"></select>
         <span class="code-eleves" id="k-code"></span>
         <button id="btn-recharger">Recharger la file</button>
+        <button id="btn-lot" hidden title="Les copies corrigées en lot dans tes classes, avec le message envoyé à chaque élève">🤝 Corrigées pour toi</button>
         <span id="etat-file" class="muet"></span>
       </div>
+
+      <!-- Corrigées en lot (bdd/schema/054, 28/11/2026). Le bandeau s'affiche
+           une fois par lot ; le bouton ci-dessus reste, lui, tant qu'il y a
+           des copies à revoir. -->
+      <div id="lot-bandeau" class="lot-bandeau" hidden role="status">
+        <span id="lot-bandeau-txt"></span>
+        <button id="btn-lot-voir" class="primaire" type="button">Voir ce qui a été fait</button>
+        <button id="btn-lot-fermer" type="button" aria-label="Masquer ce message">✕</button>
+      </div>
+      <div id="lot-vue" hidden>
+        <div class="rangee">
+          <b>🤝 Corrigées pour toi</b>
+          <select id="lot-q" aria-label="Filtrer par question"></select>
+          <select id="lot-d" aria-label="Filtrer par décision">
+            <option value="">Toutes les décisions</option>
+            <option value="corrige">Validées</option>
+            <option value="signale">Renvoyées à refaire</option>
+          </select>
+          <button id="btn-lot-retour" type="button">Revenir à la file</button>
+          <span id="lot-etat" class="muet"></span>
+        </div>
+        <p class="tresmuet" style="margin:8px 0 0">Ces copies ont déjà été rendues aux élèves, avec le message affiché.
+          Si une décision ne te convient pas, « Rouvrir » remet la copie dans ta file : le message est retiré et tu corriges toi-même.</p>
+        <div id="lot-liste"></div>
+      </div>
+
 
       <div id="file-vide" class="vide" style="display:none">
         <div class="g" id="file-vide-titre">Rien à corriger</div>
@@ -761,7 +801,7 @@ table.grille thead th{white-space:nowrap}
 <script src="../assets/js/sequences-espaces.js?v=2"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
 <script src="../assets/js/lire-xlsx.js?v=1"></script>
-<script src="../assets/js/prof-nouveautes.js?v=11"></script>
+<script src="../assets/js/prof-nouveautes.js?v=12"></script>
 <script src="../assets/js/prof-gestion.js?v=2"></script>
 <script>
 (function(){
@@ -1337,6 +1377,7 @@ table.grille thead th{white-space:nowrap}
   }
 
   function chargerFile(){
+    chargerLots();
     $('#etat-file').textContent = 'Chargement…';
     /* classe_id vient avec le pseudo : un seul aller-retour sert à la
        fois la file et les compteurs du sélecteur de classe. */
@@ -1355,6 +1396,118 @@ table.grille thead th{white-space:nowrap}
       $('#etat-file').textContent = 'Lecture impossible : ' + (e.message || e);
     });
   }
+
+  /* ---------- corrigées en lot pour toi (bdd/schema/054, 28/11/2026) ----------
+     Loïc, gestionnaire, corrige en lot avec une grille commune — dans ses
+     classes ou chez un collègue qui le demande. L'enseignant des élèves voit
+     ici ce qui a été rendu, avec le message, et peut rouvrir une copie.
+     Une copie compte tant que lot_version = version : si l'élève réécrit,
+     elle revient d'elle-même dans la file normale. Avant que la 054 soit
+     jouée, la lecture échoue (colonne inconnue) : on ne montre rien. */
+  var lots = [];
+  /* l'ordre du cours : celui des clés de questions-snt.js ; inconnu en fin */
+  var lotRangs = null;
+  function lotOrdre(code){
+    if(!lotRangs){ lotRangs = {}; Object.keys(window.QUESTIONS_SNT || {}).forEach(function(k, i){ lotRangs[k] = i; }); }
+    return code in lotRangs ? lotRangs[code] : 1e6;
+  }
+  var LOT_VU_CLE = 'prof.lot.vu';
+  function chargerLots(){
+    var chemin = 'reponses_libres'
+      + '?select=id,code_activite,texte,statut,version,lot_le,lot_par,lot_version,commentaire_prof,eleves(pseudo,classe_id,eleves_classes(classe_id))'
+      + '&lot_le=not.is.null&statut=in.(corrige,signale)'
+      + '&order=lot_le.desc';
+    return ProfAPI.lire(chemin).then(function(l){
+      lots = (l || []).filter(function(c){ return c.lot_version === c.version; });
+      majLots();
+    }).catch(function(){ lots = []; majLots(); });
+  }
+  function lotsVisibles(){
+    return lots.filter(function(c){
+      return kClasse === null || kClasse === CLASSE_TOUTES || classeDe(c) === kClasse;
+    });
+  }
+  function dateCourte(iso){
+    return new Date(iso).toLocaleDateString('fr-FR', { day:'numeric', month:'long' });
+  }
+  function majLots(){
+    var n = lots.length;
+    $('#btn-lot').hidden = !n;
+    $('#btn-lot').textContent = '🤝 Corrigées pour toi (' + n + ')';
+    var dernier = n ? lots[0].lot_le.slice(0, 10) : '';
+    var vu = ''; try { vu = localStorage.getItem(LOT_VU_CLE) || ''; } catch(e){}
+    var moi = ProfAPI.monId && ProfAPI.monId();
+    var parMoi = n && lots.every(function(c){ return c.lot_par === moi; });
+    $('#lot-bandeau-txt').textContent = !n ? '' : parMoi
+      ? '🤝 ' + n + ' copie' + (n > 1 ? 's' : '') + ' de tes classes ont été corrigées en lot le ' + dateCourte(lots[0].lot_le)
+        + ', avec la grille commune. Elles sont déjà rendues aux élèves.'
+      : '🤝 ' + n + ' copie' + (n > 1 ? 's' : '') + ' de tes classes ont été corrigées pour toi le ' + dateCourte(lots[0].lot_le)
+        + ' par Loïc, avec l’aide de Claude, selon une grille commune. Elles sont déjà rendues aux élèves, avec un message pour chacun.';
+    $('#lot-bandeau').hidden = !n || vu === dernier || !$('#lot-vue').hidden;
+    if(!$('#lot-vue').hidden) rendreLots();
+  }
+  function fermerBandeauLot(){
+    if(lots.length){ try { localStorage.setItem(LOT_VU_CLE, lots[0].lot_le.slice(0, 10)); } catch(e){} }
+    $('#lot-bandeau').hidden = true;
+  }
+  function ouvrirVueLot(){
+    fermerBandeauLot();
+    var sel = $('#lot-q'), avant = sel.value;
+    var codes = [];
+    lots.forEach(function(c){ if(codes.indexOf(c.code_activite) < 0) codes.push(c.code_activite); });
+    codes.sort(function(a, b){ return lotOrdre(a) - lotOrdre(b) || a.localeCompare(b); });
+    sel.innerHTML = '<option value="">Toutes les questions</option>' + codes.map(function(k){
+      var q = (window.QUESTIONS_SNT || {})[k];
+      return '<option value="' + echapper(k) + '">' + echapper(k + (q ? ' — ' + q.titre : '')) + '</option>';
+    }).join('');
+    sel.value = codes.indexOf(avant) >= 0 ? avant : '';
+    $('#lot-vue').hidden = false;
+    $('#p-correction').classList.add('en-lot');
+    rendreLots();
+  }
+  function fermerVueLot(){
+    $('#lot-vue').hidden = true;
+    $('#p-correction').classList.remove('en-lot');
+  }
+  function rendreLots(){
+    var q = $('#lot-q').value, d = $('#lot-d').value;
+    var l = lotsVisibles().filter(function(c){
+      return (!q || c.code_activite === q) && (!d || c.statut === d);
+    }).sort(function(a, b){
+      return lotOrdre(a.code_activite) - lotOrdre(b.code_activite) || comparerPseudos(pseudoCopie(a), pseudoCopie(b));
+    });
+    $('#lot-etat').textContent = l.length + ' copie' + (l.length > 1 ? 's' : '');
+    var z = $('#lot-liste');
+    if(!l.length){ z.innerHTML = '<div class="vide">Aucune copie pour ce choix.</div>'; return; }
+    z.innerHTML = l.map(function(c){
+      var qq = (window.QUESTIONS_SNT || {})[c.code_activite];
+      var v = c.statut === 'corrige';
+      return '<article class="lot-copie">' +
+        '<div class="lot-tete"><b>' + echapper(nomCopie(c)) + '</b>' +
+          '<span class="muet">' + echapper(c.code_activite + (qq ? ' — ' + qq.titre : '')) +
+          (c.version > 1 ? ' · version ' + c.version : '') + '</span>' +
+          '<span class="dec ' + (v ? 'v' : 'r') + '">' + (v ? '✓ validée' : '↺ renvoyée') + '</span></div>' +
+        (qq ? '<p class="lot-q">' + echapper(qq.question) + '</p>' : '') +
+        '<blockquote>' + echapper(c.texte || '') + '</blockquote>' +
+        '<p class="lot-msg"><b>Message envoyé :</b> ' + echapper(c.commentaire_prof || '') + '</p>' +
+        '<div class="rangee" style="margin-top:8px"><button type="button" data-lot-rouvrir="' + echapper(c.id) + '">Rouvrir</button></div>' +
+      '</article>';
+    }).join('');
+  }
+  $('#btn-lot').addEventListener('click', ouvrirVueLot);
+  $('#btn-lot-voir').addEventListener('click', ouvrirVueLot);
+  $('#btn-lot-fermer').addEventListener('click', fermerBandeauLot);
+  $('#btn-lot-retour').addEventListener('click', fermerVueLot);
+  $('#lot-q').addEventListener('change', rendreLots);
+  $('#lot-d').addEventListener('change', rendreLots);
+  $('#lot-liste').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-lot-rouvrir]'); if(!b) return;
+    if(!window.confirm('Rouvrir cette copie ? Le message envoyé est retiré et la copie revient dans ta file, à corriger toi-même.')) return;
+    b.disabled = true;
+    ProfAPI.appeler('rouvrir_copie', { p_copie: b.dataset.lotRouvrir })
+      .then(function(){ return chargerFile(); })
+      .catch(function(e){ b.disabled = false; $('#lot-etat').textContent = 'Échec : ' + (e.message || e); });
+  });
 
   /* La classe SNT de l'élève qui a écrit la copie : parmi ses
      appartenances, celle qui est un de mes groupes SNT. Repli sur la
@@ -1386,6 +1539,7 @@ table.grille thead th{white-space:nowrap}
     rang = i >= 0 ? i : Math.min(rang, Math.max(0, file.length - 1));
     majSelecteurClasse();
     afficher();
+    if(!$('#lot-vue').hidden) rendreLots();
   }
 
   /* Le sélecteur porte le nombre de copies de chaque classe : on voit
