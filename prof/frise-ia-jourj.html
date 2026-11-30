@@ -21,8 +21,13 @@
      · La NOTATION SE FAIT SUR PAPIER : « 🖨️ Grilles papier » imprime
        une page par thématique (élèves, sujets, critères de
        assets/js/frise-ia-grilles.js).
-     · Aucun nom d'élève à l'écran projeté : des sujets et des images.
-       Les noms n'apparaissent que sur les grilles imprimées et le CSV.
+     · Aucun nom d'élève à l'écran projeté pendant les présentations :
+       des sujets et des images. Les noms n'apparaissent que sur les
+       grilles imprimées, le CSV et l'écran « 👥 Équipes ».
+     · « 👥 Équipes » (10/12, demande du 30/11) : les six thématiques et
+       leurs élèves (nom + sujet), à projeter pour désigner les équipes.
+       Les noms viennent de la table des noms chargée sur cet appareil ;
+       « 🙈 Noms » les retire pour ne laisser que les sujets.
      ============================================================ -->
 <style>
 :root{--papier:#f3f1ea;--carte:#fffdf8;--encre:#141a26;--gris:#5f6472;--trait:#d8d1bf;--alpha:#c63a27;--beta:#17808d;
@@ -95,6 +100,16 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
 .loupe .prec{left:1vw} .loupe .suiv{right:1vw}
 .loupe .fermer{position:absolute;top:1.5vh;right:1.5vw;color:#fff;background:transparent;border-color:rgba(255,255,255,.5)}
 .msg{font:13px 'IBM Plex Mono',monospace;color:var(--gris)} .msg.ko{color:var(--alpha)}
+.equipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.equipes h1{grid-column:1/-1;font:700 clamp(1.6rem,3vw,2.4rem)/1.1 'Space Grotesk',sans-serif;margin:0}
+.eq{background:var(--carte);border:1.5px solid var(--encre);border-radius:12px;box-shadow:3px 3px 0 var(--encre);padding:10px 14px}
+.eq h2{font:700 clamp(1.15rem,1.8vw,1.5rem)/1.2 'Space Grotesk',sans-serif;margin:0 0 6px}
+.eq h2 small{display:block;font:12px 'IBM Plex Mono',monospace;color:var(--gris)}
+.eq ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.eq li{font-size:clamp(15px,1.4vw,19px);border-top:1px solid var(--trait);padding:3px 0}
+.eq li b{font-family:'Space Grotesk',sans-serif}
+.eq li small{color:var(--gris)}
+button[aria-pressed="true"]#equipes{background:var(--encre);color:var(--papier)}
 </style>
 </head>
 <body>
@@ -108,6 +123,8 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
     <p class="note"><button type="button" id="csv">⬇ Durées (CSV)</button> <button type="button" id="effacer">Effacer les durées</button></p>
   </div></details>
   <button type="button" id="grilles">🖨️ Grilles papier</button>
+  <button type="button" id="equipes" aria-pressed="false">👥 Équipes</button>
+  <button type="button" id="noms" aria-pressed="true" hidden>🙈 Noms</button>
   <span class="esp"></span>
   <span class="chrono" id="chrono"><span class="qui" id="ch-qui">—</span><span class="temps" id="ch-temps">0:00</span>
     <button type="button" id="ch-go" title="Démarrer / arrêter">▶</button>
@@ -126,8 +143,8 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
   <button type="button" class="nav suiv" id="l-suiv" aria-label="Image suivante">›</button>
 </div>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
-<script src="../assets/js/frise-ia-grilles.js?v=2"></script>
-<script src="../assets/js/frise-ia-thematiques.js?v=1"></script>
+<script src="../assets/js/frise-ia-grilles.js?v=3"></script>
+<script src="../assets/js/frise-ia-thematiques.js?v=2"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
 <script>
 (function(){
@@ -144,6 +161,7 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
   var tuiles = [];         // [{x, n, cle}] de la thématique en cours
   var urls = {};
   var ch = { debut: 0, cumul: 0, marche: false };
+  var vueEquipes = false, avecNoms = true;
 
   /* ---------- mémoire de l'appareil (par classe) ---------- */
   function cle(){ return 'frise-ia.jourj.' + classe; }
@@ -227,6 +245,7 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
     if(etat.passes[id] === 'plus-tard') delete etat.passes[id];
     garder();
     courant = { theme: id, i: 0 };
+    vueEquipes = false; $('#equipes').setAttribute('aria-pressed', 'false'); $('#noms').hidden = true;
     ch = { debut: 0, cumul: 0, marche: false };
     dessinerGroupes(); dessiner();
   }
@@ -237,7 +256,37 @@ main{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
     if(!urls[chemin]) urls[chemin] = ProfAPI.lireDepot(chemin).then(function(b){ return b ? URL.createObjectURL(b) : null; }).catch(function(){ return null; });
     return urls[chemin];
   }
+  function dessinerEquipes(){
+    var parId = {}; groupes.forEach(function(x){ parId[x.theme.id] = x; });
+    $('#scene').innerHTML = '<div class="equipes"><h1>Les équipes · ' + esc(libClasse()) + '</h1>' +
+      T.THEMES.filter(function(t){ return parId[t.id]; }).map(function(t){
+        var g = parId[t.id];
+        return '<section class="eq"><h2>' + t.icone + ' ' + esc(t.titre) + '<small>' + g.eleves.length + ' élève' + (g.eleves.length > 1 ? 's' : '') + '</small></h2><ul>' +
+          g.eleves.map(function(x){
+            var s = sujet(x.sujet);
+            return '<li>' + (avecNoms ? '<b>' + esc(ProfAPI.nomDe(x.eleve.pseudo)) + '</b> <small>· ' + esc(s.titre) + '</small>' : '<b>' + esc(s.titre) + '</b> <small>· ' + esc(s.date) + '</small>') + '</li>';
+          }).join('') + '</ul></section>';
+      }).join('') +
+      (sansSujet.length ? '<section class="eq"><h2>Sans sujet<small>' + sansSujet.length + ' élève' + (sansSujet.length > 1 ? 's' : '') + ' : à placer à la main</small></h2>' +
+        (avecNoms ? '<ul>' + sansSujet.map(function(e){ return '<li><b>' + esc(ProfAPI.nomDe(e.pseudo)) + '</b></li>'; }).join('') + '</ul>' : '') + '</section>' : '') +
+      '</div>';
+  }
+  $('#equipes').addEventListener('click', function(){
+    vueEquipes = !vueEquipes;
+    this.setAttribute('aria-pressed', String(vueEquipes));
+    $('#noms').hidden = !vueEquipes;
+    if(vueEquipes) pause();
+    dessiner();
+  });
+  $('#noms').addEventListener('click', function(){
+    avecNoms = !avecNoms;
+    this.setAttribute('aria-pressed', String(avecNoms));
+    this.textContent = avecNoms ? '🙈 Noms' : '👤 Noms';
+    dessiner();
+  });
+
   function dessiner(){
+    if(vueEquipes){ dessinerEquipes(); return; }
     var g = groupe(), sc = $('#scene');
     if(!g){
       sc.innerHTML = '<div class="accueil"><div class="s">Enseignement scientifique · la frise de l’IA</div><h1>Présentations</h1>' +

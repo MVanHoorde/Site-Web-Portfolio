@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ES Terminale · La frise de l'IA — Séquence élève</title>
 <link rel="stylesheet" href="../assets/css/fonts.css">
-<script src="../assets/js/progression.js?v=28"></script>
+<script src="../assets/js/progression.js?v=29"></script>
 <link rel="stylesheet" href="../assets/css/sequence-snt.css?v=56">
 
 <!-- ============================================================
@@ -17,8 +17,10 @@
      Progression.friseIa), S2 la fiche de recherche (réponses rédigées,
      dépôts d'images) et son ENVOI (copie FRIA-RENDU, audit dans
      prof/frise-ia.html), la rubrique « Comment tu es évalué » (toujours
-     ouverte). Les temps suivants (thématiques le 10/12, mode oral du
-     17/12, débat) s'ajouteront ici, chacun avec sa date.
+     ouverte), S3 « Ton équipe » qui s'ouvre le 10/12 (thématique de
+     l'élève et sujets de ses coéquipiers, bdd/schema/055, sans pseudo).
+     Les temps suivants (mode oral du 17/12, débat) s'ajouteront ici,
+     chacun avec sa date.
 
      OUVERTURE À DATE : toute section ou tout lien portant
      data-ouvre-le="AAAA-MM-JJ" est retiré de la page avant cette date
@@ -224,6 +226,18 @@
   .retour-fiche.validee{border-color:var(--vert);background:var(--ok-wash)}
   .retour-fiche a{color:var(--encre);font-weight:600}
 
+  /* Séance 3 — ton équipe */
+  .equipe{background:var(--carte);border:1.5px solid var(--encre);border-radius:14px;box-shadow:3px 3px 0 var(--encre);padding:.9rem 1rem;margin:.8rem 0}
+  .equipe .t{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--alpha)}
+  .equipe h3{font-family:var(--f-titre);font-size:1.4rem;margin:.15rem 0 .6rem;display:flex;gap:.5rem;align-items:center}
+  .equipe ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:.45rem}
+  .equipe li{border:1px solid var(--trait);border-radius:10px;padding:.45rem .7rem;display:grid}
+  .equipe li b{font-family:var(--f-titre);font-weight:600}
+  .equipe li small{font-family:var(--f-mono);font-size:.72rem;color:var(--gris)}
+  .equipe li.moi{border:2px solid var(--vert)}
+  .equipe li.moi small::after{content:" · toi";color:var(--vert);font-weight:700}
+  .equipe .pied{font-size:.9rem;color:var(--gris);margin:.7rem 0 0}
+
   /* « Comment tu es évalué » — toujours ouverte */
   section.evaluation{padding:2rem 0 2rem}
   .ev-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.8rem}
@@ -288,6 +302,7 @@
     <a class="retour" href="term-enseignement-scientifique.html">← Enseignement scientifique</a>
     <a href="#s1" data-ouvre-le="2026-11-18"><span class="n">S1</span>Ton sujet</a>
     <a href="#s2" data-ouvre-le="2026-11-18"><span class="n">S2</span>Ta fiche de recherche</a>
+    <a href="#s3" data-ouvre-le="2026-12-10"><span class="n">S3</span>Ton équipe</a>
     <a href="#evaluation"><span class="n">📋</span>Comment tu es évalué</a>
     <span class="spacer"></span>
     <input type="checkbox" id="teacherMode" hidden>
@@ -343,6 +358,20 @@
 
     </div>
     </div>
+  </section>
+
+  <!-- ===================== SÉANCE 3 — TON ÉQUIPE (10/12) =====================
+       Équipe = élèves de la classe dont le sujet tombe dans la même
+       thématique (assets/js/frise-ia-thematiques.js). La base ne rend que
+       des sujets (055) : l'élève voit les SUJETS de ses coéquipiers ; les
+       noms ne sont projetés que par le professeur (outil du jour J). -->
+  <section class="seance" id="s3" data-seance="3" data-fiche="non" data-ouvre-le="2026-12-10">
+    <div class="seance-head">
+      <h2><span class="s-num">S3</span>Ton équipe</h2>
+      <span class="seance-time">jeudi 10/12</span>
+    </div>
+    <p class="seance-goal">Le 17 décembre, vous présentez par équipe. Ton équipe, ce sont les élèves de ta classe dont le sujet appartient à la même thématique que le tien.</p>
+    <div id="frise-equipe" aria-live="polite"><p class="rappel-sujet">Connecte-toi (en haut de la page) pour voir ton équipe.</p></div>
   </section>
 
   <!-- ===================== SÉANCE 2 — TA FICHE ===================== -->
@@ -658,7 +687,7 @@
       <div id="ef-etat">
         <p>Quand ta fiche est complète, envoie-la : je la lis et je te renvoie un retour.
           <b>Plus tôt tu l'envoies, plus tôt tu as ton retour</b>, et plus tu as de temps pour corriger.</p>
-        <p class="ef-date">À envoyer au plus tard pour ta séance : <b>jeudi 3 décembre</b> (groupe A) ou <b>jeudi 10 décembre</b> (groupe B).</p>
+        <p class="ef-date">À envoyer au plus tard le <b>jeudi 10 décembre</b>, pour tout le monde.</p>
       </div>
       <div class="ef-manque" id="ef-manque" hidden></div>
       <div class="gaction"><button class="btn" type="button" id="ef-envoyer">📮 J'envoie ma fiche</button></div>
@@ -691,7 +720,7 @@
       <div class="ev-tag">Le 17 décembre</div>
       <h3>Tout se passe sur le site</h3>
       <ul class="ev-points">
-        <li><span>👥</span><span>Vous présentez <b>par thématique</b>. Les thématiques et les groupes sont publiés ici le <b>jeudi 10 décembre</b>. Un groupe peut mélanger les groupes A et B : organisez-vous.</span></li>
+        <li><span>👥</span><span>Vous présentez <b>par thématique</b>. Ton équipe s'affiche ici le <b>jeudi 10 décembre</b> au matin (séance 3) : la séance sert à préparer la présentation ensemble. Une équipe peut mélanger les groupes A et B.</span></li>
         <li><span>🎲</span><span>L'ordre de passage est <b>tiré au sort</b> sur place : tous les groupes sont prêts dès le début de l'heure.</span></li>
         <li><span>🖥️</span><span>Je projette <b>tes images</b>, celles que tu as déposées sur ta fiche. Pas de diaporama, pas de clé USB, rien d'extérieur.</span></li>
         <li><span>📱</span><span>Sur ta tablette, ta fiche s'affiche en <b>mode oral</b> : tes notes sous les yeux, à ne pas lire.</span></li>
@@ -703,7 +732,7 @@
       <div class="ev-tag">Le parcours de ta fiche</div>
       <ol class="ev-circuit">
         <li><b>Tu remplis</b><small>à la maison</small></li>
-        <li><b>Tu envoies</b><small>bouton 📮</small></li>
+        <li><b>Tu envoies</b><small>au plus tard le 10/12</small></li>
         <li><b>Je te réponds</b><small>retour sur ta fiche</small></li>
         <li><b>Tu corriges</b><small>et tu renvoies</small></li>
         <li><b>Validée</b><small>avant le 17/12</small></li>
@@ -714,9 +743,9 @@
       <div class="ev-tag">Le calendrier</div>
       <ul class="ev-cal">
         <li><span class="d">19/11</span><span>Ton sujet, début des recherches.</span></li>
-        <li><span class="d">3/12</span><span><b>Groupe A</b> : fiche terminée, premiers retours, choix des thématiques de débat.</span></li>
-        <li><span class="d">10/12</span><span><b>Groupe B</b> : fiche terminée, premiers retours, choix des thématiques de débat. Thématiques et groupes de présentation publiés pour tous.</span></li>
-        <li><span class="d">17/12</span><span><b>Classe entière</b> : fiche corrigée, présentations orales par thématique.</span></li>
+        <li><span class="d">3/12</span><span>Pas de séance : ta fiche avance à la maison.</span></li>
+        <li><span class="d">10/12</span><span><b>Classe entière</b> : fiche envoyée, équipes publiées, travail par équipe pour préparer la présentation. Présentation des débats.</span></li>
+        <li><span class="d">17/12</span><span><b>Classe entière</b> : fiche corrigée, présentations orales par équipe.</span></li>
         <li><span class="d">14/01</span><span><b>Groupe A</b> : préparation des débats.</span></li>
         <li><span class="d">21/01</span><span><b>Groupe B</b> : préparation des débats.</span></li>
         <li><span class="d">28/01</span><span>Débat en <b>Terminale 6</b>. En <b>Terminale 3</b> (bac blanc ce jour-là), probablement le 11/02.</span></li>
@@ -743,7 +772,39 @@
 </script>
 <script src="../assets/js/sequence-snt.js?v=66"></script>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
-<script src="../assets/js/frise-ia-grilles.js?v=2"></script>
+<script src="../assets/js/frise-ia-grilles.js?v=3"></script>
+<script src="../assets/js/frise-ia-thematiques.js?v=2"></script>
+<script>
+/* ---------- Séance 3 : ton équipe (bdd/schema/055, 30/11/2026) ---------- */
+(function(){
+  var z = document.getElementById('frise-equipe'), P = window.Progression, F = window.FRISE_IA, T = window.FRISE_THEMES;
+  if(!z || !F || !T) return;           /* séance pas encore ouverte : la section a été retirée */
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function dire(t){ z.innerHTML = '<p class="rappel-sujet">' + t + '</p>'; }
+  if(!P || !P.friseIa || !(P.disponible && P.disponible())) return;
+  P.session().then(function(moi){
+    if(!moi) return null;
+    return P.friseIa('equipe');
+  }).then(function(l){
+    if(!l) return;
+    var mien = l.filter(function(x){ return x.moi; })[0];
+    if(!mien){ dire('Tu n’as pas encore de sujet : tire-le en <a href="#s1">séance 1</a>, ton équipe apparaîtra ici.'); return; }
+    var code = mien.code_classe, th = T.themeDe(mien.sujet, code);
+    var theme = T.THEMES.filter(function(t){ return t.id === th; })[0];
+    if(!theme){ dire('Ton sujet n’est rangé dans aucune thématique : préviens ton professeur.'); return; }
+    var equipe = l.filter(function(x){ return T.themeDe(x.sujet, code) === th; });
+    equipe.sort(function(a, b){ return ((F.PAR_ID[a.sujet] || {}).annee || 0) - ((F.PAR_ID[b.sujet] || {}).annee || 0); });
+    var n = equipe.length;
+    z.innerHTML = '<div class="equipe"><div class="t">Ton équipe · ' + n + ' élève' + (n > 1 ? 's' : '') + '</div>' +
+      '<h3><span aria-hidden="true">' + theme.icone + '</span>' + esc(theme.titre) + '</h3>' +
+      '<ul>' + equipe.map(function(x){
+        var s = F.PAR_ID[x.sujet] || { titre: x.sujet, date: '' };
+        return '<li' + (x.moi ? ' class="moi"' : '') + '><b>' + esc(s.titre) + '</b><small>' + esc(s.date) + '</small></li>';
+      }).join('') + '</ul>' +
+      '<p class="pied">Rangés dans l’ordre de la frise. Chaque élève présente son sujet, entre <b>1 min et 1 min 30</b>. Les noms de ton équipe sont projetés en classe.</p></div>';
+  }).catch(function(){ dire('Ton équipe n’a pas pu se charger. Recharge la page dans un instant.'); });
+})();
+</script>
 <script>
 /* Les grilles de « Comment tu es évalué » : assets/js/frise-ia-grilles.js (source unique). */
 (function(){

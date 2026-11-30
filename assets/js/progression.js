@@ -1539,10 +1539,12 @@
   }
 
   /* La frise de l'IA (bdd/schema/049) : tirage des deux sujets, choix
-     d'un sujet, relecture. Les erreurs remontent à la page (pas de
+     d'un sujet, relecture ; equipe (055) : les sujets gardés par la
+     classe, sans pseudo, pour montrer à l'élève son équipe. Les erreurs remontent à la page (pas de
      session, pas de classe de terminale ES) : elle les dit à l'élève. */
   function friseIa(action, args) {
-    var noms = { tirer: 'frise_ia_tirer', tirage: 'frise_ia_tirage', choisir: 'frise_ia_choisir', relire: 'frise_ia_mon_tirage' };
+    var noms = { tirer: 'frise_ia_tirer', tirage: 'frise_ia_tirage', choisir: 'frise_ia_choisir', relire: 'frise_ia_mon_tirage',
+                 equipe: 'frise_ia_sujets_de_ma_classe' };
     if (!noms[action]) return Promise.reject(new Error('ACTION_INCONNUE'));
     return api('rpc/' + noms[action], { method: 'POST', body: args || {} });
   }

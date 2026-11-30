@@ -139,7 +139,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     <div data-dp="cal"><ul class="cal" id="cal"></ul></div>
     <div data-dp="grilles" hidden><div class="dossier-grilles" id="d-grilles"></div></div>
     <div data-dp="themes" hidden>
-      <p class="aide">Validées le 22/11, <b>par type</b>. <b>Pas encore visibles des élèves</b> : publication le 10/12. Les groupes se forment seuls à partir des sujets ; un groupe peut mélanger les groupes A et B. Temps : 1 min à 1 min 30 par élève.</p>
+      <p class="aide">Validées le 22/11, <b>par type</b>. <b>Visibles des élèves le 10/12 au matin</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets ; une équipe peut mélanger les groupes A et B. Temps : 1 min à 1 min 30 par élève.</p>
       <div class="repart" id="d-themes"></div>
     </div>
     <div data-dp="ecrans" hidden><ul class="cal" id="d-ecrans"></ul></div>
@@ -169,8 +169,8 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
   </section>
 </div>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
-<script src="../assets/js/frise-ia-grilles.js?v=2"></script>
-<script src="../assets/js/frise-ia-thematiques.js?v=1"></script>
+<script src="../assets/js/frise-ia-grilles.js?v=3"></script>
+<script src="../assets/js/frise-ia-thematiques.js?v=2"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
 <script src="../assets/js/prof-frise-audit.js?v=4"></script>
 <script>
@@ -215,13 +215,14 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     ['en ligne', 'Audit des fiches : renvoyer une réponse, la fiche, valider (ci-dessous)', '#audit'],
     ['en ligne', 'Exports pour la correction par IA, avec consigne et grille (ci-dessous)', '#audit'],
     ['aperçu', 'Outil du jour J : tirage des thématiques, mosaïque d’images, loupe, chrono, grilles papier', 'frise-ia-jourj.html'],
-    ['à construire · 10/12', 'Publication des thématiques et des groupes aux élèves', ''],
+    ['prêt · 10/12', 'Page élève, séance 3 « Ton équipe » (ouverture automatique le 10/12, migration 055)', '../pages/term-es-t3-c5-frise-ia.html?le=2026-12-10#s3'],
+    ['prêt · 10/12', 'Projection des équipes, avec les noms (outil du jour J, « 👥 Équipes »)', 'frise-ia-jourj.html'],
     ['à construire · 17/12', 'Mode oral sur la tablette de l’élève : sa fiche en lecture seule', ''],
-    ['à construire · 3/12', 'Sélection des thématiques de débat', ''],
+    ['à construire', 'Sélection des thématiques de débat (tu présentes les débats le 10/12)', ''],
     ['à construire · janvier', 'Préparation des débats, puis le débat (rôles, mur de réactions, pilotage)', '']
   ];
   $('#d-ecrans').innerHTML = ECRANS.map(function(e){
-    var chip = e[0] === 'en ligne' ? 'ok' : e[0] === 'aperçu' ? 'att' : '';
+    var chip = e[0] === 'en ligne' ? 'ok' : (e[0] === 'aperçu' || /^prêt/.test(e[0])) ? 'att' : '';
     return '<li><span class="d"><span class="chip ' + chip + '">' + esc(e[0]) + '</span></span><span>' + (e[2] ? '<a href="' + e[2] + '"' + (/^#/.test(e[2]) ? '' : ' target="_blank" rel="noopener"') + '>' + esc(e[1]) + '</a>' : esc(e[1])) + '</span><span></span></li>';
   }).join('');
   $('#d-trancher').innerHTML = [

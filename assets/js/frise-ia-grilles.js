@@ -52,8 +52,7 @@
   var CALENDRIER = [
     { d: '2026-11-19', quoi: 'Ton sujet (questionnaire, tirage), début des recherches', qui: 'Classe entière', construit: true },
     { d: '2026-11-22', quoi: 'Envoi de la fiche, audit et retour du professeur, exports pour l’IA, rubrique « Comment tu es évalué »', qui: 'Tableau de bord', construit: true },
-    { d: '2026-12-03', quoi: 'Fiche terminée · premiers retours · sélection des thématiques de débat', qui: 'Groupe A', construit: false },
-    { d: '2026-12-10', quoi: 'Fiche terminée · premiers retours · sélection des thématiques de débat · thématiques et groupes de présentation publiés pour tous', qui: 'Groupe B', construit: false },
+    { d: '2026-12-10', quoi: 'Fiche envoyée (tout le monde) · équipes publiées dès le matin (page élève, séance 3 ; projection « 👥 Équipes » de l’outil du jour J) · travail par équipe · présentation des débats par le professeur', qui: 'Classe entière', construit: true },
     { d: '2026-12-17', quoi: 'Présentations par thématique : ordre tiré au sort, projection pilotée par le professeur, mode oral sur tablette, chronos et grille d’oral', qui: 'Classe entière', construit: false },
     { d: '2027-01-14', quoi: 'Préparation des débats', qui: 'Groupe A', construit: false },
     { d: '2027-01-21', quoi: 'Préparation des débats', qui: 'Groupe B', construit: false },

@@ -2,9 +2,10 @@
  *  frise-ia-thematiques.js — les thématiques de présentation du
  *  17/12 (validées par Loïc le 22/11/2026, PAR TYPE et non par époque).
  *
- *  🔴 Chargé par le tableau de bord SEULEMENT (prof/frise-ia.html,
- *  prof/frise-ia-jourj.html) : les élèves les découvrent le 10/12.
- *  Le dépôt est public : ce fichier reste lisible par qui le cherche.
+ *  Chargé par le tableau de bord (prof/frise-ia.html, l'outil du jour J)
+ *  et par la page élève, dont la séance 3 « Ton équipe » s'ouvre le
+ *  10/12 (bdd/schema/055). Le dépôt est public : ce fichier reste
+ *  lisible par qui le cherche avant cette date.
  *
  *  Chaque sujet de frise-ia-sujets.js appartient à une thématique ;
  *  AJUSTE déplace un sujet pour une classe (répartitions validées le

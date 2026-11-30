@@ -2560,8 +2560,22 @@ la séquence dans `prof/frise-ia.html`. Jour J (`prof/frise-ia-jourj.html`) :
 la tablette de Loïc EST l'écran projeté — tirage de la thématique, mosaïque
 de toutes les images du groupe (loupe, masquer), chrono par élève, **notation
 sur papier** (grilles A4 imprimables), aucun nom à l'écran ; durées sur
-l'appareil. Thématiques : `assets/js/frise-ia-thematiques.js`, chargé par le
-tableau de bord seulement.
+l'appareil. Thématiques : `assets/js/frise-ia-thematiques.js`.
+
+**30/11/2026, nouveau calendrier (Loïc) — remplace les échéances par
+demi-groupe du 22/11.** Pas de séance le 03/12 ; **classe entière le 10/12 et
+le 17/12**. Fiche à envoyer au plus tard le **10/12 pour tout le monde**. Le
+10/12 : équipes de présentation (une par thématique) **désignées dès le
+matin**, temps de recherche et de travail par équipe, présentation des débats
+par Loïc (sans diaporama préparé par Claude). Le 17/12 : présentations par
+équipe, inchangées. Les équipes arrivent par deux chemins (choix de Loïc) :
+la page élève ouvre le 10/12 une séance 3 « Ton équipe » (thématique de
+l'élève et **sujets** de ses coéquipiers, sans pseudo ni nom —
+`bdd/schema/055`, fonction `frise_ia_sujets_de_ma_classe`), et l'outil du
+jour J gagne un écran **« 👥 Équipes »** projetable, avec les noms de la
+table locale (masquables). La règle « aucun nom à l'écran projeté » vaut
+pour les présentations, pas pour cet écran. Le vote des thématiques de débat
+n'a plus de date.
 
 En attente (Loïc, plus tard) : barèmes visibles des élèves ou non ; jeu du débat
 dans les 20 points ou en bonus ; note individuelle de débat par rôle ; sens
