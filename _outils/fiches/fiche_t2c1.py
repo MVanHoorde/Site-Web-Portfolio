@@ -54,6 +54,16 @@ def figure(contenu, legende, largeur=None):
     # légendes à gauche : justifiées en colonne étroite, elles se trouent (§6)
     return h.replace('<p class="legende">', '<p class="legende" style="text-align:left;">')
 
+def formule_approx(gauche, droite, nb_lignes=3):
+    """Le cadre formule du gabarit, avec « ≈ » au lieu de « = » : la vitesse
+    instantanée n'est qu'approchée par M_iM_{i+1} ÷ (t_{i+1} − t_i) (audit
+    du 04/12/2026, E2). Local au chapitre : le gabarit reste intact (R12)."""
+    h = formule(gauche, droite, nb_lignes)
+    ancre = "&nbsp;=&nbsp;"
+    assert h.count(ancre) == 1
+    return h.replace(ancre, "&nbsp;≈&nbsp;")
+
+
 RACINE = Path(__file__).resolve().parents[2]
 COURS_DEFAUT = RACINE / "pages" / "2nde-pc-t2-c1-decrire-le-mouvement.html"
 SORTIE = RACINE / "fiches" / "fiche-2nde-t2c1.html"
@@ -134,6 +144,8 @@ CSS_LOCAL = """<style>
   .memo-titre-f { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:9pt;
     letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--h-beta);
     text-align:center; padding:.8mm 2mm; margin:-2.2mm -3mm 1.5mm; border-radius:0 2mm 0 0; }
+  .encart p.memo-sous-titre-f { font-size:8.6pt; font-style:italic; color:var(--gris);
+    text-align:center; margin:0 0 1mm; }
   @media print { .memo-titre-f { background:var(--h-beta); -webkit-print-color-adjust:exact;
     print-color-adjust:exact; } }
 </style>"""
@@ -236,8 +248,9 @@ def blocs(src, qr):
                           "simplification en croix"),
                       "Image 2 — La mécanique du point ne permet pas d'étudier "
                       "les rotations et déformations d'un système. Il faut alors "
-                      "prendre en compte la forme de l'objet : c'est la mécanique "
-                      "du solide. Ici, on perd les postures du perchiste.")),
+                      "tenir compte de la forme de l'objet (mécanique du "
+                      "solide), voire de ses déformations. Ici, on perd les "
+                      "postures du perchiste.")),
         (None, para("<b>Tout est une question d'échelle.</b> On choisit les "
                     "échelles d'espace et de temps adaptées au mouvement étudié. "
                     "La Terre, de 12 700 km de diamètre, tourne autour du Soleil "
@@ -258,16 +271,17 @@ def blocs(src, qr):
                            "d'espace</b> et un <b>repère de temps</b>."))),
         (None, cote(
             figure(svg(src, "t2c1-rep-t"),
-                   f"Image 3 — Repère d'espace : un point d'origine O et des "
-                   f"axes, ici {V('i')} et {V('j')}."),
+                   f"Image 3 — Repère d'espace : un point d'origine O et deux "
+                   f"vecteurs unitaires qui donnent la direction des axes, "
+                   f"ici {V('i')} et {V('j')}."),
             figure(img("t2c1-chronometre.jpg", "Un chronomètre tenu à la main",
                        "width:46mm;margin:0 auto;"),
                    "Image 4 — Repère de temps : il faut choisir une horloge et "
                    "une <b>origine des temps</b>."))),
         (None, para("Pour un athlète, l'horloge est le chronomètre qui décompte "
-                    "le temps et l'origine des dates est le moment du tir du "
+                    "le temps et l'origine des temps est le moment du tir du "
                     "pistolet, c'est-à-dire le moment où on démarre le "
-                    "chronomètre. L'unité du Système International du temps est "
+                    "chronomètre. L'unité de temps du Système international est "
                     "la <b>seconde</b> (s).")),
         (None, imprime(PR, "Propriété",
                        P("La description du mouvement d'un système dépend en "
@@ -293,7 +307,7 @@ def blocs(src, qr):
         (None, cote(
             imprime(D, "Définition — Référentiel géocentrique",
                     P("Pour étudier le mouvement d'un système tournant autour "
-                      "de la Terre (la Lune, les satellites, …) on utilise le "
+                      "de la Terre (la Lune, les satellites…), on utilise le "
                       "<b>référentiel géocentrique</b> dont le repère "
                       "d'espace est défini par le centre de la Terre et des "
                       "étoiles lointaines considérées comme fixes.")),
@@ -304,7 +318,7 @@ def blocs(src, qr):
         (None, cote(
             imprime(D, "Définition — Référentiel héliocentrique",
                     P("Pour étudier le mouvement d'un système tournant autour "
-                      "du Soleil (la Terre, les comètes, …) on utilise le "
+                      "du Soleil (la Terre, les comètes…), on utilise le "
                       "<b>référentiel héliocentrique</b> dont le repère "
                       "d'espace est défini par le centre du Soleil et des "
                       "étoiles lointaines considérées comme fixes.")),
@@ -318,7 +332,7 @@ def blocs(src, qr):
                           "du point, l'une après l'autre.")),
         (None, ss("A · Trajectoire et mouvement d'un système")),
         (None, encart(D, "Définition — Trajectoire", 4)),
-        (None, para("Trois formes de trajectoire sont au programme de seconde ; "
+        (None, para("On distingue trois formes de trajectoire ; "
                     "elles donnent leur nom au mouvement :")
                + '      <ul class="cours-f">'
                  "<li>(à gauche) Lorsque la trajectoire est une portion de "
@@ -500,18 +514,20 @@ def blocs(src, qr):
                          "relation :"))),
         (None, formule(V("v<sub>i→j</sub>"), frac(B, B), 3)),
         (None, figure(svg(src, "t2c1-vm-t"),
-                      "Image 12 — Différents vecteurs vitesse entre points d'une "
-                      "trajectoire.", "88mm")),
+                      "Image 12 — Vecteurs vitesse moyenne entre le point 3 et "
+                      "différents points de la trajectoire.", "88mm")),
         (None, encart(PR, "Propriété — Caractéristiques du vecteur vitesse "
                           f"moyenne {V('v<sub>i→j</sub>')}", 8)),
         (None, exercice(
             4, "Vecteur vitesse moyenne",
             f"1. Légender les points M<sub>i</sub>.<br>2. Tracer les vecteurs "
-            f"vitesse {V('v<sub>1→3</sub>')} et {V('v<sub>3→4</sub>')}. Vous "
+            f"vitesse moyenne {V('v<sub>1→3</sub>')} et {V('v<sub>3→4</sub>')}. Vous "
             f"respecterez l'échelle 1 cm pour 10 m·s<sup>−1</sup>.",
             contexte="Les images ont été prises à 0,5 s d'intervalle. "
                      "L'échelle est de 1 cm pour 2 m.",
-            fig=moto(), largeur="none", lignes=5)),
+            # 4 lignes, pas 5 : la question tient sur deux lignes depuis
+            # « vitesse moyenne » (audit 04/12, E28), la page 10 débordait.
+            fig=moto(), largeur="none", lignes=4)),
         (None, qr_renvoi(qr["unites"], "S'entraîner — Diapason",
                          "unités, grandeurs et conversions")),
         (None, transition("Et si l'on rapproche les deux positions au plus "
@@ -525,14 +541,14 @@ def blocs(src, qr):
                          f"{Mi} et M<sub>i+1</sub>, M<sub>i+1</sub> étant la "
                          f"position qui suit {Mi} (notée M′ dans le "
                          "programme)."))),
-        (None, formule(V("v<sub>i</sub>"), frac(B, B), 3)),
+        (None, formule_approx(V("v<sub>i</sub>"), frac(B, B), 3)),
         (None, encart(PR, "Propriété — Caractéristiques du vecteur vitesse "
                           f"instantanée {V('v<sub>i</sub>')}", 6)),
         (None, cote(imprime("notation-f", "Remarque — une autre méthode",
                        P("Certains livres, et certains professeurs, utilisent la "
                          "position <b>précédente</b> et la position "
                          "<b>suivante</b> : "
-                         + V("v<sub>i</sub>") + " = "
+                         + V("v<sub>i</sub>") + " ≈ "
                          + frac(V("M<sub>i−1</sub>M<sub>i+1</sub>"),
                                 "t<sub>i+1</sub> − t<sub>i−1</sub>")
                          + ". C'est une autre approximation, valable elle aussi. "
@@ -574,6 +590,8 @@ def blocs(src, qr):
                       "vecteur vitesse ne varie pas mais sa direction oui."),
             "50%")),
         (None, encart(PR, "Les variations de la vitesse", 0, avant=(
+            '<p class="memo-sous-titre-f">positions enregistrées à intervalles '
+            'de temps égaux (chronophotographie)</p>'
             '<table class="memo-f">'
             + "".join(
                 f'<tr><td style="width:42%">{svg(src, cle)}</td>'
@@ -607,7 +625,8 @@ def blocs(src, qr):
                        + P("Galilée imaginait déjà cette expérience avec une "
                            "pierre lâchée du haut du mât d'un navire : que le "
                            "navire soit à quai ou qu'il avance, la pierre tombe "
-                           "au pied du mât. Enfermé dans la cabine, aucune "
+                           "au pied du mât. Pour un passager enfermé dans la "
+                           "cabine, aucune "
                            "expérience ne permettrait de savoir si le bateau "
                            "avance en ligne droite à vitesse constante. C'était "
                            "un argument de poids pour défendre une idée alors "

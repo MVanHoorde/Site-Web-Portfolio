@@ -464,11 +464,13 @@ def construire(dossier_figs):
         seq.marque(i, rang, z)
         return c
 
-    def formule_v(s, i, rang, gauche, droite, grandeurs, x, y, w, h=3.8):
+    def formule_v(s, i, rang, gauche, droite, grandeurs, x, y, w, h=3.8,
+                  signe=" = "):
         """Panneau formule (R3) dont l'expression est COMPOSÉE (vecteurs
-        fléchés, fraction en trois objets), avec son ✎."""
+        fléchés, fraction en trois objets), avec son ✎. `signe` : « ≈ » pour
+        la vitesse instantanée, qui n'est qu'approchée (audit 04/12, E2)."""
         formule(s, seq, i, rang, [""], grandeurs, x, y, w, h)
-        rang_e = gauche + [" = "] + droite
+        rang_e = gauche + [signe] + droite
         expr(s, seq, i, rang, rang_e, x + 0.6 + w * 0.24, y + h / 2, 24,
              couleur=PAPIER, centre=True)
         picto_fiche(s, seq, i, rang, x + w - 1.1, y - 0.55)
@@ -584,8 +586,9 @@ def construire(dossier_figs):
     lg = legende(s, i, 1, 0.9, bas(im, 0.12), 32.1,
                  "La mécanique du point ne permet pas d'étudier les rotations "
                  "et déformations d'un système, importantes en sciences de "
-                 "l'ingénieur. Il faut alors prendre en compte la forme de "
-                 "l'objet : c'est la mécanique du solide. Ici, on perd "
+                 "l'ingénieur. Il faut alors tenir compte de la forme de "
+                 "l'objet (mécanique du solide), voire de ses déformations. "
+                 "Ici, on perd "
                  "beaucoup d'informations sur les postures du perchiste.",
                  num="Image 2")
     y = bas(lg, 0.35)
@@ -623,8 +626,9 @@ def construire(dossier_figs):
     y = bas(d, 0.45)
     for k, (titre, chemin, hh, leg, num, rang) in enumerate((
             ("REPÈRE D'ESPACE", F("t2c1-rep"), 5.0,
-             "Le repère d'espace : un point d'origine O et des axes, ici les "
-             "vecteurs i et j.", "Image 3", 2),
+             "Le repère d'espace : un point d'origine O et deux vecteurs "
+             "unitaires qui donnent la direction des axes, ici i et j.",
+             "Image 3", 2),
             ("REPÈRE DE TEMPS", P("t2c1-chronometre.jpg"), 5.0,
              "Pour repérer un événement dans le temps, il faut choisir une "
              "horloge et une origine des temps.", "Image 4", 3))):
@@ -639,7 +643,7 @@ def construire(dossier_figs):
     y2 = bas(lgs, 0.35)
     texte(s, i, 3, 17.3, y2, 15.7,
           [[("Pour un athlète, l'horloge est le chronomètre ; l'origine des "
-             "dates est le tir du pistolet, quand on le démarre. Unité SI du "
+             "temps est le tir du pistolet, quand on le démarre. Unité SI du "
              "temps : la ", {}), ("seconde", B), (" (s).", {})]], taille=13)
     encart(s, seq, i, 4, "propriete", 0.9, y2, 15.7, None,
            ["La description du mouvement d'un système dépend en premier lieu "
@@ -945,7 +949,8 @@ def construire(dossier_figs):
     im = image(s, i, 1, vm, 20.7 + (12.3 - hv / ratio(vm)) / 2, 2.6 + 1.3,
                h=hv - 1.3)
     legende(s, i, 1, 20.7, bas(im, 0.1), 12.3,
-            "Différents vecteurs vitesse entre points d'une trajectoire.",
+            "Vecteurs vitesse moyenne entre le point 3 et différents points "
+            "de la trajectoire.",
             num="Image 12")
 
     # --- III.A · caractéristiques ✎ --------------------------------------
@@ -956,7 +961,8 @@ def construire(dossier_figs):
     bloc(s, seq, i, 1, "propriete", 3.0, 4.2, 27.9, [
         ("t", [("direction", B), (" : colinéaire (parallèle) au vecteur "
                                   "déplacement MᵢMⱼ ;", {})], 22),
-        ("t", [("sens", B), (" : celui du mouvement ;", {})], 22),
+        ("t", [("sens", B), (" : celui du vecteur déplacement MᵢMⱼ (de Mᵢ "
+                             "vers Mⱼ) ;", {})], 22),
         ("t", [("norme", B), (" : en m·s", {}), ("−1", {"exp": True}),
                (", avec pour valeur :", {})], 22),
         ("g", 0.4),
@@ -969,7 +975,7 @@ def construire(dossier_figs):
     mo = P("t2c1-motos-source.jpg")
     exercice_q(s, i, 1, 0.9, 2.6, 32.1, 4, "Vecteur vitesse moyenne",
                ["1. Légender les points Mᵢ.",
-                [("2. Tracer les vecteurs vitesse v₁→₃ et v₃→₄. Vous "
+                [("2. Tracer les vecteurs vitesse moyenne v₁→₃ et v₃→₄. Vous "
                   "respecterez l'échelle 1 cm pour 10 m·s", Q),
                  ("−1", dict(Q, exp=True)), (".", Q)]],
                contexte="Les images ont été prises à 0,5 s d'intervalle. "
@@ -998,17 +1004,18 @@ def construire(dossier_figs):
                 ("−1", {"exp": True})],
                [("Mᵢ₊₁", B), ("  la position qui suit Mᵢ", {})],
                [("tᵢ₊₁ − tᵢ", B), ("  la durée qui les sépare · s", {})]],
-              x=3.0, y=bas(p, 1.1), w=27.9, h=4.4)
+              x=3.0, y=bas(p, 1.1), w=27.9, h=4.4, signe=" ≈ ")
 
     # --- III.B · caractéristiques ✎ + autre méthode ------------------------
     s, i = page("III", PIII, SB3)
     c = bloc(s, seq, i, 1, "propriete", 0.9, 2.6, 32.1, [
-        ("t", [("direction", B), (" : colinéaire (parallèle) au vecteur "
-                                  "déplacement MᵢMᵢ₊₁ ;", {})], 16),
+        ("t", [("direction", B), (" : tangente à la trajectoire en Mᵢ ; on "
+                                  "la construit, de façon approchée, selon "
+                                  "le vecteur déplacement MᵢMᵢ₊₁ ;", {})], 16),
         ("t", [("sens", B), (" : celui du mouvement ;", {})], 16),
         ("t", [("norme", B), (" : en m·s", {}), ("−1", {"exp": True}),
                (", avec pour valeur :", {})], 16),
-        ("e", [[("v", {}), ("i", I_)], " = ",
+        ("e", [[("v", {}), ("i", I_)], " ≈ ",
                Fr([Mi + Mi1], [["t", ("i+1", I_), " − t", ("i", I_)]])], 24),
     ], etiquette="PROPRIÉTÉ — CARACTÉRISTIQUES DU VECTEUR VITESSE "
                  "INSTANTANÉE", fiche=True)
@@ -1016,7 +1023,7 @@ def construire(dossier_figs):
         ("t", [("Certains livres, et certains professeurs, utilisent la "
                 "position ", {}), ("précédente", B), (" et la position ", {}),
                ("suivante", B), (" :", {})], 15),
-        ("e", [vi, " = ", Fr([V("M", ("i−1", I_), "M", ("i+1", I_))],
+        ("e", [vi, " ≈ ", Fr([V("M", ("i−1", I_), "M", ("i+1", I_))],
                              [["t", ("i+1", I_), " − t", ("i−1", I_)]])], 20),
         ("t", [("C'est une autre approximation, valable elle aussi. Dans ce "
                 "cours et en DS, on suit celle du programme : la position ",
@@ -1094,7 +1101,8 @@ def construire(dossier_figs):
                "si la distance séparant 2 positions successives diminue",
                "mouvement ralenti"))
     hl = 3.2
-    hm = 1.3 + 3 * hl + 1.3
+    hs = 0.7      # sous-titre « intervalles de temps égaux » (audit 04/12, E32)
+    hm = 1.3 + hs + 3 * hl + 1.3
     cadre = _cadre(s, xm, ym, wm, hm)
     _habiller(cadre, "exercice")
     seq.marque(i, 1, cadre)
@@ -1107,9 +1115,14 @@ def construire(dossier_figs):
                taille=15, police=TITRES, couleur=BLANC, gras=True,
                align=PP_ALIGN.CENTER)
     seq.marque(i, 1, z)
+    z = _texte(s, xm, ym + 1.15, wm, 0.7,
+               "positions enregistrées à intervalles de temps égaux "
+               "(chronophotographie)",
+               taille=15, couleur=GRIS, italique=True, align=PP_ALIGN.CENTER)
+    seq.marque(i, 1, z)
     picto_fiche(s, seq, i, 1, xm + wm - 1.05, ym - 0.55)
     for k, (cle, col, a, b_, c_) in enumerate(lignes):
-        yy = ym + 1.3 + k * hl
+        yy = ym + 1.3 + hs + k * hl
         im = image(s, i, k + 2, F(cle), xm + 0.6, yy + 0.4, w=10.5)
         texte(s, i, k + 2, xm + 11.8, yy + 0.2, wm - 12.4,
               [[(a, {"gras": True, "couleur": col}), (" " + b_ + " : ", {}),
@@ -1144,8 +1157,8 @@ def construire(dossier_figs):
            Par("Le bateau de Galilée (1632)", taille=20, police=TITRES),
            "Galilée imaginait déjà cette expérience avec une pierre lâchée du "
            "haut du mât d'un navire : que le navire soit à quai ou qu'il "
-           "avance, la pierre tombe au pied du mât. Enfermé dans la cabine, "
-           "aucune expérience ne permettrait de savoir si le bateau avance en "
+           "avance, la pierre tombe au pied du mât. Pour un passager enfermé "
+           "dans la cabine, aucune expérience ne permettrait de savoir si le bateau avance en "
            "ligne droite à vitesse constante. C'était un argument de poids "
            "pour défendre une idée alors très contestée : la Terre peut "
            "tourner sans que nous le sentions."], taille=15)
