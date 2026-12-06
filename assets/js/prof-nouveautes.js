@@ -23,6 +23,29 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 20,
+    date: '2026-12-07',
+    espaces: ['es1'],
+    titre: 'Projet expérimental : former les groupes en ligne',
+    points: [
+      {
+        titre: '👥 Les élèves forment leurs groupes',
+        texte: 'Sur la page du projet, chaque élève choisit sa matière (PC ou SVT) et rejoint un groupe. Le premier arrivé est référent : il écrit le titre et la problématique, les autres déposent des propositions. Tout est daté, rien ne se perd.',
+        visuel: '<img src="../assets/img/prof/nouveautes/pen-eleve-groupes.webp" alt="Les groupes vus par un élève (démonstration)" style="width:100%;border-radius:6px;border:1px solid #ddd;display:block">'
+      },
+      {
+        titre: '🧪 Vous gardez la main',
+        texte: 'Bouton « 🧪 Projet » en haut du tableau de bord : déplacer un élève, changer le référent, corriger une problématique, ouvrir ou fermer les groupes, projeter l’avancement avec un QR code, et une présentation prête à projeter.',
+        visuel: '<img src="../assets/img/prof/nouveautes/pen-prof-groupe.webp" alt="Un groupe vu par l’enseignant (démonstration)" style="width:100%;border-radius:6px;border:1px solid #ddd;display:block">'
+      },
+      {
+        titre: '✉️ Si ça vous tente, lancez-vous',
+        texte: 'Je m’en sers avec ma 1re dès le 7 décembre. Pour votre classe : onglet Groupes, « Créer les 9 groupes », puis « Régler le groupe » pour y mettre votre nom et la répartition PC / SVT qui vous convient. Si ça vous plaît, envoyez-moi un mail — Loïc.',
+        visuel: '<img src="../assets/img/prof/nouveautes/pen-diapo.webp" alt="La diapo « Former vos groupes »" style="width:100%;border-radius:6px;border:1px solid #ddd;display:block">'
+      }
+    ]
+  },
+  {
     n: 19,
     date: '2026-11-27',
     espaces: ['snt'],

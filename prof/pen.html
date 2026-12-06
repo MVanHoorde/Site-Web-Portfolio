@@ -116,35 +116,53 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
 .pg ul{list-style:none;padding:0;margin:6px 0 0;font-size:17px}
 .pg li.libre{color:var(--sepia)}
 .proj-outils{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-/* présentation */
-.deck{position:relative;background:#fff;border-radius:12px;aspect-ratio:16/9;width:100%;max-height:78vh;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08)}
-.deck:fullscreen{max-height:none;border-radius:0;aspect-ratio:auto}
-.diapo{position:absolute;inset:0;padding:4.2% 5.5%;display:none;flex-direction:column;font-size:clamp(13px,1.55vw,30px)}
-.deck:fullscreen .diapo{font-size:2.1vw}
-.diapo.on{display:flex}
-.diapo .script{font-family:'Spectral',serif;font-style:italic;font-size:1.5em;color:var(--encre);line-height:1;margin-bottom:-.15em}
-.diapo h2{font-family:'Inter',sans-serif;font-weight:800;font-size:2.4em;letter-spacing:.01em;text-transform:uppercase;line-height:1.05}
-.diapo .bande{background:var(--creme);padding:.5em .8em;border-radius:.3em}
-.diapo p,.diapo li{margin:.25em 0;line-height:1.35}
-.diapo .deux{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;flex:1;align-items:start;margin-top:.8em}
-.diapo .trois{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:.8em}
-.diapo .quatre{display:grid;grid-template-columns:repeat(4,1fr);gap:.7em;margin-top:.8em}
-.diapo .boite{background:var(--creme);border-radius:.35em;padding:.6em .8em}
-.diapo .boite b.n{font-family:'Inter';font-weight:800;font-size:1.7em;display:block;line-height:1}
-.diapo .grand{font-size:1.25em}
-.diapo .centre{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.diapo .titre-deck{font-family:'Inter';font-weight:900;font-size:4.6em;letter-spacing:.02em;line-height:.95}
-.diapo .titre-deck span{-webkit-text-stroke:.03em var(--encre);color:transparent}
-.diapo .frise{display:grid;grid-template-columns:repeat(6,1fr);gap:.5em;margin-top:1em;position:relative}
-.diapo .frise::before{content:'';position:absolute;left:2%;right:2%;top:1.05em;border-top:.12em dashed var(--encre)}
+/* présentation — une scène 16:9 ; tout se mesure en cqw (largeur de la scène),
+   donc le cadrage est le même à l'écran, au vidéoprojecteur et en plein écran */
+.deck{position:relative;background:#2b2118;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08);display:grid;place-items:center}
+.deck:fullscreen{border-radius:0;width:100vw;height:100vh}
+.scene{position:relative;container-type:inline-size;width:min(100%, calc(78vh * 16 / 9));aspect-ratio:16/9;background:#fff;overflow:hidden}
+.deck:fullscreen .scene{width:min(100vw, calc(100vh * 16 / 9))}
+.diapo{position:absolute;inset:0;display:none;grid-template-rows:auto 1fr;padding:3.6cqw 5cqw 4cqw;font-size:1.95cqw;line-height:1.38}
+.diapo.on{display:grid}
+.diapo::before{content:'';position:absolute;left:0;top:0;width:34cqw;height:11.5cqw;background:var(--creme);border-bottom-right-radius:2cqw;z-index:0}
+.diapo.sans-fond::before{display:none}
+.diapo>*{position:relative;z-index:1}
+.diapo .tete .script{font-family:'Spectral',serif;font-style:italic;font-size:2.6cqw;line-height:1;margin-bottom:-.2cqw}
+.diapo h2{font-family:'Inter',sans-serif;font-weight:800;font-size:4.3cqw;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.diapo .chapo{color:var(--encre-douce);margin:.8cqw 0 0;font-size:1.9cqw}
+.diapo .corps{display:flex;flex-direction:column;justify-content:safe center;gap:1.6cqw;min-height:0}
+.diapo p,.diapo li{margin:.35cqw 0}
+.diapo ul,.diapo ol{margin:0;padding-left:2.4cqw}
+.diapo .deux{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;align-items:center}
+.diapo .deux.haut{align-items:start}
+.diapo .cinq{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw}
+.diapo .cinq .boite{font-size:1.7cqw;line-height:1.3}
+.diapo .quatre{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw}
+.diapo .boite{background:var(--creme);border-radius:1cqw;padding:1.4cqw 1.6cqw}
+.diapo .boite b.n{font-family:'Inter';font-weight:800;font-size:3.6cqw;display:block;line-height:1;margin-bottom:.6cqw}
+.diapo .boite .ico{font-size:3.4cqw;display:block;line-height:1;margin-bottom:.5cqw}
+.diapo .grand{font-size:2.35cqw}
+.diapo .petit-d{font-size:1.55cqw;color:var(--encre-douce)}
+.diapo .centre{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:100%}
+.diapo .titre-deck{font-family:'Inter';font-weight:900;font-size:11cqw;letter-spacing:.02em;line-height:.95}
+.diapo .titre-deck span{-webkit-text-stroke:.3cqw var(--encre);color:transparent}
+.diapo .rond{position:absolute;left:8cqw;top:9cqw;width:30cqw;height:30cqw;border-radius:50%;background:var(--creme);z-index:0}
+.diapo .sommaire{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw 4cqw;font-size:2.5cqw}
+.diapo .sommaire b{font-family:'Inter';font-weight:800;font-size:3.4cqw;margin-right:1.4cqw}
+.diapo .frise{display:grid;grid-template-columns:repeat(6,1fr);gap:1cqw;position:relative;margin-top:1cqw}
+.diapo .frise::before{content:'';position:absolute;left:4%;right:4%;top:2cqw;border-top:.3cqw dashed var(--encre)}
 .diapo .jalon{position:relative;text-align:center}
-.diapo .jalon .pt{display:inline-block;background:var(--encre);color:#fff;border-radius:999px;padding:.2em .6em;font-weight:700;font-size:.85em;position:relative}
+.diapo .jalon .pt{display:inline-block;background:var(--encre);color:#fff;border-radius:999px;padding:.7cqw 1.4cqw;font-weight:700;font-size:1.8cqw}
 .diapo .jalon .pt.labo{background:#2b6cb0}
-.diapo .jalon p{font-size:.8em;margin-top:.5em}
-.diapo .qr svg{width:100%;height:auto;max-width:9em;display:block;margin:0 auto}
-.diapo .ia-grand{background:var(--prune-pale);border-left:.35em solid var(--prune);border-radius:.3em;padding:.8em 1em;font-size:1.15em}
-.diapo a{color:var(--encre)}
-.num-diapo{position:absolute;right:1.4%;bottom:1.6%;font-size:.7em;color:var(--sepia)}
+.diapo .jalon .pt.ici{background:#a8621c}
+.diapo .jalon p{font-size:1.6cqw;margin-top:1cqw}
+.diapo .qr{text-align:center}
+.diapo .qr svg{width:16cqw;height:16cqw;display:block;margin:0 auto}
+.diapo .qr p{font-size:1.45cqw;color:var(--encre-douce)}
+.diapo .ia-grand{background:var(--prune-pale);border-left:.8cqw solid var(--prune);border-radius:1cqw;padding:2.4cqw 3cqw;font-size:2.6cqw;text-align:center}
+.diapo .citation{font-family:'Spectral',serif;font-style:italic;font-size:2.8cqw;line-height:1.25}
+.diapo .lien{font-size:1.6cqw;color:var(--encre-douce)}
+.num-diapo{position:absolute;right:2cqw;bottom:1.6cqw;font-size:1.2cqw;color:var(--sepia);z-index:2}
 .deck-nav{display:flex;gap:8px;align-items:center;margin:10px 0}
 .deck-nav .espace{flex:1}
 .vignettes{display:flex;gap:4px;flex-wrap:wrap}
@@ -462,86 +480,98 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
 
   /* ---------- présentation ---------- */
   var VIDEO_1 = 'https://www.youtube.com/watch?v=dr8F012Ov30', VIDEO_2 = 'https://www.youtube.com/watch?v=fuDoUNZI2ps';
+  /* une diapo = un en-tête (petit mot manuscrit, titre, chapô) et un corps,
+     centré verticalement dans ce qui reste de la scène */
+  function D(script, titre, chapo, corps, classe){
+    return { classe: classe || '', html: '<div class="tete">' + (script ? '<div class="script">' + script + '</div>' : '')
+      + (titre ? '<h2>' + titre + '</h2>' : '') + (chapo ? '<p class="chapo">' + chapo + '</p>' : '') + '</div>'
+      + '<div class="corps">' + corps + '</div>' };
+  }
   var DIAPOS = [
-    '<div class="centre"><div class="script">Enseignement scientifique</div><div class="titre-deck"><span>PRO</span>JET</div>'
-      + '<p style="letter-spacing:.2em;font-weight:600;margin-top:.6em">EXPÉRIMENTAL ET NUMÉRIQUE</p>'
-      + '<p style="margin-top:2em;color:var(--sepia)">M. Van Hoorde · Mme Johannes — 1<sup>re</sup>, 2026-2027</p></div>',
+    { classe: 'sans-fond', html: '<div class="rond"></div><div></div><div class="centre">'
+      + '<div class="script" style="font-family:\'Spectral\',serif;font-style:italic;font-size:4.4cqw">Enseignement scientifique</div>'
+      + '<div class="titre-deck"><span>PRO</span>JET</div>'
+      + '<p style="letter-spacing:.3em;font-weight:600;font-size:2.1cqw;margin-top:1.4cqw">EXPÉRIMENTAL ET NUMÉRIQUE</p>'
+      + '<p style="margin-top:4cqw;color:var(--sepia);font-size:1.8cqw">M. Van Hoorde · Mme Johannes — 1<sup>re</sup> · lundi 7 décembre 2026</p></div>' },
 
-    '<h2>Sommaire</h2><p style="color:var(--encre-douce)">Tout ce qu’il y a à savoir pour donner le meilleur de vous-même !</p>'
-      + '<div class="deux"><div class="grand"><p><b>01</b> Présentation du projet</p><p><b>02</b> Les phases</p><p><b>03</b> L’évaluation</p><p><b>04</b> Le cahier de laboratoire</p></div>'
-      + '<div class="grand"><p><b>05</b> Le calendrier</p><p><b>06</b> Où mesurer ?</p><p><b>07</b> Communiquer avec le laboratoire</p><p><b>08</b> Former vos groupes</p></div></div>',
+    D('', 'Sommaire', 'Tout ce qu’il y a à savoir pour donner le meilleur de vous-même !',
+      '<div class="sommaire"><p><b>01</b>Présentation du projet</p><p><b>05</b>Le calendrier</p>'
+      + '<p><b>02</b>Les phases</p><p><b>06</b>Où mesurer ?</p>'
+      + '<p><b>03</b>L’évaluation</p><p><b>07</b>Communiquer avec le labo</p>'
+      + '<p><b>04</b>Le cahier de laboratoire</p><p><b>08</b>Former vos groupes</p></div>'),
 
-    '<div class="script">projet</div><h2>Présentation</h2>'
-      + '<div class="deux"><div class="boite"><b>Ce que dit le programme</b><p>Le projet s’articule autour de <b>la mesure et des données</b> qu’elle produit, au cœur des sciences expérimentales : pratiquer une <b>démarche scientifique expérimentale</b>, utiliser des matériels (capteurs, logiciels) ou des données mises à disposition par des scientifiques, analyser les résultats avec un regard critique.</p>'
+    D('projet', 'Présentation', '',
+      '<div class="deux"><div class="boite"><b>Ce que dit le programme</b><p>Le projet s’articule autour de <b>la mesure et des données</b> qu’elle produit, au cœur des sciences expérimentales : pratiquer une <b>démarche scientifique expérimentale</b>, utiliser des matériels (capteurs, logiciels) ou des données mises à disposition par des scientifiques, analyser les résultats avec un regard critique.</p>'
       + '<p>L’objet d’étude est <b>choisi librement</b>.</p></div>'
-      + '<div><b>En clair</b><ul><li>Une <b>démarche scientifique expérimentale</b>, dont vous respectez toutes les étapes.</li>'
+      + '<div><p class="grand"><b>En clair</b></p><ul><li>Une <b>démarche scientifique expérimentale</b>, dont vous respectez toutes les étapes.</li>'
       + '<li>Par <b>groupes de 2 à 4</b>, en <b>physique-chimie</b> (M. Van Hoorde) ou en <b>SVT</b> (Mme Johannes).</li>'
       + '<li>Un <b>sujet libre</b>, dans la matière choisie.</li>'
       + '<li>Des <b>données</b> : vos mesures, ou celles d’autres scientifiques — dont vous présentez alors la démarche comme la vôtre.</li>'
-      + '<li>Des résultats <b>traités avec des outils numériques</b> (tableur, grapheur).</li></ul></div></div>',
+      + '<li>Des résultats <b>traités avec des outils numériques</b> (tableur, grapheur).</li></ul></div></div>'),
 
-    '<div class="script">projet</div><h2>Les phases</h2><p>Pour respecter les préceptes de la démarche scientifique, suivez ces étapes essentielles.</p>'
-      + '<div class="trois" style="grid-template-columns:repeat(5,1fr)">'
+    D('projet', 'Les phases', 'Pour respecter les préceptes de la démarche scientifique, suivez ces étapes essentielles.',
+      '<div class="cinq">'
       + '<div class="boite"><b class="n">01</b><b>Problématisation</b><p>Un problème qui n’a pas de réponse évidente.</p></div>'
       + '<div class="boite"><b class="n">02</b><b>Hypothèses</b><p>Des hypothèses pour expliquer le problème de départ.</p></div>'
-      + '<div class="boite"><b class="n">03</b><b>Expérimentation ou extraction de données</b><p>Tester les hypothèses. Des résultats fondés sur la <b>répétition des mesures</b>.</p></div>'
+      + '<div class="boite"><b class="n">03</b><b>Expérimentation</b><p>Tester les hypothèses — ou extraire des données en ligne. Des résultats fondés sur la <b>répétition des mesures</b>.</p></div>'
       + '<div class="boite"><b class="n">04</b><b>Interprétation</b><p>Traiter les données (statistiques), les représenter, les confronter aux hypothèses.</p></div>'
       + '<div class="boite"><b class="n">05</b><b>Conclusion</b><p>La réponse à la problématique.</p></div></div>'
-      + '<p style="margin-top:1em;text-align:center"><b>Toutes ces étapes apparaissent dans le CAHIER DE LABORATOIRE.</b></p>',
+      + '<p class="grand" style="text-align:center"><b>Toutes ces étapes apparaissent dans le CAHIER DE LABORATOIRE.</b></p>'),
 
-    '<div class="script">projet</div><h2>L’évaluation</h2><p>Vous êtes évalués sur un <b>écrit</b> et un <b>oral</b>. Toutes les clés vous sont données : faites-en (bon) usage !</p>'
-      + '<div class="deux"><div class="boite"><b class="grand">L’écrit</b><p>Le <b>cahier de laboratoire</b> : toutes les traces des 5 phases, soigneusement consignées.</p><p>Partagez-le régulièrement avec nous : nous vous aidons à rester sur la bonne voie.</p><p>Le travail du groupe compte aussi : implication, répartition, respect des délais et du laboratoire.</p></div>'
-      + '<div class="boite"><b class="grand">L’oral</b><ul><li><b>10 minutes</b> de présentation.</li><li><b>5 minutes</b> de questions (de vos camarades ou de l’enseignant).</li><li>Support libre.</li><li>Une partie <b>commune</b> au groupe, une partie <b>individuelle</b> sur les critères du <b>Grand oral</b>.</li></ul></div></div>'
-      + '<p style="margin-top:.8em">La grille complète vous est donnée en classe.</p>',
+    D('projet', 'L’évaluation', 'Vous êtes évalués sur un <b>écrit</b> et un <b>oral</b>. Toutes les clés vous sont données : faites-en (bon) usage !',
+      '<div class="deux haut"><div class="boite"><p class="grand"><b>L’écrit</b></p><p>Le <b>cahier de laboratoire</b> : toutes les traces des 5 phases, soigneusement consignées.</p><p>Partagez-le régulièrement avec nous : nous vous aidons à rester sur la bonne voie.</p><p>Le travail du groupe compte aussi : implication, répartition, respect des délais et du laboratoire.</p></div>'
+      + '<div class="boite"><p class="grand"><b>L’oral</b></p><ul><li><b>10 minutes</b> de présentation.</li><li><b>5 minutes</b> de questions (de vos camarades ou de l’enseignant).</li><li>Support libre.</li><li>Une partie <b>commune</b> au groupe, une partie <b>individuelle</b> sur les critères du <b>Grand oral</b>.</li></ul></div></div>'
+      + '<p class="petit-d" style="text-align:center">La grille complète vous est donnée en classe.</p>'),
 
-    '<div class="script">projet</div><h2>Le cahier de laboratoire</h2>'
-      + '<div class="deux"><div><p>Un outil essentiel de la démarche scientifique : il laisse une trace, pour ceux qui font les expériences et pour ceux qui veulent les <b>reproduire</b>.</p>'
+    D('projet', 'Le cahier de laboratoire', '',
+      '<div class="deux"><div><p>Un outil essentiel de la démarche scientifique : il laisse une trace, pour ceux qui font les expériences et pour ceux qui veulent les <b>reproduire</b>.</p>'
       + '<p>Notez <b>tout</b> ce qui concerne votre projet, en <b>datant</b> vos notes. Toutes les phases y apparaissent. La phase 3 peut prendre la forme d’un <b>rapport de laboratoire</b>.</p>'
       + '<p class="boite"><b>Le cahier de laboratoire est la partie écrite de l’évaluation.</b> Numérique ou papier, à vous de choisir.</p></div>'
-      + '<div class="deux" style="margin-top:0"><div class="qr">' + qr(VIDEO_1, 4) + '<p style="text-align:center;font-size:.75em">Le cahier de laboratoire (vidéo)</p></div>'
-      + '<div class="qr">' + qr(VIDEO_2, 4) + '<p style="text-align:center;font-size:.75em">Rédiger un rapport de laboratoire (vidéo)</p></div></div></div>',
+      + '<div class="deux"><div class="qr">' + qr(VIDEO_1, 4) + '<p>Le cahier de laboratoire<br>(vidéo)</p></div>'
+      + '<div class="qr">' + qr(VIDEO_2, 4) + '<p>Rédiger un rapport<br>de laboratoire (vidéo)</p></div></div></div>'),
 
-    '<h2>Calendrier</h2><p>Deux séances au labo seulement : <b>tout ne se fait pas en classe</b>. Il faudra vous investir sur votre temps personnel — beaucoup de mesures se font <b>à la maison</b> ou <b>dehors</b>.</p>'
-      + '<div class="frise">'
-      + '<div class="jalon"><span class="pt">07/12</span><p>Présentation. Les groupes se forment <b>sur le site</b>.</p></div>'
+    D('', 'Calendrier', 'Deux séances au labo seulement : <b>tout ne se fait pas en classe</b>. Investissez-vous sur votre temps personnel — beaucoup de mesures se font <b>à la maison</b> ou <b>dehors</b>.',
+      '<div class="frise">'
+      + '<div class="jalon"><span class="pt ici">07/12</span><p><b>Aujourd’hui</b> : présentation. Les groupes se forment <b>sur le site</b>.</p></div>'
       + '<div class="jalon"><span class="pt">18/12</span><p>Groupes formés, <b>première problématique</b> écrite.</p></div>'
       + '<div class="jalon"><span class="pt">04/01</span><p><b>Pré-projet</b> : problématique, hypothèses, expériences, matériel.</p></div>'
-      + '<div class="jalon"><span class="pt">févr.</span><p>Retours, corrections, <b>validation</b> avant les vacances.</p></div>'
-      + '<div class="jalon"><span class="pt labo">12/03 · 19/03</span><p>Projet du 01/03 au 02/04, dont <b>deux séances au labo</b>.</p></div>'
+      + '<div class="jalon"><span class="pt">février</span><p>Retours, corrections, <b>validation</b> avant les vacances.</p></div>'
+      + '<div class="jalon"><span class="pt labo">12 et 19/03</span><p>Projet du 01/03 au 02/04, dont <b>deux séances au labo</b>.</p></div>'
       + '<div class="jalon"><span class="pt">09/04</span><p><b>Oral</b> : 10 min + 5 min de questions.</p></div></div>'
-      + '<p style="margin-top:1.2em">Les séances en classe entière servent à avancer le cahier de laboratoire, préparer l’oral, mesurer dehors. Vos enseignants sont là pour vous guider.</p>',
+      + '<p class="petit-d" style="text-align:center">Les séances en classe entière servent à avancer le cahier de laboratoire, préparer l’oral, mesurer dehors. Vos enseignants sont là pour vous guider.</p>'),
 
-    '<div class="script">projet</div><h2>Où mesurer ?</h2><p><b>Il n’y a que deux séances au labo.</b> Prévoyez dès le pré-projet des mesures faites ailleurs.</p>'
-      + '<div class="quatre"><div class="boite"><b class="grand">🔬 Au labo</b><p>Deux séances en demi-groupe. Matériel demandé <b>une semaine avant</b>.</p></div>'
-      + '<div class="boite"><b class="grand">🏠 À la maison</b><p>Un téléphone, une cuisine, un chronomètre, une règle…</p></div>'
-      + '<div class="boite"><b class="grand">🌳 Dehors</b><p>Pendant les classes entières : son, lumière, température…</p></div>'
-      + '<div class="boite"><b class="grand">💾 En ligne</b><p>Des données publiées par des scientifiques (ex. météo).</p></div></div>'
-      + '<p style="margin-top:1em"><b>Les pièges :</b> une seule mesure · un sujet trop grand · du matériel demandé trop tard · des axes sans unité · une conclusion qui dit plus que les données.</p>',
+    D('projet', 'Où mesurer ?', '<b>Il n’y a que deux séances au labo.</b> Prévoyez dès le pré-projet des mesures faites ailleurs.',
+      '<div class="quatre"><div class="boite"><span class="ico">🔬</span><b>Au labo</b><p>Deux séances en demi-groupe. Matériel demandé <b>une semaine avant</b>.</p></div>'
+      + '<div class="boite"><span class="ico">🏠</span><b>À la maison</b><p>Un téléphone, une cuisine, un chronomètre, une règle…</p></div>'
+      + '<div class="boite"><span class="ico">🌳</span><b>Dehors</b><p>Pendant les classes entières : son, lumière, température…</p></div>'
+      + '<div class="boite"><span class="ico">💾</span><b>En ligne</b><p>Des données publiées par des scientifiques (ex. météo).</p></div></div>'
+      + '<p><b>Les pièges :</b> une seule mesure · un sujet trop grand · du matériel demandé trop tard · des axes sans unité · une conclusion qui dit plus que les données.</p>'),
 
-    '<div class="script">projet</div><h2>Communiquer avec le laboratoire</h2>'
-      + '<div class="deux"><div class="boite grand"><p>« Bonjour, je m’appelle <b>Coralie</b> ! Que puis-je pour vous ? »</p><p style="font-size:.8em">Respectez les exigences d’un laboratoire de lycée : vous n’êtes pas toujours prioritaires.</p></div>'
+    D('projet', 'Communiquer avec le laboratoire', '',
+      '<div class="deux"><div class="boite"><p class="citation">« Bonjour, je m’appelle Coralie ! Que puis-je pour vous ? »</p><p class="petit-d">Respectez les exigences d’un laboratoire de lycée : vous n’êtes pas toujours prioritaires.</p></div>'
       + '<div><ul><li>La demande de matériel se fait <b>au moins une semaine avant</b>, par <b>EcoleDirecte</b> (à Coralie, au laboratoire).</li>'
       + '<li>Présentez-vous : <b>nom, prénom, classe</b>, et précisez la <b>date et l’heure</b> du besoin.</li>'
       + '<li>Joignez votre <b>protocole</b> : il permet de déterminer les quantités.</li>'
       + '<li>Le matériel <b>spécifique</b> (bulbes, confiture…), c’est à vous de vous le procurer.</li></ul>'
-      + '<p>Anticiper et demander clairement : le matériel sera là, sans va-et-vient.</p></div></div>',
+      + '<p>Anticiper et demander clairement : le matériel sera là, sans va-et-vient.</p></div></div>'),
 
-    '<h2>L’IA générative</h2><div class="centre"><div class="ia-grand">🤖 <b>L’IA générative n’est pas autorisée</b> dans ce projet (ChatGPT, Gemini, Copilot, Mistral…) :<br>ni pour écrire, ni pour inventer des données, ni pour faire les graphiques.<br><b>Tout ce que vous déposez vient de vous.</b></div></div>',
+    D('', 'L’IA générative', '',
+      '<div class="ia-grand">🤖 <b>L’IA générative n’est pas autorisée</b> dans ce projet<br>(ChatGPT, Gemini, Copilot, Mistral…)<br><br>ni pour écrire, ni pour inventer des données, ni pour faire les graphiques.<br><br><b>Tout ce que vous déposez vient de vous.</b></div>'),
 
-    '<div class="script">projet</div><h2>Former vos groupes</h2>'
-      + '<div class="deux"><div><ol class="grand"><li>Connectez-vous : <b>Enseignement scientifique → Projet</b>.</li><li>Choisissez votre <b>matière</b> : PC ou SVT.</li><li>Rejoignez un <b>groupe</b> (2 à 4). Premiers arrivés, premiers servis.</li>'
-      + '<li>Le premier arrivé est le <b>référent ⭐</b> : il écrit le <b>titre</b> et la <b>problématique</b>. Les autres <b>proposent</b>.</li><li>Avant le <b>vendredi 18/12</b>.</li></ol></div>'
-      + '<div class="qr">' + qr(URL_ELEVE, 5) + '<p style="text-align:center;font-size:.8em">La page du projet</p></div></div>',
+    D('projet', 'Former vos groupes', 'Avant le <b>vendredi 18 décembre</b>.',
+      '<div class="deux"><div><ol class="grand"><li>Connectez-vous : <b>Enseignement scientifique → Projet</b>.</li><li>Choisissez votre <b>matière</b> : PC ou SVT.</li><li>Rejoignez un <b>groupe</b> (2 à 4). Premiers arrivés, premiers servis.</li>'
+      + '<li>Le premier arrivé est le <b>référent ⭐</b> : il écrit le <b>titre</b> et la <b>problématique</b>.</li><li>Les autres <b>proposent</b> : déposez un maximum d’idées !</li></ol></div>'
+      + '<div class="qr">' + qr(URL_ELEVE, 5) + '<p>La page du projet</p></div></div>'),
 
-    '<div class="script">projet</div><h2>Liens utiles</h2><div class="grand" style="margin-top:.8em">'
-      + '<p><b>[Comment ça marche ?] La démarche scientifique</b><br><span style="font-size:.75em">youtube.com/watch?v=59wYmEoccF8</span></p>'
-      + '<p><b>The scientific method: steps, examples, tips</b><br><span style="font-size:.75em">youtu.be/yi0hwFDQTSQ</span></p>'
-      + '<p><b>L’essentiel sur… la démarche scientifique (CEA)</b><br><span style="font-size:.75em">cea.fr → Comprendre → Physique-chimie</span></p></div>',
+    D('projet', 'Liens utiles', '',
+      '<div class="grand"><p><b>[Comment ça marche ?] La démarche scientifique</b><br><span class="lien">youtube.com/watch?v=59wYmEoccF8</span></p>'
+      + '<p><b>The scientific method: steps, examples, tips</b><br><span class="lien">youtu.be/yi0hwFDQTSQ</span></p>'
+      + '<p><b>L’essentiel sur… la démarche scientifique (CEA)</b><br><span class="lien">cea.fr → Comprendre → Physique-chimie</span></p></div>'),
 
-    '<div class="centre"><div class="titre-deck" style="font-size:5.5em;font-family:\'Spectral\';font-style:italic;font-weight:600">Have fun !</div></div>'
+    { classe: 'sans-fond', html: '<div></div><div class="centre"><div style="font-family:\'Spectral\',serif;font-style:italic;font-weight:600;font-size:12cqw;line-height:1">Have fun !</div></div>' }
   ];
   var courante = 0;
-  $('#deck').innerHTML = DIAPOS.map(function(d, i){ return '<div class="diapo" data-i="' + i + '">' + d + '<span class="num-diapo">' + (i + 1) + ' / ' + DIAPOS.length + '</span></div>'; }).join('');
+  $('#deck').innerHTML = '<div class="scene">' + DIAPOS.map(function(d, i){ return '<div class="diapo ' + d.classe + '" data-i="' + i + '">' + d.html + '<span class="num-diapo">' + (i + 1) + ' / ' + DIAPOS.length + '</span></div>'; }).join('') + '</div>';
   $('#vignettes').innerHTML = DIAPOS.map(function(d, i){ return '<button class="btn" data-aller="' + i + '">' + (i + 1) + '</button>'; }).join('');
   function aller(i){
     courante = Math.max(0, Math.min(DIAPOS.length - 1, i));

@@ -22,8 +22,10 @@
 - **Une partie ouverte sans compte** (de quoi il s'agit, calendrier, où mesurer,
   pièges), et une **tuile « Projet » sur l'écran de l'élève, à côté des cours**.
 - **En amont** :
-  - présentation du projet (diaporama Canva, dates à corriger) à la classe entière du
-    **lundi 23/11/2026** ; consigne au cahier de textes ;
+  - présentation du projet à la classe entière le **lundi 7/12/2026**, projetée depuis
+    l’onglet « Présentation » de `prof/pen.html` ; consigne au cahier de textes ;
+  - 🔜 Loïc fournira des **exemples de projets menés par des classes** : à intégrer
+    (page élève et/ou présentation) quand il les dépose ;
   - **groupes déclarés avant les vacances** ;
   - **au retour (lundi 4/01/2027)** : pré-projet — problématique, hypothèses, idées
     d'expériences (combien, où, combien de temps), matériel. Loïc vérifie la
