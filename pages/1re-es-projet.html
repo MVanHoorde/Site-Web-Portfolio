@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projet expérimental et numérique — 1re</title>
+<!--
+  PROJET EXPÉRIMENTAL ET NUMÉRIQUE — enseignement scientifique de 1re.
+  Ouvert le 07/12/2026. Cadrage : _suivi/PEN-1re-conception.md.
+  · « Le projet » : ouvert à tous, sans compte.
+  · « Les groupes » : la matière, les 9 groupes de la classe et leur
+    problématique, rejoindre / quitter — en base (bdd/schema/057), par
+    Progression.pen(). Les autres élèves sont vus par leur PSEUDO.
+  · ?demo : des groupes fictifs, rien n'est envoyé (pour montrer la page).
+  Les étapes suivantes (pré-projet, labo, journal, dépôts) viendront ici.
+-->
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<script src="../assets/js/progression.js?v=30"></script>
+<style>
+:root{
+  --encre:#2b2118; --encre-douce:#5a4c3a; --papier:#f3f1ea; --papier-clair:#faf9f3;
+  --filet:#d8cfba; --filet-fonce:#cdc2a8; --sepia:#8a7c62;
+  --pc:#2f6b70; --pc-pale:#e3eeee; --svt:#4f7a3a; --svt-pale:#e8f0e1;
+  --alerte:#8f2d2b; --alerte-pale:#f6e4e1; --prune:#5f4b73; --prune-pale:#ece6f2;
+  --ok:#3d7a4a; --ok-pale:#e2f0e4; --orange:#a8621c; --orange-pale:#f7ead9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.5 'Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:'Spectral',Georgia,serif;font-weight:600;line-height:1.2}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--prune);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.page{max-width:1120px;margin:0 auto;padding:16px 16px 60px}
+.retour{display:inline-block;color:var(--pc);font-weight:600;text-decoration:none;margin:4px 0 8px}
+.retour:hover{text-decoration:underline}
+h1{font-size:30px;margin:4px 0 6px}
+.sous-titre{color:var(--encre-douce);margin:0 0 8px}
+.carte{background:var(--papier-clair);border:1px solid var(--filet);border-radius:10px;padding:16px 18px;margin:12px 0}
+.carte h2{margin:0 0 8px;font-size:22px}
+.petit{font-size:14px;color:var(--encre-douce)}
+.puce{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-pc{background:var(--pc-pale);color:var(--pc)} .p-svt{background:var(--svt-pale);color:var(--svt)}
+.p-ok{background:var(--ok-pale);color:var(--ok)} .p-alerte{background:var(--alerte-pale);color:var(--alerte)}
+.p-neutre{background:#ece7da;color:var(--encre-douce)}
+.ia{display:flex;gap:10px;align-items:center;background:var(--prune-pale);border:1px solid #cfc2dd;border-left:5px solid var(--prune);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:15px}
+.ia .ico{font-size:22px}
+.demo{background:var(--orange-pale);border:1px dashed var(--orange);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0}
+.onglets{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--filet);margin-top:14px}
+.onglets button{border:0;background:none;padding:9px 16px;border-bottom:3px solid transparent;margin-bottom:-2px;font-weight:500;color:var(--encre-douce);font-size:16px}
+.onglets button[aria-selected=true]{border-color:var(--pc);color:var(--encre);font-weight:700}
+.btn{border:1px solid var(--filet-fonce);background:#fff;border-radius:8px;padding:7px 14px}
+.btn:hover{border-color:var(--encre-douce)}
+.btn-plein{background:var(--pc);color:#fff;border-color:var(--pc)}
+.btn-plein:hover{background:#255458}
+.btn-svt{background:var(--svt);border-color:var(--svt)} .btn-svt:hover{background:#3e6230}
+.btn-alerte{color:var(--alerte);border-color:#d9b2ad}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* étapes */
+.etape{display:flex;gap:12px;align-items:baseline;margin:22px 0 6px}
+.etape .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--encre);color:#fff;display:grid;place-items:center;font-weight:700;font-family:'Spectral',serif}
+.etape h2{margin:0;font-size:22px}
+.etape .fait{margin-left:auto}
+.matieres{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.matiere{text-align:left;background:#fff;border:2px solid var(--filet);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.matiere b{font-family:'Spectral',serif;font-size:21px}
+.matiere.pc b{color:var(--pc)} .matiere.svt b{color:var(--svt)}
+.matiere[aria-pressed=true].pc{border-color:var(--pc);background:var(--pc-pale);box-shadow:0 0 0 2px var(--pc)}
+.matiere[aria-pressed=true].svt{border-color:var(--svt);background:var(--svt-pale);box-shadow:0 0 0 2px var(--svt)}
+.matiere:disabled{cursor:not-allowed;opacity:.75}
+.grille-groupes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.groupe{background:#fff;border:1px solid var(--filet);border-top:5px solid var(--pc);border-radius:10px;padding:12px;display:flex;flex-direction:column}
+.groupe.svt{border-top-color:var(--svt)}
+.groupe.moi{box-shadow:0 0 0 3px #f0c987}
+.groupe h3{margin:0;font-size:19px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.groupe .prob{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--papier-clair);border:1px solid var(--filet);font-size:15px;font-style:italic;min-height:2.6em}
+.groupe .prob.vide{color:var(--sepia);font-style:normal;font-size:14px}
+.places{list-style:none;padding:0;margin:4px 0 10px;flex:1}
+.places li{padding:4px 8px;border:1px dashed var(--filet-fonce);border-radius:6px;margin:4px 0;display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:15px}
+.places li.pris{border-style:solid;background:var(--papier-clair)}
+.places li.libre{color:var(--sepia)}
+.places li.toi{background:#fbf1da;border-color:#e9cf93;font-weight:600}
+.t{font-size:12px;color:var(--sepia);font-family:'IBM Plex Mono',monospace}
+.section-mat{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px}
+.section-mat h3{margin:0;font-size:19px}
+textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;padding:10px;background:#fff;min-height:84px;resize:vertical}
+.compteur{font-size:13px;color:var(--sepia);text-align:right}
+.message{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:15px}
+.message.erreur{background:var(--alerte-pale);border:1px solid #d9b2ad;color:var(--alerte)}
+.message.ok{background:var(--ok-pale);border:1px solid #b9d8bf;color:var(--ok)}
+.message.info{background:#fff;border:1px solid var(--filet)}
+.regles{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+/* partie publique */
+.cal{list-style:none;padding:0;margin:0}
+.cal li{display:grid;grid-template-columns:170px 1fr;gap:10px;padding:8px 0;border-bottom:1px dotted var(--filet)}
+.cal li.maintenant{background:#fbf1da;border-radius:6px;padding-left:6px}
+.cal .d{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--pc)}
+.lieux-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lieu{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:12px}
+.lieu .ico{font-size:26px}
+.lieu p{margin:4px 0 0}
+@media (max-width:700px){.matieres{grid-template-columns:1fr}.cal li{grid-template-columns:1fr;gap:0}h1{font-size:25px}}
+@media print{.onglets,.retour,.ia{display:none}}
+</style>
+</head>
+<body data-accueil="sur-place"
+      data-renvoi-texte="Connecte-toi avec ton compte d'enseignement scientifique pour choisir ton groupe.">
+
+<div class="page">
+  <a class="retour" href="1re-enseignement-scientifique.html">← Enseignement scientifique — 1<sup>re</sup></a>
+  <h1>Projet expérimental et numérique</h1>
+  <p class="sous-titre">Par groupes de 2 à 4, une vraie démarche scientifique sur le sujet de votre choix.</p>
+  <div id="bandeau-demo"></div>
+  <div class="ia" role="note"><span class="ico" aria-hidden="true">🤖</span><span><b>L’IA générative n’est pas autorisée</b> dans ce projet (ChatGPT, Gemini, Copilot, Mistral…) : ni pour écrire, ni pour inventer des données, ni pour faire les graphiques. Tout ce que vous déposez vient de vous.</span></div>
+
+  <div class="onglets" role="tablist" aria-label="Parties du projet">
+    <button role="tab" id="tab-groupes" aria-controls="panneau-groupes" aria-selected="true">👥 Les groupes</button>
+    <button role="tab" id="tab-projet" aria-controls="panneau-projet" aria-selected="false">📋 Le projet</button>
+  </div>
+
+  <!-- ================= LES GROUPES ================= -->
+  <section id="panneau-groupes" role="tabpanel" aria-labelledby="tab-groupes">
+    <div class="carte regles" id="regles"></div>
+    <div id="annonce" aria-live="polite"></div>
+    <div id="groupes"><p class="petit">Chargement des groupes…</p></div>
+  </section>
+
+  <!-- ================= LE PROJET (ouvert à tous) ================= -->
+  <section id="panneau-projet" role="tabpanel" aria-labelledby="tab-projet" hidden>
+    <div class="carte">
+      <h2>De quoi s’agit-il ?</h2>
+      <p>Par groupes de <b>2 à 4</b>, vous menez une vraie démarche scientifique sur <b>le sujet de votre choix</b> : une question, des hypothèses, des mesures, leur traitement, une conclusion. Le cœur du projet, ce sont <b>les données</b> : les produire, en avoir assez, les représenter, les faire parler.</p>
+      <p>Vous le menez en <b>physique-chimie</b> (M. Van Hoorde) ou en <b>SVT</b> (Mme Johannes) : <b>9 groupes</b> vous attendent, 5 en physique-chimie et 4 en SVT. <b>Premiers inscrits, premiers servis.</b></p>
+    </div>
+
+    <div class="carte">
+      <h2>Où mesurer ?</h2>
+      <p><b>Il n’y a que deux séances au labo.</b> Un projet bien préparé les complète par des mesures faites ailleurs, <b>à la maison ou dehors</b> : prévoyez-le dès le pré-projet.</p>
+      <div class="lieux-grille">
+        <div class="lieu"><div class="ico" aria-hidden="true">🔬</div><b>Au labo</b><p class="petit">Deux séances en demi-groupe. Le matériel se demande <b>une semaine avant</b>, sur EcoleDirecte, avec votre protocole.</p></div>
+        <div class="lieu"><div class="ico" aria-hidden="true">🏠</div><b>À la maison</b><p class="petit">Beaucoup de mesures se font avec un téléphone, une cuisine, un chronomètre, une règle.</p></div>
+        <div class="lieu"><div class="ico" aria-hidden="true">🌳</div><b>En extérieur</b><p class="petit">Possible pendant les séances en classe entière : son, lumière, température…</p></div>
+        <div class="lieu"><div class="ico" aria-hidden="true">💾</div><b>Données en ligne</b><p class="petit">Des mesures publiées par des scientifiques : vous décrivez alors leur démarche comme la vôtre.</p></div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Le calendrier</h2>
+      <ul class="cal" id="calendrier">
+        <li data-jusqua="2026-11-23"><span class="d">lun. 23/11</span><span>Présentation du projet.</span></li>
+        <li data-jusqua="2026-12-18"><span class="d">avant le ven. 18/12</span><span>Les groupes se forment <b>sur cette page</b>, avec une première problématique.</span></li>
+        <li data-jusqua="2027-01-04"><span class="d">lun. 04/01</span><span>Le <b>pré-projet</b> : problématique, hypothèses, expériences prévues (où, combien de mesures, combien de temps), matériel.</span></li>
+        <li data-jusqua="2027-02-28"><span class="d">janvier – février</span><span>Retours de votre professeur, corrections, jusqu’à la <b>validation, avant les vacances de février</b>.</span></li>
+        <li data-jusqua="2027-04-02"><span class="d">01/03 → 02/04</span><span>Le projet, en classe entière et en demi-groupe, <b>dont deux séances au labo (ven. 12/03 et ven. 19/03)</b>. Le journal de bord se tient à chaque séance ; des mesures se font aussi à la maison.</span></li>
+        <li data-jusqua="2027-04-09"><span class="d">ven. 09/04</span><span>L’<b>oral</b> : 10 min de présentation, 5 min de questions. Le cahier de laboratoire et le support sont déposés.</span></li>
+      </ul>
+    </div>
+
+    <div class="carte">
+      <h2>Comment c’est noté</h2>
+      <p>Le <b>cahier de laboratoire</b> et le travail du groupe donnent une note de groupe. L’<b>oral</b> a une partie commune (le support, les cinq étapes de la démarche) et une partie <b>individuelle</b>, sur les critères du Grand oral. La grille complète est donnée en classe.</p>
+    </div>
+
+    <div class="carte">
+      <h2>Les pièges</h2>
+      <ul>
+        <li><b>Une seule mesure</b> ne prouve rien : répétez, et dites combien de fois.</li>
+        <li>Un sujet <b>trop grand</b> : « le réchauffement climatique » n’est pas une question qu’on mesure en deux séances. Resserrez sur une grandeur que vous pouvez relever vous-mêmes.</li>
+        <li>Le matériel <b>demandé trop tard</b> : une semaine avant, sinon il ne sera pas là.</li>
+        <li>Des axes <b>sans unité</b>, des points reliés au hasard, une conclusion qui dit plus que les données.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var DEMO = /[?&]demo\b/.test(location.search);
+  if (DEMO) window.SNT_SANS_ACCUEIL = true;   // pas de bandeau de connexion en démonstration
+  var MAX_PROB = 400;
+  var FIN_GROUPES = 'ven. 18/12';
+  var MATIERES = {
+    pc:  { nom: 'Physique-chimie', prof: 'M. Van Hoorde', btn: 'btn-plein' },
+    svt: { nom: 'SVT',             prof: 'Mme Johannes',  btn: 'btn-plein btn-svt' }
+  };
+  var MESSAGES = {
+    AUCUNE_SESSION: 'Connecte-toi d’abord avec ton compte d’enseignement scientifique.',
+    PAS_DE_SESSION: 'Connecte-toi d’abord avec ton compte d’enseignement scientifique.',
+    PAS_DE_CLASSE_ES1: 'Ton compte n’est inscrit dans aucune classe d’enseignement scientifique de 1re. Vois ton professeur.',
+    GROUPES_FERMES: 'Les groupes sont fermés : pour changer, parle à ton professeur.',
+    GROUPE_COMPLET: 'Ce groupe vient d’être complété : choisis-en un autre.',
+    QUITTE_TON_GROUPE: 'Pour changer de matière, quitte d’abord ton groupe.',
+    TEXTE_TROP_LONG: 'La problématique est trop longue (400 caractères au plus).',
+    PAS_DE_GROUPE: 'Rejoins d’abord un groupe pour écrire sa problématique.',
+    GROUPE_INCONNU: 'Ce groupe n’existe plus : recharge la page.'
+  };
+
+  var etat = null;          // ce que rend la base (ou la démo)
+  var connecte = false;
+  var occupe = false;       // une action en cours
+  var brouillon = null;     // texte de problématique en cours d'écriture
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function quand(t) {
+    if (!t) return '';
+    var d = new Date(t);
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')
+      + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  /* ---------- onglets ---------- */
+  function ouvrir(nom) {
+    ['groupes', 'projet'].forEach(function (k) {
+      $('#tab-' + k).setAttribute('aria-selected', String(k === nom));
+      $('#panneau-' + k).hidden = k !== nom;
+    });
+  }
+  $('#tab-groupes').addEventListener('click', function () { ouvrir('groupes'); });
+  $('#tab-projet').addEventListener('click', function () { ouvrir('projet'); });
+  if (location.hash === '#projet') ouvrir('projet');
+
+  /* l'étape du calendrier où l'on est */
+  (function () {
+    var auj = new Date().toISOString().slice(0, 10);
+    var lis = document.querySelectorAll('#calendrier li');
+    for (var i = 0; i < lis.length; i++) {
+      if (auj <= lis[i].getAttribute('data-jusqua')) { lis[i].classList.add('maintenant'); break; }
+    }
+  })();
+
+  /* ---------- la démo : des groupes fictifs, en mémoire ---------- */
+  function etatDemo() {
+    var t = function (j, h) { return '2026-12-' + j + 'T' + h + ':00'; };
+    var g = function (n, nom, d, prob, par, membres) {
+      return { id: 'g' + n, numero: n, nom: nom, discipline: d, enseignant: MATIERES[d].prof, places: 4,
+        problematique: prob, maj_par: par, maj_le: prob ? t('07', '18:20') : null,
+        membres: membres.map(function (m) { return { pseudo: m[0], arrive_le: t(m[1], m[2]), moi: false }; }) };
+    };
+    return { classe: 'ES1R02', ouverts: true, moi: null, groupes: [
+      g(1, 'PC 1', 'pc', 'Le sucre se dissout-il plus vite dans l’eau chaude ? De combien ?', 'Quartz',
+        [['Quartz', '07', '08:12'], ['Halite', '07', '08:15'], ['Pyrite', '07', '09:02']]),
+      g(2, 'PC 2', 'pc', 'Une balle de tennis rebondit-elle moins haut quand elle est froide ?', 'Opale',
+        [['Opale', '07', '08:30'], ['Jaspe', '07', '08:31'], ['Onyx', '07', '12:40'], ['Béryl', '07', '12:41']]),
+      g(3, 'PC 3', 'pc', 'Un téléphone mesure-t-il le bruit de la cantine aussi bien qu’un sonomètre ?', 'Rubis',
+        [['Rubis', '07', '10:05'], ['Grenat', '07', '10:06']]),
+      g(4, 'PC 4', 'pc', null, null, [['Krypton', '07', '17:44']]),
+      g(5, 'PC 5', 'pc', null, null, []),
+      g(6, 'SVT 1', 'svt', 'La couleur de la lumière modifie-t-elle la croissance des lentilles ?', 'Mica',
+        [['Mica', '07', '08:20'], ['Calcite', '07', '08:22'], ['Topaze', '07', '08:40']]),
+      g(7, 'SVT 2', 'svt', 'Le cœur des sportifs revient-il plus vite au repos après un effort ?', 'Agate',
+        [['Agate', '07', '09:10'], ['Saphir', '07', '09:12']]),
+      g(8, 'SVT 3', 'svt', null, null, []),
+      g(9, 'SVT 4', 'svt', null, null, [])
+    ]};
+  }
+  function demo(action, args) {
+    var e = etat, moi = e.moi, maintenant = new Date().toISOString();
+    function monGroupe() { return moi && moi.groupe ? e.groupes.filter(function (g) { return g.id === moi.groupe; })[0] : null; }
+    function retirer() {
+      var g = monGroupe(); if (!g) return;
+      g.membres = g.membres.filter(function (m) { return !m.moi; });
+      if (!g.membres.length) { g.problematique = null; g.maj_par = null; g.maj_le = null; }
+      moi.groupe = null; moi.arrive_le = null;
+    }
+    function erreur(code) { var x = new Error(code); return Promise.reject(x); }
+    if (action === 'choisir') {
+      if (moi && moi.discipline === args.p_discipline) return Promise.resolve(e);
+      if (moi && moi.groupe) return erreur('QUITTE_TON_GROUPE');
+      e.moi = { discipline: args.p_discipline, choisi_le: maintenant, groupe: null, arrive_le: null };
+    } else if (action === 'rejoindre') {
+      var g = e.groupes.filter(function (x) { return x.id === args.p_groupe; })[0];
+      if (g.membres.length >= g.places) return erreur('GROUPE_COMPLET');
+      if (!moi) moi = e.moi = { discipline: g.discipline, choisi_le: maintenant };
+      retirer();
+      g.membres.push({ pseudo: 'Toi', arrive_le: maintenant, moi: true });
+      moi.groupe = g.id; moi.arrive_le = maintenant; moi.discipline = g.discipline;
+    } else if (action === 'quitter') {
+      retirer();
+    } else if (action === 'problematique') {
+      var mg = monGroupe(); if (!mg) return erreur('PAS_DE_GROUPE');
+      var tx = (args.p_texte || '').trim();
+      if (tx.length > MAX_PROB) return erreur('TEXTE_TROP_LONG');
+      mg.problematique = tx || null; mg.maj_par = 'Toi'; mg.maj_le = maintenant;
+    }
+    return Promise.resolve(e);
+  }
+
+  /* ---------- la base ---------- */
+  function appeler(action, args) {
+    if (DEMO) return demo(action, args || {});
+    if (!window.Progression || !Progression.disponible()) return Promise.reject(new Error('HORS_LIGNE'));
+    return Progression.pen(action, args);
+  }
+  function charger() {
+    return appeler('etat').then(function (e) { etat = e; connecte = true; rendre(); })
+      .catch(function (err) { rendreErreur(err); });
+  }
+  function agir(action, args, msgOk) {
+    if (occupe) return;
+    occupe = true; annoncer('');
+    appeler(action, args)
+      .then(function (e) { etat = e; if (action === 'problematique') brouillon = null; rendre(); if (msgOk) annoncer(msgOk, 'ok'); })
+      .catch(function (err) {
+        annoncer(MESSAGES[err.message] || 'Le serveur n’a pas répondu. Vérifie ta connexion et réessaie.', 'erreur');
+        return charger();
+      })
+      .then(function () { occupe = false; });
+  }
+  function annoncer(txt, genre) {
+    $('#annonce').innerHTML = txt ? '<div class="message ' + (genre || 'info') + '">' + esc(txt) + '</div>' : '';
+  }
+
+  /* ---------- le rendu ---------- */
+  function regles() {
+    var ouverts = !etat || etat.ouverts;
+    $('#regles').innerHTML =
+      '<span>👥 <b>2 à 4</b> par groupe — <b>jamais seul</b></span>'
+      + '<span>🕐 Premiers arrivés, premiers servis : tout est daté</span>'
+      + (ouverts
+        ? '<span>📅 Tu peux changer librement jusqu’au <b>' + FIN_GROUPES + '</b></span>'
+        : '<span class="puce p-alerte">🔒 Les groupes sont fermés : pour changer, parle à ton professeur</span>');
+  }
+  function rendreErreur(err) {
+    regles();
+    var code = err && err.message;
+    var txt = MESSAGES[code] || 'Les groupes n’ont pas pu être chargés. Vérifie ta connexion et recharge la page.';
+    var bouton = (code === 'PAS_DE_SESSION' || code === 'AUCUNE_SESSION')
+      ? ' <button class="btn btn-plein" id="b-connexion">Se connecter</button>' : '';
+    $('#groupes').innerHTML = '<div class="message info">' + esc(txt) + bouton + '</div>'
+      + '<p class="petit">En attendant, tout le projet est expliqué dans l’onglet <a href="#projet" id="l-projet">Le projet</a>.</p>';
+    var b = $('#b-connexion');
+    if (b) b.addEventListener('click', function () { Progression.reconnecter(); });
+    $('#l-projet').addEventListener('click', function (ev) { ev.preventDefault(); ouvrir('projet'); });
+  }
+
+  function rendre() {
+    regles();
+    var e = etat, moi = e.moi || null, ouverts = e.ouverts;
+    if (!e.groupes.length) {
+      $('#groupes').innerHTML = '<div class="message info">Les groupes de ta classe ne sont pas encore ouverts sur le site : ton professeur te dira quand.</div>';
+      return;
+    }
+    var mien = moi && moi.groupe ? e.groupes.filter(function (g) { return g.id === moi.groupe; })[0] : null;
+    var libres = function (d) { return e.groupes.filter(function (g) { return g.discipline === d; })
+      .reduce(function (n, g) { return n + Math.max(0, g.places - g.membres.length); }, 0); };
+    var h = '';
+
+    /* 1. la matière */
+    h += '<div class="etape"><span class="n">1</span><h2>Ta matière</h2>'
+      + (moi ? '<span class="fait puce p-ok">✓ choisie le ' + esc(quand(moi.choisi_le)) + '</span>' : '') + '</div>';
+    h += '<div class="matieres">' + ['pc', 'svt'].map(function (d) {
+      var m = MATIERES[d], choisi = moi && moi.discipline === d;
+      var bloque = !ouverts || (mien && mien.discipline !== d);
+      return '<button class="matiere ' + d + '" data-matiere="' + d + '" aria-pressed="' + !!choisi + '"' + (bloque && !choisi ? ' disabled' : '') + '>'
+        + '<b>' + m.nom + '</b><span>avec ' + m.prof + '</span>'
+        + '<span class="petit">' + libres(d) + ' places libres sur ' + e.groupes.filter(function (g) { return g.discipline === d; }).length * 4 + '</span>'
+        + (choisi ? '<span class="puce ' + (d === 'pc' ? 'p-pc' : 'p-svt') + '" style="align-self:flex-start;margin-top:4px">✓ ton choix</span>' : '')
+        + '</button>';
+    }).join('') + '</div>';
+    if (mien) h += '<p class="petit">Pour changer de matière, quitte d’abord ton groupe.</p>';
+
+    /* 2. le groupe */
+    h += '<div class="etape"><span class="n">2</span><h2>Ton groupe</h2>'
+      + (mien ? '<span class="fait puce p-ok">✓ ' + esc(mien.nom) + ', depuis le ' + esc(quand(moi.arrive_le)) + '</span>' : '') + '</div>';
+    if (mien && mien.membres.length === 1) h += '<div class="message erreur">⚠️ Tu es seul dans ton groupe : on ne travaille jamais seul. Invite quelqu’un à te rejoindre, ou rejoins un autre groupe.</div>';
+    if (!moi) h += '<p class="petit">Choisis ta matière, ou rejoins directement un groupe : la matière suit le groupe.</p>';
+    var ordre = moi && moi.discipline === 'svt' ? ['svt', 'pc'] : ['pc', 'svt'];
+    ordre.forEach(function (d) {
+      var gs = e.groupes.filter(function (g) { return g.discipline === d; });
+      h += '<div class="section-mat"><h3>' + MATIERES[d].nom + '</h3><span class="petit">' + MATIERES[d].prof + ' · ' + libres(d) + ' places libres</span></div>';
+      h += '<div class="grille-groupes">' + gs.map(function (g) { return carteGroupe(g, mien, ouverts); }).join('') + '</div>';
+    });
+
+    /* 3. la problématique */
+    h += '<div class="etape"><span class="n">3</span><h2>La problématique de ton groupe</h2>'
+      + (mien && mien.problematique ? '<span class="fait puce p-ok">✓ écrite</span>' : '') + '</div>';
+    if (!mien) {
+      h += '<p class="petit">Une fois dans un groupe, vous écrivez ici votre question de départ. Tout le monde la voit sur la carte du groupe : elle aide les autres à choisir.</p>';
+    } else {
+      var texte = brouillon != null ? brouillon : (mien.problematique || '');
+      h += '<div class="carte">'
+        + '<p class="petit" style="margin-top:0">Une <b>question précise</b>, à laquelle on peut répondre <b>en mesurant</b>. Elle est provisoire : vous l’affinerez dans le pré-projet du lun. 04/01. Tout le groupe peut la modifier.</p>'
+        + '<label for="f-prob" class="petit"><b>Notre problématique</b></label>'
+        + '<textarea id="f-prob" maxlength="' + MAX_PROB + '" placeholder="Ex. : la couleur d’un t-shirt change-t-elle sa température au soleil ?">' + esc(texte) + '</textarea>'
+        + '<div class="compteur" id="compteur">' + texte.length + ' / ' + MAX_PROB + '</div>'
+        + '<p style="margin:6px 0 0"><button class="btn btn-plein" id="b-prob">Enregistrer la problématique</button> '
+        + (mien.maj_le ? '<span class="petit">Dernière modification : ' + esc(mien.maj_par || '—') + ', le ' + esc(quand(mien.maj_le)) + '</span>' : '')
+        + '</p></div>';
+    }
+    h += '<p class="petit">Les groupes se mettent à jour tout seuls. Les autres élèves apparaissent sous leur pseudo.</p>';
+
+    $('#groupes').innerHTML = h;
+    brancher();
+  }
+
+  function carteGroupe(g, mien, ouverts) {
+    var moiDedans = mien && mien.id === g.id, plein = g.membres.length >= g.places;
+    var places = '';
+    for (var i = 0; i < g.places; i++) {
+      var m = g.membres[i];
+      places += m ? '<li class="pris' + (m.moi ? ' toi' : '') + '"><span>' + esc(m.pseudo) + (m.moi ? ' (toi)' : '') + '</span><span class="t">' + esc(quand(m.arrive_le)) + '</span></li>'
+                  : '<li class="libre">place libre</li>';
+    }
+    var b;
+    if (moiDedans) b = '<button class="btn btn-alerte" data-quitter' + (ouverts ? '' : ' disabled') + '>Quitter le groupe</button>';
+    else b = '<button class="btn ' + MATIERES[g.discipline].btn + '" data-rejoindre="' + esc(g.id) + '"' + (!ouverts || plein ? ' disabled' : '') + '>'
+      + (plein ? 'Complet' : (mien ? 'Changer pour ce groupe' : 'Rejoindre')) + '</button>';
+    return '<div class="groupe ' + g.discipline + (moiDedans ? ' moi' : '') + '">'
+      + '<h3><span>' + esc(g.nom) + '</span><span class="puce ' + (plein ? 'p-neutre' : (g.discipline === 'pc' ? 'p-pc' : 'p-svt')) + '">' + g.membres.length + ' / ' + g.places + '</span></h3>'
+      + (g.problematique ? '<div class="prob">« ' + esc(g.problematique) + ' »</div>' : '<div class="prob vide">' + (g.membres.length ? 'Pas encore de problématique.' : 'Groupe libre.') + '</div>')
+      + '<ul class="places">' + places + '</ul>' + b + '</div>';
+  }
+
+  function brancher() {
+    document.querySelectorAll('[data-matiere]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = b.getAttribute('data-matiere');
+        agir('choisir', { p_discipline: d }, 'C’est noté : ' + MATIERES[d].nom + '. Choisis maintenant ton groupe.');
+      });
+    });
+    document.querySelectorAll('[data-rejoindre]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = etat.groupes.filter(function (x) { return x.id === b.getAttribute('data-rejoindre'); })[0];
+        agir('rejoindre', { p_groupe: g.id }, 'Bienvenue dans le groupe ' + g.nom + ' !');
+      });
+    });
+    var q = document.querySelector('[data-quitter]');
+    if (q) q.addEventListener('click', function () {
+      if (confirm('Quitter ton groupe ? Ta place sera libre pour quelqu’un d’autre.')) agir('quitter', {}, 'Tu as quitté le groupe.');
+    });
+    var f = $('#f-prob');
+    if (f) {
+      f.addEventListener('input', function () { brouillon = f.value; $('#compteur').textContent = f.value.length + ' / ' + MAX_PROB; });
+      $('#b-prob').addEventListener('click', function () { agir('problematique', { p_texte: f.value }, 'Problématique enregistrée : elle s’affiche sur la carte du groupe.'); });
+    }
+  }
+
+  /* ---------- démarrage ---------- */
+  if (DEMO) {
+    $('#bandeau-demo').innerHTML = '<div class="demo">🧪 <b>Démonstration</b> — groupes fictifs, rien n’est enregistré. Clique pour essayer : choisir une matière, rejoindre, quitter, écrire une problématique.</div>';
+    etat = etatDemo(); rendre();
+  } else {
+    regles();
+    charger();
+    /* voir les groupes se former : relecture toutes les 20 s, page visible,
+       jamais pendant l'écriture ni pendant une action */
+    setInterval(function () {
+      if (!connecte || occupe || document.hidden) return;
+      if (document.activeElement && document.activeElement.id === 'f-prob') return;
+      if (brouillon != null) return;
+      appeler('etat').then(function (e) { etat = e; rendre(); }).catch(function () {});
+    }, 20000);
+  }
+})();
+</script>
+</body>
+</html>

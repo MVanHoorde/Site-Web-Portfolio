@@ -254,7 +254,7 @@ function etatDeDepart(){
   const jours = ['2026-11-23','2026-11-24','2026-11-25','2026-11-27','2026-12-01','2026-12-03','2026-12-08','2026-12-11','2026-12-15'];
   Object.entries(compo).forEach(([id,mm],gi) => {
     const disc = id.startsWith('pc')?'pc':'svt';
-    S.groupes.push({id, nom:(disc==='pc'?'PC ':'SVT ')+id.replace(/\D/g,''), disc, prof:disc==='pc'?'M. Van Hoorde':'Mme Joannes',
+    S.groupes.push({id, nom:(disc==='pc'?'PC ':'SVT ')+id.replace(/\D/g,''), disc, prof:disc==='pc'?'M. Van Hoorde':'Mme Johannes',
       membres: mm.map((p,i)=>{ minute+=7; const q = t(jours[gi], String(17+Math.floor(i/2)).padStart(2,'0')+':'+String((minute)%60).padStart(2,'0'));
         S.log.push({t:q, qui:p, g:id, a:'rejoint', d:''}); return {p, depuis:q}; })});
   });
@@ -296,17 +296,17 @@ function etatDeDepart(){
   pp('svt1','valide','La lumière de couleur modifie-t-elle la croissance des lentilles ?','Les lentilles poussent moins sous lumière verte.',
     [{desc:'Faire germer des lentilles sous trois filtres colorés, mesurer la tige chaque jour.',lieux:['maison','labo'],nb:'20 graines par couleur',duree:'10 jours'}],
     'Lentilles, coton, filtres colorés, règle, lampe',[{t:t('2027-01-03','11:02'),par:'Mica',mots:38}],
-    [env(t('2027-01-03','11:02'),'Mica',1),{t:t('2027-01-11','18:00'),par:'Mme Joannes',prof:true,txt:'✅ Validé.'}]);
+    [env(t('2027-01-03','11:02'),'Mica',1),{t:t('2027-01-11','18:00'),par:'Mme Johannes',prof:true,txt:'✅ Validé.'}]);
   pp('svt2','valide','Le rythme cardiaque revient-il plus vite au repos chez les sportifs ?','Plus on s’entraîne, plus le cœur récupère vite.',
     [{desc:'Mesurer la fréquence cardiaque toutes les 30 s après 30 flexions, chez des volontaires sportifs et non sportifs.',lieux:['classe','maison'],nb:'12 volontaires',duree:'3 séances'}],
     'Montres ou téléphones (capteur), chronomètre',[{t:t('2027-01-04','18:20'),par:'Agate',mots:44}],
-    [env(t('2027-01-04','18:20'),'Agate',1),{t:t('2027-01-13','17:40'),par:'Mme Joannes',prof:true,txt:'✅ Validé.'}]);
+    [env(t('2027-01-04','18:20'),'Agate',1),{t:t('2027-01-13','17:40'),par:'Mme Johannes',prof:true,txt:'✅ Validé.'}]);
   pp('svt3','envoye','Les vers de terre préfèrent-ils un sol humide ?','Oui.',
     [{desc:'Boîte à deux compartiments, sec et humide, compter les vers de chaque côté.',lieux:['labo'],nb:'?',duree:'?'}],
     'Boîte, terre, vers',[{t:t('2027-01-05','12:10'),par:'Silex',mots:18}],[env(t('2027-01-05','12:10'),'Silex',1)]);
   pp('svt4','a-revoir','Le réchauffement climatique','Il fait plus chaud.',[{desc:'',lieux:[],nb:'',duree:''}],'',
     [{t:t('2027-01-04','23:58'),par:'Argon',mots:6}],
-    [env(t('2027-01-04','23:58'),'Argon',1),{t:t('2027-01-12','18:30'),par:'Mme Joannes',prof:true,txt:'↩ À revoir. Ce n’est pas une question qu’on peut mesurer en deux séances : resserrez sur une grandeur que vous pouvez relever vous-mêmes.'}]);
+    [env(t('2027-01-04','23:58'),'Argon',1),{t:t('2027-01-12','18:30'),par:'Mme Johannes',prof:true,txt:'↩ À revoir. Ce n’est pas une question qu’on peut mesurer en deux séances : resserrez sur une grandeur que vous pouvez relever vous-mêmes.'}]);
 
   const jr = (id, l) => { S.journal[id] = l.map(([seance,par,lieu,txt,h])=>({t:t(seance,h||'18:00'), seance, par, lieu, txt}));
     S.journal[id].forEach(e=>S.log.push({t:e.t, qui:e.par, g:id, a:'journal', d:e.seance})); };
@@ -447,7 +447,7 @@ function rendreEleve(){
   let corps = '';
   if (ui.onglet==='projet') corps = rendreProjetPublic();
   else if (ui.onglet==='groupe') corps = rendreGroupesEleve();
-  else if (suiviAilleurs(g)) corps = `<div class="carte"><b>Groupes de SVT :</b> la suite du projet se fait avec <b>Mme Joannes</b>, qui vous donne ses consignes. Le site garde la partie « Le projet » et votre groupe.</div>`;
+  else if (suiviAilleurs(g)) corps = `<div class="carte"><b>Groupes de SVT :</b> la suite du projet se fait avec <b>Mme Johannes</b>, qui vous donne ses consignes. Le site garde la partie « Le projet » et votre groupe.</div>`;
   else if (ui.onglet==='preprojet') corps = rendrePreprojet(g);
   else if (ui.onglet==='labo') corps = rendreLabo(g);
   else if (ui.onglet==='journal') corps = rendreJournal(g);
@@ -469,7 +469,7 @@ function rendreProjetPublic(){
   <div class="carte"><p class="petit" style="margin:0">Cette partie est <b>ouverte à tous</b>, même sans être connecté. <span class="a-preciser">Textes : proposition à valider.</span></p>
     <h2>De quoi s'agit-il ?</h2>
     <p>Par groupes de <b>2 à 4</b>, vous menez une vraie démarche scientifique sur <b>le sujet de votre choix</b> : une question, des hypothèses, des mesures, leur traitement numérique, une conclusion. Le cœur du projet, ce sont <b>les données</b> : les produire, en avoir assez, les représenter, les faire parler.</p>
-    <p>Vous le menez en <b>physique-chimie</b> (M. Van Hoorde) ou en <b>SVT</b> (Mme Joannes) : <b>9 groupes</b> vous attendent, 5 en physique-chimie et 4 en SVT, <b>premiers inscrits, premiers servis</b>.</p>
+    <p>Vous le menez en <b>physique-chimie</b> (M. Van Hoorde) ou en <b>SVT</b> (Mme Johannes) : <b>9 groupes</b> vous attendent, 5 en physique-chimie et 4 en SVT, <b>premiers inscrits, premiers servis</b>.</p>
   </div>
   <div class="carte"><h2>Où mesurer ?</h2>
     <p><b>Il n'y a que deux séances au labo.</b> Un projet bien préparé les complète par des mesures faites ailleurs : prévoyez-le dès le pré-projet.</p>
@@ -794,12 +794,12 @@ function rendreProfReglages(){
     <li><span class="d">février</span><span class="a-preciser">Validation ${ECHEANCES.validation.txt} — date à fixer</span></li>
     ${MANIPS.map(m=>`<li><span class="d">${m.txt}</span><span>Manip au labo · demande avant le ${m.limiteTxt}</span></li>`).join('')}
     <li><span class="d">ven. 09/04</span><span>Oraux, dépôt du cahier et du support</span></li>
-    <li><span class="d">01/03 → 02/04</span><span class="a-preciser">Classes entières ou moitiés : selon l’arrangement avec Mme Joannes</span></li></ul></div>
+    <li><span class="d">01/03 → 02/04</span><span class="a-preciser">Classes entières ou moitiés : selon l’arrangement avec Mme Johannes</span></li></ul></div>
   <div class="carte"><h3 style="margin-top:0">Fonctionnement</h3>
-    <label class="reglage"><input type="checkbox" data-reglage="joannesSurSite" ${S.reglages.joannesSurSite?'checked':''}><span><b>Mme Joannes suit ses groupes sur le site</b><br><span class="petit">Décoché : les groupes de SVT se forment ici, puis voient « la suite se fait avec Mme Joannes ».</span></span></label>
+    <label class="reglage"><input type="checkbox" data-reglage="joannesSurSite" ${S.reglages.joannesSurSite?'checked':''}><span><b>Mme Johannes suit ses groupes sur le site</b><br><span class="petit">Décoché : les groupes de SVT se forment ici, puis voient « la suite se fait avec Mme Johannes ».</span></span></label>
     <label class="reglage"><input type="checkbox" data-reglage="notesRendues" ${S.reglages.notesRendues?'checked':''}><span><b>Notes rendues</b><br><span class="petit">Le projet repasse sous les cours sur l’écran des élèves. Du 01/03 jusque-là, il est au-dessus.</span></span></label>
     <p><b>Groupes</b> : 9 groupes de 4 places, 5 en physique-chimie, 4 en SVT (36 places pour 33 élèves).</p>
-    <p><b>Mme Joannes</b> — <span class="puce p-orange">compte à créer si elle le souhaite</span> : elle verrait ses groupes, leurs dépôts, la correction et l’oral.</p>
+    <p><b>Mme Johannes</b> — <span class="puce p-orange">compte à créer si elle le souhaite</span> : elle verrait ses groupes, leurs dépôts, la correction et l’oral.</p>
     <p class="petit">Mme Castel (1re 5, 1re 6) : le projet apparaîtra dans son tableau de bord. Les autres collègues d’ES : sur demande.</p></div></div>`;
 }
 

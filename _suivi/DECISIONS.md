@@ -15,6 +15,17 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 06/12/2026 — Projet expérimental et numérique (ES 1re) : les groupes en ligne (057)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 06/12/2026 | **La formation des groupes du projet passe en ligne le 07/12**, sans attendre le reste de l'outil : `pages/1re-es-projet.html` (onglets « Les groupes » et « Le projet »), base `bdd/schema/057`. L'élève choisit sa matière, voit les 9 groupes de sa classe **avec leur problématique** et les pseudos de leurs membres, rejoint, change, quitte ; le groupe écrit sa problématique provisoire. Tout est horodaté (`pen_journal`). Les étapes suivantes (pré-projet, labo, journal, dépôts, grille) restent à construire. | ✅ |
+| 06/12/2026 | **Les élèves se voient entre eux par leur pseudo** dans les groupes : aucun nom en base, et l'identifiant interne ne sort jamais côté élève. | ✅ |
+| 06/12/2026 | **Orthographe : Mme Johannes**, avec un H (Loïc). | ✅ |
+| 06/12/2026 | **Oral : 10 min de présentation, 5 min de questions** — confirmé. Le contenu de la partie publique est validé par la collègue de SVT. | ✅ |
+| 06/12/2026 | **Le critère « numérique » n'est pas mis en avant** auprès des élèves (souvent abandonné dans la pratique). | ✅ |
+| 06/12/2026 | Fermer ou rouvrir les groupes, placer ou retirer un élève : fonctions prêtes (`pen_regler`, `pen_placer`, `pen_journal_prof`), **sans écran au tableau de bord pour l'instant**. | ⏳ onglet « Projet » à construire |
+
 ## 28/11/2026 — Signalements d'élèves : « ↺ Refaire » par exercice, notes manuscrites de la frise
 
 | Date | Décision | Statut |

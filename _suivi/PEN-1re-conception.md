@@ -1,13 +1,16 @@
 # Projet expérimental et numérique (PEN) — ES 1re, 2026-2027 — cadrage
 
-> Ouvert le 13/11/2026. **Maquette cliquable** (données fictives, sans base) :
-> `pages/1re-es-projet-maquette.html`, à montrer à Mme Joannes. Rien n'est branché.
+> Ouvert le 13/11/2026. **En ligne depuis le 07/12/2026 : l'étape 1 (groupes)** —
+> `pages/1re-es-projet.html` (`?demo` pour des groupes fictifs), base `bdd/schema/057`
+> (9 groupes de la 1re 2, ES1R02), banc `_outils/tests/pen-base.py`. Le reste (étapes 2 à 6,
+> onglet enseignant) n'existe que dans la **maquette** `pages/1re-es-projet-maquette.html`.
+> Oral : 10 min + 5 min de questions. Le critère « numérique » n'est pas mis en avant.
 > Source : BO n° 25 du 22/06/2023 (§5), présentation Canva de Loïc, grille 2025-2026
-> (M. Van Hoorde & Mme Joannes).
+> (M. Van Hoorde & Mme Johannes).
 
 ## 1. Ce qui est décidé (Loïc, 13/11/2026)
 
-- **Projet libre**, en physique-chimie (Loïc) **ou** en SVT (Mme Joannes).
+- **Projet libre**, en physique-chimie (Loïc) **ou** en SVT (Mme Johannes).
 - **Groupes préconstruits** : 33 élèves, **9 groupes de 4 places** — 5 en PC, 4 en SVT.
   Les élèves entrent et sortent librement ; **Loïc ferme les groupes** quand il veut.
   2 à 4 élèves par groupe, jamais seul ; les groupes de 2 se règlent en classe s'il y
@@ -43,7 +46,7 @@
 - **Tout s'exporte à tout moment** (journal, synthèse par groupe, tout) pour évaluer
   l'investissement, les échanges, la qualité des dépôts.
 - Classes entières ou moitiés entre le 1/03 et le 2/04 : **selon l'arrangement avec
-  Mme Joannes, à préciser**.
+  Mme Johannes, à préciser**.
 
 ## 2. L'appli — proposition
 
@@ -73,7 +76,7 @@ remplace pas, elle trace les jalons.
   commentaire au groupe.
 - **Grille par groupe** (composante de groupe /53, individuelle /10 par élève, total
   /63 → /20), remplie sur tablette pendant l'oral ; export.
-- Mme Joannes : un compte enseignant rattaché à la classe (comme Mme Castel, 020) ;
+- Mme Johannes : un compte enseignant rattaché à la classe (comme Mme Castel, 020) ;
   elle voit les deux moitiés et note les groupes SVT.
 
 ### Base (projet `ztyv…`) — une migration à écrire
@@ -101,7 +104,7 @@ vont dans le stockage `depots` (quota fichiers), pas dans la base.
 
 - À proposer à Mme Castel (1re 5 et 1re 6), puis aux autres collègues d'ES.
 - Date exacte de la validation (avant les vacances de février).
-- Classes entières ou moitiés du 1/03 au 2/04 : selon l'arrangement avec Mme Joannes.
+- Classes entières ou moitiés du 1/03 au 2/04 : selon l'arrangement avec Mme Johannes.
 - Grille 2026-2027 : la variante « données en ligne » de la phase 3 et un critère
   numérique (proposés le 13/11) ?
 
@@ -123,8 +126,8 @@ vont dans le stockage `depots` (quota fichiers), pas dans la base.
   2025-2026) ; investissement personnel /5. Total 58 → /20. « Qualité de la prise de
   parole /5 » est absorbée par l'oral individuel. Les notes se construisent toutes
   seules à partir des saisies ; export CSV.
-- **Collègues** : Mme Joannes (Clémence) — Loïc lui demande d'abord par courriel si
+- **Collègues** : Mme Johannes (Clémence) — Loïc lui demande d'abord par courriel si
   elle veut suivre ses groupes sur le site ; sinon les groupes de SVT se forment ici et
-  la suite se fait avec elle (réglage « Mme Joannes suit ses groupes sur le site »).
+  la suite se fait avec elle (réglage « Mme Johannes suit ses groupes sur le site »).
   Mme Castel : le projet apparaît d'office dans son tableau de bord. Autres collègues
   d'ES : sur demande.
