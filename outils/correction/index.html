@@ -42,6 +42,9 @@ h1{font-size:1.35rem;margin:0}
 .frac .haut{display:block;border-bottom:1.5px solid currentColor;padding:0 .3em .1em}
 .frac .bas{display:block;padding:.1em .3em 0}
 .nw{white-space:nowrap}
+.photo{margin:12px 0 0}
+.photo figcaption{font-size:.85rem;color:var(--doux);margin-bottom:4px}
+.photo img{display:block;width:100%;height:auto;border:1px solid var(--trait);border-radius:6px}
 table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:4px}
 td{border-top:1px solid #eef1f5;padding:6px 4px;vertical-align:top}
 td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
@@ -77,6 +80,7 @@ td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
       .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
       .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>")
       .replace(/ ([:;!?»])/g, " $1").replace(/« /g, "« ")
+      .replace(/(\d) ([×=+−<>≈]) (?=\d)/g, "$1 $2 ").replace(/(\d) ([×=+−<>≈]) (?=\d)/g, "$1 $2 ")   // « 5 × 2 = 10 » d'un bloc
       .replace(/⟦([^¦⟧]*)¦([^⟧]*)⟧/g, '<span class="frac"><span class="haut">$1</span><span class="bas">$2</span></span>')
       .replace(/(\S+ [=≈] )(<span class="frac">(?:(?!<\/span><\/span>).)*<\/span><\/span>)/g, '<span class="nw">$1$2</span>');
   }
@@ -177,6 +181,12 @@ td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
       }).join("") + "</div>";
     }
     h += "</div>";
+    if (d.copie && d.copie.length) {
+      h += '<div class="carte"><div class="lbl" style="margin-top:0">Les photos de ta copie</div>' +
+        "<p>C’est à partir de ces photos que ta copie a été lue (ton nom y est masqué). Vérifie que toutes tes pages y sont et qu’elles sont lisibles : si une page manque ou est mal prise, dis-le-moi.</p>" +
+        '<div class="docs"><button type="button" id="voirCopie">📷 Voir les photos de ma copie (' + d.copie.length + ")</button></div>" +
+        '<div id="photos"></div></div>';
+    }
     d.questions.forEach(function (q) {
       h += '<div class="carte q"><h2><span>' + (q.q === "B" ? "Bonus" : "Question " + esc(q.q)) + " — " + esc(q.titre) + '</span><span class="' + classe(q.pts, q.bar) + '">' + fmt(q.pts) + " sur " + fmt(q.bar) + "</span></h2>" +
         '<div class="lbl">Ce que tu as écrit</div><div class="ecrit">' + (q.lu && q.lu.trim() ? enLigne(esc(q.lu)) : "<i>Rien d’écrit pour cette question.</i>") + "</div>" +
@@ -197,6 +207,30 @@ td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
     Array.prototype.forEach.call(zone.querySelectorAll("[data-doc]"), function (b) {
       b.addEventListener("click", function () { ouvrirDoc(b, d.docs[+b.getAttribute("data-doc")]); });
     });
+    var voir = document.getElementById("voirCopie");
+    if (voir) voir.addEventListener("click", function () { ouvrirPhotos(voir, d.copie); });
+  }
+
+  /* Photos de la copie : chargées à la demande, une page par bloc chiffré (même clé-dans-l'adresse que le reste). */
+  async function ouvrirPhotos(bouton, pages) {
+    var cadre = document.getElementById("photos");
+    bouton.disabled = true; bouton.textContent = "Ouverture…";
+    cadre.innerHTML = "";
+    var manque = 0;
+    for (var i = 0; i < pages.length; i++) {
+      var fig = document.createElement("figure");
+      fig.className = "photo";
+      fig.innerHTML = "<figcaption>" + esc(pages[i].titre) + "</figcaption>";
+      cadre.appendChild(fig);
+      try {
+        var img = document.createElement("img");
+        img.alt = pages[i].titre + " de ta copie";
+        img.src = URL.createObjectURL(new Blob([await lireBloc(pages[i].id, pages[i].cle)], { type: "image/jpeg" }));
+        fig.appendChild(img);
+      } catch (e) { manque++; fig.insertAdjacentHTML("beforeend", "<p class=\"pied\">" + esc(e.message) + "</p>"); }
+    }
+    bouton.textContent = manque ? "Réessayer" : "📷 Photos affichées ci-dessous";
+    bouton.disabled = !manque;
   }
 
   window.addEventListener("hashchange", ouvrir);
