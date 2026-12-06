@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Ta correction</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<style>
+:root{--encre:#1b2430;--doux:#5d6b7a;--trait:#e2e7ee;--fond:#f5f7fa;--vert:#1f8a4c;--orange:#c2620e;--rouge:#c0392b;--bleu:#2563a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+.carte{background:#fff;border:1px solid var(--trait);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+h1{font-size:1.35rem;margin:0}
+.sous{color:var(--doux);font-size:.92rem;margin-top:2px}
+.tete{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.note{text-align:center;min-width:76px}
+.note .num{font-size:2.1rem;font-weight:800;line-height:1;padding:0 8px 4px;border-bottom:3px solid var(--encre)}
+.note .den{font-size:1.15rem;font-weight:700;padding-top:3px}
+.appr{margin-top:12px;padding:10px 12px;background:#f2f6fb;border-left:4px solid var(--bleu);border-radius:4px}
+.lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--doux);margin:10px 0 3px}
+.comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.comp{border:1px solid var(--trait);border-radius:8px;padding:7px 9px;font-size:.9rem}
+.comp b{display:block}
+.barre{height:7px;background:var(--trait);border-radius:4px;overflow:hidden;margin-top:4px}
+.barre div{height:100%}
+.q h2{font-size:1.05rem;margin:0;display:flex;justify-content:space-between;gap:10px}
+.q h2 span:last-child{white-space:nowrap}
+.ecrit{background:#fffbea;border:1px solid #f3e4a6;border-radius:6px;padding:7px 10px;white-space:pre-wrap}
+.attendu{background:#eef6f0;border:1px solid #cfe6d6;border-radius:6px;padding:7px 10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:4px}
+td{border-top:1px solid #eef1f5;padding:6px 4px;vertical-align:top}
+td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
+.crit{color:var(--doux);font-size:.85rem}
+.plein{color:var(--vert)}.partiel{color:var(--orange)}.zero{color:var(--rouge)}
+.pied{color:var(--doux);font-size:.85rem}
+.erreur{border-color:#f0c2bb;background:#fff6f5}
+.docs{display:flex;flex-wrap:wrap;gap:8px}
+.docs button{font:inherit;font-size:.95rem;padding:8px 14px;border-radius:8px;border:1px solid var(--bleu);background:#eef4fb;color:var(--encre);cursor:pointer}
+.docs button:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.docs button:disabled{opacity:.6}
+@media print{body{background:#fff}.carte{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="zone"><div class="carte">Ouverture de ta correction…</div></main>
+<script>
+/* Correction complète d'une copie, ouverte par le QR de la fiche papier (bdd/schema/056).
+   L'adresse porte « #identifiant.clé ». La clé ne quitte jamais ce navigateur : seule la base
+   reçoit l'identifiant, et elle ne renvoie qu'un bloc chiffré (AES-GCM). Rien n'est enregistré ici. */
+(function () {
+  "use strict";
+  var URL_PROJET = "https://ztyvuiaohxekuyjeoaxz.supabase.co";
+  var CLE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0eXZ1aWFvaHhla3V5amVvYXh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1NDQzNTIsImV4cCI6MjEwMDEyMDM1Mn0.iBBZiAIec0hSxzAU8FKNe6AO-HeysuxBKXduURBP7Hc";
+  var zone = document.getElementById("zone");
+
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(x) { if (x == null) return "—"; return String(Math.round(x * 100) / 100).replace(".", ","); }
+  function classe(p, b) { if (p == null) return ""; return p >= b - 1e-9 ? "plein" : p > 0 ? "partiel" : "zero"; }
+  function octets(b64) {
+    var s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
+    var u = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u;
+  }
+  function erreur(msg) {
+    zone.innerHTML = '<div class="carte erreur"><h1>Correction introuvable</h1><p>' + esc(msg) + "</p>" +
+      '<p class="pied">Vérifie que tu as bien scanné le QR code de ta fiche. Une correction est effacée après le 31 août de l’année scolaire.</p></div>';
+  }
+
+  async function ouvrir() {
+    var h = location.hash.replace(/^#/, "").split(".");
+    if (h.length !== 2 || !/^[A-Za-z0-9_-]{22}$/.test(h[0]) || !/^[A-Za-z0-9_-]{22}$/.test(h[1])) {
+      return erreur("Cette adresse est incomplète.");
+    }
+    var d;
+    try { d = JSON.parse(new TextDecoder().decode(await lireBloc(h[0], h[1]))); }
+    catch (e) { return erreur(e.message || "Cette correction ne peut pas être ouverte avec ce QR code."); }
+    afficher(d);
+  }
+
+  /* Un bloc de la base (056) → ses octets en clair : demande l'identifiant, déchiffre avec la clé, décompresse. */
+  async function lireBloc(id, cleB64) {
+    var rep;
+    try {
+      rep = await fetch(URL_PROJET + "/rest/v1/rpc/correction_lire", {
+        method: "POST",
+        headers: { "apikey": CLE_ANON, "Authorization": "Bearer " + CLE_ANON, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_id: id })
+      });
+    } catch (e) { throw new Error("La connexion a échoué. Réessaie dans un instant."); }
+    if (!rep.ok) throw new Error("Le serveur n’a pas répondu. Réessaie dans un instant.");
+    var bloc = await rep.json();
+    if (!bloc) throw new Error("Ce document n’existe pas ou n’est plus en ligne.");
+    try {
+      var brut = octets(bloc);
+      var cle = await crypto.subtle.importKey("raw", octets(cleB64), "AES-GCM", false, ["decrypt"]);
+      var clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: brut.slice(0, 12) }, cle, brut.slice(12));
+      var flux = new Blob([clair]).stream().pipeThrough(new DecompressionStream("deflate"));
+      return new Uint8Array(await new Response(flux).arrayBuffer());
+    } catch (e) { throw new Error("Ce document ne peut pas être ouvert avec ce QR code."); }
+  }
+
+  async function ouvrirDoc(bouton, doc) {
+    var avant = bouton.textContent;
+    bouton.disabled = true; bouton.textContent = "Ouverture…";
+    try {
+      var url = URL.createObjectURL(new Blob([await lireBloc(doc.id, doc.cle)], { type: "application/pdf" }));
+      var a = document.createElement("a");
+      a.href = url; a.download = doc.fichier || "document.pdf"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      bouton.textContent = avant;
+    } catch (e) { bouton.textContent = e.message; }
+    bouton.disabled = false;
+  }
+
+  function afficher(d) {
+    document.title = "Ta correction — " + d.titre;
+    var h = '<div class="carte"><div class="tete"><div><h1>' + esc(d.titre) + '</h1><div class="sous">' + esc(d.sous_titre) + "</div></div>" +
+      '<div class="note"><div class="num">' + fmt(d.note) + '</div><div class="den">' + fmt(d.sur) + "</div></div></div>";
+    if (d.appreciation) h += '<div class="appr"><div class="lbl" style="margin-top:0">Appréciation</div>' + esc(d.appreciation) + "</div>";
+    if (d.explication_note) h += '<p class="pied">' + esc(d.explication_note) + "</p>";
+    h += '<div class="lbl">Tes compétences</div><div class="comps">' + d.comps.map(function (c) {
+      return '<div class="comp" style="color:' + esc(c.couleur) + '"><b>' + esc(c.sym + " " + c.nom) + '</b><span style="color:var(--encre)">' + fmt(c.pts) + " sur " + fmt(c.bar) +
+        '</span><div class="barre"><div style="width:' + Math.round(100 * c.pts / c.bar) + "%;background:" + esc(c.couleur) + '"></div></div></div>';
+    }).join("") + "</div>";
+    if (d.docs && d.docs.length) {
+      h += '<div class="lbl">Les documents du devoir</div><div class="docs">' + d.docs.map(function (x, i) {
+        return '<button type="button" data-doc="' + i + '">📄 ' + esc(x.titre) + "</button>";
+      }).join("") + "</div>";
+    }
+    h += "</div>";
+    d.questions.forEach(function (q) {
+      h += '<div class="carte q"><h2><span>' + (q.q === "B" ? "Bonus" : "Question " + esc(q.q)) + " — " + esc(q.titre) + '</span><span class="' + classe(q.pts, q.bar) + '">' + fmt(q.pts) + " sur " + fmt(q.bar) + "</span></h2>" +
+        '<div class="lbl">Ce que tu as écrit</div><div class="ecrit">' + (q.lu && q.lu.trim() ? esc(q.lu) : "<i>Rien d’écrit pour cette question.</i>") + "</div>" +
+        '<div class="lbl">Ma correction</div><table>' + q.crits.map(function (c) {
+          return "<tr><td><span style=\"color:" + esc(c.couleur) + '">' + esc(c.sym) + '</span> <span class="crit">' + esc(c.crit) + (c.redige ? " ✍" : "") + "</span>" +
+            (c.conseil ? "<br>" + esc(c.conseil) : "") + '</td><td class="p ' + classe(c.pts, c.bar) + '">' + fmt(c.pts) + " sur " + fmt(c.bar) + "</td></tr>";
+        }).join("") + "</table>" +
+        '<div class="lbl">Ce qui était attendu</div><div class="attendu">' + esc(q.corrige) + "</div></div>";
+    });
+    if (d.reflexes && d.reflexes.length) {
+      h += '<div class="carte"><div class="lbl" style="margin-top:0">À retenir pour la prochaine fois</div><ul>' +
+        d.reflexes.map(function (r) { return "<li><b>" + esc(r[0]) + "</b> " + esc(r[1]) + "</li>"; }).join("") + "</ul></div>";
+    }
+    h += '<div class="carte pied"><b>Comment ta copie a été corrigée.</b> ' + esc(d.demarche) + " — " + esc(d.enseignant) +
+      "<br>✍ : une phrase rédigée était attendue.<br>Cette correction reste en ligne jusqu’au " + esc(d.efface_le) +
+      ", puis elle est effacée. Seul le QR code de ta fiche permet de l’ouvrir : ton nom n’est enregistré nulle part en ligne.</div>";
+    zone.innerHTML = h;
+    Array.prototype.forEach.call(zone.querySelectorAll("[data-doc]"), function (b) {
+      b.addEventListener("click", function () { ouvrirDoc(b, d.docs[+b.getAttribute("data-doc")]); });
+    });
+  }
+
+  window.addEventListener("hashchange", ouvrir);
+  ouvrir();
+})();
+</script>
+</body>
+</html>

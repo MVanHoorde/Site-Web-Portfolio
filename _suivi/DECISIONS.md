@@ -2595,3 +2595,11 @@ pré-correction par Claude ; écrans de rôle du jour J à retravailler.
 | 25/11/2026 | **Transitions franches** (`.transition`, locale à la page T2-C1) à la place des apartés discrets, et une ouverture de chapitre (« ton premier chapitre de mécanique »). À propager aux autres chapitres si Loïc le souhaite. | ✅ |
 | 25/11/2026 | **Image 14 : le vecteur accélération est retiré** (non défini en seconde), de la page comme de la fiche et du diaporama, qui la relisent. | ✅ |
 | 25/11/2026 | **Cinq quiz Diapason pour T2-C1**, repris des Kahoot de Loïc (diagnostic du thème, trajectoire et mouvement, vecteurs, unités et conversions, bilan) : 76 questions, dossier « 2de PC › Décrire le mouvement ». Salles fixes **MVTDG2, MVTTR4, MVTVC5, MVTUN3, MVTBN6**, les mêmes sur la page, la fiche et le diaporama ; le Kahoot du bilan disparaît de la page. Kahoot « [NOTION] La chronophotographie » (11 q.) pas encore transmis. | ⏳ audit |
+
+## 06/12/2026 — Corrections de copies en ligne (Correcteur → QR)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 06/12/2026 | **Fiche papier + QR vers la correction complète.** Chaque élève reçoit une fiche A4 d'une page (note, compétences, grille, appréciation) ; le QR ouvre `outils/correction/` : ce qu'il a écrit, question par question, ses points, le commentaire de chaque critère et le corrigé. Pas de photo de copie en ligne : l'élève a sa copie papier. | ✅ |
+| 06/12/2026 | **Chiffrée sur le PC, clé dans le QR seulement** (après le `#`, jamais envoyée au serveur). La base (`056`, projet ztyv…) ne garde qu'un bloc illisible, sans nom ; elle ne le rend qu'à qui connaît son identifiant aléatoire. | ✅ |
+| 06/12/2026 | **Effacement au 31 août** de l'année scolaire, annoncé sur la fiche et sur la page ; purge à chaque lecture. Environ 8 Ko par élève (≈ 12 Mo par an au plus) : pas de risque de saturer. | ✅ |
