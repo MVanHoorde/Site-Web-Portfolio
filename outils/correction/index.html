@@ -30,6 +30,18 @@ h1{font-size:1.35rem;margin:0}
 .q h2 span:last-child{white-space:nowrap}
 .ecrit{background:#fffbea;border:1px solid #f3e4a6;border-radius:6px;padding:7px 10px;white-space:pre-wrap}
 .attendu{background:#eef6f0;border:1px solid #cfe6d6;border-radius:6px;padding:7px 10px}
+.attendu p{margin:.45em 0}
+.attendu p:first-child{margin-top:0}.attendu p:last-child{margin-bottom:0}
+.defile{overflow-x:auto;margin:.5em 0}
+.attendu table.t{width:auto;min-width:60%;margin:0;background:#fff;font-size:.9rem}
+.attendu table.t th,.attendu table.t td{border:1px solid #cfe6d6;padding:5px 9px;text-align:center;vertical-align:middle}
+.attendu table.t th{background:#dceee2;font-weight:600}
+.attendu table.t td:first-child{text-align:left}
+/* Fractions : même écriture que le cours de seconde (assets/css/chapitre-commun.css) */
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .25em;white-space:nowrap;line-height:1.25}
+.frac .haut{display:block;border-bottom:1.5px solid currentColor;padding:0 .3em .1em}
+.frac .bas{display:block;padding:.1em .3em 0}
+.nw{white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:4px}
 td{border-top:1px solid #eef1f5;padding:6px 4px;vertical-align:top}
 td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
@@ -58,6 +70,37 @@ td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
   var zone = document.getElementById("zone");
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  /* Balisage léger écrit par le correcteur (fiches_qr.py), appliqué APRÈS l'échappement :
+     ⟦num¦dén⟧ = fraction ; x_{indice} ; **gras** ; une ligne = un paragraphe ; « | a | b | » = ligne de tableau. */
+  function enLigne(s) {
+    return s.replace(/ ([=≈]) (?=⟦)/g, " $1 ").replace(/⟧ ([=≈]) /g, "⟧ $1 ")   // « ρ = fraction » ne se coupe pas
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>")
+      .replace(/ ([:;!?»])/g, " $1").replace(/« /g, "« ")
+      .replace(/⟦([^¦⟧]*)¦([^⟧]*)⟧/g, '<span class="frac"><span class="haut">$1</span><span class="bas">$2</span></span>')
+      .replace(/(\S+ [=≈] )(<span class="frac">(?:(?!<\/span><\/span>).)*<\/span><\/span>)/g, '<span class="nw">$1$2</span>');
+  }
+  function riche(t) {
+    var s = esc(t);
+    if (s.indexOf("\n") < 0 && s.charAt(0) !== "|") return enLigne(s);
+    var h = "", tab = [];
+    function finTableau() {
+      if (!tab.length) return;
+      h += '<div class="defile"><table class="t">' + tab.map(function (l, i) {
+        var c = i ? "td" : "th";
+        return "<tr>" + l.replace(/^\||\|$/g, "").split("|").map(function (x) { return "<" + c + ">" + enLigne(x.trim()) + "</" + c + ">"; }).join("") + "</tr>";
+      }).join("") + "</table></div>";
+      tab = [];
+    }
+    s.split("\n").forEach(function (l) {
+      l = l.trim();
+      if (l.charAt(0) === "|") { tab.push(l); return; }
+      finTableau();
+      if (l) h += "<p>" + enLigne(l) + "</p>";
+    });
+    finTableau();
+    return h;
+  }
   function fmt(x) { if (x == null) return "—"; return String(Math.round(x * 100) / 100).replace(".", ","); }
   function classe(p, b) { if (p == null) return ""; return p >= b - 1e-9 ? "plein" : p > 0 ? "partiel" : "zero"; }
   function octets(b64) {
@@ -136,12 +179,12 @@ td.p{white-space:nowrap;text-align:right;font-weight:700;width:78px}
     h += "</div>";
     d.questions.forEach(function (q) {
       h += '<div class="carte q"><h2><span>' + (q.q === "B" ? "Bonus" : "Question " + esc(q.q)) + " — " + esc(q.titre) + '</span><span class="' + classe(q.pts, q.bar) + '">' + fmt(q.pts) + " sur " + fmt(q.bar) + "</span></h2>" +
-        '<div class="lbl">Ce que tu as écrit</div><div class="ecrit">' + (q.lu && q.lu.trim() ? esc(q.lu) : "<i>Rien d’écrit pour cette question.</i>") + "</div>" +
+        '<div class="lbl">Ce que tu as écrit</div><div class="ecrit">' + (q.lu && q.lu.trim() ? enLigne(esc(q.lu)) : "<i>Rien d’écrit pour cette question.</i>") + "</div>" +
         '<div class="lbl">Ma correction</div><table>' + q.crits.map(function (c) {
-          return "<tr><td><span style=\"color:" + esc(c.couleur) + '">' + esc(c.sym) + '</span> <span class="crit">' + esc(c.crit) + (c.redige ? " ✍" : "") + "</span>" +
-            (c.conseil ? "<br>" + esc(c.conseil) : "") + '</td><td class="p ' + classe(c.pts, c.bar) + '">' + fmt(c.pts) + " sur " + fmt(c.bar) + "</td></tr>";
+          return "<tr><td><span style=\"color:" + esc(c.couleur) + '">' + esc(c.sym) + '</span> <span class="crit">' + riche(c.crit) + (c.redige ? " ✍" : "") + "</span>" +
+            (c.conseil ? "<br>" + riche(c.conseil) : "") + '</td><td class="p ' + classe(c.pts, c.bar) + '">' + fmt(c.pts) + " sur " + fmt(c.bar) + "</td></tr>";
         }).join("") + "</table>" +
-        '<div class="lbl">Ce qui était attendu</div><div class="attendu">' + esc(q.corrige) + "</div></div>";
+        '<div class="lbl">Ce qui était attendu</div><div class="attendu">' + riche(q.corrige) + "</div></div>";
     });
     if (d.reflexes && d.reflexes.length) {
       h += '<div class="carte"><div class="lbl" style="margin-top:0">À retenir pour la prochaine fois</div><ul>' +
