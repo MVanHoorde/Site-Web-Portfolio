@@ -8,14 +8,18 @@
   PROJET EXPÉRIMENTAL ET NUMÉRIQUE — enseignement scientifique de 1re.
   Ouvert le 07/12/2026. Cadrage : _suivi/PEN-1re-conception.md.
   · « Le projet » : ouvert à tous, sans compte.
-  · « Les groupes » : la matière, les 9 groupes de la classe et leur
-    problématique, rejoindre / quitter — en base (bdd/schema/057), par
-    Progression.pen(). Les autres élèves sont vus par leur PSEUDO.
-  · ?demo : des groupes fictifs, rien n'est envoyé (pour montrer la page).
+  · « Les groupes » : la matière, les 9 groupes de la classe, leur titre
+    et leur problématique, rejoindre / quitter (bdd/schema/057). Un
+    RÉFÉRENT par groupe (le premier arrivé) écrit titre et problématique ;
+    les autres déposent des propositions ; historique pour revenir en
+    arrière (bdd/schema/058). Par Progression.pen(). Les autres élèves sont
+    vus par leur PSEUDO. Bouton « J'ai vu un bug » (cle es1-pen, 021).
+  · ?demo : des groupes fictifs, rien n'est envoyé (pour montrer la page) ;
+    ?demo&referent : la vue d'un référent.
   Les étapes suivantes (pré-projet, labo, journal, dépôts) viendront ici.
 -->
 <link rel="stylesheet" href="../assets/css/fonts.css">
-<script src="../assets/js/progression.js?v=30"></script>
+<script src="../assets/js/progression.js?v=31"></script>
 <style>
 :root{
   --encre:#2b2118; --encre-douce:#5a4c3a; --papier:#f3f1ea; --papier-clair:#faf9f3;
@@ -100,6 +104,40 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
 .lieu .ico{font-size:26px}
 .lieu p{margin:4px 0 0}
 @media (max-width:700px){.matieres{grid-template-columns:1fr}.cal li{grid-template-columns:1fr;gap:0}h1{font-size:25px}}
+.p-prune{background:var(--prune-pale);color:var(--prune)}
+.groupe .titre-g{font-family:'Spectral',serif;font-weight:600;font-size:17px;margin:6px 0 0;color:var(--encre)}
+.mon-groupe{background:#fff;border:1px solid var(--filet);border-left:6px solid var(--pc);border-radius:12px;padding:14px 16px;margin:6px 0 4px}
+.mon-groupe.svt{border-left-color:var(--svt)}
+.membres-ligne{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.membre{background:var(--papier-clair);border:1px solid var(--filet);border-radius:999px;padding:2px 10px;font-size:15px}
+.membre.toi{background:#fbf1da;border-color:#e9cf93;font-weight:600}
+.carte-ref{background:var(--papier-clair);border:1px solid var(--filet);border-radius:10px;padding:12px 14px;margin:10px 0}
+.carte-ref .role{margin:0 0 8px;font-size:15px}
+.lab{display:block;font-weight:600;font-size:14px;margin:8px 0 3px;color:var(--encre-douce)}
+input[type=text]{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;padding:9px 10px;background:#fff}
+.lecture div{font-size:16px;margin-bottom:4px}
+h3.mini{margin:0 0 8px;font-size:17px}
+.choix-champ{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 6px;font-size:15px}
+.prop{border:1px solid var(--filet);border-radius:8px;padding:8px 10px;margin:6px 0;background:#fff}
+.prop.ecartee{opacity:.7}
+.prop.retenue{border-color:#b9d8bf;background:#f4faf5}
+.prop-tete{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prop-texte{margin:4px 0 0;white-space:pre-wrap}
+.prop-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mini-btn{padding:3px 10px;font-size:14px}
+.historique summary{cursor:pointer}
+.version{border-top:1px dotted var(--filet);padding:6px 0}
+.passer{margin-top:10px}
+.passer summary{cursor:pointer;color:var(--pc);font-weight:600;font-size:14px;margin-bottom:6px}
+/* « J'ai vu un bug » */
+#bug-ouvrir{position:fixed;left:14px;bottom:14px;z-index:40;background:#fff;border:1px solid var(--filet-fonce);border-radius:999px;padding:7px 14px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.bug-back{position:fixed;inset:0;background:rgba(43,33,24,.45);display:none;place-items:center;z-index:50;padding:16px}
+.bug-back.on{display:grid}
+.bug-panel{background:var(--papier-clair);border-radius:12px;max-width:480px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.bug-panel h3{margin:0 0 6px}
+.bug-panel textarea{min-height:110px}
+.bug-etat{min-height:1.4em;font-size:14px;color:var(--alerte)}
+.bug-actions{display:flex;justify-content:flex-end;gap:8px}
 @media print{.onglets,.retour,.ia{display:none}}
 </style>
 </head>
@@ -178,12 +216,14 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
 (function () {
   var DEMO = /[?&]demo\b/.test(location.search);
   if (DEMO) window.SNT_SANS_ACCUEIL = true;   // pas de bandeau de connexion en démonstration
-  var MAX_PROB = 400;
+  var MAX = { titre: 80, problematique: 400, idee: 600 };
   var FIN_GROUPES = 'ven. 18/12';
   var MATIERES = {
     pc:  { nom: 'Physique-chimie', prof: 'M. Van Hoorde', btn: 'btn-plein' },
     svt: { nom: 'SVT',             prof: 'Mme Johannes',  btn: 'btn-plein btn-svt' }
   };
+  var CHAMPS = { titre: 'Titre', problematique: 'Problématique', idee: 'Idée' };
+  var STATUTS = { nouvelle: ['en attente', 'p-neutre'], retenue: ['retenue', 'p-ok'], ecartee: ['écartée', 'p-alerte'] };
   var MESSAGES = {
     AUCUNE_SESSION: 'Connecte-toi d’abord avec ton compte d’enseignement scientifique.',
     PAS_DE_SESSION: 'Connecte-toi d’abord avec ton compte d’enseignement scientifique.',
@@ -191,15 +231,19 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
     GROUPES_FERMES: 'Les groupes sont fermés : pour changer, parle à ton professeur.',
     GROUPE_COMPLET: 'Ce groupe vient d’être complété : choisis-en un autre.',
     QUITTE_TON_GROUPE: 'Pour changer de matière, quitte d’abord ton groupe.',
-    TEXTE_TROP_LONG: 'La problématique est trop longue (400 caractères au plus).',
-    PAS_DE_GROUPE: 'Rejoins d’abord un groupe pour écrire sa problématique.',
-    GROUPE_INCONNU: 'Ce groupe n’existe plus : recharge la page.'
+    TEXTE_TROP_LONG: 'Le texte est trop long.',
+    TEXTE_VIDE: 'Écris d’abord quelque chose.',
+    PAS_DE_GROUPE: 'Rejoins d’abord un groupe.',
+    GROUPE_INCONNU: 'Ce groupe n’existe plus : recharge la page.',
+    REFERENT_SEUL: 'Seul le référent du groupe peut faire cela. Dépose plutôt une proposition.',
+    MEMBRE_INCONNU: 'Ce membre n’est pas dans ton groupe.',
+    PROPOSITION_INCONNUE: 'Cette proposition n’existe plus : recharge la page.',
+    VERSION_INCONNUE: 'Cette version n’existe plus : recharge la page.',
+    PLAFOND: 'Beaucoup de propositions aujourd’hui : parlez-en entre vous en classe.'
   };
 
-  var etat = null;          // ce que rend la base (ou la démo)
-  var connecte = false;
-  var occupe = false;       // une action en cours
-  var brouillon = null;     // texte de problématique en cours d'écriture
+  var etat = null, connecte = false, occupe = false;
+  var brouillons = {};      // champ → texte en cours d'écriture (jamais écrasé par la relecture)
   var $ = function (s) { return document.querySelector(s); };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -209,6 +253,7 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
     return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')
       + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
+  function puce(st) { var s = STATUTS[st] || STATUTS.nouvelle; return '<span class="puce ' + s[1] + '">' + s[0] + '</span>'; }
 
   /* ---------- onglets ---------- */
   function ouvrir(nom) {
@@ -220,8 +265,6 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
   $('#tab-groupes').addEventListener('click', function () { ouvrir('groupes'); });
   $('#tab-projet').addEventListener('click', function () { ouvrir('projet'); });
   if (location.hash === '#projet') ouvrir('projet');
-
-  /* l'étape du calendrier où l'on est */
   (function () {
     var auj = new Date().toISOString().slice(0, 10);
     var lis = document.querySelectorAll('#calendrier li');
@@ -231,60 +274,109 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
   })();
 
   /* ---------- la démo : des groupes fictifs, en mémoire ---------- */
+  var idDemo = 100;
   function etatDemo() {
     var t = function (j, h) { return '2026-12-' + j + 'T' + h + ':00'; };
-    var g = function (n, nom, d, prob, par, membres) {
+    var g = function (n, nom, d, titre, prob, membres) {
       return { id: 'g' + n, numero: n, nom: nom, discipline: d, enseignant: MATIERES[d].prof, places: 4,
-        problematique: prob, maj_par: par, maj_le: prob ? t('07', '18:20') : null,
-        membres: membres.map(function (m) { return { pseudo: m[0], arrive_le: t(m[1], m[2]), moi: false }; }) };
+        titre: titre, problematique: prob, maj_par: membres[0] && membres[0][0], maj_le: prob ? t('07', '18:20') : null,
+        referent: membres[0] ? membres[0][0] : null,
+        membres: membres.map(function (m, i) { return { pseudo: m[0], arrive_le: t(m[1], m[2]), moi: false, referent: i === 0 }; }) };
     };
     return { classe: 'ES1R02', ouverts: true, moi: null, groupes: [
-      g(1, 'PC 1', 'pc', 'Le sucre se dissout-il plus vite dans l’eau chaude ? De combien ?', 'Quartz',
+      g(1, 'PC 1', 'pc', 'Sucre et température', 'Le sucre se dissout-il plus vite dans l’eau chaude ? De combien ?',
         [['Quartz', '07', '08:12'], ['Halite', '07', '08:15'], ['Pyrite', '07', '09:02']]),
-      g(2, 'PC 2', 'pc', 'Une balle de tennis rebondit-elle moins haut quand elle est froide ?', 'Opale',
+      g(2, 'PC 2', 'pc', 'La balle froide', 'Une balle de tennis rebondit-elle moins haut quand elle est froide ?',
         [['Opale', '07', '08:30'], ['Jaspe', '07', '08:31'], ['Onyx', '07', '12:40'], ['Béryl', '07', '12:41']]),
-      g(3, 'PC 3', 'pc', 'Un téléphone mesure-t-il le bruit de la cantine aussi bien qu’un sonomètre ?', 'Rubis',
+      g(3, 'PC 3', 'pc', null, 'Un téléphone mesure-t-il le bruit de la cantine aussi bien qu’un sonomètre ?',
         [['Rubis', '07', '10:05'], ['Grenat', '07', '10:06']]),
       g(4, 'PC 4', 'pc', null, null, [['Krypton', '07', '17:44']]),
       g(5, 'PC 5', 'pc', null, null, []),
-      g(6, 'SVT 1', 'svt', 'La couleur de la lumière modifie-t-elle la croissance des lentilles ?', 'Mica',
+      g(6, 'SVT 1', 'svt', 'Lentilles en couleurs', 'La couleur de la lumière modifie-t-elle la croissance des lentilles ?',
         [['Mica', '07', '08:20'], ['Calcite', '07', '08:22'], ['Topaze', '07', '08:40']]),
-      g(7, 'SVT 2', 'svt', 'Le cœur des sportifs revient-il plus vite au repos après un effort ?', 'Agate',
+      g(7, 'SVT 2', 'svt', null, 'Le cœur des sportifs revient-il plus vite au repos après un effort ?',
         [['Agate', '07', '09:10'], ['Saphir', '07', '09:12']]),
       g(8, 'SVT 3', 'svt', null, null, []),
       g(9, 'SVT 4', 'svt', null, null, [])
     ]};
   }
-  function demo(action, args) {
-    var e = etat, moi = e.moi, maintenant = new Date().toISOString();
-    function monGroupe() { return moi && moi.groupe ? e.groupes.filter(function (g) { return g.id === moi.groupe; })[0] : null; }
-    function retirer() {
-      var g = monGroupe(); if (!g) return;
-      g.membres = g.membres.filter(function (m) { return !m.moi; });
-      if (!g.membres.length) { g.problematique = null; g.maj_par = null; g.maj_le = null; }
-      moi.groupe = null; moi.arrive_le = null;
+  function demo(action, a) {
+    var e = etat, maintenant = new Date().toISOString();
+    var moi = e.moi;
+    function mien() { return moi && moi.groupe ? e.groupes.filter(function (g) { return g.id === moi.groupe; })[0] : null; }
+    function ko(c) { return Promise.reject(new Error(c)); }
+    function fixer(g) {
+      if (!g.membres.length) { g.titre = g.problematique = g.referent = null; g.propositions = []; g.versions = []; return; }
+      if (!g.membres.some(function (m) { return m.referent; })) g.membres[0].referent = true;
+      g.referent = g.membres.filter(function (m) { return m.referent; })[0].pseudo;
     }
-    function erreur(code) { var x = new Error(code); return Promise.reject(x); }
+    function sortir() { var g = mien(); if (!g) return; g.membres = g.membres.filter(function (m) { return !m.moi; }); fixer(g); moi.groupe = null; }
+    function ecrire(g, champ, texte) {
+      texte = (texte || '').trim() || null;
+      if (texte && texte.length > MAX[champ]) return false;
+      if (g[champ] === texte) return true;
+      g[champ] = texte; g.maj_par = 'Toi'; g.maj_le = maintenant;
+      (g.versions = g.versions || []).unshift({ id: ++idDemo, champ: champ, texte: texte, le: maintenant, par: 'Toi' });
+      return true;
+    }
+    var g = mien(), estRef = g && g.membres.some(function (m) { return m.moi && m.referent; });
+    if (action === 'etat') return Promise.resolve(e);
     if (action === 'choisir') {
-      if (moi && moi.discipline === args.p_discipline) return Promise.resolve(e);
-      if (moi && moi.groupe) return erreur('QUITTE_TON_GROUPE');
-      e.moi = { discipline: args.p_discipline, choisi_le: maintenant, groupe: null, arrive_le: null };
+      if (moi && moi.discipline === a.p_discipline) return Promise.resolve(e);
+      if (g) return ko('QUITTE_TON_GROUPE');
+      e.moi = { discipline: a.p_discipline, choisi_le: maintenant, groupe: null };
     } else if (action === 'rejoindre') {
-      var g = e.groupes.filter(function (x) { return x.id === args.p_groupe; })[0];
-      if (g.membres.length >= g.places) return erreur('GROUPE_COMPLET');
-      if (!moi) moi = e.moi = { discipline: g.discipline, choisi_le: maintenant };
-      retirer();
-      g.membres.push({ pseudo: 'Toi', arrive_le: maintenant, moi: true });
-      moi.groupe = g.id; moi.arrive_le = maintenant; moi.discipline = g.discipline;
-    } else if (action === 'quitter') {
-      retirer();
-    } else if (action === 'problematique') {
-      var mg = monGroupe(); if (!mg) return erreur('PAS_DE_GROUPE');
-      var tx = (args.p_texte || '').trim();
-      if (tx.length > MAX_PROB) return erreur('TEXTE_TROP_LONG');
-      mg.problematique = tx || null; mg.maj_par = 'Toi'; mg.maj_le = maintenant;
+      var cible = e.groupes.filter(function (x) { return x.id === a.p_groupe; })[0];
+      if (cible.membres.length >= cible.places) return ko('GROUPE_COMPLET');
+      if (!moi) moi = e.moi = { choisi_le: maintenant };
+      sortir();
+      cible.membres.push({ pseudo: 'Toi', arrive_le: maintenant, moi: true, referent: false });
+      cible.propositions = cible.propositions || []; cible.versions = cible.versions || [];
+      fixer(cible);
+      moi.groupe = cible.id; moi.arrive_le = maintenant; moi.discipline = cible.discipline;
+    } else if (action === 'quitter') { sortir();
+    } else if (action === 'titre' || action === 'problematique') {
+      if (!g) return ko('PAS_DE_GROUPE'); if (!estRef) return ko('REFERENT_SEUL');
+      if (!ecrire(g, action, a.p_texte)) return ko('TEXTE_TROP_LONG');
+    } else if (action === 'proposer') {
+      if (!g) return ko('PAS_DE_GROUPE');
+      var tx = (a.p_texte || '').trim(); if (!tx) return ko('TEXTE_VIDE');
+      g.propositions.unshift({ id: ++idDemo, champ: a.p_champ, texte: tx, le: maintenant, statut: 'nouvelle', auteur: 'Toi', moi: true });
+    } else if (action === 'retirer_proposition') {
+      g.propositions = g.propositions.filter(function (p) { return p.id !== a.p_id; });
+    } else if (action === 'traiter_proposition') {
+      if (!estRef) return ko('REFERENT_SEUL');
+      var p = g.propositions.filter(function (x) { return x.id === a.p_id; })[0];
+      p.statut = a.p_statut;
+      if (a.p_statut === 'retenue' && p.champ !== 'idee') ecrire(g, p.champ, p.texte);
+    } else if (action === 'restaurer') {
+      if (!estRef) return ko('REFERENT_SEUL');
+      var v = g.versions.filter(function (x) { return x.id === a.p_version; })[0];
+      ecrire(g, v.champ, v.texte);
+    } else if (action === 'transmettre') {
+      if (!estRef) return ko('REFERENT_SEUL');
+      g.membres.forEach(function (m) { m.referent = m.pseudo === a.p_pseudo; }); fixer(g);
     }
+    if (e.moi) e.moi.referent = !!(mien() && mien().membres.some(function (m) { return m.moi && m.referent; }));
     return Promise.resolve(e);
+  }
+  /* en démo, un groupe de démonstration où l'on est référent d'office, pour tout voir */
+  function demoReferent() {
+    var g = etat.groupes[3];
+    g.membres.forEach(function (m) { m.referent = false; });
+    g.membres.unshift({ pseudo: 'Toi', arrive_le: '2026-12-07T08:05:00', moi: true, referent: true });
+    g.referent = 'Toi'; g.titre = 'T-shirts au soleil';
+    g.problematique = 'La couleur d’un t-shirt change-t-elle sa température au soleil ?';
+    g.maj_par = 'Toi'; g.maj_le = '2026-12-07T18:40:00';
+    g.versions = [
+      { id: 1, champ: 'problematique', texte: g.problematique, le: '2026-12-07T18:40:00', par: 'Toi' },
+      { id: 2, champ: 'titre', texte: g.titre, le: '2026-12-07T18:35:00', par: 'Toi' },
+      { id: 3, champ: 'problematique', texte: 'Les t-shirts noirs chauffent-ils plus ?', le: '2026-12-07T08:20:00', par: 'Toi' }];
+    g.propositions = [
+      { id: 4, champ: 'problematique', texte: 'De combien de degrés un t-shirt noir chauffe-t-il plus qu’un blanc en 30 minutes de soleil ?', le: '2026-12-07T19:02:00', statut: 'nouvelle', auteur: 'Krypton', moi: false },
+      { id: 5, champ: 'idee', texte: 'Mettre un thermomètre de cuisine sous chaque t-shirt, relever toutes les 2 minutes.', le: '2026-12-07T19:05:00', statut: 'nouvelle', auteur: 'Krypton', moi: false },
+      { id: 6, champ: 'titre', texte: 'Le noir chauffe-t-il ?', le: '2026-12-07T12:10:00', statut: 'ecartee', auteur: 'Krypton', moi: false }];
+    etat.moi = { discipline: 'pc', choisi_le: '2026-12-07T08:05:00', groupe: g.id, arrive_le: '2026-12-07T08:05:00', referent: true };
   }
 
   /* ---------- la base ---------- */
@@ -297,14 +389,14 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
     return appeler('etat').then(function (e) { etat = e; connecte = true; rendre(); })
       .catch(function (err) { rendreErreur(err); });
   }
-  function agir(action, args, msgOk) {
+  function agir(action, args, msgOk, vider) {
     if (occupe) return;
     occupe = true; annoncer('');
     appeler(action, args)
-      .then(function (e) { etat = e; if (action === 'problematique') brouillon = null; rendre(); if (msgOk) annoncer(msgOk, 'ok'); })
+      .then(function (e) { etat = e; (vider || []).forEach(function (k) { delete brouillons[k]; }); rendre(); if (msgOk) annoncer(msgOk, 'ok'); })
       .catch(function (err) {
         annoncer(MESSAGES[err.message] || 'Le serveur n’a pas répondu. Vérifie ta connexion et réessaie.', 'erreur');
-        return charger();
+        return DEMO ? null : charger();
       })
       .then(function () { occupe = false; });
   }
@@ -317,9 +409,10 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
     var ouverts = !etat || etat.ouverts;
     $('#regles').innerHTML =
       '<span>👥 <b>2 à 4</b> par groupe — <b>jamais seul</b></span>'
+      + '<span>⭐ Un <b>référent</b> par groupe : il écrit le titre et la problématique, les autres proposent</span>'
       + '<span>🕐 Premiers arrivés, premiers servis : tout est daté</span>'
       + (ouverts
-        ? '<span>📅 Tu peux changer librement jusqu’au <b>' + FIN_GROUPES + '</b></span>'
+        ? '<span>📅 Tu peux changer de groupe librement jusqu’au <b>' + FIN_GROUPES + '</b></span>'
         : '<span class="puce p-alerte">🔒 Les groupes sont fermés : pour changer, parle à ton professeur</span>');
   }
   function rendreErreur(err) {
@@ -349,50 +442,119 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
 
     /* 1. la matière */
     h += '<div class="etape"><span class="n">1</span><h2>Ta matière</h2>'
-      + (moi ? '<span class="fait puce p-ok">✓ choisie le ' + esc(quand(moi.choisi_le)) + '</span>' : '') + '</div>';
+      + (moi && moi.discipline ? '<span class="fait puce p-ok">✓ choisie le ' + esc(quand(moi.choisi_le)) + '</span>' : '') + '</div>';
     h += '<div class="matieres">' + ['pc', 'svt'].map(function (d) {
       var m = MATIERES[d], choisi = moi && moi.discipline === d;
       var bloque = !ouverts || (mien && mien.discipline !== d);
+      var total = e.groupes.filter(function (g) { return g.discipline === d; }).reduce(function (n, g) { return n + g.places; }, 0);
       return '<button class="matiere ' + d + '" data-matiere="' + d + '" aria-pressed="' + !!choisi + '"' + (bloque && !choisi ? ' disabled' : '') + '>'
         + '<b>' + m.nom + '</b><span>avec ' + m.prof + '</span>'
-        + '<span class="petit">' + libres(d) + ' places libres sur ' + e.groupes.filter(function (g) { return g.discipline === d; }).length * 4 + '</span>'
+        + '<span class="petit">' + libres(d) + ' places libres sur ' + total + '</span>'
         + (choisi ? '<span class="puce ' + (d === 'pc' ? 'p-pc' : 'p-svt') + '" style="align-self:flex-start;margin-top:4px">✓ ton choix</span>' : '')
         + '</button>';
     }).join('') + '</div>';
     if (mien) h += '<p class="petit">Pour changer de matière, quitte d’abord ton groupe.</p>';
 
-    /* 2. le groupe */
-    h += '<div class="etape"><span class="n">2</span><h2>Ton groupe</h2>'
-      + (mien ? '<span class="fait puce p-ok">✓ ' + esc(mien.nom) + ', depuis le ' + esc(quand(moi.arrive_le)) + '</span>' : '') + '</div>';
-    if (mien && mien.membres.length === 1) h += '<div class="message erreur">⚠️ Tu es seul dans ton groupe : on ne travaille jamais seul. Invite quelqu’un à te rejoindre, ou rejoins un autre groupe.</div>';
-    if (!moi) h += '<p class="petit">Choisis ta matière, ou rejoins directement un groupe : la matière suit le groupe.</p>';
+    /* 2. mon groupe et son travail */
+    if (mien) {
+      h += '<div class="etape"><span class="n">2</span><h2>Ton groupe : ' + esc(mien.nom) + '</h2>'
+        + '<span class="fait puce p-ok">✓ depuis le ' + esc(quand(moi.arrive_le)) + '</span></div>';
+      if (mien.membres.length === 1) h += '<div class="message erreur">⚠️ Tu es seul dans ton groupe : on ne travaille jamais seul. Invite quelqu’un à te rejoindre, ou rejoins un autre groupe.</div>';
+      h += rendreMonGroupe(mien, moi.referent, ouverts);
+    }
+
+    /* 3. tous les groupes */
+    h += '<div class="etape"><span class="n">' + (mien ? 3 : 2) + '</span><h2>' + (mien ? 'Tous les groupes' : 'Choisis ton groupe') + '</h2></div>';
+    if (!moi || !moi.groupe) h += '<p class="petit">Choisis ta matière, ou rejoins directement un groupe : la matière suit le groupe. Le premier arrivé dans un groupe en devient le <b>référent</b>.</p>';
     var ordre = moi && moi.discipline === 'svt' ? ['svt', 'pc'] : ['pc', 'svt'];
     ordre.forEach(function (d) {
       var gs = e.groupes.filter(function (g) { return g.discipline === d; });
-      h += '<div class="section-mat"><h3>' + MATIERES[d].nom + '</h3><span class="petit">' + MATIERES[d].prof + ' · ' + libres(d) + ' places libres</span></div>';
+      if (!gs.length) return;
+      h += '<div class="section-mat"><h3>' + MATIERES[d].nom + '</h3><span class="petit">' + esc(gs[0].enseignant) + ' · ' + libres(d) + ' places libres</span></div>';
       h += '<div class="grille-groupes">' + gs.map(function (g) { return carteGroupe(g, mien, ouverts); }).join('') + '</div>';
     });
-
-    /* 3. la problématique */
-    h += '<div class="etape"><span class="n">3</span><h2>La problématique de ton groupe</h2>'
-      + (mien && mien.problematique ? '<span class="fait puce p-ok">✓ écrite</span>' : '') + '</div>';
-    if (!mien) {
-      h += '<p class="petit">Une fois dans un groupe, vous écrivez ici votre question de départ. Tout le monde la voit sur la carte du groupe : elle aide les autres à choisir.</p>';
-    } else {
-      var texte = brouillon != null ? brouillon : (mien.problematique || '');
-      h += '<div class="carte">'
-        + '<p class="petit" style="margin-top:0">Une <b>question précise</b>, à laquelle on peut répondre <b>en mesurant</b>. Elle est provisoire : vous l’affinerez dans le pré-projet du lun. 04/01. Tout le groupe peut la modifier.</p>'
-        + '<label for="f-prob" class="petit"><b>Notre problématique</b></label>'
-        + '<textarea id="f-prob" maxlength="' + MAX_PROB + '" placeholder="Ex. : la couleur d’un t-shirt change-t-elle sa température au soleil ?">' + esc(texte) + '</textarea>'
-        + '<div class="compteur" id="compteur">' + texte.length + ' / ' + MAX_PROB + '</div>'
-        + '<p style="margin:6px 0 0"><button class="btn btn-plein" id="b-prob">Enregistrer la problématique</button> '
-        + (mien.maj_le ? '<span class="petit">Dernière modification : ' + esc(mien.maj_par || '—') + ', le ' + esc(quand(mien.maj_le)) + '</span>' : '')
-        + '</p></div>';
-    }
     h += '<p class="petit">Les groupes se mettent à jour tout seuls. Les autres élèves apparaissent sous leur pseudo.</p>';
 
     $('#groupes').innerHTML = h;
     brancher();
+  }
+
+  function champEdition(champ, valeur, lignes) {
+    var t = brouillons[champ] != null ? brouillons[champ] : (valeur || '');
+    var attrs = ' id="f-' + champ + '" data-brouillon="' + champ + '" maxlength="' + MAX[champ] + '"';
+    var balise = lignes > 1
+      ? '<textarea' + attrs + ' rows="' + lignes + '">' + esc(t) + '</textarea>'
+      : '<input type="text"' + attrs + ' value="' + esc(t) + '">';
+    return '<label class="lab" for="f-' + champ + '">' + CHAMPS[champ] + '</label>' + balise
+      + '<div class="compteur" data-compteur="' + champ + '">' + t.length + ' / ' + MAX[champ] + '</div>';
+  }
+
+  function rendreMonGroupe(g, referent, ouverts) {
+    var h = '<div class="mon-groupe ' + g.discipline + '">';
+    h += '<div class="membres-ligne">' + g.membres.map(function (m) {
+      return '<span class="membre' + (m.moi ? ' toi' : '') + '">' + (m.referent ? '⭐ ' : '') + esc(m.pseudo) + (m.moi ? ' (toi)' : '') + '</span>';
+    }).join('') + '<span class="petit">· ' + esc(g.enseignant) + '</span></div>';
+
+    if (referent) {
+      h += '<div class="carte-ref"><p class="role">⭐ <b>Tu es le référent</b> : toi seul modifies le titre et la problématique. Lis les propositions des autres, retiens ou écarte-les.</p>'
+        + champEdition('titre', g.titre, 1)
+        + champEdition('problematique', g.problematique, 3)
+        + '<p class="petit" style="margin:4px 0 8px">Une <b>question précise</b>, à laquelle on peut répondre <b>en mesurant</b>. Provisoire : vous l’affinerez dans le pré-projet du lun. 04/01.</p>'
+        + '<button class="btn btn-plein" id="b-enregistrer">Enregistrer</button> '
+        + (g.maj_le ? '<span class="petit">Dernière modification : ' + esc(g.maj_par || 'ton professeur') + ', le ' + esc(quand(g.maj_le)) + '</span>' : '');
+      var autres = g.membres.filter(function (m) { return !m.moi; });
+      if (autres.length) h += '<details class="passer"><summary>Passer la main à un autre membre</summary>'
+        + autres.map(function (m) { return '<button class="btn" data-transmettre="' + esc(m.pseudo) + '">⭐ ' + esc(m.pseudo) + ' devient référent</button>'; }).join(' ')
+        + '</details>';
+      h += '</div>';
+    } else {
+      h += '<div class="carte-ref">'
+        + '<p class="role">Le référent de ton groupe est <b>⭐ ' + esc(g.referent || '—') + '</b> : lui seul modifie le titre et la problématique. Toi, tu fais des <b>propositions</b> : il les voit tout de suite.</p>'
+        + '<div class="lecture"><span class="lab">Titre</span><div>' + (g.titre ? esc(g.titre) : '<i class="petit">pas encore de titre</i>') + '</div>'
+        + '<span class="lab">Problématique</span><div>' + (g.problematique ? '« ' + esc(g.problematique) + ' »' : '<i class="petit">pas encore de problématique</i>') + '</div></div>'
+        + '</div>';
+    }
+
+    /* proposer : tout le monde, toujours */
+    var champProp = brouillons._champ || (referent ? 'idee' : 'problematique');
+    h += '<div class="carte-ref"><h3 class="mini">💡 ' + (referent ? 'Noter une idée pour le groupe' : 'Faire une proposition') + '</h3>'
+      + '<div class="choix-champ">' + ['titre', 'problematique', 'idee'].map(function (c) {
+        return '<label><input type="radio" name="champ-prop" value="' + c + '"' + (c === champProp ? ' checked' : '') + '> ' + CHAMPS[c] + '</label>';
+      }).join('') + '</div>'
+      + '<textarea id="f-prop" data-brouillon="prop" rows="2" maxlength="' + MAX[champProp] + '" placeholder="Ta proposition…">' + esc(brouillons.prop || '') + '</textarea>'
+      + '<p style="margin:6px 0 0"><button class="btn btn-plein" id="b-proposer">Déposer la proposition</button></p></div>';
+
+    /* les propositions du groupe */
+    var props = g.propositions || [];
+    h += '<div class="carte-ref"><h3 class="mini">Les propositions du groupe <span class="petit">(' + props.length + ')</span></h3>';
+    if (!props.length) h += '<p class="petit">Aucune pour l’instant.</p>';
+    h += props.map(function (p) {
+      var actions = '';
+      if (referent) {
+        if (p.statut !== 'retenue') actions += '<button class="btn mini-btn" data-traiter="' + p.id + '" data-statut="retenue">✓ ' + (p.champ === 'idee' ? 'Retenir' : 'Mettre en place') + '</button>';
+        if (p.statut !== 'ecartee') actions += '<button class="btn mini-btn" data-traiter="' + p.id + '" data-statut="ecartee">✕ Écarter</button>';
+        if (p.statut !== 'nouvelle') actions += '<button class="btn mini-btn" data-traiter="' + p.id + '" data-statut="nouvelle">↺ Remettre en attente</button>';
+      }
+      if (p.moi && p.statut === 'nouvelle') actions += '<button class="btn mini-btn btn-alerte" data-retirer="' + p.id + '">Retirer</button>';
+      return '<div class="prop ' + p.statut + '"><div class="prop-tete"><span class="puce p-prune">' + CHAMPS[p.champ] + '</span> ' + puce(p.statut)
+        + ' <span class="t">' + esc(p.auteur || '—') + ' · ' + esc(quand(p.le)) + '</span></div>'
+        + '<div class="prop-texte">' + esc(p.texte) + '</div>'
+        + (actions ? '<div class="prop-actions">' + actions + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+
+    /* l'historique : revenir en arrière */
+    var vs = g.versions || [];
+    if (vs.length) {
+      h += '<details class="carte-ref historique"><summary><b>↺ Historique</b> <span class="petit">— ' + vs.length + ' version' + (vs.length > 1 ? 's' : '') + (referent ? ', « Rétablir » pour revenir en arrière' : '') + '</span></summary>'
+        + vs.map(function (v) {
+          var actuelle = g[v.champ] === v.texte;
+          return '<div class="version"><span class="puce p-prune">' + CHAMPS[v.champ] + '</span> <span class="t">' + esc(v.par || '—') + ' · ' + esc(quand(v.le)) + '</span>'
+            + (actuelle ? ' <span class="puce p-ok">en place</span>' : (referent ? ' <button class="btn mini-btn" data-restaurer="' + v.id + '">↺ Rétablir</button>' : ''))
+            + '<div class="prop-texte">' + (v.texte ? esc(v.texte) : '<i class="petit">(effacé)</i>') + '</div></div>';
+        }).join('') + '</details>';
+    }
+    h += '<p style="margin:10px 0 0"><button class="btn btn-alerte" data-quitter' + (ouverts ? '' : ' disabled') + '>Quitter le groupe</button></p>';
+    return h + '</div>';
   }
 
   function carteGroupe(g, mien, ouverts) {
@@ -400,15 +562,16 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
     var places = '';
     for (var i = 0; i < g.places; i++) {
       var m = g.membres[i];
-      places += m ? '<li class="pris' + (m.moi ? ' toi' : '') + '"><span>' + esc(m.pseudo) + (m.moi ? ' (toi)' : '') + '</span><span class="t">' + esc(quand(m.arrive_le)) + '</span></li>'
+      places += m ? '<li class="pris' + (m.moi ? ' toi' : '') + '"><span>' + (m.referent ? '⭐ ' : '') + esc(m.pseudo) + (m.moi ? ' (toi)' : '') + '</span><span class="t">' + esc(quand(m.arrive_le)) + '</span></li>'
                   : '<li class="libre">place libre</li>';
     }
     var b;
-    if (moiDedans) b = '<button class="btn btn-alerte" data-quitter' + (ouverts ? '' : ' disabled') + '>Quitter le groupe</button>';
+    if (moiDedans) b = '<span class="puce p-ok" style="align-self:flex-start">✓ ton groupe</span>';
     else b = '<button class="btn ' + MATIERES[g.discipline].btn + '" data-rejoindre="' + esc(g.id) + '"' + (!ouverts || plein ? ' disabled' : '') + '>'
       + (plein ? 'Complet' : (mien ? 'Changer pour ce groupe' : 'Rejoindre')) + '</button>';
     return '<div class="groupe ' + g.discipline + (moiDedans ? ' moi' : '') + '">'
       + '<h3><span>' + esc(g.nom) + '</span><span class="puce ' + (plein ? 'p-neutre' : (g.discipline === 'pc' ? 'p-pc' : 'p-svt')) + '">' + g.membres.length + ' / ' + g.places + '</span></h3>'
+      + (g.titre ? '<div class="titre-g">' + esc(g.titre) + '</div>' : '')
       + (g.problematique ? '<div class="prob">« ' + esc(g.problematique) + ' »</div>' : '<div class="prob vide">' + (g.membres.length ? 'Pas encore de problématique.' : 'Groupe libre.') + '</div>')
       + '<ul class="places">' + places + '</ul>' + b + '</div>';
   }
@@ -430,26 +593,126 @@ textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:8px;paddin
     if (q) q.addEventListener('click', function () {
       if (confirm('Quitter ton groupe ? Ta place sera libre pour quelqu’un d’autre.')) agir('quitter', {}, 'Tu as quitté le groupe.');
     });
-    var f = $('#f-prob');
-    if (f) {
-      f.addEventListener('input', function () { brouillon = f.value; $('#compteur').textContent = f.value.length + ' / ' + MAX_PROB; });
-      $('#b-prob').addEventListener('click', function () { agir('problematique', { p_texte: f.value }, 'Problématique enregistrée : elle s’affiche sur la carte du groupe.'); });
-    }
+    document.querySelectorAll('[data-brouillon]').forEach(function (f) {
+      f.addEventListener('input', function () {
+        var k = f.getAttribute('data-brouillon'); brouillons[k] = f.value;
+        var c = document.querySelector('[data-compteur="' + k + '"]'); if (c) c.textContent = f.value.length + ' / ' + MAX[k];
+      });
+    });
+    document.querySelectorAll('input[name="champ-prop"]').forEach(function (r) {
+      r.addEventListener('change', function () { brouillons._champ = r.value; $('#f-prop').maxLength = MAX[r.value]; });
+    });
+    var be = $('#b-enregistrer');
+    if (be) be.addEventListener('click', function () {
+      var t = $('#f-titre').value, p = $('#f-problematique').value;
+      if (occupe) return;
+      occupe = true; annoncer('');
+      appeler('titre', { p_texte: t })
+        .then(function () { return appeler('problematique', { p_texte: p }); })
+        .then(function (e) { etat = e; delete brouillons.titre; delete brouillons.problematique; rendre(); annoncer('Enregistré : le titre et la problématique s’affichent sur la carte du groupe.', 'ok'); })
+        .catch(function (err) { annoncer(MESSAGES[err.message] || 'Le serveur n’a pas répondu. Réessaie.', 'erreur'); })
+        .then(function () { occupe = false; });
+    });
+    var bp = $('#b-proposer');
+    if (bp) bp.addEventListener('click', function () {
+      var c = (document.querySelector('input[name="champ-prop"]:checked') || {}).value || 'idee';
+      agir('proposer', { p_champ: c, p_texte: $('#f-prop').value }, 'Proposition déposée : ton groupe la voit.', ['prop']);
+    });
+    document.querySelectorAll('[data-traiter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        agir('traiter_proposition', { p_id: +b.getAttribute('data-traiter'), p_statut: b.getAttribute('data-statut') }, 'C’est fait.', ['titre', 'problematique']);
+      });
+    });
+    document.querySelectorAll('[data-retirer]').forEach(function (b) {
+      b.addEventListener('click', function () { agir('retirer_proposition', { p_id: +b.getAttribute('data-retirer') }, 'Proposition retirée.'); });
+    });
+    document.querySelectorAll('[data-restaurer]').forEach(function (b) {
+      b.addEventListener('click', function () { agir('restaurer', { p_version: +b.getAttribute('data-restaurer') }, 'Version rétablie.', ['titre', 'problematique']); });
+    });
+    document.querySelectorAll('[data-transmettre]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.getAttribute('data-transmettre');
+        if (confirm(p + ' devient référent du groupe : tu ne pourras plus modifier le titre ni la problématique. Continuer ?'))
+          agir('transmettre', { p_pseudo: p }, p + ' est maintenant le référent.');
+      });
+    });
+  }
+
+  /* ---------- « J'ai vu un bug » (comme dans les cours : bdd/schema/021) ---------- */
+  function resumeAppareil() {
+    var ua = navigator.userAgent || '';
+    var app = (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iPad'
+      : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+      : /CrOS/.test(ua) ? 'Chromebook' : /Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'appareil inconnu';
+    var nav = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'navigateur inconnu';
+    return app + ' · ' + nav + ' · ' + window.innerWidth + '×' + window.innerHeight;
+  }
+  function initBug() {
+    if (DEMO || !window.Progression || !Progression.disponible() || !Progression.signaler) return;
+    Progression.session().then(function (moi) {
+      if (!moi) return;
+      var b = document.createElement('button');
+      b.id = 'bug-ouvrir'; b.type = 'button';
+      b.innerHTML = '<span aria-hidden="true">🐞</span> J’ai vu un bug';
+      document.body.appendChild(b);
+      var fond = document.createElement('div');
+      fond.className = 'bug-back';
+      fond.innerHTML = '<div class="bug-panel" role="dialog" aria-modal="true" aria-labelledby="bug-titre">'
+        + '<h3 id="bug-titre">🐞 Qu’est-ce qui ne marche pas ?</h3>'
+        + '<p class="petit">Ton professeur saura que tu étais sur la page du projet. Il verra aussi ton pseudo et ton appareil.</p>'
+        + '<label class="lab" for="bug-nom">Ton nom et ton prénom</label>'
+        + '<input id="bug-nom" type="text" maxlength="80" autocomplete="name" placeholder="Nom Prénom">'
+        + '<label class="lab" for="bug-msg">Le problème</label>'
+        + '<textarea id="bug-msg" maxlength="900" rows="5" placeholder="Ce que tu as fait, ce qui s’est passé, ce que tu attendais. Pas d’information personnelle."></textarea>'
+        + '<p class="bug-etat" aria-live="polite"></p>'
+        + '<div class="bug-actions"><button type="button" class="btn" data-bug-annuler>Annuler</button>'
+        + '<button type="button" class="btn btn-plein" data-bug-envoyer>Envoyer à mon professeur</button></div></div>';
+      document.body.appendChild(fond);
+      var ta = fond.querySelector('#bug-msg'), nom = fond.querySelector('#bug-nom'), etatB = fond.querySelector('.bug-etat'), env = fond.querySelector('[data-bug-envoyer]');
+      function fermer() { fond.classList.remove('on'); b.focus(); }
+      b.addEventListener('click', function () { etatB.textContent = ''; env.disabled = false; fond.classList.add('on'); (nom.value.trim() ? ta : nom).focus(); });
+      fond.querySelector('[data-bug-annuler]').addEventListener('click', fermer);
+      fond.addEventListener('click', function (ev) { if (ev.target === fond) fermer(); });
+      fond.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fermer(); });
+      env.addEventListener('click', function () {
+        var m = ta.value.trim(), n = nom.value.trim().replace(/\s+/g, ' ');
+        if (n.length < 3) { etatB.textContent = 'Écris ton nom et ton prénom.'; nom.focus(); return; }
+        if (m.length < 3) { etatB.textContent = 'Écris au moins quelques mots.'; ta.focus(); return; }
+        env.disabled = true; etatB.textContent = 'Envoi…';
+        var ou = (document.querySelector('[role=tab][aria-selected=true]') || {}).textContent || '';
+        Progression.signaler({ cle: 'es1-pen', page: '1re-es-projet', etape: ou.replace(/^\W+/, '').trim(),
+                               message: '👤 ' + n + '\n' + m, appareil: resumeAppareil() })
+          .then(function () { etatB.textContent = '✅ Merci, c’est transmis à ton professeur.'; ta.value = ''; setTimeout(fermer, 1600); })
+          .catch(function (err) {
+            env.disabled = false;
+            etatB.textContent = /PLAFOND/.test(String(err && err.message))
+              ? 'Tu as déjà envoyé beaucoup de signalements aujourd’hui : parles-en directement à ton professeur.'
+              : 'L’envoi n’a pas marché. Réessaie, ou dis-le à ton professeur.';
+          });
+      });
+    }).catch(function () {});
   }
 
   /* ---------- démarrage ---------- */
   if (DEMO) {
-    $('#bandeau-demo').innerHTML = '<div class="demo">🧪 <b>Démonstration</b> — groupes fictifs, rien n’est enregistré. Clique pour essayer : choisir une matière, rejoindre, quitter, écrire une problématique.</div>';
-    etat = etatDemo(); rendre();
+    $('#bandeau-demo').innerHTML = '<div class="demo">🧪 <b>Démonstration</b> — groupes fictifs, rien n’est enregistré. '
+      + (/referent/.test(location.search) ? 'Tu es ici <b>référent</b> du groupe PC 4.' : 'Clique pour essayer : choisir une matière, rejoindre, proposer.')
+      + '</div>';
+    etat = etatDemo();
+    etat.groupes.forEach(function (g) { g.propositions = []; g.versions = g.problematique ? [{ id: ++idDemo, champ: 'problematique', texte: g.problematique, le: g.maj_le, par: g.maj_par }] : []; });
+    if (/referent/.test(location.search)) demoReferent();
+    rendre();
   } else {
     regles();
     charger();
+    initBug();
     /* voir les groupes se former : relecture toutes les 20 s, page visible,
        jamais pendant l'écriture ni pendant une action */
     setInterval(function () {
       if (!connecte || occupe || document.hidden) return;
-      if (document.activeElement && document.activeElement.id === 'f-prob') return;
-      if (brouillon != null) return;
+      var a = document.activeElement;
+      if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return;
+      if (Object.keys(brouillons).some(function (k) { return k !== '_champ' && brouillons[k]; })) return;
       appeler('etat').then(function (e) { etat = e; rendre(); }).catch(function () {});
     }, 20000);
   }

@@ -20,6 +20,8 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 SCHEMA = RACINE / 'bdd' / 'schema' / '057-pen-groupes.sql'
 ESSAIS = Path(__file__).with_name('pen-base.test.sql')
+SCHEMA_058 = RACINE / 'bdd' / 'schema' / '058-pen-referent-propositions.sql'
+ESSAIS_058 = Path(__file__).with_name('pen-058.test.sql')
 
 DOUBLURES = r"""
 create role anon nologin;
@@ -101,7 +103,10 @@ def main():
         etapes = [('doublures', ['-c', DOUBLURES]),
                   ('057, premier passage', ['-f', str(SCHEMA)]),
                   ('057, rejoué', ['-f', str(SCHEMA)]),
-                  ('essais', ['-f', str(ESSAIS)])]
+                  ('essais', ['-f', str(ESSAIS)]),
+                  ('058, premier passage', ['-f', str(SCHEMA_058)]),
+                  ('058, rejoué', ['-f', str(SCHEMA_058)]),
+                  ('essais 058', ['-f', str(ESSAIS_058)])]
         for nom, args in etapes:
             r = psql(*args)
             sortie = (r.stdout + r.stderr).strip()

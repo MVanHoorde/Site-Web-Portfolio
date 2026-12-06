@@ -24,7 +24,9 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 | 06/12/2026 | **Orthographe : Mme Johannes**, avec un H (Loïc). | ✅ |
 | 06/12/2026 | **Oral : 10 min de présentation, 5 min de questions** — confirmé. Le contenu de la partie publique est validé par la collègue de SVT. | ✅ |
 | 06/12/2026 | **Le critère « numérique » n'est pas mis en avant** auprès des élèves (souvent abandonné dans la pratique). | ✅ |
-| 06/12/2026 | Fermer ou rouvrir les groupes, placer ou retirer un élève : fonctions prêtes (`pen_regler`, `pen_placer`, `pen_journal_prof`), **sans écran au tableau de bord pour l'instant**. | ⏳ onglet « Projet » à construire |
+| 06/12/2026 | **Un référent par groupe** (le premier arrivé ; puis le suivant s'il part ; il peut passer la main ; l'enseignant le désigne) : **lui seul écrit le titre et la problématique**. Les autres membres **déposent des propositions** (titre, problématique, idée), toujours, groupes ouverts ou fermés ; le référent retient ou écarte. **Historique** de chaque version : on revient en arrière. `bdd/schema/058`. | ✅ |
+| 06/12/2026 | **Écran enseignant `prof/pen.html`** (bouton 🧪 Projet, espace ES 1re) : la main sur tout (groupes, élèves, référent, titre, problématique, propositions, versions, réglages, ajout et suppression de groupes), **projection** en direct avec QR, **présentation** du projet (reprise du Canva, calendrier 2026-2027 ; exemples et grille OneDrive non repris), **journal** exportable. | ✅ |
+| 06/12/2026 | « J'ai vu un bug » sur la page du projet (clé `es1-pen`, arrive dans l'onglet Signalements). | ✅ |
 
 ## 28/11/2026 — Signalements d'élèves : « ↺ Refaire » par exercice, notes manuscrites de la frise
 

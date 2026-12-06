@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Projet expérimental et numérique — enseignant</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<!-- ============================================================
+     prof/pen.html — le projet expérimental et numérique, ES 1re (06/12/2026)
+     ------------------------------------------------------------
+     bdd/schema/057 et 058 · page élève pages/1re-es-projet.html.
+     Quatre onglets :
+     · Groupes : la main sur tout — ouvrir / fermer, placer, déplacer,
+       retirer, désigner le référent, écrire titre et problématique,
+       traiter les propositions, rétablir une version, régler, ajouter,
+       supprimer un groupe, la matière des élèves sans groupe ; export.
+     · Projection : les groupes en direct, en grand, avec le QR de la
+       page élève (noms ou pseudos, au choix).
+     · Présentation : le diaporama du projet (repris de la présentation
+       Canva de Loïc, calendrier 2026-2027), flèches ou clic.
+     · Journal : chaque geste, daté par le serveur ; export CSV.
+     Noms : ceux de la table chargée au tableau de bord (ProfAPI.nomDe),
+     jamais en base.
+     ============================================================ -->
+<style>
+:root{
+  --encre:#2b2118; --encre-douce:#5a4c3a; --papier:#f3f1ea; --papier-clair:#faf9f3;
+  --filet:#d8cfba; --filet-fonce:#cdc2a8; --sepia:#8a7c62; --creme:#fbefdc;
+  --pc:#2f6b70; --pc-pale:#e3eeee; --svt:#4f7a3a; --svt-pale:#e8f0e1;
+  --alerte:#8f2d2b; --alerte-pale:#f6e4e1; --prune:#5f4b73; --prune-pale:#ece6f2;
+  --ok:#3d7a4a; --ok-pale:#e2f0e4; --orange:#a8621c; --orange-pale:#f7ead9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font:15px/1.5 'Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:'Spectral',Georgia,serif;font-weight:600;line-height:1.2;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--prune);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+header h1{font-size:23px;flex:1;min-width:260px}
+header a{color:var(--pc);font-weight:600;text-decoration:none}
+.classes{display:flex;gap:6px;flex-wrap:wrap}
+.classes button[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.btn{border:1px solid var(--filet-fonce);background:#fff;border-radius:8px;padding:5px 12px}
+.btn:hover{border-color:var(--encre-douce)}
+.btn-plein{background:var(--pc);color:#fff;border-color:var(--pc)}
+.btn-alerte{color:var(--alerte);border-color:#d9b2ad}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.mini{padding:2px 8px;font-size:13px}
+.onglets{display:flex;gap:2px;flex-wrap:wrap;border-bottom:2px solid var(--filet);margin:10px 0 12px}
+.onglets button{border:0;background:none;padding:8px 14px;border-bottom:3px solid transparent;margin-bottom:-2px;font-weight:500;color:var(--encre-douce)}
+.onglets button[aria-selected=true]{border-color:var(--pc);color:var(--encre);font-weight:700}
+.aide{color:var(--encre-douce);font-size:14px}
+.message{border-radius:8px;padding:8px 12px;margin:8px 0}
+.message.erreur{background:var(--alerte-pale);color:var(--alerte);border:1px solid #d9b2ad}
+.message.ok{background:var(--ok-pale);color:var(--ok);border:1px solid #b9d8bf}
+.puce{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p-pc{background:var(--pc-pale);color:var(--pc)} .p-svt{background:var(--svt-pale);color:var(--svt)}
+.p-ok{background:var(--ok-pale);color:var(--ok)} .p-alerte{background:var(--alerte-pale);color:var(--alerte)}
+.p-neutre{background:#ece7da;color:var(--encre-douce)} .p-prune{background:var(--prune-pale);color:var(--prune)}
+.t{font-size:12px;color:var(--sepia);font-family:'IBM Plex Mono',monospace}
+/* barre de pilotage */
+.pilotage{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--papier-clair);border:1px solid var(--filet);border-radius:10px;padding:10px 12px}
+.interrupteur{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:2px solid var(--ok);background:var(--ok-pale);font-weight:600}
+.interrupteur.ferme{border-color:var(--alerte);background:var(--alerte-pale)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:4px 10px;font-size:13.5px}
+.stat b{font-family:'Spectral',serif;font-size:18px;margin-right:3px}
+.espace{flex:1}
+/* groupes */
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;margin-top:12px}
+.g{background:#fff;border:1px solid var(--filet);border-top:5px solid var(--pc);border-radius:10px;padding:10px 12px}
+.g.svt{border-top-color:var(--svt)}
+.g-tete{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.g-tete h3{font-size:19px}
+.g-tete .espace{flex:1}
+.reglages{display:grid;grid-template-columns:1fr 90px 1fr 60px auto;gap:4px;margin:6px 0;font-size:13px}
+.reglages input,.reglages select{border:1px solid var(--filet-fonce);border-radius:6px;padding:3px 5px;background:#fff;min-width:0}
+.membres{list-style:none;margin:6px 0;padding:0}
+.membres li{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--filet);border-radius:6px;margin:3px 0;background:var(--papier-clair);font-size:14px}
+.membres li .nom{flex:1;min-width:0}
+.membres li.libre{border-style:dashed;color:var(--sepia);background:none}
+.membres select{font-size:12.5px;border:1px solid var(--filet-fonce);border-radius:6px;background:#fff;max-width:120px}
+.etoile{border:0;background:none;font-size:16px;padding:0 2px;opacity:.35}
+.etoile.on{opacity:1}
+.x{border:0;background:none;color:var(--alerte);font-size:16px;padding:0 3px}
+.lab{display:block;font-weight:600;font-size:13px;margin:6px 0 2px;color:var(--encre-douce)}
+.g input[type=text],.g textarea{width:100%;border:1px solid var(--filet-fonce);border-radius:6px;padding:6px 8px;background:#fff}
+.g textarea{min-height:60px;resize:vertical}
+details.sous{margin-top:6px;border-top:1px dotted var(--filet);padding-top:4px}
+details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.prop{border:1px solid var(--filet);border-radius:6px;padding:5px 7px;margin:4px 0;font-size:13.5px}
+.prop.retenue{background:#f4faf5;border-color:#b9d8bf}
+.prop.ecartee{opacity:.7}
+.prop .txt{white-space:pre-wrap;margin:2px 0}
+.prop .act{display:flex;gap:4px;flex-wrap:wrap}
+.sans{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:10px 12px;margin-top:12px}
+.sans table{width:100%;border-collapse:collapse;font-size:14px}
+.sans td,.sans th{padding:4px 6px;border-bottom:1px solid var(--filet);text-align:left}
+/* projection */
+#panneau-projection{background:#fff;border-radius:12px;padding:16px}
+#panneau-projection:fullscreen{padding:24px;overflow:auto}
+.proj-tete{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.proj-tete h2{font-size:30px;flex:1}
+.proj-qr{display:flex;gap:10px;align-items:center;font-size:15px}
+.proj-qr svg{width:120px;height:120px}
+.proj-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.pg{border:2px solid var(--filet);border-top:8px solid var(--pc);border-radius:12px;padding:10px 12px;background:var(--papier-clair)}
+.pg.svt{border-top-color:var(--svt)}
+.pg h3{font-size:22px;display:flex;justify-content:space-between}
+.pg .titre{font-family:'Spectral',serif;font-size:19px;font-weight:600;margin-top:4px}
+.pg .pb{font-style:italic;font-size:16.5px;margin:4px 0}
+.pg ul{list-style:none;padding:0;margin:6px 0 0;font-size:17px}
+.pg li.libre{color:var(--sepia)}
+.proj-outils{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+/* présentation */
+.deck{position:relative;background:#fff;border-radius:12px;aspect-ratio:16/9;width:100%;max-height:78vh;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.deck:fullscreen{max-height:none;border-radius:0;aspect-ratio:auto}
+.diapo{position:absolute;inset:0;padding:4.2% 5.5%;display:none;flex-direction:column;font-size:clamp(13px,1.55vw,30px)}
+.deck:fullscreen .diapo{font-size:2.1vw}
+.diapo.on{display:flex}
+.diapo .script{font-family:'Spectral',serif;font-style:italic;font-size:1.5em;color:var(--encre);line-height:1;margin-bottom:-.15em}
+.diapo h2{font-family:'Inter',sans-serif;font-weight:800;font-size:2.4em;letter-spacing:.01em;text-transform:uppercase;line-height:1.05}
+.diapo .bande{background:var(--creme);padding:.5em .8em;border-radius:.3em}
+.diapo p,.diapo li{margin:.25em 0;line-height:1.35}
+.diapo .deux{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;flex:1;align-items:start;margin-top:.8em}
+.diapo .trois{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:.8em}
+.diapo .quatre{display:grid;grid-template-columns:repeat(4,1fr);gap:.7em;margin-top:.8em}
+.diapo .boite{background:var(--creme);border-radius:.35em;padding:.6em .8em}
+.diapo .boite b.n{font-family:'Inter';font-weight:800;font-size:1.7em;display:block;line-height:1}
+.diapo .grand{font-size:1.25em}
+.diapo .centre{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.diapo .titre-deck{font-family:'Inter';font-weight:900;font-size:4.6em;letter-spacing:.02em;line-height:.95}
+.diapo .titre-deck span{-webkit-text-stroke:.03em var(--encre);color:transparent}
+.diapo .frise{display:grid;grid-template-columns:repeat(6,1fr);gap:.5em;margin-top:1em;position:relative}
+.diapo .frise::before{content:'';position:absolute;left:2%;right:2%;top:1.05em;border-top:.12em dashed var(--encre)}
+.diapo .jalon{position:relative;text-align:center}
+.diapo .jalon .pt{display:inline-block;background:var(--encre);color:#fff;border-radius:999px;padding:.2em .6em;font-weight:700;font-size:.85em;position:relative}
+.diapo .jalon .pt.labo{background:#2b6cb0}
+.diapo .jalon p{font-size:.8em;margin-top:.5em}
+.diapo .qr svg{width:100%;height:auto;max-width:9em;display:block;margin:0 auto}
+.diapo .ia-grand{background:var(--prune-pale);border-left:.35em solid var(--prune);border-radius:.3em;padding:.8em 1em;font-size:1.15em}
+.diapo a{color:var(--encre)}
+.num-diapo{position:absolute;right:1.4%;bottom:1.6%;font-size:.7em;color:var(--sepia)}
+.deck-nav{display:flex;gap:8px;align-items:center;margin:10px 0}
+.deck-nav .espace{flex:1}
+.vignettes{display:flex;gap:4px;flex-wrap:wrap}
+.vignettes button{width:30px;padding:2px 0;font-size:12px}
+.vignettes button[aria-current=true]{background:var(--encre);color:#fff}
+/* journal */
+.journal{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
+.journal td,.journal th{padding:5px 7px;border-bottom:1px solid var(--filet);text-align:left;vertical-align:top}
+.journal th{background:#ece7da;position:sticky;top:0}
+.tableau{max-height:70vh;overflow:auto;border:1px solid var(--filet);border-radius:8px}
+@media (max-width:700px){.reglages{grid-template-columns:1fr 1fr}.grille{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧪 Projet expérimental et numérique — 1<sup>re</sup></h1>
+    <div class="classes" id="classes"></div>
+    <a href="index.html">← Tableau de bord</a>
+  </header>
+  <div id="annonce" aria-live="polite"></div>
+
+  <div class="onglets" role="tablist">
+    <button role="tab" data-onglet="groupes" aria-selected="true">👥 Groupes</button>
+    <button role="tab" data-onglet="projection" aria-selected="false">📺 Projection</button>
+    <button role="tab" data-onglet="presentation" aria-selected="false">🎞 Présentation</button>
+    <button role="tab" data-onglet="journal" aria-selected="false">🕐 Journal</button>
+  </div>
+
+  <section id="panneau-groupes"><p class="aide">Chargement…</p></section>
+
+  <section id="panneau-projection" hidden>
+    <div class="proj-outils">
+      <button class="btn" id="b-plein-proj">⛶ Plein écran</button>
+      <label><input type="checkbox" id="c-noms"> Afficher les noms (sinon les pseudos)</label>
+      <span class="aide">Se met à jour toutes les 10 secondes.</span>
+    </div>
+    <div class="proj-tete">
+      <h2>Formez vos groupes</h2>
+      <div class="proj-qr"><span id="qr-proj"></span><span>Enseignement scientifique<br>→ <b>Projet expérimental</b><br>→ <b>Les groupes</b></span></div>
+    </div>
+    <div class="proj-grille" id="proj-grille"></div>
+  </section>
+
+  <section id="panneau-presentation" hidden>
+    <div class="deck" id="deck" tabindex="0" aria-label="Présentation du projet : flèches gauche et droite pour avancer"></div>
+    <div class="deck-nav">
+      <button class="btn" id="d-prec">← Précédente</button>
+      <button class="btn" id="d-suiv">Suivante →</button>
+      <button class="btn" id="d-plein">⛶ Plein écran</button>
+      <span class="espace"></span>
+      <div class="vignettes" id="vignettes"></div>
+    </div>
+    <p class="aide">Flèches du clavier, espace ou clic sur la diapo pour avancer. En plein écran, Échap pour sortir.</p>
+  </section>
+
+  <section id="panneau-journal" hidden>
+    <p><button class="btn" id="b-export-journal">⬇ Exporter le journal (CSV)</button> <span class="aide">Chaque geste des élèves et des enseignants, daté par le serveur.</span></p>
+    <div class="tableau" id="journal"></div>
+  </section>
+</div>
+
+<script src="../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="../assets/js/prof-api.js?v=4"></script>
+<script>
+'use strict';
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function quand(t){ if(!t) return ''; var d = new Date(t);
+    return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+  function nom(p){ return ProfAPI.nomDe(p); }
+  var MAT = { pc:'Physique-chimie', svt:'SVT' };
+  var CHAMPS = { titre:'Titre', problematique:'Problématique', idee:'Idée' };
+  var STATUTS = { nouvelle:['en attente','p-neutre'], retenue:['retenue','p-ok'], ecartee:['écartée','p-alerte'] };
+  var URL_ELEVE = new URL('../pages/1re-es-projet.html', location.href).href;
+  var classes = [], classe = null, etat = null, occupe = false, onglet = 'groupes', saisie = {};
+
+  function dire(t, genre){ $('#annonce').innerHTML = t ? '<div class="message ' + (genre || 'ok') + '">' + esc(t) + '</div>' : ''; }
+  function qr(texte, taille){
+    try { var q = qrcode(0, 'M'); q.addData(texte); q.make(); return q.createSvgTag({ cellSize: taille || 4, margin: 2, scalable: true }); }
+    catch(e){ return ''; }
+  }
+
+  /* ---------- onglets ---------- */
+  document.querySelectorAll('[data-onglet]').forEach(function(b){
+    b.addEventListener('click', function(){ montrer(b.dataset.onglet); });
+  });
+  function montrer(o){
+    onglet = o;
+    document.querySelectorAll('[data-onglet]').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.onglet === o)); });
+    ['groupes','projection','presentation','journal'].forEach(function(k){ $('#panneau-' + k).hidden = k !== o; });
+    if (o === 'journal') chargerJournal();
+    if (o === 'projection') dessinerProjection();
+    if (o === 'presentation') $('#deck').focus();
+  }
+
+  /* ---------- appels ---------- */
+  function appeler(f, args, msg){
+    if (occupe) return Promise.resolve();
+    occupe = true;
+    return ProfAPI.appeler(f, args).then(function(e){
+      if (e && e.groupes) etat = e;
+      saisie = {};
+      dessiner(); if (msg) dire(msg);
+    }).catch(function(e){
+      dire(/LECTURE_SEULE/.test(e.message) ? 'Compte en lecture seule : aucune modification possible.' : 'Refusé : ' + e.message, 'erreur');
+    }).then(function(){ occupe = false; });
+  }
+  function charger(){
+    return ProfAPI.appeler('pen_etat_prof', { p_classe: classe }).then(function(e){ etat = e; dessiner(); })
+      .catch(function(e){ $('#panneau-groupes').innerHTML = '<div class="message erreur">' + esc(e.message) + '</div>'; });
+  }
+
+  /* ---------- l'onglet Groupes ---------- */
+  function dessiner(){
+    if (onglet === 'projection') dessinerProjection();
+    var e = etat; if (!e) return;
+    var P = $('#panneau-groupes');
+    if (!e.groupes.length){
+      P.innerHTML = '<div class="pilotage"><span>Cette classe n’a pas encore de groupes.</span> <button class="btn btn-plein" id="b-creer">Créer les 9 groupes (5 PC, 4 SVT)</button></div>';
+      $('#b-creer').addEventListener('click', function(){ appeler('pen_prof_creer_groupes', { p_classe: classe }, 'Les 9 groupes sont créés.'); });
+      return;
+    }
+    var places = e.groupes.reduce(function(n,g){ return n + g.membres.length; }, 0);
+    var sansG = e.eleves.filter(function(x){ return !x.groupe; });
+    var pc = e.eleves.filter(function(x){ return x.discipline === 'pc'; }).length, svt = e.eleves.filter(function(x){ return x.discipline === 'svt'; }).length;
+    var seuls = e.groupes.filter(function(g){ return g.membres.length === 1; }).length;
+    var h = '<div class="pilotage">'
+      + '<span class="interrupteur' + (e.ouverts ? '' : ' ferme') + '">' + (e.ouverts ? '🟢 Groupes ouverts' : '🔒 Groupes fermés')
+      + ' <button class="btn mini" id="b-ouvrir">' + (e.ouverts ? 'Fermer' : 'Rouvrir') + '</button></span>'
+      + '<div class="stats"><span class="stat"><b>' + places + '</b>placés</span><span class="stat"><b>' + sansG.length + '</b>sans groupe</span>'
+      + '<span class="stat"><b>' + pc + '</b>PC</span><span class="stat"><b>' + svt + '</b>SVT</span>'
+      + '<span class="stat"' + (seuls ? ' style="border-color:#d9b2ad;color:var(--alerte)"' : '') + '><b>' + seuls + '</b>seul' + (seuls > 1 ? 's' : '') + '</span></div>'
+      + '<span class="espace"></span>'
+      + '<button class="btn" data-ajouter="pc">+ groupe PC</button><button class="btn" data-ajouter="svt">+ groupe SVT</button>'
+      + '<button class="btn" id="b-export">⬇ Exporter (CSV)</button><button class="btn" id="b-recharger">↻</button></div>'
+      + '<p class="aide">' + (ProfAPI.nomsCharges() ? 'Noms chargés depuis le tableau de bord.' : 'Pseudonymes affichés — charge ta table des noms au tableau de bord (Réglages) pour voir les noms.')
+      + ' Le référent (⭐) écrit le titre et la problématique ; tu peux tout modifier ici.</p>';
+    h += '<div class="grille">' + e.groupes.map(carte).join('') + '</div>';
+    h += '<div class="sans"><h3>Élèves sans groupe (' + sansG.length + ')</h3>' + (sansG.length ? '<table><tr><th>Élève</th><th>Matière choisie</th><th>Placer</th></tr>'
+      + sansG.map(function(x){
+        return '<tr><td>' + esc(nom(x.pseudo)) + (ProfAPI.nomsCharges() ? ' <span class="t">' + esc(x.pseudo) + '</span>' : '') + '</td>'
+          + '<td><select data-matiere="' + x.eleve_id + '"><option value="">— aucune —</option><option value="pc"' + (x.discipline === 'pc' ? ' selected' : '') + '>PC</option><option value="svt"' + (x.discipline === 'svt' ? ' selected' : '') + '>SVT</option></select>'
+          + (x.choisi_le ? ' <span class="t">' + quand(x.choisi_le) + '</span>' : '') + '</td>'
+          + '<td>' + selectGroupe(x.eleve_id, null) + '</td></tr>';
+      }).join('') + '</table>' : '<p class="aide">Tout le monde est placé.</p>') + '</div>';
+    P.innerHTML = h;
+    brancher();
+  }
+  function selectGroupe(eleve, actuel){
+    return '<select data-placer="' + eleve + '"><option value="">' + (actuel ? 'Déplacer…' : 'Placer dans…') + '</option>'
+      + etat.groupes.filter(function(g){ return g.id !== actuel; }).map(function(g){
+        var plein = g.membres.length >= g.places;
+        return '<option value="' + g.id + '"' + (plein ? ' disabled' : '') + '>' + esc(g.nom) + (plein ? ' (complet)' : ' (' + g.membres.length + '/' + g.places + ')') + '</option>';
+      }).join('') + '</select>';
+  }
+  function carte(g){
+    var lis = g.membres.map(function(m){
+      return '<li><button class="etoile' + (m.referent ? ' on' : '') + '" data-referent="' + m.eleve_id + '" data-g="' + g.id + '" title="' + (m.referent ? 'Référent' : 'Désigner référent') + '">⭐</button>'
+        + '<span class="nom">' + esc(nom(m.pseudo)) + (ProfAPI.nomsCharges() ? ' <span class="t">' + esc(m.pseudo) + '</span>' : '') + '</span>'
+        + '<span class="t">' + quand(m.arrive_le) + '</span>' + selectGroupe(m.eleve_id, g.id)
+        + '<button class="x" data-retirer="' + m.eleve_id + '" title="Retirer du groupe">✕</button></li>';
+    }).join('');
+    for (var i = g.membres.length; i < g.places; i++) lis += '<li class="libre">place libre</li>';
+    var props = (g.propositions || []).map(function(p){
+      var s = STATUTS[p.statut] || STATUTS.nouvelle;
+      return '<div class="prop ' + p.statut + '"><span class="puce p-prune">' + CHAMPS[p.champ] + '</span> <span class="puce ' + s[1] + '">' + s[0] + '</span> <span class="t">' + esc(nom(p.auteur)) + ' · ' + quand(p.le) + '</span>'
+        + '<div class="txt">' + esc(p.texte) + '</div><div class="act">'
+        + (p.statut !== 'retenue' ? '<button class="btn mini" data-prop="' + p.id + '" data-statut="retenue">✓ ' + (p.champ === 'idee' ? 'Retenir' : 'Mettre en place') + '</button>' : '')
+        + (p.statut !== 'ecartee' ? '<button class="btn mini" data-prop="' + p.id + '" data-statut="ecartee">✕ Écarter</button>' : '')
+        + (p.statut !== 'nouvelle' ? '<button class="btn mini" data-prop="' + p.id + '" data-statut="nouvelle">↺ En attente</button>' : '')
+        + '<button class="btn mini btn-alerte" data-prop="' + p.id + '" data-statut="supprimer">Supprimer</button></div></div>';
+    }).join('');
+    var vers = (g.versions || []).map(function(v){
+      var actuelle = g[v.champ] === v.texte;
+      return '<div class="prop"><span class="puce p-prune">' + CHAMPS[v.champ] + '</span> <span class="t">' + esc(v.par === 'enseignant' ? 'enseignant' : nom(v.par)) + ' · ' + quand(v.le) + '</span> '
+        + (actuelle ? '<span class="puce p-ok">en place</span>' : '<button class="btn mini" data-version="' + v.id + '">↺ Rétablir</button>')
+        + '<div class="txt">' + (v.texte ? esc(v.texte) : '<i>(effacé)</i>') + '</div></div>';
+    }).join('');
+    var nP = (g.propositions || []).filter(function(p){ return p.statut === 'nouvelle'; }).length;
+    return '<div class="g ' + g.discipline + '" data-groupe="' + g.id + '">'
+      + '<div class="g-tete"><h3>' + esc(g.nom) + '</h3><span class="puce ' + (g.discipline === 'pc' ? 'p-pc' : 'p-svt') + '">' + MAT[g.discipline] + '</span>'
+      + '<span class="espace"></span><span class="puce p-neutre">' + g.membres.length + ' / ' + g.places + '</span></div>'
+      + '<details class="sous"><summary>Régler le groupe</summary><div class="reglages">'
+      + '<input type="text" data-r="nom" value="' + esc(g.nom) + '" aria-label="Nom">'
+      + '<select data-r="discipline" aria-label="Matière"><option value="pc"' + (g.discipline === 'pc' ? ' selected' : '') + '>PC</option><option value="svt"' + (g.discipline === 'svt' ? ' selected' : '') + '>SVT</option></select>'
+      + '<input type="text" data-r="enseignant" value="' + esc(g.enseignant) + '" aria-label="Enseignant">'
+      + '<input type="number" data-r="places" min="2" max="6" value="' + g.places + '" aria-label="Places">'
+      + '<button class="btn mini" data-regler="' + g.id + '">OK</button></div>'
+      + (g.membres.length ? '' : '<button class="btn mini btn-alerte" data-supprimer-g="' + g.id + '">Supprimer ce groupe (vide)</button>') + '</details>'
+      + '<ul class="membres">' + lis + '</ul>'
+      + '<label class="lab">Titre</label><input type="text" maxlength="80" data-champ="titre" data-g="' + g.id + '" value="' + esc(saisie[g.id + 'titre'] != null ? saisie[g.id + 'titre'] : (g.titre || '')) + '">'
+      + '<label class="lab">Problématique</label><textarea maxlength="400" data-champ="problematique" data-g="' + g.id + '">' + esc(saisie[g.id + 'problematique'] != null ? saisie[g.id + 'problematique'] : (g.problematique || '')) + '</textarea>'
+      + '<button class="btn mini btn-plein" data-ecrire="' + g.id + '">Enregistrer titre et problématique</button>'
+      + (g.maj_le ? ' <span class="t">modifié ' + quand(g.maj_le) + (g.maj_par ? ' · ' + esc(nom(g.maj_par)) : '') + '</span>' : '')
+      + '<details class="sous"' + (nP ? ' open' : '') + '><summary>💡 Propositions (' + (g.propositions || []).length + (nP ? ', ' + nP + ' en attente' : '') + ')</summary>' + (props || '<p class="aide">Aucune.</p>') + '</details>'
+      + '<details class="sous"><summary>↺ Historique (' + (g.versions || []).length + ')</summary>' + (vers || '<p class="aide">Rien encore.</p>') + '</details>'
+      + '</div>';
+  }
+  function brancher(){
+    var c = { p_classe: classe };
+    function avec(o){ var r = {}; for (var k in c) r[k] = c[k]; for (var j in o) r[j] = o[j]; return r; }
+    $('#b-ouvrir').addEventListener('click', function(){
+      appeler('pen_regler', avec({ p_ouverts: !etat.ouverts }), etat.ouverts ? 'Groupes fermés : les élèves ne peuvent plus changer de groupe (ils proposent toujours).' : 'Groupes rouverts.');
+    });
+    $('#b-recharger').addEventListener('click', charger);
+    $('#b-export').addEventListener('click', exporterGroupes);
+    document.querySelectorAll('[data-ajouter]').forEach(function(b){
+      b.addEventListener('click', function(){ appeler('pen_prof_ajouter_groupe', avec({ p_discipline: b.dataset.ajouter }), 'Groupe ajouté.'); });
+    });
+    document.querySelectorAll('[data-placer]').forEach(function(s){
+      s.addEventListener('change', function(){ if (s.value) appeler('pen_placer', avec({ p_eleve: s.dataset.placer, p_groupe: s.value }), 'Élève placé.'); });
+    });
+    document.querySelectorAll('[data-retirer]').forEach(function(b){
+      b.addEventListener('click', function(){ if (confirm('Retirer cet élève du groupe ?')) appeler('pen_placer', avec({ p_eleve: b.dataset.retirer, p_groupe: null }), 'Élève retiré du groupe.'); });
+    });
+    document.querySelectorAll('[data-referent]').forEach(function(b){
+      b.addEventListener('click', function(){ if (!b.classList.contains('on')) appeler('pen_prof_referent', avec({ p_groupe: b.dataset.g, p_eleve: b.dataset.referent }), 'Référent désigné.'); });
+    });
+    document.querySelectorAll('[data-matiere]').forEach(function(s){
+      s.addEventListener('change', function(){ appeler('pen_prof_matiere', avec({ p_eleve: s.dataset.matiere, p_discipline: s.value || null }), 'Matière réglée.'); });
+    });
+    document.querySelectorAll('[data-champ]').forEach(function(f){
+      f.addEventListener('input', function(){ saisie[f.dataset.g + f.dataset.champ] = f.value; });
+    });
+    document.querySelectorAll('[data-ecrire]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var g = b.dataset.ecrire, box = b.closest('.g');
+        var t = box.querySelector('[data-champ=titre]').value, p = box.querySelector('[data-champ=problematique]').value;
+        if (occupe) return; occupe = true;
+        ProfAPI.appeler('pen_prof_ecrire', avec({ p_groupe: g, p_champ: 'titre', p_texte: t }))
+          .then(function(){ return ProfAPI.appeler('pen_prof_ecrire', avec({ p_groupe: g, p_champ: 'problematique', p_texte: p })); })
+          .then(function(e){ etat = e; saisie = {}; dessiner(); dire('Titre et problématique enregistrés.'); })
+          .catch(function(e){ dire('Refusé : ' + e.message, 'erreur'); })
+          .then(function(){ occupe = false; });
+      });
+    });
+    document.querySelectorAll('[data-prop]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if (b.dataset.statut === 'supprimer' && !confirm('Supprimer cette proposition ?')) return;
+        appeler('pen_prof_proposition', avec({ p_id: +b.dataset.prop, p_statut: b.dataset.statut }), 'C’est fait.');
+      });
+    });
+    document.querySelectorAll('[data-version]').forEach(function(b){
+      b.addEventListener('click', function(){ appeler('pen_prof_restaurer', avec({ p_version: +b.dataset.version }), 'Version rétablie.'); });
+    });
+    document.querySelectorAll('[data-regler]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var box = b.closest('.reglages'), v = function(k){ return box.querySelector('[data-r=' + k + ']').value; };
+        appeler('pen_prof_groupe', avec({ p_groupe: b.dataset.regler, p_nom: v('nom'), p_discipline: v('discipline'), p_enseignant: v('enseignant'), p_places: +v('places') }), 'Groupe réglé.');
+      });
+    });
+    document.querySelectorAll('[data-supprimer-g]').forEach(function(b){
+      b.addEventListener('click', function(){ if (confirm('Supprimer ce groupe vide ?')) appeler('pen_prof_supprimer_groupe', avec({ p_groupe: b.dataset.supprimerG }), 'Groupe supprimé.'); });
+    });
+  }
+
+  /* ---------- exports ---------- */
+  function csv(lignes, fichier){
+    var t = '﻿' + lignes.map(function(l){ return l.map(function(v){ v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' }));
+    a.download = fichier; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function exporterGroupes(){
+    var l = [['Groupe','Matière','Enseignant','Titre','Problématique','Élève','Pseudo','Référent','Arrivé le']];
+    etat.groupes.forEach(function(g){
+      if (!g.membres.length) l.push([g.nom, MAT[g.discipline], g.enseignant, g.titre, g.problematique, '', '', '', '']);
+      g.membres.forEach(function(m){ l.push([g.nom, MAT[g.discipline], g.enseignant, g.titre, g.problematique, nom(m.pseudo), m.pseudo, m.referent ? 'oui' : '', quand(m.arrive_le)]); });
+    });
+    etat.eleves.filter(function(x){ return !x.groupe; }).forEach(function(x){ l.push(['(sans groupe)', MAT[x.discipline] || '', '', '', '', nom(x.pseudo), x.pseudo, '', '']); });
+    csv(l, 'projet-groupes-' + etat.classe + '.csv');
+  }
+  var journalLu = [];
+  function chargerJournal(){
+    $('#journal').innerHTML = '<p class="aide" style="padding:8px">Chargement…</p>';
+    ProfAPI.appeler('pen_journal_prof', { p_classe: classe }).then(function(l){
+      journalLu = (l || []).slice().reverse();
+      $('#journal').innerHTML = '<table class="journal"><tr><th>Quand</th><th>Qui</th><th>Groupe</th><th>Action</th><th>Détail</th></tr>'
+        + journalLu.map(function(j){ return '<tr><td class="t">' + quand(j.le) + '</td><td>' + esc(j.pseudo ? nom(j.pseudo) : 'enseignant') + '</td><td>' + esc(j.groupe || '') + '</td><td>' + esc(j.action) + '</td><td>' + esc(j.detail || '') + '</td></tr>'; }).join('')
+        + '</table>';
+    }).catch(function(e){ $('#journal').innerHTML = '<div class="message erreur">' + esc(e.message) + '</div>'; });
+  }
+  $('#b-export-journal').addEventListener('click', function(){
+    csv([['Quand','Élève','Pseudo','Groupe','Action','Détail']].concat(journalLu.map(function(j){
+      return [new Date(j.le).toLocaleString('fr-FR'), j.pseudo ? nom(j.pseudo) : 'enseignant', j.pseudo || '', j.groupe || '', j.action, j.detail || ''];
+    })), 'projet-journal-' + classe + '.csv');
+  });
+
+  /* ---------- projection ---------- */
+  $('#qr-proj').innerHTML = qr(URL_ELEVE, 4);
+  $('#c-noms').addEventListener('change', dessinerProjection);
+  $('#b-plein-proj').addEventListener('click', function(){ plein($('#panneau-projection')); });
+  function dessinerProjection(){
+    if (!etat) return;
+    var avecNoms = $('#c-noms').checked;
+    $('#proj-grille').innerHTML = etat.groupes.map(function(g){
+      var li = g.membres.map(function(m){ return '<li>' + (m.referent ? '⭐ ' : '') + esc(avecNoms ? nom(m.pseudo) : m.pseudo) + '</li>'; }).join('');
+      for (var i = g.membres.length; i < g.places; i++) li += '<li class="libre">· place libre</li>';
+      return '<div class="pg ' + g.discipline + '"><h3><span>' + esc(g.nom) + '</span><span class="puce ' + (g.discipline === 'pc' ? 'p-pc' : 'p-svt') + '">' + g.membres.length + ' / ' + g.places + '</span></h3>'
+        + (g.titre ? '<div class="titre">' + esc(g.titre) + '</div>' : '')
+        + (g.problematique ? '<div class="pb">« ' + esc(g.problematique) + ' »</div>' : '')
+        + '<ul>' + li + '</ul></div>';
+    }).join('');
+  }
+  setInterval(function(){
+    if (onglet !== 'projection' || document.hidden || !classe) return;
+    ProfAPI.appeler('pen_etat_prof', { p_classe: classe }).then(function(e){ etat = e; dessinerProjection(); }).catch(function(){});
+  }, 10000);
+  function plein(el){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen();
+  }
+
+  /* ---------- présentation ---------- */
+  var VIDEO_1 = 'https://www.youtube.com/watch?v=dr8F012Ov30', VIDEO_2 = 'https://www.youtube.com/watch?v=fuDoUNZI2ps';
+  var DIAPOS = [
+    '<div class="centre"><div class="script">Enseignement scientifique</div><div class="titre-deck"><span>PRO</span>JET</div>'
+      + '<p style="letter-spacing:.2em;font-weight:600;margin-top:.6em">EXPÉRIMENTAL ET NUMÉRIQUE</p>'
+      + '<p style="margin-top:2em;color:var(--sepia)">M. Van Hoorde · Mme Johannes — 1<sup>re</sup>, 2026-2027</p></div>',
+
+    '<h2>Sommaire</h2><p style="color:var(--encre-douce)">Tout ce qu’il y a à savoir pour donner le meilleur de vous-même !</p>'
+      + '<div class="deux"><div class="grand"><p><b>01</b> Présentation du projet</p><p><b>02</b> Les phases</p><p><b>03</b> L’évaluation</p><p><b>04</b> Le cahier de laboratoire</p></div>'
+      + '<div class="grand"><p><b>05</b> Le calendrier</p><p><b>06</b> Où mesurer ?</p><p><b>07</b> Communiquer avec le laboratoire</p><p><b>08</b> Former vos groupes</p></div></div>',
+
+    '<div class="script">projet</div><h2>Présentation</h2>'
+      + '<div class="deux"><div class="boite"><b>Ce que dit le programme</b><p>Le projet s’articule autour de <b>la mesure et des données</b> qu’elle produit, au cœur des sciences expérimentales : pratiquer une <b>démarche scientifique expérimentale</b>, utiliser des matériels (capteurs, logiciels) ou des données mises à disposition par des scientifiques, analyser les résultats avec un regard critique.</p>'
+      + '<p>L’objet d’étude est <b>choisi librement</b>.</p></div>'
+      + '<div><b>En clair</b><ul><li>Une <b>démarche scientifique expérimentale</b>, dont vous respectez toutes les étapes.</li>'
+      + '<li>Par <b>groupes de 2 à 4</b>, en <b>physique-chimie</b> (M. Van Hoorde) ou en <b>SVT</b> (Mme Johannes).</li>'
+      + '<li>Un <b>sujet libre</b>, dans la matière choisie.</li>'
+      + '<li>Des <b>données</b> : vos mesures, ou celles d’autres scientifiques — dont vous présentez alors la démarche comme la vôtre.</li>'
+      + '<li>Des résultats <b>traités avec des outils numériques</b> (tableur, grapheur).</li></ul></div></div>',
+
+    '<div class="script">projet</div><h2>Les phases</h2><p>Pour respecter les préceptes de la démarche scientifique, suivez ces étapes essentielles.</p>'
+      + '<div class="trois" style="grid-template-columns:repeat(5,1fr)">'
+      + '<div class="boite"><b class="n">01</b><b>Problématisation</b><p>Un problème qui n’a pas de réponse évidente.</p></div>'
+      + '<div class="boite"><b class="n">02</b><b>Hypothèses</b><p>Des hypothèses pour expliquer le problème de départ.</p></div>'
+      + '<div class="boite"><b class="n">03</b><b>Expérimentation ou extraction de données</b><p>Tester les hypothèses. Des résultats fondés sur la <b>répétition des mesures</b>.</p></div>'
+      + '<div class="boite"><b class="n">04</b><b>Interprétation</b><p>Traiter les données (statistiques), les représenter, les confronter aux hypothèses.</p></div>'
+      + '<div class="boite"><b class="n">05</b><b>Conclusion</b><p>La réponse à la problématique.</p></div></div>'
+      + '<p style="margin-top:1em;text-align:center"><b>Toutes ces étapes apparaissent dans le CAHIER DE LABORATOIRE.</b></p>',
+
+    '<div class="script">projet</div><h2>L’évaluation</h2><p>Vous êtes évalués sur un <b>écrit</b> et un <b>oral</b>. Toutes les clés vous sont données : faites-en (bon) usage !</p>'
+      + '<div class="deux"><div class="boite"><b class="grand">L’écrit</b><p>Le <b>cahier de laboratoire</b> : toutes les traces des 5 phases, soigneusement consignées.</p><p>Partagez-le régulièrement avec nous : nous vous aidons à rester sur la bonne voie.</p><p>Le travail du groupe compte aussi : implication, répartition, respect des délais et du laboratoire.</p></div>'
+      + '<div class="boite"><b class="grand">L’oral</b><ul><li><b>10 minutes</b> de présentation.</li><li><b>5 minutes</b> de questions (de vos camarades ou de l’enseignant).</li><li>Support libre.</li><li>Une partie <b>commune</b> au groupe, une partie <b>individuelle</b> sur les critères du <b>Grand oral</b>.</li></ul></div></div>'
+      + '<p style="margin-top:.8em">La grille complète vous est donnée en classe.</p>',
+
+    '<div class="script">projet</div><h2>Le cahier de laboratoire</h2>'
+      + '<div class="deux"><div><p>Un outil essentiel de la démarche scientifique : il laisse une trace, pour ceux qui font les expériences et pour ceux qui veulent les <b>reproduire</b>.</p>'
+      + '<p>Notez <b>tout</b> ce qui concerne votre projet, en <b>datant</b> vos notes. Toutes les phases y apparaissent. La phase 3 peut prendre la forme d’un <b>rapport de laboratoire</b>.</p>'
+      + '<p class="boite"><b>Le cahier de laboratoire est la partie écrite de l’évaluation.</b> Numérique ou papier, à vous de choisir.</p></div>'
+      + '<div class="deux" style="margin-top:0"><div class="qr">' + qr(VIDEO_1, 4) + '<p style="text-align:center;font-size:.75em">Le cahier de laboratoire (vidéo)</p></div>'
+      + '<div class="qr">' + qr(VIDEO_2, 4) + '<p style="text-align:center;font-size:.75em">Rédiger un rapport de laboratoire (vidéo)</p></div></div></div>',
+
+    '<h2>Calendrier</h2><p>Deux séances au labo seulement : <b>tout ne se fait pas en classe</b>. Il faudra vous investir sur votre temps personnel — beaucoup de mesures se font <b>à la maison</b> ou <b>dehors</b>.</p>'
+      + '<div class="frise">'
+      + '<div class="jalon"><span class="pt">07/12</span><p>Présentation. Les groupes se forment <b>sur le site</b>.</p></div>'
+      + '<div class="jalon"><span class="pt">18/12</span><p>Groupes formés, <b>première problématique</b> écrite.</p></div>'
+      + '<div class="jalon"><span class="pt">04/01</span><p><b>Pré-projet</b> : problématique, hypothèses, expériences, matériel.</p></div>'
+      + '<div class="jalon"><span class="pt">févr.</span><p>Retours, corrections, <b>validation</b> avant les vacances.</p></div>'
+      + '<div class="jalon"><span class="pt labo">12/03 · 19/03</span><p>Projet du 01/03 au 02/04, dont <b>deux séances au labo</b>.</p></div>'
+      + '<div class="jalon"><span class="pt">09/04</span><p><b>Oral</b> : 10 min + 5 min de questions.</p></div></div>'
+      + '<p style="margin-top:1.2em">Les séances en classe entière servent à avancer le cahier de laboratoire, préparer l’oral, mesurer dehors. Vos enseignants sont là pour vous guider.</p>',
+
+    '<div class="script">projet</div><h2>Où mesurer ?</h2><p><b>Il n’y a que deux séances au labo.</b> Prévoyez dès le pré-projet des mesures faites ailleurs.</p>'
+      + '<div class="quatre"><div class="boite"><b class="grand">🔬 Au labo</b><p>Deux séances en demi-groupe. Matériel demandé <b>une semaine avant</b>.</p></div>'
+      + '<div class="boite"><b class="grand">🏠 À la maison</b><p>Un téléphone, une cuisine, un chronomètre, une règle…</p></div>'
+      + '<div class="boite"><b class="grand">🌳 Dehors</b><p>Pendant les classes entières : son, lumière, température…</p></div>'
+      + '<div class="boite"><b class="grand">💾 En ligne</b><p>Des données publiées par des scientifiques (ex. météo).</p></div></div>'
+      + '<p style="margin-top:1em"><b>Les pièges :</b> une seule mesure · un sujet trop grand · du matériel demandé trop tard · des axes sans unité · une conclusion qui dit plus que les données.</p>',
+
+    '<div class="script">projet</div><h2>Communiquer avec le laboratoire</h2>'
+      + '<div class="deux"><div class="boite grand"><p>« Bonjour, je m’appelle <b>Coralie</b> ! Que puis-je pour vous ? »</p><p style="font-size:.8em">Respectez les exigences d’un laboratoire de lycée : vous n’êtes pas toujours prioritaires.</p></div>'
+      + '<div><ul><li>La demande de matériel se fait <b>au moins une semaine avant</b>, par <b>EcoleDirecte</b> (à Coralie, au laboratoire).</li>'
+      + '<li>Présentez-vous : <b>nom, prénom, classe</b>, et précisez la <b>date et l’heure</b> du besoin.</li>'
+      + '<li>Joignez votre <b>protocole</b> : il permet de déterminer les quantités.</li>'
+      + '<li>Le matériel <b>spécifique</b> (bulbes, confiture…), c’est à vous de vous le procurer.</li></ul>'
+      + '<p>Anticiper et demander clairement : le matériel sera là, sans va-et-vient.</p></div></div>',
+
+    '<h2>L’IA générative</h2><div class="centre"><div class="ia-grand">🤖 <b>L’IA générative n’est pas autorisée</b> dans ce projet (ChatGPT, Gemini, Copilot, Mistral…) :<br>ni pour écrire, ni pour inventer des données, ni pour faire les graphiques.<br><b>Tout ce que vous déposez vient de vous.</b></div></div>',
+
+    '<div class="script">projet</div><h2>Former vos groupes</h2>'
+      + '<div class="deux"><div><ol class="grand"><li>Connectez-vous : <b>Enseignement scientifique → Projet</b>.</li><li>Choisissez votre <b>matière</b> : PC ou SVT.</li><li>Rejoignez un <b>groupe</b> (2 à 4). Premiers arrivés, premiers servis.</li>'
+      + '<li>Le premier arrivé est le <b>référent ⭐</b> : il écrit le <b>titre</b> et la <b>problématique</b>. Les autres <b>proposent</b>.</li><li>Avant le <b>vendredi 18/12</b>.</li></ol></div>'
+      + '<div class="qr">' + qr(URL_ELEVE, 5) + '<p style="text-align:center;font-size:.8em">La page du projet</p></div></div>',
+
+    '<div class="script">projet</div><h2>Liens utiles</h2><div class="grand" style="margin-top:.8em">'
+      + '<p><b>[Comment ça marche ?] La démarche scientifique</b><br><span style="font-size:.75em">youtube.com/watch?v=59wYmEoccF8</span></p>'
+      + '<p><b>The scientific method: steps, examples, tips</b><br><span style="font-size:.75em">youtu.be/yi0hwFDQTSQ</span></p>'
+      + '<p><b>L’essentiel sur… la démarche scientifique (CEA)</b><br><span style="font-size:.75em">cea.fr → Comprendre → Physique-chimie</span></p></div>',
+
+    '<div class="centre"><div class="titre-deck" style="font-size:5.5em;font-family:\'Spectral\';font-style:italic;font-weight:600">Have fun !</div></div>'
+  ];
+  var courante = 0;
+  $('#deck').innerHTML = DIAPOS.map(function(d, i){ return '<div class="diapo" data-i="' + i + '">' + d + '<span class="num-diapo">' + (i + 1) + ' / ' + DIAPOS.length + '</span></div>'; }).join('');
+  $('#vignettes').innerHTML = DIAPOS.map(function(d, i){ return '<button class="btn" data-aller="' + i + '">' + (i + 1) + '</button>'; }).join('');
+  function aller(i){
+    courante = Math.max(0, Math.min(DIAPOS.length - 1, i));
+    document.querySelectorAll('.diapo').forEach(function(d){ d.classList.toggle('on', +d.dataset.i === courante); });
+    document.querySelectorAll('[data-aller]').forEach(function(b){ b.setAttribute('aria-current', String(+b.dataset.aller === courante)); });
+  }
+  aller(0);
+  $('#d-prec').addEventListener('click', function(){ aller(courante - 1); });
+  $('#d-suiv').addEventListener('click', function(){ aller(courante + 1); });
+  $('#d-plein').addEventListener('click', function(){ plein($('#deck')); $('#deck').focus(); });
+  $('#deck').addEventListener('click', function(ev){ if (!ev.target.closest('a')) aller(courante + 1); });
+  document.querySelectorAll('[data-aller]').forEach(function(b){ b.addEventListener('click', function(){ aller(+b.dataset.aller); }); });
+  document.addEventListener('keydown', function(ev){
+    if (onglet !== 'presentation' || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
+    if (ev.key === 'ArrowRight' || ev.key === ' ' || ev.key === 'PageDown') { ev.preventDefault(); aller(courante + 1); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); aller(courante - 1); }
+  });
+
+  /* ---------- démarrage ---------- */
+  if (location.hash === '#presentation') montrer('presentation');
+  if (location.hash === '#projection') montrer('projection');
+  ProfAPI.reprendre().then(function(){
+    return ProfAPI.appeler('pen_mes_classes');
+  }).then(function(l){
+    classes = l || [];
+    if (!classes.length){ $('#panneau-groupes').innerHTML = '<div class="message erreur">Aucune classe d’enseignement scientifique de 1re rattachée à ton compte.</div>'; return; }
+    var memo = null; try { memo = sessionStorage.getItem('pen.classe'); } catch(e){}
+    var avecGroupes = classes.filter(function(c){ return c.nb_groupes > 0; })[0];
+    classe = classes.some(function(c){ return c.code === memo; }) ? memo : (avecGroupes || classes[0]).code;
+    $('#classes').innerHTML = classes.map(function(c){ return '<button class="btn" data-classe="' + esc(c.code) + '">' + esc(c.libelle || c.code) + '</button>'; }).join('');
+    function marquer(){ document.querySelectorAll('[data-classe]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.classe === classe)); }); }
+    marquer();
+    $('#classes').addEventListener('click', function(ev){
+      var b = ev.target.closest('[data-classe]'); if (!b) return;
+      classe = b.dataset.classe; try { sessionStorage.setItem('pen.classe', classe); } catch(e){}
+      marquer(); dire(''); charger(); if (onglet === 'journal') chargerJournal();
+    });
+    return charger();
+  }).catch(function(e){
+    $('#panneau-groupes').innerHTML = '<div class="message erreur">' + (/SESSION|AUCUNE/.test(e.message) ? 'Pas de session : connecte-toi d’abord au <a href="index.html">tableau de bord</a>, puis reviens ici.' : esc(e.message)) + '</div>';
+  });
+})();
+</script>
+</body>
+</html>

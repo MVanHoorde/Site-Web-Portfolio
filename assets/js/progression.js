@@ -1554,11 +1554,13 @@
      problématique du groupe. Chaque action rend l'état de la classe (jsonb).
      Les erreurs remontent à la page (AUCUNE_SESSION, PAS_DE_CLASSE_ES1,
      GROUPES_FERMES, GROUPE_COMPLET…) : elle les dit à l'élève. */
+  /* 058 : titre, proposer, retirer_proposition, traiter_proposition,
+     restaurer, transmettre. Toute action est une fonction pen_<action> ;
+     les droits sont tenus par la base, pas par cette liste. */
   function pen(action, args) {
-    var noms = { etat: 'pen_etat', choisir: 'pen_choisir', rejoindre: 'pen_rejoindre',
-                 quitter: 'pen_quitter', problematique: 'pen_problematique' };
-    if (!noms[action]) return Promise.reject(new Error('ACTION_INCONNUE'));
-    return api('rpc/' + noms[action], { method: 'POST', body: args || {} });
+    if (!/^[a-z_]{3,30}$/.test(String(action)) || /^prof_/.test(action))
+      return Promise.reject(new Error('ACTION_INCONNUE'));
+    return api('rpc/pen_' + action, { method: 'POST', body: args || {} });
   }
 
   /* ----------------------------------------------------------
