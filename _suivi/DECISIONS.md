@@ -15,6 +15,15 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 07/12/2026 — Frise de l'IA (terminale ES) : deuxième vague de retours
+
+| Date | Décision | Statut |
+|---|---|---|
+| 07/12/2026 | **Retours sur 42 fiches (EST303 et EST606), 383 messages**, préparés par Claude sur les critères du 02/12, relus par Loïc, envoyés par `signaler_copie` sous son identité (41 fiches le 07/12, la 42ᵉ le 08/12 après lecture de ses notes manuscrites, avec un encart qui renvoie l’élève à ses notes). Garde-fou : un retour ne se pose que si la réponse est restée identique depuis la lecture. Rien pour les élèves qui n'ont pas encore écrit. | ✅ |
+| 07/12/2026 | 🔴 **Règle générale des retours (tous les travaux à retours)** : en priorité, **un retour pour chaque élève** ; des retours **réguliers**, à prendre en compte **le plus vite possible** ; plus les corrections reviennent vite, **plus l'exigence monte**, et la note ne peut que monter ; la notation tient compte du travail et de la **régularité de la prise en compte des commentaires**. À dire aux élèves là où ils lisent leurs critères. | ✅ (Loïc) |
+| 07/12/2026 | **Marge sur les longueurs maximales** : on ne signale pas un léger dépassement (résumé de 30 mots : rien jusqu'à 36). Les seuils minimaux de la grille (400 / 200 caractères) restent tels quels. | ✅ (Loïc) |
+| 07/12/2026 | **Mention en fin de chaque retour** : pré-correction par l'IA, avec le nom du modèle (Claude Opus 5.5, Anthropic), sur la grille du professeur ; fiche transmise anonymisée ; « sans cette aide, il n'aurait pas été possible de t'envoyer une correction » ; tout relu et validé par le professeur, qui note ce qui doit changer ; prise en compte vérifiée à l'oral et à l'écrit, avec des conséquences possibles sur la note selon l'écart avec la grille. Remplace la mention du 02/12 (« correction donnée à l'oral »), qui ne valait que pour ce jour-là. | ✅ (Loïc) |
+
 ## 06/12/2026 — Projet expérimental et numérique (ES 1re) : les groupes en ligne (057)
 
 | Date | Décision | Statut |
