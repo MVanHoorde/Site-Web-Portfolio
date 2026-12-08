@@ -15,12 +15,20 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 08/12/2026 — Frise de l'IA : dates par classe, plus de place, réponses toujours modifiables
+
+| Date | Décision | Statut |
+|---|---|---|
+| 08/12/2026 | **Calendrier par classe** (signalements « les T6 ont l'affichage T3 ») : **T3** fiche le jeudi 10/12 (classe entière), oraux le 17/12 · **T6** fiche le 3/12 (groupe A) ou le 10/12 (groupe B, seul en classe ce jour-là), oraux le **17/12 pour tous**. Page élève (envoi, parcours, calendrier en deux listes) et `frise-ia-grilles.js` (v=4). | ✅ (Loïc) |
+| 08/12/2026 | **Plus de place pour répondre** (signalements : légende trop courte, dépassement bloquant) : titre 150, date 80, résumé 320, Q1-Q3 1500, Q4-Q5 2000 (plafond de la base), Q6 1200, légendes 1000, sources 800 caractères. Les seuils de la grille ne changent pas. | ✅ (Loïc) |
+| 08/12/2026 | **Une réponse de la frise se modifie à l'infini, même validée** (règle CSS locale à la page ; la base l'accepte déjà, l'archivage la remet en « à relire »). Infobulle de « ✓ Bonne » mise à jour dans l'audit (v=5). | ✅ (Loïc) |
+
 ## 07/12/2026 — Frise de l'IA (terminale ES) : deuxième vague de retours
 
 | Date | Décision | Statut |
 |---|---|---|
 | 07/12/2026 | **Retours sur 42 fiches (EST303 et EST606), 383 messages**, préparés par Claude sur les critères du 02/12, relus par Loïc, envoyés par `signaler_copie` sous son identité (41 fiches le 07/12, la 42ᵉ le 08/12 après lecture de ses notes manuscrites, avec un encart qui renvoie l’élève à ses notes). Garde-fou : un retour ne se pose que si la réponse est restée identique depuis la lecture. Rien pour les élèves qui n'ont pas encore écrit. | ✅ |
-| 07/12/2026 | 🔴 **Règle générale des retours (tous les travaux à retours)** : en priorité, **un retour pour chaque élève** ; des retours **réguliers**, à prendre en compte **le plus vite possible** ; plus les corrections reviennent vite, **plus l'exigence monte**, et la note ne peut que monter ; la notation tient compte du travail et de la **régularité de la prise en compte des commentaires**. À dire aux élèves là où ils lisent leurs critères. | ✅ (Loïc) |
+| 07/12/2026 | 🔴 **Règle générale des retours (tous les travaux à retours)** : en priorité, **un retour pour chaque élève** ; des retours **réguliers**, à prendre en compte **le plus vite possible** ; plus les corrections reviennent vite, **plus l'exigence monte**, et la note ne peut que monter ; la notation tient compte du travail et de la **régularité de la prise en compte des commentaires**. Affichée aux élèves de la frise dans « Comment tu es évalué » (carte « Mes retours »). Pas de relance pour qui n’a rien écrit : les audits aident au fil de l’eau, le jour de l’évaluation tranche. | ✅ (Loïc) |
 | 07/12/2026 | **Marge sur les longueurs maximales** : on ne signale pas un léger dépassement (résumé de 30 mots : rien jusqu'à 36). Les seuils minimaux de la grille (400 / 200 caractères) restent tels quels. | ✅ (Loïc) |
 | 07/12/2026 | **Mention en fin de chaque retour** : pré-correction par l'IA, avec le nom du modèle (Claude Opus 5.5, Anthropic), sur la grille du professeur ; fiche transmise anonymisée ; « sans cette aide, il n'aurait pas été possible de t'envoyer une correction » ; tout relu et validé par le professeur, qui note ce qui doit changer ; prise en compte vérifiée à l'oral et à l'écrit, avec des conséquences possibles sur la note selon l'écart avec la grille. Remplace la mention du 02/12 (« correction donnée à l'oral »), qui ne valait que pour ce jour-là. | ✅ (Loïc) |
 

@@ -280,7 +280,7 @@
         '<div class="au-texte">' + (r ? (f.lien ? liens(r.texte) : esc(r.texte)) : '<i>pas de réponse</i>') + '</div>' +
         (r && r.commentaire_prof ? '<div class="au-mot">Ton mot : ' + esc(r.commentaire_prof) + '</div>' : '') +
         (r ? '<div class="au-gestes">' +
-              (r.statut !== 'corrige' ? '<button type="button" data-geste="valider" data-id="' + r.id + '" title="La réponse est figée chez l’élève">✓ Bonne</button>' : '') +
+              (r.statut !== 'corrige' ? '<button type="button" data-geste="valider" data-id="' + r.id + '" title="Validée ; l’élève peut toujours la modifier (elle revient alors à relire)">✓ Bonne</button>' : '') +
               '<button type="button" data-geste="reprendre" data-id="' + r.id + '">✎ À reprendre…</button>' +
               '<div class="au-saisie" hidden><textarea rows="2" placeholder="Ce que l’élève doit reprendre dans cette réponse"></textarea>' +
               '<button type="button" data-geste="renvoyer" data-id="' + r.id + '">Renvoyer cette réponse</button></div>' +
