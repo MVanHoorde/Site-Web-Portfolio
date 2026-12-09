@@ -36,12 +36,25 @@
     EST606: { 'von-neumann': 'machines', 'alphago': 'apprendre', 'test-turing': 'pionniers' }
   };
 
+  /* par code de classe : la thématique que les tirages restants remplissent
+     d'abord (09/12, Loïc : en T6, deep-blue est seul dans « la machine
+     contre l'humain » ; les élèves qui tirent encore leur sujet le rejoignent,
+     tant qu'un sujet de cette thématique est libre). */
+  var RENFORT = { EST606: 'humain' };
+
   var DE = {};
   Object.keys(SUJETS).forEach(function (t) { SUJETS[t].forEach(function (s) { DE[s] = t; }); });
 
   function themeDe(sujet, codeClasse) {
     var a = AJUSTE[codeClasse] || {};
     return a[sujet] || DE[sujet] || null;
+  }
+
+  /* Les sujets à proposer d'abord dans cette classe ([] si aucun renfort). */
+  function renfort(codeClasse) {
+    var th = RENFORT[codeClasse];
+    if (!th) return [];
+    return Object.keys(DE).filter(function (s) { return themeDe(s, codeClasse) === th; });
   }
 
   /* Les groupes d'une classe : [{theme, eleves:[{eleve, sujet}]}], sans les vides. */
@@ -57,5 +70,5 @@
     return { groupes: g.filter(function (x) { return x.eleves.length; }), sansSujet: sans };
   }
 
-  global.FRISE_THEMES = { THEMES: THEMES, SUJETS: SUJETS, themeDe: themeDe, groupes: groupes };
+  global.FRISE_THEMES = { THEMES: THEMES, SUJETS: SUJETS, themeDe: themeDe, groupes: groupes, renfort: renfort };
 })(window);

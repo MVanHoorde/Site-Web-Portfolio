@@ -15,6 +15,14 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 09/12/2026 — Frise de l'IA : troisième vague de retours, équipes du 10/12
+
+| Date | Décision | Statut |
+|---|---|---|
+| 09/12/2026 | **Troisième vague : 244 retours de champ pour 29 élèves**, au ton demandé par Loïc : pas de « bien repris » ni de « validé » (ils engagent les points), un défi pour l'oral à la place ; « Pas encore repris. » sans répéter le conseil ; orthographe en une ligne en tête, sans localiser ; images génériques = support d'oral ; toujours un « Pour aller plus loin » qui fait creuser sans tout guider. Pas de retour sous 3 questions remplies, ni pour la copie forte incomplète ; contresens (hallucinations) : gros avertissement, l'élève vient voir Loïc. Une fiche modifiée pendant l'audit est reportée (garde-fou du lot). | ✅ (Loïc) |
+| 09/12/2026 | **Migration 055 appliquée** (oubliée le 30/11) : la séance 3 « Ton équipe » s'affiche le 10/12. | ✅ |
+| 09/12/2026 | **T6 : les tirages restants vont d'abord dans « La machine contre l'humain »**, où deep-blue était seul : `RENFORT` dans `frise-ia-thematiques.js` (v=3) ; la page élève propose les sujets libres de cette thématique avant les goûts, puis le tirage habituel quand ils sont pris. Bilan des équipes avec Loïc le 10/12 au soir si besoin. | ✅ (Loïc) |
+
 ## 08/12/2026 — Frise de l'IA : dates par classe, plus de place, réponses toujours modifiables
 
 | Date | Décision | Statut |

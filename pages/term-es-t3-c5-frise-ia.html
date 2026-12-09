@@ -798,7 +798,7 @@
 <script src="../assets/js/sequence-snt.js?v=66"></script>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
 <script src="../assets/js/frise-ia-grilles.js?v=4"></script>
-<script src="../assets/js/frise-ia-thematiques.js?v=2"></script>
+<script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
 <script>
 /* ---------- Séance 3 : ton équipe (bdd/schema/055, 30/11/2026) ---------- */
 (function(){
@@ -958,8 +958,23 @@
     arreter();
     return P.session().then(function(moi){
       if(!moi) throw { code: 'SESSION' };
-      return P.friseIa('tirage', { p_ordre: F.ordre(gouts), p_corresp: F.correspondants(gouts),
-                                   p_essentiels: F.ESSENTIELS, p_gouts: gouts });
+      /* Renfort d'une thématique (frise-ia-thematiques.js, 09/12) : si la
+         classe en a un et qu'un de ses sujets est encore libre, il passe
+         avant les goûts. Sinon, le tirage habituel. */
+      var T = window.FRISE_THEMES;
+      var classe = (T && T.renfort) ? P.friseIa('equipe').catch(function(){ return []; }) : Promise.resolve([]);
+      return classe.then(function(l){
+        l = Array.isArray(l) ? l : [];
+        var code = l.length ? l[0].code_classe : '';
+        var pris = l.map(function(x){ return x.sujet; });
+        var prio = code ? T.renfort(code).filter(function(s){ return pris.indexOf(s) < 0; }) : [];
+        var ordre = F.ordre(gouts);
+        if(!prio.length)
+          return P.friseIa('tirage', { p_ordre: ordre, p_corresp: F.correspondants(gouts),
+                                       p_essentiels: F.ESSENTIELS, p_gouts: gouts });
+        return P.friseIa('tirage', { p_ordre: prio.concat(ordre.filter(function(s){ return prio.indexOf(s) < 0; })),
+                                     p_corresp: prio, p_essentiels: prio, p_gouts: gouts });
+      });
     }).then(function(r){
       var l = Array.isArray(r) ? r[0] : r;
       l.gouts = gouts;
