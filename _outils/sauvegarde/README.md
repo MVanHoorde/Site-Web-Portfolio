@@ -18,7 +18,8 @@ du travail des élèves assez régulièrement ».
   renommée `<code>.avant-<date>.jpg` ;
 - `journal.txt` : une ligne par passage (OK ou ÉCHEC).
 
-Rien ne s'efface : le ménage se fait à la main, plus tard.
+Rien ne s'efface tout seul. ⏳ **En février 2027** (décision de Loïc du 10/12/2026) : supprimer le dossier
+`Sauvegardes-travaux-eleves` et les deux tâches planifiées (`schtasks /Delete /TN "Sauvegarde travaux eleves (midi)"`, idem « (soir) »).
 
 ## Quand
 
