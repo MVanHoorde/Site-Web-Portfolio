@@ -846,6 +846,23 @@
       .catch(function () { return []; });
   }
 
+  /* L'historique d'une page (10/12/2026, bdd/schema/059) : pour ces codes,
+   * les versions archivées (texte, date d'envoi) et tous les retours du
+   * professeur, datés et rattachés à la version commentée. Deux requêtes
+   * pour toute la page. Invité, base absente ou 059 pas encore appliquée :
+   * listes vides, la page n'affiche rien de plus. */
+  function historique(codes) {
+    if (!codes || !codes.length) return Promise.resolve({ versions: [], retours: [] });
+    var dans = 'code_activite=in.(' + codes.map(encodeURIComponent).join(',') + ')';
+    var vide = function () { return []; };
+    return Promise.all([
+      api('reponses_versions?select=code_activite,version,texte,envoye_le,archive_le&' + dans
+          + '&order=version.asc').catch(vide),
+      api('reponses_retours?select=code_activite,version,commentaire,statut,donne_le&' + dans
+          + '&order=donne_le.asc').catch(vide)
+    ]).then(function (l) { return { versions: l[0] || [], retours: l[1] || [] }; });
+  }
+
   /* ----------------------------------------------------------
    *  9 quater. Les photos déposées — stockage privé « depots »
    *            (06/10/2026, bdd/schema/025-depots-photos.sql)
@@ -1595,6 +1612,7 @@
     mesInscriptions     : mesInscriptions,
     mesReponses   : mesReponses,
     versions      : versions,
+    historique    : historique,
     lienVideo     : lienVideo,
     mesCorriges   : mesCorriges,
     friseIa       : friseIa,

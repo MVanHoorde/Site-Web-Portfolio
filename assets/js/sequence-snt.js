@@ -1375,7 +1375,7 @@
                 ? r.commentaire_prof : (fe.message || '');
     return '<span class="vd-pastille">\u270e À reprendre</span>' +
            '<p class="vd-msg">' + echapper(mot) + '</p>' +
-           '<p class="vd-msg">Reprends ta réponse\u00a0: ton nouvel envoi remplacera le précédent.</p>';
+           '<p class="vd-msg">Reprends ta réponse\u00a0: ton nouvel envoi remplacera le précédent, qui reste dans ton historique avec ses retours.</p>';
   }
   function rendreRetour(r){
     var a  = (r.correction_ia && r.correction_ia.analyse) || {};
@@ -1421,11 +1421,89 @@
     BASE.mesReponses(codes).then(function(lignes){
       mesCopies = lignes || [];
       mesCopies.forEach(appliquerCopie);
+      afficherHistorique(codes, mesCopies);
       /* la garde de fin d'étape réexamine les étapes que ces réponses complètent */
       document.dispatchEvent(new CustomEvent('reponses-rehydratees'));
       suivreCorrections(codes, mesCopies);
     }).catch(function(){ /* pas de base / invité : on n'affiche rien */ });
   }
+  /* ---------- « Tes versions et les retours reçus » (10/12/2026) ----------
+     Loïc : « il faut absolument pas qu'ils perdent des versions de leur
+     travail, après correction, et qu'ils y aient accès ». Sous chaque
+     réponse qui a un passé (une version archivée, ou un retour autre que
+     celui affiché), un dépliant liste dans l'ordre chaque version envoyée
+     et les retours qu'elle a reçus (bdd/schema/059). Ouvert d'office quand
+     la réponse est à reprendre : le conseil précédent est alors sous les
+     yeux. Texte de l'élève et retours en textContent / échappés. */
+  function dateCourte(d){
+    if(!d) return '';
+    var x = new Date(d); if(isNaN(x)) return '';
+    return x.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'});
+  }
+  function styleHistorique(){
+    if(document.getElementById('histo-style')) return;
+    var s = document.createElement('style'); s.id = 'histo-style';
+    s.textContent =
+      '.histo{margin-top:10px;font-size:13.5px;border:1px solid rgba(0,0,0,.14);border-radius:9px;background:rgba(255,255,255,.6)}'
+    + '.histo>summary{cursor:pointer;padding:8px 12px;font-weight:600}'
+    + '.histo>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
+    + '.histo ol{list-style:none;margin:0;padding:0 12px 10px}'
+    + '.histo li.hv{border-top:1px dashed rgba(0,0,0,.18);padding:8px 0}'
+    + '.histo .hv-t{font-weight:600;font-size:12.5px;opacity:.8}'
+    + '.histo .hv-txt{white-space:pre-wrap;margin:6px 0;padding:6px 9px;border-left:3px solid rgba(0,0,0,.2);background:rgba(0,0,0,.03)}'
+    + '.histo .hv-r{margin:6px 0 0;padding:6px 9px;border-radius:7px;background:rgba(255,196,0,.13);white-space:pre-wrap}'
+    + '.histo .hv-r b{font-size:12.5px}';
+    document.head.appendChild(s);
+  }
+  function afficherHistorique(codes, copies){
+    if(!BASE || !BASE.historique) return;
+    BASE.historique(codes).then(function(h){
+      var actuelles = {};
+      (copies || []).forEach(function(r){ actuelles[r.code_activite] = r; });
+      codes.forEach(function(code){
+        var r = actuelles[code]; if(!r) return;
+        var V = h.versions.filter(function(v){ return v.code_activite === code; });
+        var R = h.retours.filter(function(x){ return x.code_activite === code; });
+        var montre = (r.commentaire_prof || '').trim();
+        var autres = R.filter(function(x){ return !(x.version === r.version && x.commentaire.trim() === montre); });
+        if(!V.length && !autres.length) return;
+        var sel = (window.CSS && CSS.escape) ? CSS.escape(code) : code;
+        var champ = document.querySelector('[data-focus-code="' + sel + '"]');
+        var vd = champ && champ.querySelector('.verdict'); if(!vd) return;
+        styleHistorique();
+        var ancien = champ.querySelector('.histo'); if(ancien) ancien.remove();
+        var d = document.createElement('details'); d.className = 'histo';
+        if(r.statut === 'signale') d.open = true;
+        var nv = V.length + 1;
+        d.innerHTML = '<summary>🕘 Tes versions et les retours reçus (' + nv + ' version' + (nv > 1 ? 's' : '')
+          + ', ' + R.length + ' retour' + (R.length > 1 ? 's' : '') + ')</summary><ol></ol>';
+        var ol = d.querySelector('ol');
+        var liste = V.map(function(v){ return { n: v.version, texte: v.texte, le: v.envoye_le }; });
+        liste.push({ n: r.version, texte: null, le: r.envoye_le, actuelle: true });
+        liste.forEach(function(v){
+          var li = document.createElement('li'); li.className = 'hv';
+          var t = document.createElement('div'); t.className = 'hv-t';
+          t.textContent = 'Version ' + v.n + (v.le ? ' · envoyée le ' + dateCourte(v.le) : '')
+                        + (v.actuelle ? ' · ta réponse actuelle (ci-dessus)' : '');
+          li.appendChild(t);
+          if(!v.actuelle){
+            var p = document.createElement('div'); p.className = 'hv-txt';
+            p.textContent = v.texte || '(vide)'; li.appendChild(p);
+          }
+          R.filter(function(x){ return x.version === v.n; }).forEach(function(x){
+            var q = document.createElement('div'); q.className = 'hv-r';
+            var b = document.createElement('b');
+            b.textContent = (x.statut === 'corrige' ? '✓ Retour' : '✎ Retour') + (x.donne_le ? ' du ' + dateCourte(x.donne_le) : '') + ' : ';
+            q.appendChild(b); q.appendChild(document.createTextNode(x.commentaire));
+            li.appendChild(q);
+          });
+          ol.appendChild(li);
+        });
+        vd.parentNode.insertBefore(d, vd.nextSibling);
+      });
+    }).catch(function(){ /* pas d'historique : la page reste telle quelle */ });
+  }
+
   /* Pose une copie à l'écran : écho, pastille, retour du professeur.
      Sorti de rehydraterReponses le 22/09/2026 pour servir aussi au
      suivi en direct ci-dessous — un seul rendu, donc aucune divergence

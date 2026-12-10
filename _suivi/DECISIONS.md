@@ -15,6 +15,14 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 10/12/2026 — Aucun retour ni aucune version ne se perd
+
+| Date | Décision | Statut |
+|---|---|---|
+| 10/12/2026 | **Constat (Loïc)** : après la troisième vague de la frise, des élèves lisent « Pas encore repris. » sans voir le conseil précédent. Deux causes : un retour reposé sur une réponse inchangée **écrasait** l'ancien (rien ne l'archivait), et les versions archivées (005) n'étaient montrées nulle part. | ✅ |
+| 10/12/2026 | **`bdd/schema/059`** : table `reponses_retours`, remplie par un déclencheur à chaque retour posé (daté, rattaché à la version commentée) ; reprise des retours encore présents (4 364 retours en tout après reprise), plus les **63 écrasés** de la frise (19 le 07/12, 44 le 09/12), retrouvés dans les relevés de la correction en lot (hors dépôt). Appliquée le 10/12. | ✅ |
+| 10/12/2026 | **Le moteur affiche « 🕘 Tes versions et les retours reçus »** sous toute réponse qui a un passé (toutes les pages branchées en base : SNT, ES, outils PC) : chaque version envoyée et ses retours, dans l'ordre ; déplié d'office quand la réponse est à reprendre. `progression.js` v=32, `sequence-snt.js` v=67. | ✅ |
+
 ## 09/12/2026 — Frise de l'IA : troisième vague de retours, équipes du 10/12
 
 | Date | Décision | Statut |
