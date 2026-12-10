@@ -22,8 +22,9 @@ Rien ne s'efface : le ménage se fait à la main, plus tard.
 
 ## Quand
 
-Tâche planifiée Windows **« Sauvegarde travaux eleves »**, tous les jours à
-12 h 45 et 19 h, si le PC est allumé (`lancer.bat`). À la main :
+Deux tâches planifiées Windows, **« Sauvegarde travaux eleves (midi) »** à 12 h 45
+et **« … (soir) »** à 19 h, tous les jours si le PC est allumé (`lancer.bat`).
+Les voir ou les supprimer : Planificateur de tâches, ou `schtasks /Query /TN "Sauvegarde travaux eleves (midi)"`. À la main :
 
     python _outils/sauvegarde/sauvegarder-travaux.py
 
