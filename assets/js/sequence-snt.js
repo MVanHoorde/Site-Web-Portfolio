@@ -1021,7 +1021,12 @@
       ta.setSelectionRange(ta.value.length, ta.value.length);
     }
     ta.focus();
+    /* Copier-coller : bloqué, sauf si la page l'accorde pour ce champ
+       (window.SNTcollage(code) → true ; frise de l'IA, 10/12/2026 :
+       légendes et sources, élève par élève, par l'enseignant — 060). */
+    var collageOk = typeof window.SNTcollage === 'function' && window.SNTcollage(champ.dataset.focusCode||'') === true;
     ['paste','drop'].forEach(function(ev){ta.addEventListener(ev,function(e){
+      if(collageOk) return;
       e.preventDefault();
       jauge.innerHTML='<span style="color:var(--err)">⨯ Copier-coller bloqué — écris-le toi-même</span>';
       setTimeout(compter,1600);
@@ -1500,6 +1505,13 @@
           ol.appendChild(li);
         });
         vd.parentNode.insertBefore(d, vd.nextSibling);
+        /* « Pas encore repris. » seul ne dit pas quoi reprendre : on renvoie
+           au conseil, qui est dans l'historique juste dessous. */
+        if(r.statut === 'signale' && autres.length && !vd.querySelector('.vd-histo')){
+          var renvoi = document.createElement('p'); renvoi.className = 'vd-msg vd-histo';
+          renvoi.textContent = '👇 Les conseils à reprendre sont dans ton historique, juste en dessous.';
+          vd.appendChild(renvoi);
+        }
       });
     }).catch(function(){ /* pas d'historique : la page reste telle quelle */ });
   }
@@ -5758,6 +5770,9 @@ function initDepot(){
       apercu.innerHTML='';
       var img=document.createElement('img'); img.src=url; img.alt='Ta photo déposée';
       apercu.appendChild(img);
+      /* 10/12/2026 : dire qu'on peut la changer, pas seulement « choisir » */
+      var lab=$('.depot-btn',zone), tx=lab && lab.firstChild;
+      if(tx && tx.nodeType===3 && /Choisir ma photo/.test(tx.nodeValue)) tx.nodeValue=tx.nodeValue.replace(/📷 Choisir ma photo/,'🔄 Changer ma photo');
     }
     input.addEventListener('change',function(){
       var f=input.files&&input.files[0]; if(!f) return;

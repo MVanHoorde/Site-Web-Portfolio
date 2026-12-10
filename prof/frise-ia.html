@@ -105,6 +105,7 @@ td small{color:var(--ink-faint)}
 .au-texte{white-space:pre-wrap;font-family:Georgia,'Spectral',serif;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
 .au-texte a{color:var(--link)}
 .au-img img{display:block;max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line);margin:4px 0 6px}
+.au-histo{margin-top:8px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 10px}.au-histo summary{cursor:pointer;font-weight:600;padding:3px 0}.au-hv{border-top:1px dashed var(--line);padding:6px 0}.au-hv-t{font-weight:600;color:var(--ink-soft)}.au-hv-txt{white-space:pre-wrap;margin:4px 0;padding:4px 8px;border-left:3px solid var(--line)}.au-hv-r{white-space:pre-wrap;margin:4px 0;padding:4px 8px;border-radius:6px;background:rgba(255,196,0,.13)}
 .au-mot{font-size:13.5px;color:var(--ink-soft);border-left:3px solid var(--line);padding-left:8px;margin-top:6px;white-space:pre-wrap}
 .au-gestes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:flex-start}
 .au-saisie{display:flex;flex-wrap:wrap;gap:6px;width:100%}
@@ -172,7 +173,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
 <script src="../assets/js/frise-ia-grilles.js?v=4"></script>
 <script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
-<script src="../assets/js/prof-frise-audit.js?v=5"></script>
+<script src="../assets/js/prof-frise-audit.js?v=6"></script>
 <script>
 (function(){
   var F = window.FRISE_IA;
@@ -281,7 +282,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     $('#eleves').innerHTML = '<p class="aide">Chargement…</p>';
     Promise.all([
       ProfAPI.lire('eleves_classes?select=eleves(id,pseudo,auth_id)&classe_id=eq.' + encodeURIComponent(classe)),
-      ProfAPI.lire('frise_ia_tirages?select=eleve_id,propositions,sujet,tire_le,choisi_le,propose_le,attente_depuis&classe_id=eq.' + encodeURIComponent(classe)).catch(function(e){
+      ProfAPI.lire('frise_ia_tirages?select=eleve_id,propositions,sujet,tire_le,choisi_le,propose_le,attente_depuis,collage_ok&classe_id=eq.' + encodeURIComponent(classe)).catch(function(e){
         if(/frise_ia_tirages|does not exist|42P01|PGRST2/.test(e.message)) throw new Error('La table frise_ia_tirages n’existe pas encore : passer bdd/schema/049-frise-ia.sql dans Supabase.');
         throw e;
       }),

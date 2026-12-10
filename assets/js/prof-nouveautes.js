@@ -23,6 +23,23 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 21,
+    date: '2026-12-10',
+    titre: 'Vos élèves retrouvent toutes leurs versions',
+    points: [
+      {
+        titre: '🕘 Rien ne se perd après une correction',
+        texte: 'Sous chaque réponse déjà corrigée, l’élève retrouve toutes ses versions et tous vos retours, datés. Quand une réponse est à reprendre, le dépliant s’ouvre de lui-même : il a le conseil sous les yeux. Pratique pour en parler avec lui : « ta version 2 du 5 décembre ».',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span class="nv-bouton">🕘 Tes versions et les retours reçus (3 versions, 3 retours)</span></div>' +
+            '<div class="nv-ligne"><span>Version 1 · envoyée le 01/12</span></div>' +
+            '<div class="nv-ligne"><span class="nv-puce">✎ Retour du 02/12 : …</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 20,
     date: '2026-12-07',
     espaces: ['es1'],

@@ -687,7 +687,7 @@
       if (!moi) throw new Error('PAS_INSCRIT : rejoindre une classe avant d\'envoyer une réponse.');
       var propre = String(texte || '').trim();
       if (!propre)               throw new Error('REPONSE_VIDE');
-      if (propre.length > 2000)  throw new Error('REPONSE_TROP_LONGUE : 2000 caractères maximum.');
+      if (propre.length > 4000)  throw new Error('REPONSE_TROP_LONGUE : 4000 caractères maximum.');
 
       return api('reponses_libres?on_conflict=eleve_id,code_activite', {
         method: 'POST',
@@ -725,7 +725,7 @@
       if (!moi) throw new Error('PAS_INSCRIT : rejoindre une classe avant de partager une réponse.');
       var propre = String(texte || '').trim();
       if (!propre)               throw new Error('REPONSE_VIDE');
-      if (propre.length > 2000)  throw new Error('REPONSE_TROP_LONGUE : 2000 caractères maximum.');
+      if (propre.length > 4000)  throw new Error('REPONSE_TROP_LONGUE : 4000 caractères maximum.');
 
       return api('reponses_libres?on_conflict=eleve_id,code_activite', {
         method: 'POST',
@@ -1561,7 +1561,7 @@
      session, pas de classe de terminale ES) : elle les dit à l'élève. */
   function friseIa(action, args) {
     var noms = { tirer: 'frise_ia_tirer', tirage: 'frise_ia_tirage', choisir: 'frise_ia_choisir', relire: 'frise_ia_mon_tirage',
-                 equipe: 'frise_ia_sujets_de_ma_classe' };
+                 equipe: 'frise_ia_sujets_de_ma_classe', collage: 'frise_ia_collage' };
     if (!noms[action]) return Promise.reject(new Error('ACTION_INCONNUE'));
     return api('rpc/' + noms[action], { method: 'POST', body: args || {} });
   }
