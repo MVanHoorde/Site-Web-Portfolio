@@ -273,6 +273,16 @@
   .ev-cal li{display:grid;grid-template-columns:3.6rem 1fr;gap:.6rem;padding:.4rem 0;border-bottom:1px dashed var(--trait);font-size:.93rem;line-height:1.45}
   .ev-cal li:last-child{border-bottom:0}
   .ev-cal .d{font-family:var(--f-mono);font-weight:600;font-size:.82rem;color:var(--alpha)}
+  .ev-question{border-color:var(--alpha)}
+  .q-intro{font-size:.95rem;line-height:1.5;margin:0 0 .6rem}
+  .q-form{display:grid;gap:.3rem}
+  .q-form label{font-family:var(--f-titre);font-weight:600;font-size:.9rem;margin-top:.4rem}
+  .q-form label small{font-family:var(--f-corps,inherit);font-weight:400;color:var(--gris);margin-left:.3rem}
+  .q-form input[type=text],.q-form select,.q-form textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;
+    padding:.45rem .6rem;border:1.5px solid var(--trait);border-radius:8px;background:var(--papier)}
+  .q-form .q-coche{font-family:inherit;font-weight:400;display:flex;gap:.5rem;align-items:flex-start}
+  .q-form button{justify-self:start;margin-top:.3rem}
+  .q-etat{margin:.2rem 0 0;font-size:.9rem;color:var(--alpha);min-height:1.2em}
   @media (max-width:560px){
     .ev-circuit{grid-template-columns:1fr;gap:.2rem}
     .ev-circuit li{text-align:left;padding:.2rem 0 .2rem 2.4rem;min-height:30px}
@@ -320,7 +330,7 @@
   </div>
 
   <div class="sans-ia" role="note"><span class="pastille">IA</span>
-    <span><b>Ici, l'IA est interdite pour écrire.</b> On veut tes mots, tes recherches, tes sources. Le copier-coller est bloqué.</span></div>
+    <span><b>Ici, l'IA est interdite pour écrire.</b> On veut tes mots, tes recherches, tes sources. Le copier-coller est bloqué, sauf dans les légendes des images et les sources, pour y coller une adresse.</span></div>
 
   <p class="seance-goal" data-pas-encore hidden>La séquence s'ouvre le <b>jeudi 19 novembre</b>.</p>
 
@@ -426,10 +436,10 @@
             </div>
 
             <div class="field" data-focus data-focus-titre="Le résumé pour la frise"
-                 data-focus-question="Une ou deux phrases, 30 mots au plus : ce que quelqu'un doit retenir de ton sujet s'il ne lit que ça."
-                 data-focus-max="320" data-focus-min="40" data-focus-code="FRIA-RESUME">
+                 data-focus-question="Ce que quelqu'un doit retenir de ton sujet s'il ne lit que ça. Sa longueur suit celle de ta fiche : quelques phrases."
+                 data-focus-max="800" data-focus-min="40" data-focus-code="FRIA-RESUME">
               <span class="field-type">Réponse rédigée</span>
-              <div class="field-q">3 · Le <b>résumé</b> pour la frise — une ou deux phrases, 30 mots au plus.</div>
+              <div class="field-q">3 · Le <b>résumé</b> pour la frise — ce qu'il faut retenir, en quelques phrases proportionnées à ta fiche.</div>
               <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
               <div class="gtexte" data-focus-echo></div>
               <div class="verdict"></div>
@@ -753,6 +763,39 @@
       </ul>
     </div>
 
+    <!-- Question directe au professeur (Loïc, 12/12/2026) : les retours sont pré-corrigés
+         par une IA ; un élève qui bloque vraiment s'adresse à lui, sans passer par l'IA.
+         Même canal que le bouton « bug » (table signalements, bdd/schema/021), repéré par
+         son étape « ❓ Question sur un retour ». Les champs obligatoires posent le contexte. -->
+    <div class="ev-carte ev-question" id="question-prof">
+      <div class="ev-tag">Directement à ton professeur</div>
+      <h3>Un retour te pose problème&nbsp;?</h3>
+      <p class="q-intro">Tes retours sont pré-corrigés par une IA, puis relus par moi. Si l'un d'eux te paraît faux, ou si tu ne vois pas comment le reprendre après avoir cherché, écris-moi ici : ta question m'arrive <b>directement</b>, sans passer par l'IA. Pour que je puisse te répondre, ta demande doit se comprendre seule.</p>
+      <p class="q-hors" hidden>Connecte-toi pour m'écrire.</p>
+      <form class="q-form" hidden novalidate>
+        <label for="q-nom">Ton nom et ton prénom</label>
+        <input id="q-nom" type="text" maxlength="80" autocomplete="name" placeholder="Nom Prénom">
+        <label for="q-champ">La partie de ta fiche concernée</label>
+        <select id="q-champ">
+          <option value="">— choisis —</option>
+          <option>Titre</option><option>Date</option><option>Résumé</option>
+          <option>Question 1</option><option>Question 2</option><option>Question 3</option>
+          <option>Question 4</option><option>Question 5</option><option>Question 6</option>
+          <option>Image 1</option><option>Image 2</option><option>Image 3</option>
+          <option>Source 1</option><option>Source 2</option><option>Toute la fiche</option>
+        </select>
+        <label for="q-retour">Le retour reçu <small>recopie-le ou résume-le</small></label>
+        <textarea id="q-retour" rows="2" maxlength="250"></textarea>
+        <label for="q-fait">Ce que tu as déjà fait ou cherché <small>ce que tu as modifié, où tu as cherché</small></label>
+        <textarea id="q-fait" rows="3" maxlength="300"></textarea>
+        <label for="q-question">Ta question, en une phrase</label>
+        <textarea id="q-question" rows="2" maxlength="250" placeholder="… ?"></textarea>
+        <label class="q-coche"><input type="checkbox" id="q-histo"> J'ai relu mes versions et les retours reçus (🕘 sous la réponse).</label>
+        <p class="q-etat" aria-live="polite"></p>
+        <button type="submit" class="btn">Envoyer à mon professeur</button>
+      </form>
+    </div>
+
     <div class="ev-carte">
       <div class="ev-tag">Le calendrier</div>
       <div class="ev-tag" style="margin-top:.2rem">Terminale 3</div>
@@ -800,15 +843,56 @@
 <script src="../assets/js/frise-ia-grilles.js?v=4"></script>
 <script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
 <script>
-/* Copier-coller dans les légendes et les sources (10/12/2026, bdd/schema/060) :
-   accordé élève par élève par le professeur, quand le travail est de qualité.
-   Partout ailleurs, et sans son accord, il reste bloqué (sequence-snt.js). */
+/* Copier-coller dans les légendes des images et les sources : ouvert à tous
+   (Loïc, 12/12/2026), surtout pour les adresses (URL). Il était accordé élève
+   par élève depuis le 10/12 (bdd/schema/060, colonne collage_ok, plus lue).
+   Partout ailleurs, il reste bloqué (sequence-snt.js). */
 (function(){
-  var P = window.Progression, ok = false;
-  window.SNTcollage = function(code){ return ok && /^FRIA-(IMG[1-3]L|SRC[12])$/.test(code); };
-  if(!P || !P.friseIa || !(P.disponible && P.disponible())) return;
-  P.session().then(function(moi){ return moi ? P.friseIa('collage') : false; })
-    .then(function(v){ ok = v === true; }).catch(function(){ ok = false; });
+  window.SNTcollage = function(code){ return /^FRIA-(IMG[1-3]L|SRC[12])$/.test(code); };
+})();
+</script>
+<script>
+/* ---------- Question directe au professeur (12/12/2026) ----------
+   Envoyée par Progression.signaler (table signalements, bdd/schema/021) :
+   elle arrive dans l'onglet Signalements du tableau de bord, étape
+   « ❓ Question sur un retour ». Nom en première ligne, comme le bouton bug. */
+(function(){
+  var z = document.getElementById('question-prof'), P = window.Progression;
+  if(!z || !P || !P.signaler || !(P.disponible && P.disponible())) return;
+  var f = z.querySelector('.q-form'), etat = z.querySelector('.q-etat');
+  function v(id){ return document.getElementById(id).value.trim().replace(/\s+/g, ' '); }
+  P.session().then(function(moi){
+    if(!moi){ z.querySelector('.q-hors').hidden = false; return; }
+    f.hidden = false;
+  }).catch(function(){});
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var nom = v('q-nom'), champ = v('q-champ'), retour = v('q-retour'), fait = v('q-fait'), q = v('q-question');
+    function manque(t, id){ etat.textContent = t; document.getElementById(id).focus(); }
+    if(nom.length < 3) return manque('Écris ton nom et ton prénom.', 'q-nom');
+    if(!champ) return manque('Choisis la partie de ta fiche concernée.', 'q-champ');
+    if(retour.length < 15) return manque('Recopie ou résume le retour que tu as reçu.', 'q-retour');
+    if(fait.length < 30) return manque('Dis ce que tu as déjà fait ou cherché : je dois savoir d’où tu pars.', 'q-fait');
+    if(q.length < 15 || !/\?\s*$/.test(q)) return manque('Écris ta question en une phrase, terminée par un point d’interrogation.', 'q-question');
+    if(!document.getElementById('q-histo').checked) return manque('Relis d’abord tes versions et les retours reçus, sous la réponse, puis coche la case.', 'q-histo');
+    var bouton = f.querySelector('button');
+    bouton.disabled = true; etat.textContent = 'Envoi…';
+    P.signaler({
+      cle: document.body.getAttribute('data-sequence') || '',
+      page: (location.pathname.split('/').pop() || '').replace(/\.html$/, ''),
+      etape: '❓ Question sur un retour · ' + champ,
+      message: '👤 ' + nom + '\nRetour reçu : ' + retour + '\nDéjà fait : ' + fait + '\nQuestion : ' + q
+    }).then(function(){
+      etat.textContent = '✅ Transmis à ton professeur. Il te répondra sur ta fiche ou en classe.';
+      ['q-retour', 'q-fait', 'q-question'].forEach(function(id){ document.getElementById(id).value = ''; });
+      document.getElementById('q-histo').checked = false;
+    }).catch(function(err){
+      bouton.disabled = false;
+      etat.textContent = /PLAFOND/.test(String(err && err.message))
+        ? 'Trop d’envois aujourd’hui : parle-moi directement en classe.'
+        : 'L’envoi n’a pas marché. Réessaie, ou parle-moi en classe.';
+    });
+  });
 })();
 </script>
 <script>

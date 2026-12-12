@@ -25,7 +25,7 @@
   var CHAMPS = [
     { c: 'FRIA-TITRE',  t: 'Titre', bloc: 'Pour la frise', a: 'Un titre court qui donne envie d’en savoir plus. Pas seulement le nom du sujet : dire ce qu’il a de marquant.' },
     { c: 'FRIA-DATE',   t: 'Date ou période', bloc: 'Pour la frise', a: 'L’année, ou la période si elle s’étale.' },
-    { c: 'FRIA-RESUME', t: 'Résumé pour la frise', bloc: 'Pour la frise', a: 'Une ou deux phrases, 30 mots au plus : ce que quelqu’un doit retenir du sujet s’il ne lit que ça.' },
+    { c: 'FRIA-RESUME', t: 'Résumé pour la frise', bloc: 'Pour la frise', a: 'Ce que quelqu’un doit retenir du sujet s’il ne lit que ça ; longueur proportionnée à la fiche (pas un critère : jamais de remarque de longueur).' },
     { c: 'FRIA-Q1', t: '1 · De quoi s’agit-il ?', bloc: 'Les six questions', a: 'Présenter le sujet à quelqu’un qui n’en a jamais entendu parler. 40 à 120 mots.' },
     { c: 'FRIA-Q2', t: '2 · Quand, où, dans quel contexte ?', bloc: 'Les six questions', a: 'Situer le sujet dans son époque : ce qui se passait autour. 40 à 120 mots.' },
     { c: 'FRIA-Q3', t: '3 · Qui ?', bloc: 'Les six questions', a: 'Les personnes, les équipes ou les entreprises derrière. Si on ne sait pas, le dire et dire pourquoi. 40 à 120 mots.' },
@@ -300,8 +300,7 @@
           (rendu ? ' · ' + (rendu.statut === 'partage' ? 'envoyée ' + esc(quand(rendu.envoye_le)) : rendu.statut === 'signale' ? 'renvoyée ' + esc(quand(rendu.corrige_le)) : 'validée ' + esc(quand(rendu.corrige_le))) : ' · <b>pas encore envoyée</b>') +
         '</div></div>' +
         '<span class="au-nav">' +
-          (t ? '<button type="button" data-collage="' + (t.collage_ok ? 'non' : 'oui') + '" title="Légendes des images et sources seulement. À accorder quand le travail est de qualité ; jamais en cas de soupçon de texte récupéré.">' +
-                (t.collage_ok ? '📋 Copier-coller accordé · retirer' : '📋 Accorder le copier-coller') + '</button>' : '') +
+          /* Copier-coller : ouvert à tous dans les légendes et les sources depuis le 12/12 (Loïc) : plus de bouton. */
           '<button type="button" data-exporter="un">⬇ Exporter pour l’IA</button>' +
           (i > 0 ? '<button type="button" data-ouvrir="' + liste[i - 1].e.id + '">‹ Précédente</button>' : '') +
           (i >= 0 && i < liste.length - 1 ? '<button type="button" data-ouvrir="' + liste[i + 1].e.id + '">Suivante ›</button>' : '') +

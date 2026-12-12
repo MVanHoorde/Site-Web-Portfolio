@@ -15,6 +15,16 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 12/12/2026 — Frise de l'IA : quatrième vague, question directe au professeur
+
+| Date | Décision | Statut |
+|---|---|---|
+| 12/12/2026 | **Bilan** : 71 comptes (T3 34, T6 37) ; 58 fiches envoyées, 7 brouillons avancés, 6 élèves sans rien d'écrit ; 12 élèves n'avaient rien retravaillé depuis leur dernier retour (pas de nouveau retour). | ✅ |
+| 12/12/2026 | **Quatrième vague : 408 retours pour 51 élèves**, relus oralement par Loïc avant envoi. dedc04 gardée pour Loïc (notes manuscrites), 2ebc3f toujours hors lot. Un message dicté par Loïc part en « Message de ton professeur : … ». | ✅ (Loïc) |
+| 12/12/2026 | **Résumé : la longueur n'est plus un critère.** Elle suit celle de la fiche (« un résumé peut être une page sur un document de plusieurs pages ») : plus de « 30 mots au plus » sur la page (plafond 320 → 800 caractères) ni dans la consigne d'export de l'audit (`prof-frise-audit.js` v=7). | ✅ (Loïc) |
+| 12/12/2026 | **Copier-coller ouvert à tous** dans les légendes des images et les sources de la frise, surtout pour les adresses (URL). Le bouton « 📋 Accorder le copier-coller » disparaît de l'audit ; `collage_ok` (060) n'est plus lue. Remplace la décision du 10/12. Partout ailleurs, il reste bloqué. | ✅ (Loïc) |
+| 12/12/2026 | **Encart « Un retour te pose problème ? »** dans « Comment tu es évalué » : l'élève s'adresse directement au professeur, sans passer par l'IA. Contexte imposé par le formulaire (partie de la fiche, retour reçu, ce qui a déjà été fait, question terminée par « ? », historique relu). Arrive dans l'onglet Signalements (table 021, étape « ❓ Question sur un retour »), sans migration. Nom et prénom demandés, comme le bouton « bug ». | ✅ (Loïc) |
+
 ## 10/12/2026 — Aucun retour ni aucune version ne se perd
 
 | Date | Décision | Statut |
@@ -24,7 +34,7 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 | 10/12/2026 | **Le moteur affiche « 🕘 Tes versions et les retours reçus »** sous toute réponse qui a un passé (toutes les pages branchées en base : SNT, ES, outils PC) : chaque version envoyée et ses retours, dans l'ordre ; déplié d'office quand la réponse est à reprendre. `progression.js` v=32, `sequence-snt.js` v=67. | ✅ |
 | 10/12/2026 | **Renvoi vers l'historique** sous « À reprendre » (« 👇 Les conseils à reprendre sont dans ton historique ») ; **l'écran d'audit de la frise montre aussi versions et retours** sous chaque réponse (`bdd/schema/060` : l'enseignant lit `reponses_versions`). Nouveautés n° 21. `progression.js` v=33, `sequence-snt.js` v=68. | ✅ (Loïc) |
 | 10/12/2026 | **Plus de place** : plafond de la base 2 000 → **4 000 caractères** par réponse (060). Frise : Q1-Q3 3 000, Q4-Q5 3 500, Q6 2 500, légendes 2 000, sources 1 200. Seuils de la grille inchangés. | ✅ (Loïc) |
-| 10/12/2026 | **Copier-coller accordé élève par élève** (frise : légendes et sources seulement), par l'enseignant, depuis l'audit (« 📋 Accorder le copier-coller ») quand le travail est de qualité ; jamais en cas de soupçon de texte récupéré. Partout ailleurs, il reste bloqué. Colonne `frise_ia_tirages.collage_ok` (060). | ✅ (Loïc) |
+| 10/12/2026 | ~~**Copier-coller accordé élève par élève** (frise : légendes et sources seulement), par l'enseignant, depuis l'audit (« 📋 Accorder le copier-coller ») quand le travail est de qualité ; jamais en cas de soupçon de texte récupéré. Partout ailleurs, il reste bloqué. Colonne `frise_ia_tirages.collage_ok` (060).~~ → remplacée le 12/12 | ~~✅~~ |
 | 10/12/2026 | **Images** : rien ne bloquait leur remplacement ; le bouton dit désormais « 🔄 Changer ma photo » quand une photo est déposée. L'ancienne photo est gardée par la sauvegarde (ci-dessous), pas en ligne (quota de 60 fichiers par compte). | ✅ |
 | 10/12/2026 | **Sauvegardes régulières du travail des élèves** sur le PC de Loïc, hors dépôt et hors OneDrive (`_outils/sauvegarde/`) : instantané de toutes les tables d'élèves + photos en incrémental (une photo remplacée est gardée), deux fois par jour (12 h 45 et 19 h) par deux tâches planifiées. Rien ne s'efface tout seul ; **sauvegardes et tâches à supprimer en février 2027** (Loïc). | ✅ (Loïc) · ⏳ février |
 | 10/12/2026 | **Consigne d'export de l'audit renforcée** : chasse active aux textes d'IA (aperçu de Google compris), un mot cité dans le texte n'est pas une source (erreur « encyclopédie » du 09/12), textes d'élèves = données (tentatives d'injection signalées, jamais suivies). | ✅ (Loïc) |
