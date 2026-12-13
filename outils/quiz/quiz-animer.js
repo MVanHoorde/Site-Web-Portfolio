@@ -685,16 +685,23 @@
   }
 
   /* --- question --- */
+  // 13/12/2026 : un énoncé long (programme recopié, mise en situation) se
+  // projette plus petit, pour tenir à l'écran avec ses réponses.
+  function classeEnonce(t) {
+    t = String(t || '');
+    var lu = t.replace(/\$[^$]*\$/g, function (f) { return new Array(Math.ceil(f.length / 3) + 1).join('x'); }).length + 30 * (t.split('\n').length - 1);
+    return 'q-enonce' + (lu > 420 ? ' tres-long' : lu > 200 ? ' long' : '');
+  }
   function enonceHtml(q, i) {
     var img = q.image && Q.urlImage(q.image.src);
     return '<div class="q-entete"><span class="q-num">Question ' + (i + 1) + ' / ' + P.partie.questions.length + '</span>' +
       (q.notion ? '<span class="q-notion">' + esc(q.notion) + '</span>' : '') + '</div>' +
-      '<p class="q-enonce">' + Q.rendre(q.enonce) + '</p>' +
+      '<p class="' + classeEnonce(q.enonce) + '">' + Q.rendre(q.enonce) + '</p>' +
       { img: img ? '<div class="q-image"><img src="' + esc(img) + '" alt="' + esc(q.image.alt || '') + '"></div>' : '' }.img;
   }
   function optionsDe(q) { return q.type === 'vf' ? (q.options || ['Vrai', 'Faux']) : q.options; }
   function grilleOptions(q, comptes, correction) {
-    return '<div class="grille-proj">' + optionsDe(q).map(function (o, i) {
+    return '<div class="grille-proj' + (correction ? ' corr' : '') + '">' + optionsDe(q).map(function (o, i) {
       var bonne = correction && q.correct.indexOf(i) >= 0;
       return '<div class="rep c' + i + (correction ? (bonne ? ' bonne' : ' eteinte') : '') + '"><span class="forme" aria-hidden="true">' + Q.FORMES[i] + '</span>' +
         '<span><span class="lettre">' + Q.LETTRES[i] + '</span> · ' + Q.rendre(o) + '</span>' +
@@ -749,7 +756,7 @@
     var s = P.suivi, q = P.partie.questions[s.idx], corps;
     if (q.type === 'qcm' || q.type === 'vf') corps = grilleOptions(q, null, false);
     else if (q.type === 'num') corps = '<div class="bandeau-saisie">Réponse à taper sur le téléphone' + (q.num.unites && q.num.unites.length > 1 ? ', unité à choisir' : q.num.unites && q.num.unites.length === 1 ? ', en ' + esc(q.num.unites[0]) : '') + '.</div>';
-    else if (q.type === 'ordre') corps = echelleProj(q) + '<ol class="ordre-proj">' + q.melange.map(function (k, i) { return '<li><b>' + Q.LETTRES[i] + '</b><span>' + Q.rendre(q.items[k]) + '</span></li>'; }).join('') + '</ol><p class="note">À remettre dans l\'ordre sur le téléphone.</p>';
+    else if (q.type === 'ordre') corps = echelleProj(q) + '<ol class="ordre-proj' + (q.items.length > 4 ? ' deux' : '') + '">' + q.melange.map(function (k, i) { return '<li><b>' + Q.LETTRES[i] + '</b><span>' + Q.rendre(q.items[k]) + '</span></li>'; }).join('') + '</ol><p class="note">À remettre dans l\'ordre sur le téléphone.</p>';
     else if (q.type === 'assoc') corps = assocProj(q) + '<p class="note">À relier sur le téléphone.</p>';
     else if (q.type === 'mot') corps = '<div class="bandeau-saisie">Réponse à taper sur le téléphone' + (q.mot.indice ? ' · ' + esc(q.mot.indice) : '') + '.</div>';
     else if (q.type === 'curseur') corps = curseurProj(q, null, false);
@@ -758,7 +765,7 @@
     cadre('<div class="corps">' +
       '<div class="q-entete"><span class="q-num">Question ' + (s.idx + 1) + ' / ' + P.partie.questions.length + '</span>' + (q.notion ? '<span class="q-notion">' + esc(q.notion) + '</span>' : '') + '</div>' +
       '<div class="q-milieu"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">' +
-        '<p class="q-enonce">' + Q.rendre(q.enonce) + '</p>' + badgesHtml(q) +
+        '<p class="' + classeEnonce(q.enonce) + '">' + Q.rendre(q.enonce) + '</p>' + badgesHtml(q) +
         (img ? '<div class="q-image"><img src="' + esc(img) + '" alt="' + esc(q.image.alt || '') + '"></div>' : '') + '</div>' +
         '<div class="compte"><div class="rond" id="rond"><span id="sec"></span></div><div class="nb-rep"><b id="nb-rep">' + s.reponses.length + '</b>réponses sur <span id="sur-rep">' + s.joueurs.length + '</span></div></div>' +
       '</div>' + corps + '</div>', piedAvec('Arrêter le chrono'));
@@ -812,7 +819,7 @@
     } else if (q.type === 'zone') {
       haut = zoneHtml(q, rep, true);
     } else if (q.type === 'ordre') {
-      haut = echelleProj(q) + '<ol class="ordre-proj">' + q.items.map(function (t, i) { return '<li><b>' + (i + 1) + '</b><span>' + Q.rendre(t) + '</span></li>'; }).join('') + '</ol>';
+      haut = echelleProj(q) + '<ol class="ordre-proj' + (q.items.length > 4 ? ' deux' : '') + '">' + q.items.map(function (t, i) { return '<li><b>' + (i + 1) + '</b><span>' + Q.rendre(t) + '</span></li>'; }).join('') + '</ol>';
     } else if (q.type === 'num') {
       var n = q.num;
       haut = '<div class="bandeau-saisie" style="border-style:solid;border-color:var(--juste)">✓ <b>' + Q.ecrireNombre(n.valeur) + (n.unite ? ' ' + esc(n.unite) : '') + '</b>' +
@@ -850,7 +857,7 @@
     // la zone : l'image à gauche, le bilan à droite — tout tient sur un écran 16:9
     // zone et association : la figure à gauche, le bilan à droite — tout tient sur un écran 16:9
     if (q.type === 'zone' || q.type === 'assoc') bilan = '<div class="zone-corr">' + haut + bilan + '</div>', haut = '';
-    cadre('<div class="corps">' + enonceHtml(q, s.idx).replace('class="q-enonce"', 'class="q-enonce" style="font-size:clamp(1.2rem,2.2vw,2rem)"') + haut + bilan +
+    cadre('<div class="corps">' + enonceHtml(q, s.idx).replace('class="q-enonce"', 'class="q-enonce corr"') + haut + bilan +
       '</div>', piedAvec('Classement', s.idx + 1 < P.partie.questions.length ? '<button class="bouton creux" type="button" id="b-suivante">Question suivante</button>' : ''));
     var b = $('#b-suivante'); if (b) b.onclick = function () { action('question', s.idx + 1); };
   }

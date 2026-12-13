@@ -608,7 +608,7 @@ def mise_libre(nav, base, relais, stats, site, prof):
     verifier(attendre(pages, lambda: a.locator('#c-mise').count() and b.locator('#c-mise').count()), 'mise libre : pas de curseur de mise')
     score_a, score_b = int(a.get_attribute('#c-mise', 'max')), int(b.get_attribute('#c-mise', 'max'))
     a.click('#pari [data-part="0.5"]')
-    mise_a = round(score_a * 0.5)
+    mise_a = int(score_a * 0.5 + .5)           # Math.round du navigateur, pas l'arrondi au pair de Python
     verifier(a.inner_text('#v-mise') == str(mise_a), f'mise libre : « ½ » affiche {a.inner_text("#v-mise")} au lieu de {mise_a}')
     a.click('#grille .rep[data-i="1"]')
     capture(a, 'phone-17-mise-choisie')

@@ -298,9 +298,19 @@
   /* ============================================================
    *  La liste des questions
    * ============================================================ */
+  // Le début de l'énoncé, formules rendues (13/12/2026 : elles étaient
+  // remplacées par « … », illisible pour un quiz de terminale). On coupe vers
+  // 70 caractères lus, jamais au milieu d'une formule. Rend du HTML.
   function resume(x) {
-    var t = String(x.enonce || '').replace(/\$[^$]*\$/g, '…').replace(/\*\*/g, '').trim();
-    return t ? (t.length > 70 ? t.slice(0, 68) + '…' : t) : '(énoncé à écrire)';
+    var t = String(x.enonce || '').replace(/\*\*/g, '').trim();
+    if (!t) return esc('(énoncé à écrire)');
+    var morceaux = t.split(/(\$[^$]*\$)/), garde = '', lu = 0;
+    for (var i = 0; i < morceaux.length; i++) {
+      var m = morceaux[i], formule = /^\$[^$]*\$$/.test(m), poids = formule ? Math.min(12, Math.ceil(m.length / 3)) : m.length;
+      if (lu + poids > 70) { garde += (formule ? '' : m.slice(0, Math.max(0, 68 - lu))) + '…'; break; }
+      garde += m; lu += poids;
+    }
+    return Q.rendre(garde);
   }
   function dessinerListe() {
     $('#ed-nb').textContent = E.qs.length + ' question' + (E.qs.length > 1 ? 's' : '');
@@ -311,7 +321,7 @@
         '<button type="button" class="ed-vig-ouvrir" data-ouvrir="' + i + '" aria-current="' + (i === E.sel) + '">' +
           '<span class="num">' + (i + 1) + '</span>' +
           '<span class="txt"><span class="type">' + esc(NOMS[x.type] || x.type) + (alerte ? ' · <b title="' + esc(E.erreurs[i] || x.a_verifier) + '">⚠</b>' : '') + '</span>' +
-          '<span class="enonce">' + esc(resume(x)) + '</span></span></button>' +
+          '<span class="enonce">' + resume(x) + '</span></span></button>' +
         (E.lectureSeule ? '' :
         '<span class="ed-vig-actions">' +
           '<button type="button" data-monter="' + i + '" title="Monter"' + (i ? '' : ' disabled') + '>↑</button>' +
@@ -650,7 +660,7 @@
   }
 
   function majVignette() {
-    var li = $('.ed-vig[data-i="' + E.sel + '"] .enonce'); if (li) li.textContent = resume(q());
+    var li = $('.ed-vig[data-i="' + E.sel + '"] .enonce'); if (li) li.innerHTML = resume(q());
   }
 
   /* ============================================================

@@ -197,7 +197,7 @@ dialog .fermer-croix + div > h2:first-child { padding-right: 44px; }
 .scene .tete { display: flex; align-items: center; gap: 12px 24px; padding: 10px 22px; border-bottom: 2px solid var(--encre); font-size: clamp(.9rem, 1.3vw, 1.2rem); }
 .scene .tete .pousse { flex: 1; }
 .scene .tete .marque { font-family: var(--affiche); font-size: 1.5em; }
-.scene .corps { flex: 1; min-height: 0; overflow: auto; padding: clamp(14px, 2.4vw, 36px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 24px); }
+.scene .corps { flex: 1; min-height: 0; overflow: auto; padding: clamp(12px, min(2.4vw, 3.4vh), 36px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 24px); }
 .scene .pied { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 22px; border-top: 2px solid var(--encre); }
 .scene .pied .pousse { flex: 1; }
 .scene .pied .aide { font-family: var(--sans); font-size: .85rem; color: var(--encre-2); }
@@ -225,31 +225,53 @@ dialog .fermer-croix + div > h2:first-child { padding-right: 44px; }
 
 /* question */
 .q-entete { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; }
-.q-num { font-family: var(--affiche); font-size: clamp(1.4rem, 2.4vw, 2.2rem); }
+.q-num { font-family: var(--affiche); font-size: clamp(1.3rem, min(2.4vw, 4vh), 2.2rem); }
 .q-notion { text-transform: uppercase; letter-spacing: .2em; font-size: clamp(.8rem, 1.1vw, 1rem); border: 2px solid var(--encre); padding: 3px 10px; }
-.q-enonce { font-size: clamp(1.5rem, 3.1vw, 3rem); line-height: 1.25; margin: 0; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
-.q-milieu { display: flex; gap: clamp(14px, 2.5vw, 40px); align-items: center; flex: 1; min-height: 0; }
-.q-milieu .q-image { flex: 1; min-width: 0; display: flex; justify-content: center; align-self: stretch; }
-.q-milieu .q-image img { max-width: 100%; max-height: 42vh; object-fit: contain; border: 2px solid var(--encre); background: #fff; }
+.q-enonce { font-size: clamp(1.3rem, min(3.1vw, 5.2vh), 3rem); line-height: 1.25; margin: 0; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+.q-enonce.long { font-size: clamp(1.1rem, min(2.2vw, 3.7vh), 2.2rem); }
+.q-enonce.tres-long { font-size: clamp(.95rem, min(1.6vw, 2.8vh), 1.6rem); font-weight: 600; text-wrap: pretty; }
+.q-enonce.corr { font-size: clamp(1.1rem, min(2.2vw, 3.7vh), 2rem); }
+/* L'énoncé ne se tasse jamais : avant le 13/12/2026, ce bloc pouvait rétrécir
+   sous sa hauteur et, centré, débordait vers le haut sur « Question N / M » et
+   la tête, l'image vers le bas sur les réponses (vu au tableau en seconde).
+   Désormais l'image prend la place qui reste (contain: size : elle ne pousse
+   rien), et s'il n'en reste pas, la page défile au lieu de superposer. */
+.q-milieu { display: flex; gap: clamp(14px, 2.5vw, 40px); align-items: stretch; flex: 1 1 auto; }
+.q-milieu > div:first-child { min-height: 0; justify-content: center; }
+.q-milieu .compte { align-self: center; }
+.q-milieu .q-image { flex: 1 1 0; min-width: 0; min-height: clamp(60px, 10vh, 200px); contain: size; display: flex; justify-content: center; align-items: center; }
+.q-milieu .q-image img { max-width: 100%; max-height: 100%; object-fit: contain; border: 2px solid var(--encre); background: #fff; }
+/* à la correction, l'image de l'énoncé reste un rappel : petite */
+.scene .corps > .q-image { display: flex; justify-content: center; flex: none; }
+.scene .corps > .q-image img { max-width: 100%; max-height: 20vh; object-fit: contain; border: 2px solid var(--encre); background: #fff; }
 .compte { text-align: center; flex: none; }
-.compte .rond { width: clamp(90px, 10vw, 150px); height: clamp(90px, 10vw, 150px); border-radius: 50%; display: grid; place-items: center;
+.compte .rond { width: clamp(72px, min(10vw, 16vh), 150px); height: clamp(72px, min(10vw, 16vh), 150px); border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(var(--encre) calc(var(--p, 1) * 360deg), var(--papier-2) 0); }
-.compte .rond span { width: 82%; height: 82%; border-radius: 50%; background: var(--papier); display: grid; place-items: center; font-family: var(--affiche); font-size: clamp(2rem, 4vw, 3.6rem); }
+.compte .rond span { width: 82%; height: 82%; border-radius: 50%; background: var(--papier); display: grid; place-items: center; font-family: var(--affiche); font-size: clamp(1.7rem, min(4vw, 6.4vh), 3.6rem); }
 .compte .rond.urgent { background: conic-gradient(var(--rouge) calc(var(--p, 1) * 360deg), var(--papier-2) 0); }
-.compte .nb-rep { margin-top: 8px; font-size: clamp(.95rem, 1.4vw, 1.3rem); }
+.compte .nb-rep { margin-top: 6px; font-size: clamp(.9rem, min(1.4vw, 2.2vh), 1.3rem); }
 .compte .nb-rep b { font-family: var(--affiche); font-weight: 400; font-size: 1.6em; display: block; line-height: 1; }
 .grille-proj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); }
-.grille-proj .rep { min-height: clamp(64px, 11vh, 120px); padding: 12px 20px; font-size: clamp(1.1rem, 2vw, 1.9rem); font-weight: 700; }
+.grille-proj .rep { min-height: clamp(50px, 9vh, 120px); padding: 10px 20px; font-size: clamp(1.05rem, min(2vw, 3.4vh), 1.9rem); font-weight: 700; }
+/* à la correction, la grille se resserre : place au bilan */
+.grille-proj.corr .rep { min-height: 0; padding: 8px 16px; font-size: clamp(1rem, min(1.6vw, 2.8vh), 1.5rem); }
+/* le ✓ de la bonne réponse ne cache plus le nombre de votes */
+.grille-proj.corr .rep.bonne { padding-right: 40px; }
+.grille-proj.corr .rep.bonne::after { width: 32px; height: 32px; top: -10px; right: -8px; font-size: 1.1rem; }
 .grille-proj .rep .forme { font-size: 1.3em; }
 .grille-proj .rep.eteinte { opacity: .22; }
 .grille-proj .rep .nb { margin-left: auto; font-family: var(--affiche); font-weight: 400; font-size: 1.2em; padding-left: 12px; }
 .grille-proj .rep.bonne::after { content: '✓'; position: absolute; top: -12px; right: -10px; width: 40px; height: 40px; border-radius: 50%; background: var(--papier); color: var(--juste); border: 3px solid var(--juste); display: grid; place-items: center; font-size: 1.4rem; }
 .bandeau-saisie { border: 2px dashed var(--encre); padding: 16px 20px; font-size: clamp(1rem, 1.6vw, 1.5rem); text-align: center; }
 .ordre-proj { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: clamp(1.1rem, 1.9vw, 1.8rem); }
-.ordre-proj li { border: 2px solid var(--encre); background: var(--papier-3); padding: 8px 16px; display: flex; gap: 14px; align-items: center; }
+.ordre-proj li { border: 2px solid var(--encre); background: var(--papier-3); padding: min(8px, 1vh) 16px; display: flex; gap: 14px; align-items: center; }
 .ordre-proj li b { font-family: var(--affiche); font-weight: 400; min-width: 1.4em; }
+/* plus de quatre étiquettes : deux colonnes au tableau, lues ligne par ligne (A B / C D…) */
+.scene .ordre-proj.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: min(8px, 1.2vh) 16px; font-size: clamp(1rem, min(1.9vw, 3.1vh), 1.8rem); }
 .zone-proj { position: relative; display: inline-block; line-height: 0; max-width: 100%; }
 .zone-proj img { max-width: 100%; max-height: 52vh; border: 2px solid var(--encre); }
+/* au tableau, l'image à toucher tient sous l'énoncé (13/12/2026) */
+.scene .corps > div > .zone-proj img { max-height: 40vh; }
 .zone-corr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 30px); align-items: start; }
 .zone-corr .zone-proj img { max-height: 46vh; }
 .zone-corr .correction { grid-template-columns: minmax(0, 1fr); }
@@ -345,8 +367,8 @@ dialog .fermer-croix + div > h2:first-child { padding-right: 44px; }
 .curseur input[type=range] { width: 100%; height: 44px; accent-color: var(--rouge); }
 .curseur .bornes { display: flex; justify-content: space-between; font-family: var(--sans); color: var(--encre-2); }
 /* écran projeté */
-.assoc-proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 40px; font-size: clamp(1.1rem, 1.9vw, 1.8rem); }
-.assoc-proj div { border: 2px solid var(--encre); background: var(--papier-3); padding: 8px 16px; display: flex; gap: 14px; align-items: center; }
+.assoc-proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: min(10px, 1.4vh) 40px; font-size: clamp(1rem, min(1.9vw, 3.1vh), 1.8rem); }
+.assoc-proj div { border: 2px solid var(--encre); background: var(--papier-3); padding: min(8px, 1vh) 16px; display: flex; gap: 14px; align-items: center; }
 .assoc-proj b { font-family: var(--affiche); font-weight: 400; min-width: 1.4em; }
 .curseur-proj { display: flex; align-items: center; gap: 16px; font-size: clamp(1.1rem, 1.9vw, 1.8rem); }
 .curseur-proj .piste { flex: 1; height: 14px; border: 2px solid var(--encre); background: var(--papier-3); position: relative; }

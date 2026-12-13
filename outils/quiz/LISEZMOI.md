@@ -288,6 +288,13 @@ Selon le type :
   au doigt, à la souris et au clavier, images de l'énoncé et de la correction ;
   puis la salle permanente, et une partie en mise libre (une mise gagnée, une
   mise perdue, points vérifiés en base). Aucune requête ne sort de la machine. Demande `psycopg` (voir l'en-tête du script).
+- `python -X utf8 _outils/tests/quiz-affichage.py <quiz.json> <sortie> [k/n] [motif]` —
+  l'écran projeté, **chaque question de chaque quiz**, en vue question puis
+  correction, sous six tailles d'écran (1024 × 768, 1280 × 720, 1920 × 1080,
+  navigateur hors plein écran) : texte posé sur un autre texte ou une image,
+  texte coupé, défilement, formule illisible. `<quiz.json>` = export de la base
+  (`supabase db query --linked -o json`), il porte les corrigés : hors du dépôt.
+  Le 13/12/2026, sur 54 quiz (939 questions) : plus aucune superposition.
 
 ## Pas encore là
 
