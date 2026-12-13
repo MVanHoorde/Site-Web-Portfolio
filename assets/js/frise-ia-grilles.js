@@ -1,6 +1,7 @@
 /* ============================================================
  *  frise-ia-grilles.js — la SOURCE UNIQUE des règles de la frise
- *  de l'IA : grilles d'évaluation, seuils de caractères, calendrier.
+ *  de l'IA : grilles d'évaluation, seuils de caractères, calendrier,
+ *  étapes datées par les collègues (061).
  *  (décision EST-FRISE-01, grilles validées par Loïc le 22/11/2026)
  *
  *  Lu par la page élève (rubrique « Comment tu es évalué »), le
@@ -61,8 +62,26 @@
     { d: '2027-02-11', quoi: 'Débat (bac blanc le 28/01)', qui: 'Terminale 3', construit: false, note: 'probable' }
   ];
 
+  /* Les classes des COLLÈGUES (13/12/2026, bdd/schema/061) : chaque
+     enseignant fixe ses dates dans prof/frise-ia.html ; tant qu'une date
+     manque, la page élève affiche « ? ». Le CALENDRIER ci-dessus reste
+     celui des classes de Loïc (la page garde pour elles son texte).
+     eleveQuoi = libellé côté élève s'il diffère ; eleve: false = jamais montrée aux élèves ; travaux: true = étape
+     encore en construction (le débat n'est pas audité). */
+  var ETAPES_CLASSE = [
+    { cle: 'debut',      quoi: 'Ton sujet (questionnaire, tirage), début des recherches', eleve: true },
+    { cle: 'envoi',      quoi: 'Fiche envoyée, au plus tard', eleve: true },
+    { cle: 'equipes',    quoi: 'Équipes publiées (séance 3 de la page élève), travail par équipe',
+      eleveQuoi: 'Équipes publiées (séance 3), travail par équipe', eleve: true },
+    { cle: 'oral',       quoi: 'Présentations orales par équipe', eleve: true },
+    { cle: 'prep_debat', quoi: 'Préparation des débats', eleve: true, travaux: true },
+    { cle: 'debat',      quoi: 'Le débat', eleve: true, travaux: true },
+    { cle: 'correction_1', quoi: 'Correction automatique souhaitée (1)', eleve: false },
+    { cle: 'correction_2', quoi: 'Correction automatique souhaitée (2)', eleve: false }
+  ];
+
   function total(g) { return g.reduce(function (s, c) { return s + c[1]; }, 0); }
 
   global.FRISE_GRILLES = { SEUILS: SEUILS, FICHE: FICHE, ORAL: ORAL, DUREE: DUREE, pointsDuree: pointsDuree,
-                           CALENDRIER: CALENDRIER, total: total };
+                           CALENDRIER: CALENDRIER, ETAPES_CLASSE: ETAPES_CLASSE, total: total };
 })(window);

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>L'enseignement scientifique de terminale en ligne — la frise de l'IA</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<!-- ============================================================
+     prof/guide-es-terminale.html — le guide de l'enseignement
+     scientifique de terminale (13/12/2026)
+     ------------------------------------------------------------
+     PUBLIC : un ou une collègue qui fait la frise de l'IA avec ses
+     terminales. Ce guide ne parle que de gestes.
+
+     🔴 UN GUIDE PAR MATIÈRE, PAS PAR PERSONNE : aucun nom de
+     collègue ici. Les écrans communs (connexion, table des noms,
+     code élèves, compte de l'élève) recouvrent volontairement ceux
+     de guide-es.html et guide-prise-en-main.html : une modification
+     de l'un se reporte dans les autres.
+
+     🔴 CE GUIDE DIT L'ÉTAT RÉEL : §1 (le débat est en travaux),
+     §5 (dates par classe, bdd/schema/061), §9 (la grille :
+     assets/js/frise-ia-grilles.js en est la source — la recopier
+     ici quand elle change), §10 (bilan au 12/12, registre
+     _suivi/DECISIONS.md), §11 (correction automatique : décision
+     de Loïc du 13/12). Une évolution de prof/frise-ia.html se
+     répercute ici dans la même livraison, date de révision à jour,
+     puis node exporter-guides.mjs.
+
+     PAGE PUBLIQUE, servie par GitHub Pages. Aucun mot de passe,
+     aucun nom d'élève, aucun code de classe réel ne doit y figurer.
+     ============================================================ -->
+<style>
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --ok:#12805c; --ok-wash:#e0f2ea;
+  --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+/* 🔴 'Inter' est intercalé DÉLIBÉRÉMENT entre IBM Plex Sans et le
+   repli système. Mesure du 04/09/2026 : les quatre fichiers
+   assets/fonts/IBMPlexSans-*.woff2 ne portent que 5 glyphes sur 69
+   — la famille est inutilisable, et tout le texte tombait en Segoe
+   UI sur Windows, en Times New Roman quand aucun repli n'était
+   déclaré. Inter est auto-hébergée, complète (86/88 glyphes) et du
+   même genre. Le jour où Plex Sans est réparée, elle reprend la
+   main d'elle-même : rien à défaire ici. */
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-size:15.5px;line-height:1.6}
+h1,h2,h3{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;margin:0}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.94em}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+/* Reprise exacte de la barre de prof/index.html : ces guides
+   sont la suite du tableau de bord, pas une seconde charte. */
+header.barre{background:var(--surface);border-bottom:1px solid var(--line);
+  padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:5}
+header.barre .titre{font-family:'Space Grotesk',sans-serif;font-weight:600}
+header.barre a{color:var(--link);text-decoration:none;font-size:13.5px;margin-left:auto}
+header.barre a:hover{text-decoration:underline}
+
+main{max-width:760px;margin:0 auto;padding:26px 18px 70px}
+.carte{background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:22px 24px;margin:0 0 18px}
+h1{font-size:25px;line-height:1.25}
+h2{font-size:19px;margin:34px 0 10px;padding-top:6px}
+h2:first-of-type{margin-top:14px}
+h3{font-size:16px;margin:20px 0 6px}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:6px 0}
+.chapo{font-size:17px;color:var(--ink-soft);margin:6px 0 0}
+.revision{font-size:13px;color:var(--ink-faint);margin:14px 0 0;
+  border-top:1px solid var(--line);padding-top:12px}
+
+.encadre{background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 16px;margin:14px 0}
+.attention{background:var(--err-wash);border-color:#eab5ae}
+.utile{background:var(--ok-wash);border-color:#a9d8c5}
+.encadre p:first-child{margin-top:0}
+.encadre p:last-child{margin-bottom:0}
+.etiq{display:inline-block;font-family:'Space Grotesk',sans-serif;font-weight:600;
+  font-size:12.5px;letter-spacing:.02em;text-transform:uppercase;
+  padding:2px 8px;border-radius:999px;margin:0 0 6px}
+.attention .etiq{background:#f5cfc9;color:#8f271e}
+.utile .etiq{background:#bfe6d4;color:#0b5b41}
+
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-family:'Space Grotesk',sans-serif;font-weight:600}
+.enveloppe{overflow-x:auto}
+
+ol.gestes{counter-reset:g;list-style:none;padding-left:0}
+ol.gestes>li{counter-increment:g;position:relative;padding-left:40px;margin:16px 0}
+ol.gestes>li::before{content:counter(g);position:absolute;left:0;top:1px;
+  width:27px;height:27px;border-radius:50%;background:var(--link);color:#fff;
+  font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;
+  display:flex;align-items:center;justify-content:center}
+ol.gestes>li>b{display:block}
+
+.sommaire{background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 18px;margin:18px 0 0}
+.sommaire ol{margin:6px 0 0;padding-left:20px}
+.sommaire a{text-decoration:none}
+.sommaire a:hover{text-decoration:underline}
+
+@media (max-width:520px){ main{padding:18px 12px 50px} .carte{padding:18px 15px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+/* ---- impression / export PDF ----
+   @page size:A4 : c'est lui que respecte l'export. Sans lui,
+   Chrome produit du Letter sans le dire. */
+@page{ size:A4; margin:15mm 16mm; }
+@media print{
+  body{background:#fff;font-size:11pt;line-height:1.5}
+  header.barre{background:#fff;color:var(--ink);padding:0 0 10px;
+    border-bottom:2px solid var(--ink);margin-bottom:14px;position:static}
+  header.barre a{display:none}
+  main{max-width:none;padding:0}
+  .carte{border:0;border-radius:0;padding:0;margin:0}
+  .sommaire{display:none}
+  h1{font-size:19pt}
+  h2{font-size:14pt;margin-top:20pt;break-after:avoid}
+  h3{font-size:12pt;break-after:avoid}
+  .encadre,table,li{break-inside:avoid}
+  a{color:var(--ink);text-decoration:none}
+}
+</style>
+<style>
+/* Ajouts propres à ce guide : les adresses y sont écrites en toutes
+   lettres, pour rester lisibles sur le PDF imprimé — où un lien ne
+   se clique pas. Elles doivent pouvoir se couper. */
+a.adr{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.93em;
+      word-break:break-all;overflow-wrap:anywhere}
+.tresmuet{font-size:13px;color:var(--ink-faint)}
+</style>
+<style>
+/* Propres à ce guide : la grille, le bilan chiffré, le « ? ». */
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.chiffres div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.chiffres b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2}
+.chiffres span{font-size:13px;color:var(--ink-soft)}
+.manque{display:inline-block;min-width:1.4em;text-align:center;color:var(--err);border:1px dashed currentColor;border-radius:6px;padding:0 .3em;font-weight:700}
+.travaux{background:var(--wait-wash);border-color:#e6cf93}
+.travaux .etiq{background:#f3dfa8;color:#6b4a00}
+td.pts{font-family:'IBM Plex Mono',ui-monospace,monospace;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="barre">
+  <span class="titre">Guide — enseignement scientifique terminale</span>
+  <a href="index.html">← Tableau de bord</a>
+</header>
+
+<main>
+<article class="carte">
+
+  <h1>La frise de l'IA en terminale, en pratique</h1>
+  <p class="chapo">Ce guide s'adresse à l'enseignant ou l'enseignante qui fait la
+  frise de l'IA avec ses classes de terminale. Il dit ce que font vos élèves, ce
+  que vous voyez, ce que vous avez à régler, et ce que deux classes ont appris à
+  M.&nbsp;Van Hoorde avant vous. Aucune connaissance technique n'est nécessaire.</p>
+
+  <div class="encadre attention">
+    <span class="etiq">À faire en premier</span>
+    <p><b>Fixez vos dates</b> dans le tableau de bord&nbsp;: bouton <b>🧭 Frise de
+    l'IA</b>, carte <b>📅 Les dates de ta classe</b>. Tant qu'une date manque, vos
+    élèves voient <span class="manque">?</span> à sa place sur leur page (date d'envoi
+    de la fiche, jour de l'oral, calendrier). Un bandeau rouge vous dit lesquelles
+    manquent. Détail au <a href="#dates">§5</a>.</p>
+  </div>
+
+  <nav class="sommaire" aria-label="Sommaire">
+    <b>Dans ce guide</b>
+    <ol>
+      <li><a href="#quoi">La frise, en quelques phrases</a></li>
+      <li><a href="#adresses">Les trois adresses</a></li>
+      <li><a href="#connexion">Se connecter</a></li>
+      <li><a href="#voir">Ce que vous voyez — et ce que personne ne voit</a></li>
+      <li><a href="#dates">Vos dates</a></li>
+      <li><a href="#eleves">Côté élève : comment ils entrent</a></li>
+      <li><a href="#deroule">Le déroulé, temps par temps</a></li>
+      <li><a href="#ecran">L'écran 🧭 Frise de l'IA</a></li>
+      <li><a href="#grille">La grille</a></li>
+      <li><a href="#bilan">Ce qu'ont appris deux classes avant les vôtres</a></li>
+      <li><a href="#auto">La correction automatique</a></li>
+      <li><a href="#questions">Les questions et les bugs des élèves</a></li>
+      <li><a href="#eviter">Les trois choses à ne pas faire</a></li>
+      <li><a href="#coince">Si ça coince, ou si vous voulez autre chose</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="quoi">1. La frise, en quelques phrases</h2>
+
+  <p>Chaque élève tire <b>un sujet</b> de l'histoire du calcul et de l'intelligence
+  artificielle (49 sujets, de la machine d'Anticythère à ChatGPT) et rédige
+  <b>une fiche de recherche</b> sur le site. Mises bout à bout, les fiches font la
+  frise de la classe. Les élèves présentent ensuite leur sujet <b>à l'oral, par
+  équipe</b>, et la frise sert de point de départ au <b>débat</b>.</p>
+
+  <p>Tout se passe sur le site&nbsp;: le tirage, la fiche, l'envoi, vos retours, la
+  correction de l'élève, la validation. L'IA y est <b>interdite pour écrire</b>, et
+  le copier-coller est bloqué partout, sauf dans les légendes des images et les
+  sources (pour y coller une adresse).</p>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>Temps</th><th>Où il en est</th></tr>
+    <tr><td>Le sujet, la fiche, l'envoi, vos retours</td><td><b>En ligne</b>, rodé dans deux classes depuis le 19 novembre.</td></tr>
+    <tr><td>Les équipes de présentation</td><td><b>En ligne</b>&nbsp;: elles se forment seules à partir des sujets, et s'affichent à vos élèves à <b>votre</b> date des équipes.</td></tr>
+    <tr><td>L'oral par équipe</td><td><b>En ligne</b> côté professeur (outil du jour J&nbsp;: tirage de l'ordre, images projetées, chrono, grilles papier).</td></tr>
+    <tr><td>La préparation des débats, le débat</td><td><b>🚧 En travaux.</b> Pas encore relu&nbsp;: M.&nbsp;Van Hoorde y travaille pendant les vacances de Noël. Vous pouvez déjà le regarder, mais ne l'annoncez pas encore aux élèves avec une date ferme.</td></tr>
+  </table>
+  </div>
+
+  <h2 id="adresses">2. Les trois adresses</h2>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>Quoi</th><th>Adresse</th></tr>
+    <tr>
+      <td><b>Le site</b><br><span class="tresmuet">l'entrée, à donner aux élèves</span></td>
+      <td><a class="adr" href="https://mvanhoorde.github.io/Site-Web-Portfolio/">https://mvanhoorde.github.io/Site-Web-Portfolio/</a></td>
+    </tr>
+    <tr>
+      <td><b>La frise de l'IA</b><br><span class="tresmuet">la page de vos élèves</span></td>
+      <td><a class="adr" href="https://mvanhoorde.github.io/Site-Web-Portfolio/pages/term-es-t3-c5-frise-ia.html">https://mvanhoorde.github.io/Site-Web-Portfolio/pages/term-es-t3-c5-frise-ia.html</a></td>
+    </tr>
+    <tr>
+      <td><b>Le tableau de bord</b><br><span class="tresmuet">pour vous seul·e</span></td>
+      <td><a class="adr" href="https://mvanhoorde.github.io/Site-Web-Portfolio/prof/">https://mvanhoorde.github.io/Site-Web-Portfolio/prof/</a></td>
+    </tr>
+  </table>
+  </div>
+
+  <p>Depuis le site, la frise se trouve dans <i>Terminale › Enseignement
+  scientifique</i>, en tête de page. Mettez le tableau de bord en favori.</p>
+
+  <h2 id="connexion">3. Se connecter</h2>
+
+  <ol class="gestes">
+    <li><b>Ouvrez l'adresse du tableau de bord.</b></li>
+    <li><b>Saisissez l'adresse de connexion et le mot de passe qui vous ont été
+      donnés.</b> Ce ne sont pas vos codes de l'établissement&nbsp;: ce compte n'a rien
+      à voir avec EcoleDirecte, Microsoft ou le réseau du lycée.</li>
+    <li><b>Demandez à M.&nbsp;Van Hoorde de changer ce mot de passe</b>&nbsp;: celui
+      qu'on vous a remis est provisoire, et vous ne pouvez pas le changer
+      vous-même.</li>
+  </ol>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>Ce que vous lisez</th><th>Ce que ça veut dire</th></tr>
+    <tr><td>« Adresse ou mot de passe incorrect. »</td>
+      <td>Une faute de frappe. Le bouton <i>Voir</i>, à droite du champ, montre ce que vous avez tapé.</td></tr>
+    <tr><td>« Ce compte n'est pas un compte professeur. »</td>
+      <td>Le mot de passe est bon, mais le compte n'est pas encore déclaré comme enseignant. Signalez-le&nbsp;: c'est une ligne à ajouter côté serveur.</td></tr>
+  </table>
+  </div>
+
+  <p>La session dure <b>douze heures</b>, ou jusqu'à <i>Quitter</i>. Sur un poste
+  partagé, cliquez sur <i>Quitter</i> en partant.</p>
+
+  <h2 id="voir">4. Ce que vous voyez — et ce que personne ne voit</h2>
+
+  <p>Le tableau de bord ne vous montre <b>que vos classes</b>, et personne d'autre
+  ne les lit, M.&nbsp;Van Hoorde compris&nbsp;: la restriction est posée dans le
+  serveur lui-même. Le <b>code à six caractères</b> de chaque classe, que vous
+  dicterez aux élèves, s'affiche à côté du choix de la classe (<i>Code
+  élèves</i>).</p>
+
+  <div class="encadre utile">
+    <span class="etiq">Les noms de vos élèves</span>
+    <p>Le serveur ne contient <b>aucun nom d'élève</b>&nbsp;: chacun y est un
+    identifiant qu'il a choisi. Pour voir les vrais noms en face des identifiants,
+    l'onglet <i>Réglages</i> vous laisse charger <b>la table des noms</b> depuis votre
+    appareil (un classeur Excel ou un CSV)&nbsp;: elle n'est <b>jamais envoyée</b>,
+    elle est lue sur place et s'efface avec votre session. L'écran 🧭 de la frise
+    s'en sert aussi. Ce fichier doit vivre sur le OneDrive de l'établissement, nulle part
+    ailleurs.</p>
+  </div>
+
+  <h2 id="dates">5. Vos dates</h2>
+
+  <p>La page des élèves est la même pour toutes les classes&nbsp;; ce sont
+  <b>les dates</b> qui changent d'une classe à l'autre, et c'est vous qui les
+  fixez. Dans <b>🧭 Frise de l'IA</b>, choisissez la classe (onglets de la carte
+  <i>Les sujets et les fiches</i>), puis remplissez <b>📅 Les dates de ta
+  classe</b>&nbsp;:</p>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>Date</th><th>Ce qu'elle change chez vos élèves</th></tr>
+    <tr><td>Ton sujet, début des recherches</td><td>Le calendrier de leur page. Le tirage, lui, est ouvert dès maintenant.</td></tr>
+    <tr><td>Fiche envoyée, au plus tard</td><td>La date affichée au-dessus du bouton 📮 d'envoi, et dans le parcours de la fiche.</td></tr>
+    <tr><td>Équipes publiées</td><td><b>Ouvre la séance 3 « Ton équipe »</b> ce jour-là&nbsp;: chaque élève y voit sa thématique et les sujets de ses coéquipiers. Avant cette date, la séance est cachée.</td></tr>
+    <tr><td>Présentations orales par équipe</td><td>Le jour de l'oral, partout où la page en parle&nbsp;; la fiche doit être validée avant.</td></tr>
+    <tr><td>Préparation des débats · Le débat</td><td>Le calendrier, marqués « à venir ». 🚧 En travaux&nbsp;: elles peuvent attendre.</td></tr>
+  </table>
+  </div>
+
+  <ul>
+    <li>Chaque champ <b>s'enregistre dès que vous le quittez</b>. Vos élèves voient
+      la nouvelle date au prochain chargement de leur page.</li>
+    <li>Le champ <b>Détail</b> (facultatif, 140 caractères) s'affiche à côté de la
+      date&nbsp;: «&nbsp;groupe A&nbsp;», «&nbsp;en salle 12&nbsp;». C'est ainsi qu'on
+      dit deux dates à deux demi-groupes.</li>
+    <li>Effacer une date la fait revenir à <span class="manque">?</span>.</li>
+    <li>Le lien <b>👁 Voir la page comme tes élèves</b> ouvre leur page avec vos
+      dates.</li>
+  </ul>
+
+  <h2 id="eleves">6. Côté élève : comment ils entrent</h2>
+
+  <ol class="gestes">
+    <li><b>Ouvrir la frise</b> (adresse du §2, ou le site › Terminale ›
+      Enseignement scientifique).</li>
+    <li><b>Créer un compte</b> dans le bandeau d'accueil&nbsp;: un identifiant et
+      un mot de passe qu'il choisit, puis <b>le code de votre classe</b>.</li>
+    <li><b>C'est fait.</b> Il retrouve son travail depuis n'importe quel appareil,
+      au lycée comme à la maison.</li>
+  </ol>
+
+  <ul>
+    <li>L'identifiant n'a pas à être son nom. <b>Faites-le noter</b>&nbsp;: un
+      identifiant oublié est introuvable, y compris pour nous.</li>
+    <li>Un élève qui a <b>déjà un compte</b> (la SNT de seconde, un autre cours) n'en
+      crée pas un second&nbsp;: il se connecte, puis rejoint votre classe par
+      <i>Mes classes · en rejoindre une</i>, dans le menu de son badge en haut de
+      page.</li>
+    <li>Mot de passe oublié&nbsp;: dans l'onglet <i>Suivi</i>, la fiche de l'élève,
+      <i>⋯ Compte</i>, <i>Réinitialiser le mot de passe</i>. Un mot de passe
+      provisoire s'affiche, à lui dicter tout de suite.</li>
+    <li>Sans compte, l'élève peut lire la page, mais <b>ni tirer un sujet ni garder
+      sa fiche</b>&nbsp;: tout est rattaché au compte.</li>
+  </ul>
+
+  <div class="encadre utile">
+    <span class="etiq">La première séance, en pratique</span>
+    <p>Création des comptes (5 minutes), puis séance 1&nbsp;: le questionnaire
+    d'intérêts et le tirage (10 minutes). Faites-leur aussi poser une icône du site
+    sur l'écran d'accueil de l'iPad (Safari › Partager › Sur l'écran d'accueil)&nbsp;:
+    ils y reviendront toute la séquence. La fiche se fait ensuite <b>à la maison</b>,
+    environ une heure.</p>
+  </div>
+
+  <h2 id="deroule">7. Le déroulé, temps par temps</h2>
+
+  <h3>Séance 1 — Le sujet</h3>
+  <p>L'élève coche ce qui l'attire, sur plusieurs lignes&nbsp;; deux sujets sont
+  tirés pour lui, il en garde un en <b>60 secondes</b>, définitivement. Le tirage
+  est équitable&nbsp;: les 25 sujets essentiels du programme partent d'abord, et un
+  sujet ne revient à un deuxième élève que quand tous les autres sont pris. Vous
+  pouvez effacer un tirage ou attribuer un sujet à la main (§8).</p>
+
+  <h3>Séance 2 — La fiche de recherche</h3>
+  <ul>
+    <li><b>Pour la frise</b>&nbsp;: un titre, une date, un résumé.</li>
+    <li><b>Six questions</b>, les mêmes pour tous les sujets.</li>
+    <li><b>Une à trois images</b>, chacune avec sa légende et sa source.</li>
+    <li><b>Deux sources</b>.</li>
+    <li>Quand tout est rempli, l'élève touche <b>📮 J'envoie ma fiche</b>&nbsp;: le
+      bouton refuse une fiche incomplète et dit ce qui manque. Chaque réponse reste
+      modifiable, même après validation.</li>
+  </ul>
+
+  <h3>Séance 3 — Ton équipe</h3>
+  <p>Les équipes se forment seules&nbsp;: une équipe par <b>thématique</b> (les
+  machines à calculer, les pionniers et les idées, la machine contre l'humain,
+  apprendre comme un cerveau, l'IA au quotidien, quand ça déraille). L'élève voit
+  les <b>sujets</b> de ses coéquipiers, jamais leurs noms&nbsp;; les noms, vous les
+  projetez depuis l'outil du jour J, bouton <i>👥 Équipes</i>.</p>
+
+  <h3>L'oral</h3>
+  <p>Entre <b>1 min et 1 min 30</b> par élève. L'outil du jour J (lien dans
+  l'écran 🧭) tire l'ordre de passage, projette <b>les images de la fiche</b> de
+  chaque élève, chronomètre, et imprime les grilles&nbsp;: la notation se fait
+  <b>sur papier</b>. Aucun nom n'est projeté pendant les passages.</p>
+
+  <div class="encadre travaux">
+    <span class="etiq">🚧 En travaux</span>
+    <p><b>La préparation des débats et le débat</b> ne sont pas encore relus. Ils
+    seront prêts à la rentrée de janvier&nbsp;; d'ici là, vous pouvez regarder
+    ce qui existe, sans l'annoncer aux élèves avec une date ferme.</p>
+  </div>
+
+  <h2 id="ecran">8. L'écran 🧭 Frise de l'IA</h2>
+
+  <p>Il s'ouvre par le bouton <b>🧭 Frise de l'IA</b> du tableau de bord, dans
+  l'espace de terminale. De haut en bas&nbsp;:</p>
+
+  <ol class="gestes">
+    <li><b>📅 Les dates de ta classe</b>
+      Le §5, et la demande de correction automatique (§11).</li>
+    <li><b>📒 Le dossier de la séquence</b>
+      Votre calendrier, les grilles, les thématiques et qui y est, les écrans
+      construits et à venir. C'est là qu'est le lien vers <b>🎤 l'outil du jour
+      J</b>.</li>
+    <li><b>Les fiches envoyées</b>
+      Trois onglets&nbsp;: <i>📮 À lire</i>, <i>✎ Renvoyées</i>, <i>✓ Validées</i>.
+      Vous ouvrez une fiche, vous lisez chaque réponse, avec les versions
+      précédentes et les retours déjà reçus. Trois gestes&nbsp;:
+      <ul>
+        <li><b>✎ À reprendre…</b> sous une réponse&nbsp;: vous écrivez votre mot,
+          <i>Renvoyer cette réponse</i>. L'élève le lit sous sa réponse.</li>
+        <li><b>✓ Bonne</b>&nbsp;: la réponse est validée (l'élève peut toujours la
+          modifier&nbsp;; elle revient alors «&nbsp;à relire&nbsp;»).</li>
+        <li>En bas de la fiche, <b>✎ Renvoyer pour correction</b> (avec un mot
+          général) ou <b>✓ Valider la fiche</b>.</li>
+      </ul></li>
+    <li><b>Les sujets et les fiches</b>
+      Un onglet par classe. Chaque élève, son sujet, l'avancement de sa fiche
+      (12 réponses attendues). <i>Effacer le tirage</i> (l'élève refait le
+      questionnaire) ou <i>Attribuer…</i> un sujet à la main.</li>
+    <li><b>La répartition des 49 sujets</b>
+      Combien d'élèves ont chaque sujet, ★ pour les essentiels.</li>
+  </ol>
+
+  <p>Les boutons <b>⬇ Exporter pour l'IA</b> servent à la correction automatique
+  (§11), qui passe par M.&nbsp;Van Hoorde. Ne les utilisez pas avec un autre
+  outil sans lui en parler&nbsp;: ce sont des travaux d'élèves.</p>
+
+  <h2 id="grille">9. La grille</h2>
+
+  <p>Deux notes, <b>toutes les deux individuelles</b>&nbsp;: la fiche et l'oral,
+  chacune sur 20. La même grille dans toutes les classes&nbsp;; les élèves la lisent
+  dans <i>Comment tu es évalué</i>, en bas de leur page, toujours ouverte.</p>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>La fiche</th><th>Points</th><th>Comment compter</th></tr>
+    <tr><td><b>Complète</b> — titre, date, résumé, six questions, au moins une image, deux sources</td><td class="pts">3</td><td>titre, date et résumé&nbsp;: 1 · six questions&nbsp;: 1 · une image et deux sources&nbsp;: 1</td></tr>
+    <tr><td><b>Assez développée</b> — 400 caractères pour les questions 1 à 5, 200 pour la question 6</td><td class="pts">3</td><td>−0,5 par question sous son seuil, sauf si des notes manuscrites déposées en photo la complètent</td></tr>
+    <tr><td><b>Avec ses mots</b> — reformuler, expliquer les termes techniques</td><td class="pts">4</td><td>copier-coller ou texte d'IA avéré&nbsp;: 0</td></tr>
+    <tr><td><b>Images légendées et sourcées</b></td><td class="pts">2</td><td>légende&nbsp;: 1 · source&nbsp;: 1</td></tr>
+    <tr><td><b>Sources fiables, vérifiées</b> — deux sources différentes, un auteur ou un organisme identifiable</td><td class="pts">3</td><td>deux sources différentes&nbsp;: 1 · identifiables&nbsp;: 1 · ni encyclopédie collaborative ni IA&nbsp;: 1</td></tr>
+    <tr><td><b>Le sujet est bien traité</b> — exact, compréhensible, l'essentiel est là</td><td class="pts">5</td><td>appréciation d'ensemble</td></tr>
+  </table>
+  </div>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>L'oral</th><th>Points</th><th>Comment compter</th></tr>
+    <tr><td><b>Entre 1 min et 1 min 30</b></td><td class="pts">4</td><td>dans la plage&nbsp;: 4 · jusqu'à 15 s en dessous ou au-dessus&nbsp;: 2 · au-delà&nbsp;: 0 (chrono de l'outil du jour J)</td></tr>
+    <tr><td><b>Ne lit pas</b> — ses notes servent d'aide-mémoire</td><td class="pts">5</td><td></td></tr>
+    <tr><td><b>Vulgarise</b> — intéresse ceux qui écoutent, comme au Grand oral</td><td class="pts">5</td><td></td></tr>
+    <tr><td><b>S'appuie sur ses images</b></td><td class="pts">3</td><td></td></tr>
+    <tr><td><b>S'adresse à la classe</b> — voix posée, regard</td><td class="pts">3</td><td></td></tr>
+  </table>
+  </div>
+
+  <p><b>La règle des retours</b>, affichée aux élèves&nbsp;: des retours réguliers,
+  à prendre en compte <b>le plus vite possible</b>&nbsp;; plus l'élève corrige vite,
+  plus l'exigence monte, et sa note ne peut que monter&nbsp;; la <b>régularité</b>
+  avec laquelle il tient compte des commentaires compte dans la note.</p>
+
+  <h2 id="bilan">10. Ce qu'ont appris deux classes avant les vôtres</h2>
+
+  <p>La frise tourne depuis le 19 novembre dans deux classes de terminale. Le bilan au
+  12 décembre&nbsp;:</p>
+
+  <div class="chiffres">
+    <div><b>71</b><span>élèves avec un compte</span></div>
+    <div><b>58</b><span>fiches envoyées, 7 brouillons avancés, 6 élèves sans rien d'écrit</span></div>
+    <div><b>≈ 1 100</b><span>retours en quatre vagues, chacun relu avant envoi</span></div>
+    <div><b>12</b><span>élèves n'avaient rien repris de leur dernier retour</span></div>
+  </div>
+
+  <h3>Les erreurs qui reviennent</h3>
+  <ul>
+    <li><b>Des textes d'IA et des copier-coller.</b> L'aperçu de Google, en tête des
+      résultats, est une IA&nbsp;: des élèves le recopient sans le savoir. Signe qui
+      ne trompe pas&nbsp;: un vocabulaire que l'élève ne saurait pas expliquer.
+      L'alerte se dit franchement&nbsp;: <i>il est primordial de maîtriser chaque terme de bout en bout</i>.</li>
+    <li><b>Des contresens</b>, surtout sur les sujets récents (les hallucinations,
+      les biais)&nbsp;: un gros avertissement, et l'élève vient vous voir.</li>
+    <li><b>Des sources qui n'en sont pas</b>&nbsp;: une encyclopédie collaborative,
+      une IA, ou un simple nom cité dans le texte. Une source, c'est un auteur ou un
+      organisme qu'on peut identifier, et une adresse qu'on peut ouvrir.</li>
+    <li><b>Des images sans légende ni source</b>, ou génériques (un robot qui ne
+      montre rien du sujet). Une image générique peut rester comme support
+      d'oral&nbsp;; elle ne remplace pas une image du sujet.</li>
+    <li><b>Des réponses sous le seuil</b> (400 caractères pour les questions 1 à 5,
+      200 pour la question 6).</li>
+    <li><b>Des retours laissés de côté.</b> D'où la règle des retours (§9) et
+      l'historique&nbsp;: sous chaque réponse, l'élève retrouve ses versions et tous
+      les retours reçus.</li>
+  </ul>
+
+  <h3>Ce qui a marché dans les retours</h3>
+  <ul>
+    <li><b>Un retour pour chaque élève d'abord</b>, puis des retours réguliers.</li>
+    <li><b>Pas la solution, une direction</b>&nbsp;: «&nbsp;tu dois pouvoir
+      définir…&nbsp;», une piste de recherche entre guillemets, et toujours un
+      «&nbsp;pour aller plus loin&nbsp;» qui fait creuser sans tout guider.</li>
+    <li><b>Pas de «&nbsp;bien repris&nbsp;» ni de «&nbsp;validé&nbsp;»</b> dans un
+      retour intermédiaire&nbsp;: ils engagent les points. Plutôt un défi pour
+      l'oral.</li>
+    <li>Une réponse pas encore reprise&nbsp;: «&nbsp;Pas encore repris.&nbsp;», sans
+      répéter le conseil, qui est dans l'historique.</li>
+    <li>L'orthographe en une ligne, en tête, sans tout localiser.</li>
+    <li><b>Pas de retour</b> à une fiche de moins de trois questions remplies&nbsp;:
+      la date d'envoi tranche.</li>
+    <li>On ne reproche pas un léger dépassement de longueur, et <b>la longueur du
+      résumé n'est pas un critère</b>&nbsp;: elle suit celle de la fiche.</li>
+  </ul>
+
+  <h2 id="auto">11. La correction automatique</h2>
+
+  <p>Avec une trentaine de fiches par classe et plusieurs allers-retours,
+  relire seul devient vite impossible. M.&nbsp;Van Hoorde peut <b>passer vos fiches
+  en correction automatique</b>, comme il le fait pour les siennes&nbsp;:</p>
+
+  <ol class="gestes">
+    <li><b>Vous choisissez la date</b>
+      Dans <b>📅 Les dates de ta classe</b>, champ <i>Correction automatique
+      souhaitée</i> (deux dates possibles). Vous ne la lancez pas vous-même&nbsp;:
+      M.&nbsp;Van Hoorde la programme pour ce jour-là. Un mot par ✉️ en plus ne gâche
+      rien.</li>
+    <li><b>Une IA prépare les retours</b>
+      Fiche par fiche, sur la grille du §9, à partir des fiches <b>sans nom</b>&nbsp;;
+      chaque retour porte une mention qui le dit à l'élève. Les fiches où votre
+      regard est nécessaire (doute sur un copier-coller, contresens, notes
+      manuscrites, retour délicat) sont <b>mises de côté pour vous</b>, et leur
+      liste vous arrive en réponse dans ✉️.</li>
+    <li><b>Vous gardez la main</b>
+      Vos élèves lisent les retours sur leur fiche&nbsp;; vous pouvez en ajouter, ou
+      renvoyer une fiche, comme d'habitude.</li>
+  </ol>
+
+  <div class="encadre attention">
+    <span class="etiq">Transparence</span>
+    <p><b>Prévenez vos élèves</b> que leurs retours peuvent être préparés par une IA,
+    à votre demande. Leur page le dit aussi, dans <i>Un retour te pose
+    problème&nbsp;?</i>&nbsp;: un élève qui conteste un retour vous écrit
+    directement, sans passer par l'IA (§12).</p>
+  </div>
+
+  <h2 id="questions">12. Les questions et les bugs des élèves</h2>
+
+  <ul>
+    <li><b>« Un retour te pose problème&nbsp;? »</b>, en bas de la page élève&nbsp;:
+      l'élève écrit son nom, la partie de sa fiche, le retour reçu, ce qu'il a déjà
+      fait et sa question. Le message vous arrive dans l'onglet
+      <b>Signalements</b> du tableau de bord, marqué <i>❓ Question sur un
+      retour</i>.</li>
+    <li><b>« J'ai vu un bug »</b>, en bas à gauche de la page&nbsp;: même onglet.
+      Marquez-le <i>Traité</i> une fois réglé. S'il s'agit d'un défaut du site,
+      transmettez-le à M.&nbsp;Van Hoorde par ✉️.</li>
+  </ul>
+
+  <h2 id="eviter">13. Les trois choses à ne pas faire</h2>
+
+  <ol class="gestes">
+    <li><b>Ne jamais écrire un nom d'élève dans un retour ou un champ du site.</b>
+      Le serveur n'en contient aucun, et c'est voulu.</li>
+    <li><b>Ne pas déposer la table des noms ailleurs que sur le OneDrive de
+      l'établissement.</b></li>
+    <li><b>Ne pas laisser une session ouverte sur un poste partagé.</b>
+      <i>Quitter</i> efface aussi la table des noms.</li>
+  </ol>
+
+  <h2 id="coince">14. Si ça coince, ou si vous voulez autre chose</h2>
+
+  <div class="enveloppe">
+  <table>
+    <tr><th>Symptôme</th><th>Ce que c'est</th></tr>
+    <tr><td>Vos élèves voient <span class="manque">?</span> à la place d'une date.</td>
+      <td>La date n'est pas encore fixée (§5).</td></tr>
+    <tr><td>La séance 3 « Ton équipe » n'apparaît pas chez vos élèves.</td>
+      <td>La date des équipes n'est pas fixée, ou pas encore arrivée.</td></tr>
+    <tr><td>« Aucune classe de terminale ES rattachée à ton compte. »</td>
+      <td>Votre compte n'est pas encore relié à vos classes&nbsp;: une ligne à
+      ajouter côté serveur. Signalez-le.</td></tr>
+    <tr><td>Un élève ne peut pas tirer son sujet&nbsp;: « pas inscrit dans une classe de terminale ».</td>
+      <td>Il n'est pas connecté, ou son compte est dans une autre classe. Il
+      vérifie le badge en haut de page, puis rejoint votre classe par <i>Mes
+      classes</i>.</td></tr>
+    <tr><td>« Code de classe inconnu » à la création du compte.</td>
+      <td>Une faute de frappe&nbsp;: le code se lit à côté du choix de la classe.</td></tr>
+    <tr><td>Un élève n'apparaît pas dans la liste, ou sous un identifiant.</td>
+      <td>Cherchez en fin de liste&nbsp;: son identifiant manque à la table des noms.</td></tr>
+  </table>
+  </div>
+
+  <p><b>Vous voulez autre chose</b> — une autre grille, d'autres règles, une
+  étape en moins&nbsp;? Le site applique la même séquence à toutes les classes,
+  mais tout se discute&nbsp;: écrivez à M.&nbsp;Van Hoorde, bouton <b>✉️ Écrire à
+  M.&nbsp;Van Hoorde</b> en haut du tableau de bord. Sa réponse s'affiche au même
+  endroit, et un chiffre rouge vous prévient.</p>
+
+  <p class="revision">
+    Guide de l'enseignement scientifique de terminale en ligne — année 2026-2027.<br>
+    Première version&nbsp;: <b>13 décembre 2026</b> — la frise de l'IA, les dates
+    de chaque classe, la correction automatique sur demande.
+    Si vous avez aussi l'enseignement scientifique de 1re, son guide est
+    <a href="guide-es.html">ici</a>.
+  </p>
+
+</article>
+</main>
+
+</body>
+</html>

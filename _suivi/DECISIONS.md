@@ -15,6 +15,16 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 13/12/2026 — La frise de l'IA chez un collègue (T2, T5)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 13/12/2026 | **M. Pintaud fait la frise avec ses deux terminales** (T2, T5), à partir du 17/12. Classes `EST202` et `EST505`, son compte à créer (`bdd/schema/061` §5). Même séquence, **même grille, mêmes concepts** que T3/T6 ; s'il veut autre chose, il écrit à Loïc (✉️). | ✅ (Loïc) |
+| 13/12/2026 | **Ses dates, c'est lui qui les fixe** (`frise_ia_dates`, carte « 📅 Les dates de ta classe » de `prof/frise-ia.html`) ; tant qu'une date manque, ses élèves voient **« ? »** et un bandeau rouge le lui rappelle. La page élève garde son texte pour les classes de Loïc (repérées en base : classe du gestionnaire) ; pour les autres, les passages `data-dc` sont réécrits avec la classe, et la séance 3 s'ouvre à SA date des équipes. | ✅ (Loïc) |
+| 13/12/2026 | **Correction automatique sur demande** : le collègue ne la lance pas ; il choisit une date (deux possibles), Loïc la programme. L'IA corrige un maximum de fiches sur la grille, les fiches qui demandent son regard lui sont signalées (liste en réponse ✉️) ; transparence envers les élèves (mention sur chaque retour, encart « Un retour te pose problème ? » réécrit pour ses classes). ⏳ **Outil de pose à construire avant la première date demandée** : `corriger_en_lot` (054) n'agit que sur les copies « en attente », or les réponses de la frise sont « partage » ou « signale ». | ✅ (Loïc) · ⏳ outil |
+| 13/12/2026 | **Le débat va jusqu'au bout du calendrier du collègue, marqué « 🚧 en travaux »** : pas audité, Loïc y travaille pendant les vacances ; le collègue peut le regarder. | ✅ (Loïc) |
+| 13/12/2026 | **Guide « enseignement scientifique terminale »** (`prof/guide-es-terminale.html`, PDF) : un guide par matière ; bilan des deux classes de Loïc au 12/12 et ses remarques des quatre vagues de retours. Bouton Aide de l'espace `est`, nouveautés n° 22. | ✅ |
+
 ## 12/12/2026 — Frise de l'IA : quatrième vague, question directe au professeur
 
 | Date | Décision | Statut |

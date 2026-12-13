@@ -23,6 +23,31 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 22,
+    date: '2026-12-13',
+    espaces: ['est'],
+    titre: 'La frise de l’IA, avec vos dates',
+    points: [
+      {
+        titre: '📅 Fixez vos dates',
+        texte: 'Bouton « 🧭 Frise de l’IA », carte « Les dates de ta classe » : envoi de la fiche, équipes, oral. Tant qu’une date manque, vos élèves voient « ? » à sa place, et un bandeau rouge vous le rappelle. Le débat est encore en travaux : ses dates peuvent attendre.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Fiche envoyée, au plus tard</span><span class="nv-bouton">07/01/2027</span></div>' +
+            '<div class="nv-ligne"><span>Présentations orales</span><span class="nv-puce">?</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '🤖 Une correction automatique, sur demande',
+        texte: 'Choisissez une date dans la même carte : M. Van Hoorde programme la correction de vos fiches ce jour-là. Les fiches qui demandent votre regard vous sont signalées. Le guide « Enseignement scientifique terminale » (bouton Aide) dit tout, avec ce qu’ont appris deux classes avant les vôtres.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Correction automatique souhaitée</span><span class="nv-bouton">28/12/2026</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 21,
     date: '2026-12-10',
     titre: 'Vos élèves retrouvent toutes leurs versions',

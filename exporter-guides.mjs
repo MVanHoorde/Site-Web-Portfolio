@@ -38,6 +38,7 @@ const DOSSIER = 'assets/pdf/prof';
 const GUIDES = [
   { cle: 'prise-en-main', html: 'prof/guide-prise-en-main.html', pdf: 'guide-prise-en-main.pdf' },
   { cle: 'es',            html: 'prof/guide-es.html',            pdf: 'guide-es.pdf'            },
+  { cle: 'es-terminale',  html: 'prof/guide-es-terminale.html',  pdf: 'guide-es-terminale.pdf'  },
   { cle: 'ap',            html: 'prof/guide-ap.html',            pdf: 'guide-ap.pdf'            },
   { cle: 'dispositif',    html: 'prof/guide-dispositif.html',    pdf: 'guide-dispositif.pdf'    },
   { cle: 'emc',           html: 'prof/guide-emc.html',           pdf: 'guide-emc.pdf'           },

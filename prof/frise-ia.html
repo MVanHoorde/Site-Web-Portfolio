@@ -20,6 +20,11 @@
        attribuer un sujet à la main.
      · La répartition des 49 sujets dans la classe (25 essentiels,
        24 de secours ; décompte et file d'attente : bdd/schema/050).
+     · Classe d'un collègue (061, 13/12/2026) : « 📅 Les dates de ta
+       classe » (les dates affichées à ses élèves, « ? » tant qu'elles
+       manquent, et la date souhaitée pour la correction automatique) ;
+       le dossier montre alors SES dates. Pour Loïc (gestionnaire) :
+       « 🤖 Corrections automatiques demandées ».
      Noms : ceux de la table chargée au tableau de bord (ProfAPI.nomDe),
      jamais en base.
      ============================================================ -->
@@ -114,6 +119,19 @@ td small{color:var(--ink-faint)}
 .au-fin{max-width:820px;border-top:2px solid var(--ink);margin-top:16px;padding-top:12px}
 .au-fin h3{font-size:16px;margin-bottom:6px}
 button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);border-color:var(--ok)}
+
+/* les dates d'une classe de collègue (bdd/schema/061, 13/12/2026) */
+#dates-classe[hidden],#demandes[hidden],.dc-alerte[hidden]{display:none}
+.dc-alerte{border:2px solid var(--err);background:var(--err-wash);color:var(--ink);border-radius:var(--r);padding:10px 12px;margin:0 0 12px;font-size:14.5px}
+.dc-alerte b{color:var(--err)}
+.dc-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dc-liste li{display:grid;grid-template-columns:minmax(0,1.3fr) 160px minmax(0,1fr);gap:8px 12px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.dc-liste li.dc-vide label{color:var(--err)}
+.dc-liste input{font:inherit;min-height:36px;border:1px solid var(--line);border-radius:var(--r);padding:4px 8px;background:var(--surface-2);color:var(--ink);width:100%}
+.dc-liste label small{display:block;color:var(--ink-faint);font-size:12.5px}
+.dc-ia{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.dc-ia h3{font-size:15px;margin:0 0 4px}
+@media (max-width:640px){.dc-liste li{grid-template-columns:1fr}}
 .au-msg{font-size:14px;color:var(--ok);min-height:1.2em} .au-msg.ko{color:var(--err)}
 .au-exports{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13.5px;color:var(--ink-soft)}
 .au-liste b small,.au-code{font:400 12px 'IBM Plex Mono',monospace;color:var(--ink-faint)}
@@ -126,6 +144,28 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     <span class="msg" id="etat">Connexion…</span>
     <a class="retour" href="index.html">← Tableau de bord</a>
   </header>
+
+  <!-- Les dates d'une classe de collègue (bdd/schema/061, 13/12/2026).
+       Masquée pour les classes de Loïc, dont la page élève garde son texte. -->
+  <section class="carte" id="dates-classe" hidden>
+    <h2>📅 Les dates de ta classe <small id="dc-classe" style="font-weight:400;color:var(--ink-faint)"></small></h2>
+    <p class="dc-alerte" id="dc-alerte" hidden></p>
+    <p class="aide">Ces dates s’affichent sur la page de <b>tes élèves</b> (calendrier, date d’envoi de la fiche, jour de l’oral). Une date vide s’affiche <b>« ? »</b> chez eux. La séance 3 « Ton équipe » s’ouvre d’elle-même à la date des équipes. Chaque champ s’enregistre dès que tu le quittes. Le détail (facultatif, 140 caractères) s’affiche à côté de la date : « groupe A », « en salle 12 »… · <a id="dc-apercu" href="#" target="_blank" rel="noopener">👁 Voir la page comme tes élèves</a></p>
+    <ul class="dc-liste" id="dc-liste"></ul>
+    <div class="dc-ia">
+      <h3>🤖 Correction automatique de tes fiches</h3>
+      <p class="aide">Tu ne la lances pas toi-même : tu choisis une date, M. Van Hoorde la programme. Une IA prépare un retour sur chaque fiche envoyée, d’après la même grille ; chaque retour le dit à l’élève. Les fiches qui demandent <b>ton</b> regard (doute sur un copier-coller, retour délicat) te sont signalées. Préviens tes élèves que leurs retours peuvent être préparés ainsi.</p>
+      <ul class="dc-liste" id="dc-ia"></ul>
+    </div>
+    <p class="msg" id="dc-msg" aria-live="polite"></p>
+  </section>
+
+  <!-- Pour le gestionnaire seul : les corrections demandées par les collègues (061). -->
+  <section class="carte" id="demandes" hidden>
+    <h2>🤖 Corrections automatiques demandées</h2>
+    <p class="aide">Les dates choisies par les collègues pour la correction automatique de leurs fiches. Ils ne la lancent pas : c’est toi qui la programmes. Les retours se posent comme ceux de tes classes (pré-correction relue, mention de l’IA), et la liste des fiches à regarder part au collègue.</p>
+    <ul class="cal" id="demandes-liste"></ul>
+  </section>
 
   <section class="carte" id="dossier">
     <h2>📒 Le dossier de la séquence</h2>
@@ -140,7 +180,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     <div data-dp="cal"><ul class="cal" id="cal"></ul></div>
     <div data-dp="grilles" hidden><div class="dossier-grilles" id="d-grilles"></div></div>
     <div data-dp="themes" hidden>
-      <p class="aide">Validées le 22/11, <b>par type</b>. <b>Visibles des élèves le 10/12 au matin</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets ; une équipe peut mélanger les groupes A et B. Temps : 1 min à 1 min 30 par élève.</p>
+      <p class="aide" id="themes-aide">Validées le 22/11, <b>par type</b>. <b>Visibles des élèves le 10/12 au matin</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets ; une équipe peut mélanger les groupes A et B. Temps : 1 min à 1 min 30 par élève.</p>
       <div class="repart" id="d-themes"></div>
     </div>
     <div data-dp="ecrans" hidden><ul class="cal" id="d-ecrans"></ul></div>
@@ -170,7 +210,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
   </section>
 </div>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
-<script src="../assets/js/frise-ia-grilles.js?v=4"></script>
+<script src="../assets/js/frise-ia-grilles.js?v=5"></script>
 <script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
 <script src="../assets/js/prof-frise-audit.js?v=7"></script>
@@ -190,8 +230,21 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
   function jours(a, b){ return Math.round((new Date(b) - new Date(a)) / 864e5); }
   function dateFr(d){ var p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0].slice(2); }
 
-  (function calendrier(){
+  /* info : null pour les classes de Loïc (son calendrier), sinon les dates
+     de la classe du collègue (061). */
+  function calendrier(info){
     var auj = aujourdhui();
+    if(info){
+      $('#cal').innerHTML = G.ETAPES_CLASSE.map(function(e){
+        var x = info.dates[e.cle] || {}, chip;
+        if(e.travaux) chip = '<span class="chip att">en travaux</span>';
+        else if(!x.le) chip = '<span class="chip ko">à fixer</span>';
+        else chip = jours(auj, x.le) <= 0 ? '<span class="chip ok">passée</span>' : '<span class="chip ok">dans ' + jours(auj, x.le) + ' j</span>';
+        return '<li><span class="d">' + (x.le ? dateFr(x.le) : '?') + '</span><span>' + esc(e.quoi) + (x.detail ? ' <small>(' + esc(x.detail) + ')</small>' : '') +
+          (e.eleve ? '' : ' <small>— pas affichée aux élèves</small>') + '</span>' + chip + '</li>';
+      }).join('');
+      return;
+    }
     $('#cal').innerHTML = CALENDRIER.map(function(c){
       var dans = jours(auj, c.d), chip;
       if(c.construit) chip = dans <= 0 ? '<span class="chip ok">ouvert</span>' : '<span class="chip ok">prêt · s’ouvre dans ' + dans + ' j</span>';
@@ -199,7 +252,8 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
       else chip = '<span class="chip att">à construire</span>';
       return '<li><span class="d">' + dateFr(c.d) + '</span><span><b>' + esc(c.qui || '') + '</b> — ' + esc(c.quoi) + (c.note ? ' <small>(' + esc(c.note) + ')</small>' : '') + '</span>' + chip + '</li>';
     }).join('');
-  })();
+  }
+  calendrier(null);
 
   /* ---------- le dossier : grilles, écrans, points à trancher ---------- */
   function tableGrille(titre, g){
@@ -222,10 +276,21 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     ['à construire', 'Sélection des thématiques de débat (tu présentes les débats le 10/12)', ''],
     ['à construire · janvier', 'Préparation des débats, puis le débat (rôles, mur de réactions, pilotage)', '']
   ];
-  $('#d-ecrans').innerHTML = ECRANS.map(function(e){
-    var chip = e[0] === 'en ligne' ? 'ok' : (e[0] === 'aperçu' || /^prêt/.test(e[0])) ? 'att' : '';
-    return '<li><span class="d"><span class="chip ' + chip + '">' + esc(e[0]) + '</span></span><span>' + (e[2] ? '<a href="' + e[2] + '"' + (/^#/.test(e[2]) ? '' : ' target="_blank" rel="noopener"') + '>' + esc(e[1]) + '</a>' : esc(e[1])) + '</span><span></span></li>';
-  }).join('');
+  /* col : classe d'un collègue — ni les dates de Loïc, ni ses aperçus datés. */
+  function ecrans(col){
+    $('#d-ecrans').innerHTML = ECRANS.map(function(e){
+      var lib = e[0], txt = e[1], lien = e[2];
+      if(col){
+        if(/débat/i.test(txt)) lib = 'en travaux';
+        else lib = lib.split(' · ')[0];
+        txt = txt.replace(' (ouverture automatique le 10/12, migration 055)', ' (s’ouvre à ta date des équipes)').replace(' (tu présentes les débats le 10/12)', '');
+        lien = lien.replace('?le=2026-12-10', '');
+      }
+      var chip = lib === 'en ligne' ? 'ok' : (lib === 'aperçu' || /^prêt/.test(lib)) ? 'att' : '';
+      return '<li><span class="d"><span class="chip ' + chip + '">' + esc(lib) + '</span></span><span>' + (lien ? '<a href="' + lien + '"' + (/^#/.test(lien) ? '' : ' target="_blank" rel="noopener"') + '>' + esc(txt) + '</a>' : esc(txt)) + '</span><span></span></li>';
+    }).join('');
+  }
+  ecrans(false);
   $('#d-trancher').innerHTML = [
     'Les barèmes chiffrés visibles des élèves, ou seulement les critères ?',
     'Le jeu du débat : dans les 20 points ou en bonus ? Une note individuelle par rôle ?',
@@ -276,8 +341,80 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     dire(/SESSION|AUCUNE/.test(e.message) ? 'Pas de session : connecte-toi d’abord au tableau de bord, puis reviens ici.' : e.message, true);
   });
 
+  /* ---------- Les dates d'une classe de collègue (bdd/schema/061) ---------- */
+  var infoClasse = {}, THEMES_AIDE = $('#themes-aide').innerHTML;
+  function laClasse(){ return classes.filter(function(x){ return x.id === classe; })[0] || {}; }
+  function chargerDates(){
+    var id = classe, c = laClasse();
+    Promise.all([
+      ProfAPI.appeler('frise_ia_dates_classe', { p_code: c.code }),
+      ProfAPI.lire('frise_ia_dates?select=cle,le,detail&classe_id=eq.' + encodeURIComponent(id))
+    ]).then(function(r){
+      var dates = {}; (r[1] || []).forEach(function(x){ dates[x.cle] = x; });
+      infoClasse[id] = { gestionnaire: !!(r[0] && r[0].gestionnaire), dates: dates };
+    }).catch(function(){
+      infoClasse[id] = { gestionnaire: true, dates: {} };   /* 061 pas encore passée : rien ne change */
+    }).then(function(){ if(id === classe) dessinerDates(); });
+  }
+  function ligneDate(e, info){
+    var x = info.dates[e.cle] || {};
+    return '<li data-cle="' + e.cle + '" class="' + (x.le ? '' : 'dc-vide') + '"><label for="dc-' + e.cle + '">' + esc(e.quoi) +
+      (e.travaux ? ' <span class="chip att">en travaux</span><small>Le débat n’est pas encore prêt : M. Van Hoorde y travaille pendant les vacances. Tu peux déjà le regarder.</small>' : '') + '</label>' +
+      '<input type="date" id="dc-' + e.cle + '" data-champ="le" value="' + esc(x.le || '') + '">' +
+      '<input type="text" maxlength="140" data-champ="detail" placeholder="Détail (facultatif)" value="' + esc(x.detail || '') + '" aria-label="Détail : ' + esc(e.quoi) + '"></li>';
+  }
+  function majAlerte(info){
+    var manque = G.ETAPES_CLASSE.filter(function(e){ return e.eleve && !(info.dates[e.cle] || {}).le; });
+    var a = $('#dc-alerte');
+    a.hidden = !manque.length;
+    a.innerHTML = '<b>⚠ Il te manque ' + manque.length + ' date' + (manque.length > 1 ? 's' : '') + ' : tes élèves voient « ? » à leur place.</b> Remplis-les ci-dessous : ' +
+      manque.map(function(e){ return esc(e.quoi.toLowerCase()); }).join(' · ') + '.' +
+      (manque.some(function(e){ return e.travaux; }) ? ' Les dates du débat peuvent attendre.' : '');
+  }
+  function dessinerDates(){
+    var info = infoClasse[classe] || { gestionnaire: true, dates: {} }, col = !info.gestionnaire, c = laClasse();
+    $('#dates-classe').hidden = !col;
+    var tr = document.querySelector('#dossier-onglets [data-d="trancher"]'); if(tr) tr.hidden = col;
+    calendrier(col ? info : null);
+    ecrans(col);
+    $('#themes-aide').innerHTML = col
+      ? 'Les six thématiques, <b>par type</b>. Tes élèves voient la leur à ta <b>date des équipes</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets. Temps : 1 min à 1 min 30 par élève.'
+      : THEMES_AIDE;
+    if(!col) return;
+    $('#dc-classe').textContent = '· ' + (c.libelle || c.code);
+    $('#dc-apercu').href = '../pages/term-es-t3-c5-frise-ia.html?classe=' + encodeURIComponent(c.code);
+    $('#dc-liste').innerHTML = G.ETAPES_CLASSE.filter(function(e){ return e.eleve; }).map(function(e){ return ligneDate(e, info); }).join('');
+    $('#dc-ia').innerHTML = G.ETAPES_CLASSE.filter(function(e){ return !e.eleve; }).map(function(e){ return ligneDate(e, info); }).join('');
+    majAlerte(info);
+  }
+  $('#dates-classe').addEventListener('change', function(ev){
+    var li = ev.target.closest('li[data-cle]'); if(!li) return;
+    var id = classe, info = infoClasse[id], cle = li.dataset.cle;
+    var le = li.querySelector('[data-champ="le"]').value || null;
+    var detail = li.querySelector('[data-champ="detail"]').value.trim() || null;
+    var m = $('#dc-msg'); m.textContent = 'Enregistrement…'; m.className = 'msg';
+    var op = (!le && !detail)
+      ? ProfAPI.supprimer('frise_ia_dates?classe_id=eq.' + encodeURIComponent(id) + '&cle=eq.' + encodeURIComponent(cle))
+      : ProfAPI.ecrire('frise_ia_dates', { classe_id: id, cle: cle, le: le, detail: detail }, true);
+    op.then(function(){
+      if(le || detail) info.dates[cle] = { cle: cle, le: le, detail: detail }; else delete info.dates[cle];
+      li.className = le ? '' : 'dc-vide';
+      majAlerte(info); calendrier(info);
+      m.textContent = '✓ Enregistré : tes élèves le voient au prochain chargement de leur page.';
+    }).catch(function(e){ m.textContent = 'Refusé : ' + e.message; m.className = 'msg ko'; });
+  });
+
+  /* Pour le gestionnaire seul (la base refuse aux autres) : les demandes. */
+  ProfAPI.reprendre().then(function(){ return ProfAPI.appeler('frise_ia_demandes_correction'); }).then(function(l){
+    $('#demandes').hidden = false;
+    $('#demandes-liste').innerHTML = (l && l.length) ? l.map(function(x){
+      return '<li><span class="d">' + dateFr(x.le) + '</span><span><b>' + esc(x.code) + '</b> · ' + esc(x.enseignants || '') + (x.detail ? ' <small>(' + esc(x.detail) + ')</small>' : '') + '</span><span class="chip">' + esc(x.cle.replace('correction_', 'demande ')) + '</span></li>';
+    }).join('') : '<li><span class="d">—</span><span>Aucune demande pour l’instant.</span><span></span></li>';
+  }).catch(function(){ /* pas gestionnaire, ou 061 pas passée */ });
+
   window.friseRecharger = function(){ charger(); };
   function charger(){
+    chargerDates();
     document.querySelectorAll('#classes [data-classe]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.classe === classe ? 'true' : 'false'); });
     $('#eleves').innerHTML = '<p class="aide">Chargement…</p>';
     Promise.all([
