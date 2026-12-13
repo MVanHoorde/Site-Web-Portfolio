@@ -399,6 +399,9 @@
     d.addEventListener('close', function () { if (max > vue) { REG.vues[APPLI] = max; enregistrer(); } d.remove(); });
     d.querySelector('[data-ok]').addEventListener('click', function () { d.close(); });
     d.showModal();
+    /* showModal donne le focus au bouton, tout en bas : sans ce retour
+       en haut, la fenêtre s'ouvre sur les annonces les plus anciennes. */
+    d.scrollTop = 0;
   }
 
   /* ============================================================
