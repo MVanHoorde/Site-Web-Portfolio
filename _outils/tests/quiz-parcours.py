@@ -14,7 +14,8 @@ Ce que fait le banc :
     comptée comme une faute : c'est aussi le contrôle « aucun CDN »).
   · un écran enseignant + une classe de téléphones jouent un quiz qui
     couvre les cinq types, le pari, une exclusion, un élève en retard, un
-    rechargement en pleine question et une question laissée sans réponse.
+    rechargement en pleine question et une question laissée sans réponse ;
+    puis la salle permanente, et une courte partie en mise libre (062).
 
 Prérequis : PostgreSQL (scoop), Playwright Python, et psycopg — installé
 à part, par exemple :  pip install --target <dossier> "psycopg[binary]"
@@ -115,6 +116,7 @@ class Base:
         self.c.execute((RACINE / 'bdd' / 'schema' / '048-quiz-renommer.sql').read_text(encoding='utf-8'))
         self.c.execute((RACINE / 'bdd' / 'schema' / '052-quiz-revoir.sql').read_text(encoding='utf-8'))
         self.c.execute((RACINE / 'bdd' / 'schema' / '053-quiz-indice-calculatrice.sql').read_text(encoding='utf-8'))
+        self.c.execute((RACINE / 'bdd' / 'schema' / '062-quiz-mise-libre.sql').read_text(encoding='utf-8'))
         self.c.execute('insert into auth.users values (%s)', (PROF,))
         self.c.execute('insert into public.enseignants values (%s)', (PROF,))
         self.c.autocommit = False
@@ -546,6 +548,98 @@ def salle_permanente(nav, base, relais, stats, site, prof):
     capture(prof, '12-stats-entrainement')
 
 
+def mise_libre(nav, base, relais, stats, site, prof):
+    """La mise libre (062, demande d'élèves, 13/12) : cochée au lancement, elle
+    remplace le pari ; l'élève mise de 0 à son score, gagne 25 % de sa mise si
+    c'est juste, la perd sinon. Deux téléphones, les deux premières questions."""
+    print('· mise libre')
+    prof.goto(site + 'animer.html')
+    if prof.locator('#c-mail').count():
+        prof.fill('#c-mail', 'prof@exemple.fr'); prof.fill('#c-mdp', 'x'); prof.click('#f-cnx button')
+    prof.wait_for_selector('[data-lancer], #b-sortir')
+    if prof.locator('#b-sortir').count():
+        prof.click('#b-sortir')
+    prof.wait_for_selector('[data-lancer]')
+    prof.click('[data-lancer]'); prof.fill('#l-groupe', 'Tle spé 1')
+    prof.check('#l-pari'); prof.check('#l-mise')
+    verifier(not prof.is_checked('#l-pari'), 'lancement : cocher la mise libre ne décoche pas le pari')
+    capture(prof, '13-lancer-mise-libre')
+    prof.click('#l-ok')
+    prof.wait_for_selector('.accueil .pin')
+    verifier('mise libre' in prof.inner_text('.accueil').lower(), 'accueil : la mise libre n\'est pas annoncée')
+    pin = re.sub(r'\D', '', prof.inner_text('.accueil .pin'))
+
+    def telephone(nom):
+        ctx = nav.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion='reduce')
+        brancher_contexte(ctx, base, relais, stats)
+        pg = ctx.new_page()
+        pg.on('pageerror', lambda e, n=nom: FAUTES.append(f'erreur JS ({n}) : {e}'))
+        pg.goto(site + '?pin=' + pin)
+        pg.fill('#pseudo', nom)
+        pg.click('#f-entree button')
+        return pg
+
+    a, b = telephone('Mise A.'), telephone('Mise B.')
+    pages = [prof, a, b]
+    verifier(attendre(pages, lambda: prof.locator('#inscrits button').count() == 2), 'mise libre : les 2 joueurs n\'apparaissent pas')
+
+    def question_suivante():
+        prof.keyboard.press('Space')
+        prof.wait_for_selector('.q-enonce')
+        verifier(attendre(pages, lambda: all(p.locator('#saisie').count() for p in (a, b))), 'mise libre : la question n\'arrive pas')
+
+    def corriger():
+        verifier(attendre(pages, lambda: prof.locator('.correction').count() > 0, limite=45), 'mise libre : pas de correction')
+        verifier(attendre(pages, lambda: all(p.locator('.verdict').count() for p in (a, b))), 'mise libre : un téléphone sans correction')
+
+    # question 1 : personne n'a de points, rien à miser ; tous deux répondent juste
+    question_suivante()
+    verifier('pas encore de points' in a.inner_text('#pari'), 'mise libre : à 0 point, la mise est proposée quand même')
+    capture(a, 'phone-16-mise-sans-points')
+    for p in (a, b):
+        p.click('#grille .rep[data-i="2"]')
+        verifier(p.locator('.envoye-msg').count() == 0, 'mise libre : la réponse unique part au toucher, sans laisser miser')
+        p.click('#b-valider')
+    corriger()
+    prof.keyboard.press('Space'); prof.wait_for_selector('.classement')
+
+    # question 2 (vrai / faux) : A mise la moitié et répond juste, B mise tout et se trompe
+    question_suivante()
+    verifier(attendre(pages, lambda: a.locator('#c-mise').count() and b.locator('#c-mise').count()), 'mise libre : pas de curseur de mise')
+    score_a, score_b = int(a.get_attribute('#c-mise', 'max')), int(b.get_attribute('#c-mise', 'max'))
+    a.click('#pari [data-part="0.5"]')
+    mise_a = round(score_a * 0.5)
+    verifier(a.inner_text('#v-mise') == str(mise_a), f'mise libre : « ½ » affiche {a.inner_text("#v-mise")} au lieu de {mise_a}')
+    a.click('#grille .rep[data-i="1"]')
+    capture(a, 'phone-17-mise-choisie')
+    a.click('#b-valider')
+    b.click('#pari [data-part="1"]'); b.click('#grille .rep[data-i="0"]'); b.click('#b-valider')
+    verifier(attendre(pages, lambda: 'tu as misé' in a.inner_text('main')), 'mise libre : l\'envoi ne rappelle pas la mise')
+    capture(a, 'phone-18-mise-envoyee')
+    corriger()
+    ta, tb = a.inner_text('.verdict'), b.inner_text('.verdict')
+    verifier('mise gagnée' in ta and 'juste' in (a.locator('.verdict').get_attribute('class') or ''), 'mise libre : A ne voit pas sa mise gagnée : ' + ta)
+    verifier(f'mise de {score_b} points perdue' in tb and 'pari perdu' not in tb, 'mise libre : B ne voit pas sa mise perdue : ' + tb)
+    capture(a, 'phone-19-mise-gagnee'); capture(b, 'phone-20-mise-perdue')
+
+    with base.verrou:
+        lignes = base.c.execute(
+            "select j.pseudo, r.mise, r.points, public.quiz_points(true, r.temps_ms, %s, false) "
+            "from public.quiz_reponses r join public.quiz_joueurs j on j.id = r.joueur_id "
+            "where j.pseudo like 'Mise _.' and r.idx = 1 order by j.pseudo",
+            (QUIZ['questions'][1]['temps'] * 1000,)).fetchall()
+        base.c.commit()
+    (_, ma, pa, qa), (_, mb, pb, _) = lignes
+    verifier(ma == mise_a and pa == qa + int(mise_a * 0.25 + .5), f'mise libre, A : mise {ma}, {pa} points — attendu {qa} + 25 % de {mise_a}')
+    verifier(mb == score_b and pb == -score_b, f'mise libre, B : mise {mb}, {pb} points — attendu −{score_b}')
+    print(f'· mise libre : A mise {ma} sur {score_a} → +{pa} ; B mise {mb} sur {score_b} → {pb}')
+    with base.verrou:
+        pid = base.c.execute("select id::text from public.quiz_parties where mode = 'classe' and close_le is null "
+                             "order by ouverte_le desc limit 1").fetchone()[0]
+        base.c.commit()
+    base.rpc('authenticated', PROF, 'quiz_piloter', {'p_partie': pid, 'p_action': 'fin'})
+
+
 def main():
     base, relais, stats = Base(), Relais(), {}
     port = qb.port_libre()
@@ -792,6 +886,7 @@ def main():
             print(f'· temps réel : {relais.abonnements} abonnements, {relais.diffusions} réveils diffusés')
             verifier(relais.abonnements >= len(eleves) and relais.diffusions >= len(QUIZ['questions']), 'le temps réel n\'a pas servi')
             salle_permanente(nav, base, relais, stats, site, prof)
+            mise_libre(nav, base, relais, stats, site, prof)
             print('· appels :', ', '.join(f'{k} {v}' for k, v in sorted(stats.items())))
             nav.close()
     except Exception:

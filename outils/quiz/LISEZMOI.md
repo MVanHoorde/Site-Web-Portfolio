@@ -86,6 +86,29 @@ touche **Envoyer** (demande des BTS MS, 22/11/2026). **Sans pari**, une réponse
 unique part dès qu'on la touche. Les autres types de question ont toujours leur
 bouton « Envoyer », posé sous la case du pari.
 
+## La mise libre (062, à l'essai)
+
+Demande d'élèves (13/12/2026), mise en place à l'essai : Loïc n'est pas sûr
+qu'il soit bon de faire parier les élèves, on verra à l'usage. Option du
+lancement, **à la place** du pari de confiance (les deux cases s'excluent, et
+la base garde la mise si les deux arrivent). À chaque question, l'élève règle
+sa **mise** de 0 à son score du moment (curseur, boutons Rien, ¼, ½, Tout) :
+
+- juste : les points du chrono **plus 25 % de la mise** ;
+- faux, ou juste en partie : la **mise est perdue** (les points partiels
+  restent comptés) ;
+- à 0 point, il n'y a rien à miser : la case le dit.
+
+C'est la **base** qui borne la mise au score (somme des questions précédentes,
+jamais moins que 0) et compte les points (`quiz_repondre`, paramètre
+`p_mise`) : une mise trafiquée dans le navigateur est ramenée au score, une
+mise négative est ignorée. Avec l'indice, les gains (chrono et bonus de la
+mise) sont divisés par deux ; une mise perdue l'est en entier. Comme pour le
+pari, une réponse unique se choisit puis s'envoie. La mise retenue est gardée
+en base (`quiz_reponses.mise`), rappelée à l'envoi et à la correction ; le
+suivi de l'enseignant (`quiz_suivi`) la reçoit, l'écran projeté ne l'affiche
+pas encore.
+
 ## L'indice payant (053)
 
 Une question qui porte `indice` affiche sur le téléphone une case « 💡 Indice ».
@@ -239,12 +262,14 @@ Selon le type :
 
 ## Bancs d'essai
 
-- `python -X utf8 _outils/tests/quiz-base.py` — 047, 048, 051, 052 et 053 sur
-  un Postgres local jetable, chacun rejoué deux fois, puis tous les contrôles
+- `python -X utf8 _outils/tests/quiz-base.py` — 047, 048, 051, 052, 053 et 062
+  sur un Postgres local jetable, chacun rejoué deux fois, puis tous les contrôles
   (fuites de correction, chrono, pari, unités, pièges, ordre, zone, exclusion,
   anonymisation, cloisonnement ; `quiz-indice.test.sql` : indice non divulgué
   avant demande, gains divisés par deux avec et sans pari, en solo, champs 053
-  au validateur).
+  au validateur ; `quiz-mise.test.sql` : mise bornée au score, +25 % si juste,
+  perdue sinon, avec indice, réponse partielle, partie sans l'option).
+  **Rejouer 053 recrée l'ancienne `quiz_repondre` : rejouer 062 après.**
 - `python -X utf8 _outils/tests/quiz-editeur-parcours.py [dossier_captures]` —
   l'éditeur au navigateur : un quiz créé avec une question de chaque type
   (zone tracée à la souris), un enregistrement refusé tant qu'une question est
@@ -260,8 +285,9 @@ Selon le type :
   enseignant et une classe de téléphones jouent un quiz complet au navigateur,
   **sur la vraie logique SQL** (Postgres local), temps réel compris : indice
   pris avec pari, calculatrice avec une fraction, saisie en × 10ⁿ, ordre glissé
-  au doigt, à la souris et au clavier, images de l'énoncé et de la correction.
-  Aucune requête ne sort de la machine. Demande `psycopg` (voir l'en-tête du script).
+  au doigt, à la souris et au clavier, images de l'énoncé et de la correction ;
+  puis la salle permanente, et une partie en mise libre (une mise gagnée, une
+  mise perdue, points vérifiés en base). Aucune requête ne sort de la machine. Demande `psycopg` (voir l'en-tête du script).
 
 ## Pas encore là
 

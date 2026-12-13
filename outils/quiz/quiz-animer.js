@@ -489,11 +489,17 @@
     $('#d-lancer-titre').textContent = z.titre;
     try { $('#l-groupe').value = localStorage.getItem('quiz.groupe') || ''; } catch (e) { /* rien */ }
     d.returnValue = '';
+    // 062 : pari de confiance et mise libre s'excluent (la base aussi y veille)
+    var cp = $('#l-pari'), cm = $('#l-mise');
+    if (cm) {
+      cp.onchange = function () { if (cp.checked) cm.checked = false; };
+      cm.onchange = function () { if (cm.checked) cp.checked = false; };
+    }
     d.onclose = function () {
       if (d.returnValue !== 'ok') return;
       var g = $('#l-groupe').value.trim();
       try { localStorage.setItem('quiz.groupe', g); } catch (e) { /* rien */ }
-      Q.rpc('quiz_lancer', { p_quiz: z.id, p_groupe: g || null, p_options: { pari: $('#l-pari').checked } })
+      Q.rpc('quiz_lancer', { p_quiz: z.id, p_groupe: g || null, p_options: { pari: $('#l-pari').checked, mise: !!(cm && cm.checked) } })
         .then(function (r) { ouvrirScene(r.id); }, erreurGlobale);
     };
     d.showModal();
@@ -641,7 +647,7 @@
         '<div class="capitales">★ ' + esc(p.groupe || 'Grande séance') + ' ★</div>' +
         // un titre long (deux lignes) poussait le PIN hors de l'affiche en 1280 × 720
         '<div><div class="titre-affiche' + (p.titre.length > 16 ? ' long' : '') + '">' + esc(p.titre) + '</div>' +
-          '<div class="sous filet" style="margin-top:14px">' + n + ' question' + (n > 1 ? 's' : '') + (p.options && p.options.pari ? ' · pari de confiance' : '') + '</div></div>' +
+          '<div class="sous filet" style="margin-top:14px">' + n + ' question' + (n > 1 ? 's' : '') + (p.options && p.options.pari ? ' · pari de confiance' : '') + (p.options && p.options.mise ? ' · mise libre' : '') + '</div></div>' +
         '<div class="rejoindre">' +
           '<div style="text-align:center"><div class="qr">' + qr + '</div><div class="capitales" style="margin-top:6px">Scannez</div></div>' +
           '<div class="ou" aria-hidden="true">ou</div>' +

@@ -26,6 +26,7 @@
     echeance: 0,       // performance.now() de la fin du chrono
     brouillon: {},     // saisie en cours : choix multiples, ordre, point, nombre
     sur: false,        // pari de confiance coché
+    mise: 0,           // mise libre choisie (062) ; la base la borne
     envoi: false,
     envoye: {},        // idx → true quand la base a accepté la réponse
     rt: null, rtOk: false,
@@ -302,7 +303,7 @@
       if (!precedent || precedent.idx !== e.idx || precedent.phase !== 'question' || Math.abs(ech - S.echeance) > 700) S.echeance = ech;
     }
     if (!precedent || precedent.idx !== e.idx || precedent.phase !== e.phase) {
-      if (e.phase === 'question' && (!precedent || precedent.idx !== e.idx)) { S.brouillon = {}; S.sur = false; S.envoi = false; }
+      if (e.phase === 'question' && (!precedent || precedent.idx !== e.idx)) { S.brouillon = {}; S.sur = false; S.mise = 0; S.envoi = false; }
     }
     var repondu = !!(e.ma_reponse || S.envoye[e.idx]);
     var cle = [e.phase, e.idx, e.version, repondu ? 1 : 0].join('|');
@@ -468,11 +469,48 @@
   function lancerChrono() { majChrono(); S.chronoTimer = setInterval(majChrono, 200); }
 
   function pariHtml(e) {
+    if (e.mise) return miseHtml(e);
     if (!e.pari) return '';
     return '<label class="pari" id="pari"><input type="checkbox" id="c-pari"' + (S.sur ? ' checked' : '') + '>' +
       '<span><b>Je suis sûr de moi</b> — bonus de 25 % si c\'est juste, 200 points perdus sinon.</span></label>';
   }
+
+  // La mise libre (062) : l'élève mise de 0 à son score du moment. La base
+  // borne la mise et compte les points : la page ne fait que proposer.
+  function pts(n) { return n + ' point' + (Math.abs(n) > 1 ? 's' : ''); }
+  function texteMise(m) {
+    return m ? 'Juste : + ' + pts(Math.round(m * 0.25)) + ' en plus. Faux : − ' + pts(m) + '.'
+             : 'Mise des points : + 25 % de ta mise si c\'est juste, ta mise perdue sinon.';
+  }
+  function miseHtml(e) {
+    var max = Math.max(0, e.score | 0);
+    if (!max) return '<div class="pari mise" id="pari"><span><b>Mise</b> — pas encore de points à miser : ' +
+      'gagne des points, tu pourras en miser à la question suivante.</span></div>';
+    var m = Math.min(S.mise, max), pas = max > 200 ? 10 : 1;
+    return '<div class="pari mise' + (m ? ' actif' : '') + '" id="pari">' +
+      '<label for="c-mise"><b>Ta mise</b> : <output id="v-mise">' + m + '</output> sur ' + pts(max) + '</label>' +
+      '<input type="range" id="c-mise" min="0" max="' + max + '" step="' + pas + '" value="' + m + '">' +
+      '<span class="mise-boutons">' + [['Rien', 0], ['¼', 0.25], ['½', 0.5], ['Tout', 1]].map(function (b) {
+        return '<button type="button" class="bouton creux petit" data-part="' + b[1] + '">' + b[0] + '</button>';
+      }).join('') + '</span>' +
+      '<span class="note" id="n-mise">' + esc(texteMise(m)) + '</span></div>';
+  }
   function brancherPari() {
+    var r = $('#c-mise');
+    if (r) {
+      var maj = function (v) {
+        v = Math.max(0, Math.min(+r.max, Math.round(v)));
+        S.mise = v; r.value = v;
+        $('#v-mise').textContent = v;
+        $('#n-mise').textContent = texteMise(v);
+        $('#pari').classList.toggle('actif', v > 0);
+      };
+      r.oninput = function () { maj(+r.value); };
+      app.querySelectorAll('#pari [data-part]').forEach(function (b) {
+        b.onclick = function () { maj(+r.max * +b.dataset.part); };
+      });
+      return;
+    }
     var c = $('#c-pari'); if (!c) return;
     c.onchange = function () { S.sur = c.checked; $('#pari').classList.toggle('actif', c.checked); };
   }
@@ -486,8 +524,9 @@
     var outils = calcHtml(q);   // la calculatrice : près du champ pour une valeur, sous la saisie sinon
     // Avec le pari, une réponse unique se CHOISIT puis s'envoie : l'élève a le
     // temps de cocher « Je suis sûr de moi » (retour des BTS MS, 22/11/2026).
-    // Sans pari, elle part dès qu'on la touche, comme avant.
-    var choisir = q.multiple || !!e.pari;
+    // Sans pari, elle part dès qu'on la touche, comme avant. De même avec la
+    // mise libre (062) : on choisit, on règle sa mise, on envoie.
+    var choisir = q.multiple || !!e.pari || !!e.mise;
     if (q.type === 'qcm' || q.type === 'vf') {
       var une = q.options.some(function (o) { return String(o).length > 38; });
       h += '<div class="grille-rep' + (une || q.options.length > 4 ? ' une-colonne' : '') + '" id="grille">' +
@@ -496,6 +535,7 @@
             '<span class="lettre">' + Q.LETTRES[i] + '</span><span class="texte">' + Q.rendre(o) + '</span></button>';
         }).join('') + '</div>';
       if (q.multiple) { h += '<p class="note">Plusieurs réponses sont justes : coche-les toutes, puis envoie.</p>'; bouton = BT_ENVOYER; }
+      else if (e.mise) { h += '<p class="note">Touche ta réponse, choisis ta mise, puis envoie.</p>'; bouton = BT_ENVOYER; }
       else if (e.pari) { h += '<p class="note">Touche ta réponse, coche le pari si tu es sûr de toi, puis envoie.</p>'; bouton = BT_ENVOYER; }
     } else if (q.type === 'num') {
       var unites = q.unites || [];
@@ -571,8 +611,8 @@
       app.querySelectorAll('#grille .rep').forEach(function (b) {
         b.onclick = function () {
           var i = +b.dataset.i;
-          // sans pari : la réponse unique part au toucher
-          if (!q.multiple && !e.pari) return envoyer({ choix: [i] }, b);
+          // sans pari ni mise : la réponse unique part au toucher
+          if (!q.multiple && !e.pari && !e.mise) return envoyer({ choix: [i] }, b);
           var c = S.brouillon.choix = S.brouillon.choix || [];
           if (!q.multiple) {
             // avec pari : un seul choix, qui remplace le précédent ; on envoie ensuite
@@ -743,7 +783,11 @@
     var liste = $('#ordre'); if (liste) liste.classList.add('fige');
     if (Q.calculatrice) Q.calculatrice.fermer(false);
     app.querySelectorAll('#saisie button, #saisie input, #saisie select').forEach(function (b) { b.disabled = true; });
-    Q.rpc('quiz_repondre', { p_jeton: S.joueur.jeton, p_idx: idx, p_reponse: reponse, p_sur: !!S.sur }, true).then(function () {
+    var args = { p_jeton: S.joueur.jeton, p_idx: idx, p_reponse: reponse, p_sur: !!S.sur };
+    // p_mise n'est envoyé que si la partie a la mise libre : une base sans
+    // le 062 n'offre jamais l'option, et ne reçoit donc jamais ce paramètre
+    if (S.etat.mise && S.mise > 0) args.p_mise = Math.round(S.mise);
+    Q.rpc('quiz_repondre', args, true).then(function () {
       S.envoye[idx] = true; S.envoi = false;
       if (solo()) return relire();          // la correction est déjà prête
       if (S.etat.idx === idx) { S.cle = ''; afficher(S.etat); }
@@ -771,8 +815,11 @@
   }
 
   function ecranEnvoye(e) {
+    // la mise retenue par la base (rechargement compris), sinon celle choisie
+    var mm = e.mise ? (typeof e.ma_mise === 'number' ? e.ma_mise : S.mise) : 0;
     app.innerHTML = teteQuestion(e) + chronoHtml() +
-      '<div class="envoye-msg"><b>Réponse envoyée' + (e.sur || S.sur ? ' — tu as parié' : '') + '.</b><br>' +
+      '<div class="envoye-msg"><b>Réponse envoyée' + (e.sur || S.sur ? ' — tu as parié' : '') +
+      (mm > 0 ? ' — tu as misé ' + pts(mm) : '') + '.</b><br>' +
       (S.indices[e.idx] || e.mon_indice ? '<span class="note">Indice pris : la moitié des points.</span><br>' : '') +
       '<span class="point-attente" aria-hidden="true"></span> Attends la correction au tableau.</div>';
     lancerChrono();
@@ -825,7 +872,9 @@
     var v = !c.repondu ? ['rien', 'Pas de réponse', 'Le temps est passé.']
           : c.juste ? ['juste', 'Juste !', '+ ' + c.points + ' points']
           : c.points > 0 ? ['partiel', 'Presque !', (part ? part[1] + ' paire' + (+part[1] > 1 ? 's' : '') + ' juste' + (+part[1] > 1 ? 's' : '') + ' sur ' + e.question.gauche.length + ' · ' : '') + '+ ' + c.points + ' points']
-          : ['faux', 'Raté', c.points < 0 ? c.points + ' points (pari perdu)' : 'Pas de point cette fois'];
+          : ['faux', 'Raté', c.points < 0 ? c.points + ' points' + (c.mise ? '' : ' (pari perdu)') : 'Pas de point cette fois'];
+    // 062 : la mise libre, gagnée ou perdue
+    if (c.mise && c.repondu) v[2] += c.juste ? ' · mise gagnée : + 25 % de ' + pts(c.mise) : ' · mise de ' + pts(c.mise) + ' perdue';
     // 053 : l'indice pris a coûté la moitié des points
     if (c.indice && c.repondu) v[2] += ' · indice pris : moitié des points';
     var ic = c.image_correction && Q.urlImage(c.image_correction.src);
