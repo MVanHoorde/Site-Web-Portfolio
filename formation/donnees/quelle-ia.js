@@ -34,9 +34,9 @@ window.FORMATION_QUELLE_IA = {
   avis: {
     titre: 'Pourquoi j’utilise Claude',
     moiTitre: 'Ce qui me convainc',
-    moi: ['La protection de la jeunesse : pas de compte avant 18 ans.', 'Les positions officielles de l’entreprise.', 'À l’usage : il colle à ma demande, et va au bout d’un long travail.'],
+    moi: ['Un feeling, à force d’échanger : plus factuel dans sa façon de répondre.', 'Il comprend souvent ce que j’ai en tête, et va au bout d’un long travail.', 'Une profusion d’idées, qui m’interroge.', 'La protection de la jeunesse : pas de compte avant 18 ans.'],
     reservesTitre: 'Mes réserves',
-    reserves: ['Une entreprise américaine.', 'Un développement effréné, alors qu’elle dit vouloir freiner.'],
+    reserves: ['J’ai bien moins utilisé ChatGPT et Copilot : je ne suis pas un spécialiste.', 'Une entreprise américaine.', 'Un développement effréné, alors qu’elle dit vouloir freiner.'],
     testsTitre: 'Les mesures',
     tests: [
       { valeur: '79 %', texte: 'de réponses exactes : 1er d’un test de connaissances' },
@@ -106,7 +106,7 @@ window.FORMATION_QUELLE_IA = {
       { icone: '🚫', texte: 'Aucun nom, aucune copie signée, aucun bulletin.' },
       { icone: '⚙️', texte: 'Je refuse l’entraînement dans les réglages.' },
       { icone: '🧒', texte: 'On ne demande jamais à un élève de créer un compte.' },
-      { icone: '🔎', texte: 'Je relis tout avant de m’en servir.' }
+      { icone: '🔎', texte: 'Je vérifie avant de m’en servir.' }
     ],
     source: 'Cadre d’usage de l’IA en éducation, ministère, juin 2025.'
   },

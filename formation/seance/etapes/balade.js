@@ -168,6 +168,7 @@
   /* où se promener, en plus des fiches */
   var LIEUX = [
     { icone: '🧭', nom: 'Quelle IA pour quoi ?', sous: 'Un besoin, un outil', url: '../quelle-ia.html' },
+    { icone: '⚖️', nom: 'Ce que disent les textes', sous: 'Ministère, IA Act, RGPD', url: '../textes.html' },
     { icone: '🖼️', nom: 'Des essais déjà faits', sous: 'À regarder : rien n’est envoyé', url: 'modeles/index.html' },
     { icone: '📊', nom: 'Ce que vous m’avez dit', sous: 'Le questionnaire de novembre', url: '../questionnaire.html' }
   ];

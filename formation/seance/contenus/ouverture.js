@@ -318,15 +318,15 @@ window.SEANCE_OUVERTURE = {
         { icone: '🔎', texte: 'J’en relis au hasard.' },
         { icone: '🙋', texte: 'Un souci ? On en parle en classe.' }
       ],
-      notes: 'Mon avis, d’après mes mots : retour du prof ou retour de l’IA, quand les élèves sont au courant, avec une grille suffisante ; des retours types au début, puis automatiques ; j’en tire au hasard de temps en temps ; s’ils ont un souci, ils viennent me voir en classe. C’est là qu’on posera des limites, ensemble. À l’oral aussi : 4 793 retours écrits aux élèves, 1 862 réponses réécrites (cadre.json, 13/12). L’exemple à l’écran est inventé, et l’étiquette le dit. Pour une vraie réponse d’élève : « Charger une copie », plus bas, fichier « Séance IA - copie sans nom.json ». Elle reste dans ce navigateur jusqu’au 19/12, puis s’efface.'
+      notes: 'À dire : je dis toujours où est ma place et où est la production de l’IA. La quantité est telle que je relis au hasard : dans une certaine mesure, je suis obligé de faire confiance. Retour du prof ou retour de l’IA, quand les élèves sont au courant, avec une grille suffisante ; des retours types au début, puis automatiques ; j’en tire au hasard de temps en temps ; s’ils ont un souci, ils viennent me voir en classe. C’est là qu’on posera des limites, ensemble. À l’oral aussi : 4 793 retours écrits aux élèves, 1 862 réponses réécrites (cadre.json, 13/12). L’exemple à l’écran est inventé, et l’étiquette le dit. Pour une vraie réponse d’élève : « Charger une copie », plus bas, fichier « Séance IA - copie sans nom.json ». Elle reste dans ce navigateur jusqu’au 19/12, puis s’efface.'
     },
     {
       id: 'outils', partie: 'reussites', idee: 'outils', icone: '🛠️',
       titre: 'Des outils qui me ressemblent',
       outils: [
         { icone: '🎙️', nom: 'Ma liste de tâches', texte: 'je lui parle' },
-        { icone: '📋', nom: 'Mon conseil de classe', texte: 'un tableau à ma façon' },
-        { icone: '✍️', nom: 'Mon correcteur', texte: 'je filme les copies, je valide' }
+        { icone: '📋', nom: 'Mon conseil de classe', texte: 'un premier test réussi' },
+        { icone: '✍️', nom: 'Mon correcteur', texte: 'en test : je filme, je valide' }
       ],
       avant: 'Avant, je m’adaptais au logiciel.',
       apres: 'Maintenant, il s’adapte à moi.',
@@ -346,20 +346,19 @@ window.SEANCE_OUVERTURE = {
       id: 'temps', partie: 'bilan', eclat: true,
       titre: 'Du temps gagné ?',
       reponse: 'Non.',
-      suite: ['J’ai fait beaucoup plus.', 'Seul, j’en aurais été incapable.'],
+      suite: ['Sur mes tâches d’avant, sûrement.', 'Mais j’en fais beaucoup plus.', 'Seul, j’en aurais été incapable.'],
       notes: 'Tes mots du 15/12 : « Pas de temps gagné, clairement pas. » « Je pense avoir fait beaucoup plus. J’aurais été dans l’incapacité de réaliser ce que j’ai réalisé là. »'
     },
     {
       id: 'message', partie: 'bilan',
       titre: 'Ce que ça coûte',
-      mots: ['Très personnel.', 'Pas facile.', 'Pas gratuit.'],
+      mots: ['Ça me passionne.', 'Pas tenable longtemps.', 'Pas gratuit.'],
       couts: [
         { valeur: '370 h', libelle: 'au moins, traçables, de juin à décembre' },
-        { valeur: '42 %', libelle: 'des versions enregistrées le week-end' },
-        { valeur: '31 %', libelle: 'des versions enregistrées après 21 h' }
+        { valeur: '42 %', libelle: 'des versions enregistrées le week-end' }
       ],
-      abonnement: { valeur: '[à compléter par Loïc]', libelle: 'd’abonnement par mois' },
-      notes: '« Très personnel », « pas facile » : mots du cahier des charges, à confirmer. À l’écran : « Pas gratuit. » Heures : cadre.json (10/06 → 12/12, quatre dépôts), « au moins 370 heures » (fiche 47), décembre sous-compté. 42 % et 31 % portent sur les enregistrements, pas sur les heures (coulisses.html, méthode). ABONNEMENT [à compléter par Loïc] : la fiche 47 cite « je dois être en max à 100 $ par mois » (04/12). La tuile ne s’affiche pas tant que la valeur commence par « [ ».',
+      abonnement: { valeur: '≈ 100 $', libelle: 'd’abonnement par mois' },
+      notes: 'À dire : ce rythme n’est pas tenable longtemps ; je le tiens parce que ça me passionne. Rien ne se fait du jour au lendemain : pour un résultat dont on est fier, il faut se l’approprier, faire des retours réguliers et dire précisément ce qu’on veut. Heures : cadre.json (10/06 → 12/12, quatre dépôts), « au moins 370 heures » (fiche 47), décembre sous-compté. À l’oral aussi : 31 % des versions après 21 h. 42 % et 31 % portent sur les enregistrements, pas sur les heures (coulisses.html, méthode). Abonnement : environ 100 $ par mois (fiche 47).',
       source: 'cadre.json ; fiche 47'
     }
   ],
@@ -419,11 +418,11 @@ window.SEANCE_OUVERTURE = {
       id: 'pourquoi', type: 'avis', maillon: 'claude', icone: '🧭', bouton: 'Pourquoi Claude ?',
       titre: 'Pourquoi Claude ?', sous: 'Un choix personnel.',
       pourTitre: 'Ce qui me convainc',
-      pour: ['La protection de la jeunesse : pas de compte avant 18 ans.', 'Les positions officielles de l’entreprise.'],
+      pour: ['Un feeling, à force d’échanger.', 'Plus factuel. Il comprend souvent ce que j’ai en tête.', 'Ses idées foisonnent : elles m’interrogent.', 'Pas de compte avant 18 ans.'],
       reservesTitre: 'Mes réserves',
-      reserves: ['Une entreprise aux États-Unis.', 'Une course effrénée, alors qu’elle dit vouloir freiner.'],
+      reserves: ['J’ai bien moins utilisé ChatGPT et Copilot.', 'Une entreprise aux États-Unis.', 'Une course effrénée, alors qu’elle dit vouloir freiner.'],
       chute: 'Ce qui compte : ce qu’on en fait.',
-      notes: 'Rapide, et c’est mon avis. À l’oral : « À haut niveau, on ne voit pas la différence, en tout cas pour mon usage. » « La question n’est pas : qu’est-ce qui est le plus performant ? » 18 ans : conditions d’utilisation de Claude (source citée dans donnees/quelle-ia.js).'
+      notes: 'Rapide, et c’est mon avis. J’utilise surtout Opus ; Fable est un peu différent. À l’oral : « À haut niveau, on ne voit pas la différence, en tout cas pour mon usage. » « La question n’est pas : qu’est-ce qui est le plus performant ? » 18 ans : conditions d’utilisation de Claude (source citée dans donnees/quelle-ia.js).'
     },
     {
       id: 'code', type: 'code', maillon: 'claude', icone: '⌨️', bouton: 'Un exemple de code',
@@ -485,8 +484,8 @@ window.SEANCE_OUVERTURE = {
     mise: true,                              // la « mise libre » : on parie ses points
     groupe: 'Amphi',
     titre: 'À vous de jouer',
-    quiz: 'L’IA en 14 questions',            // titre du quiz v3 dans Diapason
-    questions: 14,
+    quiz: 'L’IA en 13 questions',            // titre du quiz v4 dans Diapason
+    questions: 13,
     equipes: 'Votre place, c’est votre équipe.',
     consigne: 'Pas encore connecté ? Scannez.',
     paris: 'Sûr de vous ? Pariez vos points.',

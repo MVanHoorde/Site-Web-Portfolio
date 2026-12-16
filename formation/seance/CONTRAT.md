@@ -91,7 +91,7 @@ _outils/formation/forms-agreger.py    questionnaire Forms → donnees-collegues.
 outils/quiz/                          Diapason
 ```
 
-Hors dépôt, sur le PC de Loïc : le quiz v3 (`.json` et `.md`), l'analyse privée
+Hors dépôt, sur le PC de Loïc : le quiz v4 (`.json` et `.md`), l'analyse privée
 du questionnaire, le programme provisoire, la note à la direction.
 
 Les trois pages chargent, dans cet ordre : `../../assets/css/fonts.css`,

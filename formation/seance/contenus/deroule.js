@@ -70,7 +70,7 @@ window.SEANCE_DEROULE = [
     notes: [
       'Diapason, mon quiz maison, a remplacé Kahoot dans mes classes.',
       'On parie ses points. Après chaque question, une ou deux réactions, pas plus.',
-      '🔒 Suivant fait tout : il ouvre la partie (mise libre cochée), pose la question, arrête le chrono, montre la finale. 14 questions, 6 minutes de chrono. Si Diapason coince : le quiz direct, dans le pilotage.'
+      '🔒 Suivant fait tout : il ouvre la partie (mise libre cochée), pose la question, arrête le chrono, montre la finale. 13 questions, 6 minutes de chrono. Si Diapason coince : le quiz direct, dans le pilotage.'
     ] },
 
   { id: 'mots', type: 'mots', titre: 'Les mots de l’IA', duree: 6,

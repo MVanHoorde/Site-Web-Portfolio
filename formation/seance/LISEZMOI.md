@@ -22,7 +22,7 @@ défaut (un seul navigateur : de quoi répéter seul) ; la base se branche par
 - Le questionnaire n'est plus projeté : ses totaux sont sur la page du hub
   `../questionnaire.html`, liée depuis la balade. Le module `donnees`
   existe toujours ; il suffit de le remettre dans le déroulé pour le montrer.
-- Le quiz v3 (14 questions, des paris) est importé dans Diapason, salle
+- Le quiz v4 (13 questions, des paris) est importé dans Diapason, salle
   `SEANCE`, hors catalogue ; Loïc doit encore auditer ses questions.
 - La base : `bdd/schema/063` et `064` sont **en production** (vérifié en lecture
   le 15/12) ; `065` (tokens par onglet, tri des mots, atelier limité à son
@@ -436,7 +436,7 @@ lit en entier sur l'ordinateur.
    personnel), puis passer `prete: true` dans `contenus/mots.js`.
 5. **Le plan de l'amphi** (compté par Loïc le 15/12) : essayer sur place (convention
    gauche-droite vue des gradins) : `options.plan` dans `contenus/deroule.js`.
-6. **Auditer les 14 questions** du quiz (déjà importé), vérifier que la salle
+6. **Auditer les 13 questions** du quiz (déjà importé), vérifier que la salle
    `SEANCE` est libre.
 7. **Ce qui est `[à compléter par Loïc]`** : l'outil de dictée (coût, lien),
    ce que ça m'a coûté, ce qui m'a surpris (données) ; confirmer ou retirer
@@ -476,7 +476,7 @@ par modèle : c'est dit à l'écran du conducteur).
 15/12 ; les six besoins ; les cinq règles ; les mesures (test AA-Omniscience,
 lu le 15/12/2026).
 
-**À vous de jouer** — le fond des 14 questions, leurs « pourquoi » et « à
+**À vous de jouer** — le fond des 13 questions, leurs « pourquoi » et « à
 retenir » ; les paris (« Mise libre ») ; l'annonce « ✨ Nouveautés » des paris,
 quand les collègues auront Diapason.
 

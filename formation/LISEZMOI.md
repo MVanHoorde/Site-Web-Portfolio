@@ -16,6 +16,7 @@ comment une démo et sa fiche sont faites.
 | `decouvrir.html` | Le hub : dix thèmes (« Manipuler pour comprendre »…), filtre par pôle, recherche, favoris ♥ |
 | `carnet.html` | Le carnet de notes vocales de Loïc, une note par fiche ; bouton « Séance IA » du tableau de bord (gestionnaire seul) |
 | `fiche.html?f=NN` | Une fiche : une réalisation, ou plusieurs en onglets ; la démo dans un cadre, mon retour, ce que ça a coûté, les traces |
+| `textes.html` | Le cadre du ministère, l’IA Act, le RGPD : l’essentiel et les originaux (`documents/`) |
 | `quelle-ia.html` | Quelle IA pour quoi ? Un besoin, un outil, les règles, les sources (`donnees/quelle-ia.js` ; partagé avec la séance) |
 | `ensemble.html` | On continue ensemble : la page des QR codes. Contenu : `donnees/vie.js` ; le formulaire « À vous » écrit dans la salle `HUB` (063) |
 | `questionnaire.html` | Ce que vous m'avez dit : les totaux du questionnaire de novembre, et ce que Loïc en a fait |
