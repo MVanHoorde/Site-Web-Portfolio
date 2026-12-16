@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'Italie romaine, de ville en ville</title>
+<style>
+:root{
+  --mer:#143d47; --mer-2:#1b4a55; --mer-3:#245862;
+  --terre:#e4e5dc; --province:#3d686e;
+  --encre:#13262b; --encre-2:#4b5e62;
+  --page:#f8f9f6; --filet:#cfd4cd; --fond-doux:#e9ede8;
+  --cinabre:#b3301c; --ambre:#f0a81c; --ambre-fonce:#7d5200;
+  --titre:"Optima","Candara","Gill Sans",sans-serif;
+  --texte:"Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:17px/1.5 var(--texte);color:var(--encre);background:var(--mer);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ambre);outline-offset:2px}
+
+.page{display:grid;height:100vh;height:100dvh;
+  grid-template:"carte tete" auto "carte panneau" minmax(0,1fr) / minmax(0,1fr) 408px}
+.tete{grid-area:tete;background:var(--page);padding:18px 22px 0}
+.carte{grid-area:carte;position:relative;min-height:0;overflow:hidden}
+.panneau{grid-area:panneau;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 22px calc(28px + env(safe-area-inset-bottom))}
+
+h1{font:600 25px/1.15 var(--titre);text-wrap:balance}
+.onglets{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-bottom:2px solid var(--filet)}
+.onglets button{min-height:48px;font-weight:600;color:var(--encre-2);border-bottom:4px solid transparent;margin-bottom:-2px}
+.onglets button[aria-pressed=true]{color:var(--encre);border-bottom-color:var(--cinabre)}
+
+h2{font:600 34px/1.1 var(--titre);text-wrap:balance}
+h3{font:600 19px/1.3 var(--titre);margin:22px 0 8px}
+.latin{color:var(--encre-2);font-style:italic;margin-top:2px}
+p+p{margin-top:10px}
+.role{margin-top:12px}
+.date{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;margin-top:18px;padding:12px 0;border-top:2px solid var(--encre);border-bottom:1px solid var(--filet)}
+.date b{font:600 24px/1.1 var(--titre);color:var(--cinabre);white-space:nowrap}
+.date span{font-size:16px;line-height:1.4}
+.source{font-size:14.5px;line-height:1.4;color:var(--encre-2);margin-top:8px}
+
+.liens{list-style:none;padding:0;border-top:1px solid var(--filet)}
+.liens li{border-bottom:1px solid var(--filet)}
+.liens button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:56px;padding:9px 4px;text-align:left;align-items:center}
+.liens button:active{background:var(--fond-doux)}
+.liens strong{font-weight:600}
+.liens small{grid-column:1;font-size:14.5px;line-height:1.3;color:var(--encre-2)}
+.liens .mesure{grid-column:2;grid-row:1 / span 2;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.liens button[aria-expanded=true] strong{color:var(--cinabre)}
+.detail{padding:0 4px 14px;font-size:16px}
+
+.compte{display:flex;align-items:center;gap:12px;margin-top:24px;font-size:15px;color:var(--encre-2)}
+.tesselles{display:flex;gap:3px;flex-wrap:wrap}
+.tesselles i{width:11px;height:11px;border:1.5px solid var(--encre)}
+.tesselles i.vu{background:var(--encre)}
+
+.legende{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center;margin-top:8px;font-size:16px}
+.legende svg{width:44px;height:22px;display:block}
+
+.bouton{min-height:52px;padding:10px 18px;border-radius:4px;background:var(--encre);color:#fff;font-weight:600;text-align:left}
+.bouton.clair{background:none;color:var(--encre);box-shadow:inset 0 0 0 2px var(--encre)}
+.bouton:disabled{opacity:.35;cursor:default}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.saisons{display:grid;gap:10px;margin-top:14px}
+.saisons small{display:block;font-weight:400;font-size:15px;opacity:.85}
+
+.compteur{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.compteur b{font:600 34px/1 var(--titre);font-variant-numeric:tabular-nums}
+.compteur span{font-size:15.5px;color:var(--encre-2)}
+.jauge{height:8px;background:var(--filet);margin-top:8px}
+.jauge i{display:block;height:100%;background:var(--ambre);transition:width .35s}
+.jauge.trop i{background:var(--cinabre)}
+.commandes{list-style:none;padding:0;margin-top:14px}
+.commandes li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:5px 0;font-size:16px;line-height:1.4;color:var(--encre-2)}
+.commandes li::before{content:"";width:15px;height:15px;margin-top:4px;border:2px solid var(--encre-2)}
+.commandes li.fait::before{background:var(--encre);border-color:var(--encre)}
+.commandes li.ici{color:var(--encre);font-weight:600}
+.commandes li.ici::before{background:var(--ambre);border-color:var(--ambre-fonce)}
+.escale{margin-top:14px;padding:12px 14px;background:var(--fond-doux);font-size:16px}
+.alerte{margin-top:12px;padding:12px 14px;background:#fbe9c4;color:#3d2900;font-size:16px}
+.journal{padding-left:0;list-style:none;font-size:16px}
+.journal li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:4px 0;border-bottom:1px solid var(--filet)}
+.journal li span:first-child{color:var(--encre-2);font-variant-numeric:tabular-nums}
+.inv{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Carte */
+.carte svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.route{fill:none;stroke:var(--cinabre);stroke-width:4.5;stroke-linecap:round;transition:opacity .2s}
+.route.mer{stroke:#a5d0cf;stroke-width:3.5;stroke-dasharray:2 11}
+.focus .route{opacity:.3}
+.focus .route.on{opacity:1;stroke-width:8}
+.focus .route.mer.on{stroke-width:6;stroke-dasharray:2 13}
+.focus .route.fait{opacity:1;stroke:var(--ambre);stroke-width:9}
+.hiver .route.mer{opacity:.12}
+.ville{cursor:pointer}
+.ville:focus{outline:none}
+.ville .cible{fill:transparent}
+.ville:focus-visible .cible{stroke:var(--ambre);stroke-width:4}
+.ville .pierre{fill:#fff;stroke:var(--encre);stroke-width:5;transition:fill .2s}
+.ville.vu .pierre{fill:var(--encre)}
+.ville.choisie .pierre{fill:var(--cinabre);stroke:#fff}
+.ville.voisine .pierre{fill:var(--ambre);stroke:var(--encre)}
+.ville text{font:600 25px var(--texte);fill:var(--encre);stroke:var(--terre);stroke-width:6;paint-order:stroke;stroke-linejoin:round}
+.ville.large text{fill:#fff;stroke:var(--mer)}
+.ville.capitale text{font:600 34px var(--titre)}
+.ville.enfouie{opacity:.5}
+.nom-mer{font:italic 22px var(--titre);fill:#9cc4c5;letter-spacing:.06em}
+.nom-terre{font:500 19px var(--texte);fill:#d3e2e1;text-anchor:middle}
+.note{font:20px var(--texte);fill:#bdd6d6}
+#jeton{fill:none;stroke:var(--ambre);stroke-width:8}
+#fanion path{fill:var(--ambre);stroke:var(--encre);stroke-width:3;stroke-linejoin:round}
+
+@media (orientation:portrait),(max-width:860px){
+  .page{grid-template:"tete" auto "carte" minmax(0,1.35fr) "panneau" minmax(0,1fr) / minmax(0,1fr)}
+  .tete{display:grid;grid-template-columns:1fr minmax(0,380px);align-items:end;gap:20px;padding:14px 24px 0;border-bottom:2px solid var(--filet)}
+  .tete h1{padding-bottom:12px}
+  .onglets{margin-top:0;border-bottom:0}
+  .onglets button{margin-bottom:0}
+  .panneau{padding:20px 24px calc(28px + env(safe-area-inset-bottom))}
+}
+@media (max-width:600px){
+  .tete{grid-template-columns:1fr;gap:0}
+  .tete h1{padding-bottom:4px;font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="tete">
+    <h1>L'Italie romaine, de ville en ville</h1>
+    <nav class="onglets" aria-label="Rubriques">
+      <button data-onglet="villes" aria-pressed="true">Villes</button>
+      <button data-onglet="voies" aria-pressed="false">Voies</button>
+      <button data-onglet="voyage" aria-pressed="false">Voyage</button>
+    </nav>
+  </header>
+
+  <div class="carte">
+    <svg id="carte" viewBox="30 30 1000 990" role="group" aria-label="Carte schématique de l'Italie romaine">
+      <g id="relief"></g>
+      <g id="routes"></g>
+      <g id="fanion" visibility="hidden"><path d="M0 0V-46L30 -35L0 -24"/></g>
+      <g id="villes"></g>
+      <circle id="jeton" r="24" visibility="hidden" pointer-events="none"/>
+    </svg>
+  </div>
+
+  <main class="panneau" id="panneau" tabindex="-1"></main>
+</div>
+<div class="inv" id="annonce" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- Données ---------- */
+
+const VILLES = {
+  rome:{nom:"Rome",latin:"Roma",x:492,y:468,lx:516,ly:479,capitale:1,
+    role:"La capitale. Sous l'Empire, elle compte sans doute près d'un million d'habitants : une ville pareille ne peut pas se nourrir seule. Le blé, l'huile et le vin lui arrivent de toute la Méditerranée.",
+    date:["20 av. J.-C."," Auguste fait dresser sur le Forum le milliaire d'or, une borne qui symbolise le point de départ des grandes voies."],
+    anecdote:"Près du Tibre, une colline d'environ 35 mètres de haut, le mont Testaccio, est faite uniquement de tessons : des dizaines de millions d'amphores à huile, vidées puis jetées là, bien empilées.",
+    source:"À vérifier : fouilles du mont Testaccio ; Dion Cassius, Histoire romaine, LIV, 8, pour la borne.",
+    escale:"Les chariots n'ont pas le droit de rouler en ville dans la journée. On décharge à la nuit."},
+  ostie:{nom:"Ostie",latin:"Ostia",x:422,y:502,lx:396,ly:512,fin:1,large:1,
+    role:"Le port de Rome, à l'embouchure du Tibre. Les cargaisons y sont pesées et stockées dans des entrepôts, puis remontent le fleuve sur des barques halées depuis la rive.",
+    date:["42 apr. J.-C.","L'empereur Claude lance un grand port artificiel juste au nord. Trajan y ajoute, vers 112, un bassin à six côtés."],
+    anecdote:"Sur une place d'Ostie, les compagnies maritimes ont fait de leur sol une enseigne en mosaïque. Celle des marchands de Sabratha, en Afrique, montre un éléphant.",
+    source:"À vérifier : place des Corporations, site archéologique d'Ostie. Le bassin de Trajan se voit encore sur les photos aériennes.",
+    escale:"Le quai sent le grain et la poix. Les porteurs courent sur les passerelles."},
+  capoue:{nom:"Capoue",latin:"Capua",x:600,y:562,lx:611,ly:538,fin:1,
+    role:"La grande ville de Campanie, connue pour ses vases de bronze et ses parfums. C'est là que s'arrête la première via Appia, et que part la route du sud.",
+    date:["73 av. J.-C.","Spartacus s'évade d'une école de gladiateurs de Capoue. Sa révolte tient tête à Rome pendant deux ans."],
+    anecdote:"Selon Plutarque, Spartacus et ses quelque soixante-dix compagnons s'échappent armés de ce qu'ils trouvent à la cuisine : des couteaux et des broches.",
+    source:"À vérifier : Plutarque, Vie de Crassus, 8. Caton conseille déjà d'acheter ses vases de bronze à Capoue (De l'agriculture, 135).",
+    escale:"Dans la rue des parfumeurs, on ne sait plus quelle boutique sent la rose."},
+  pouzzoles:{nom:"Pouzzoles",latin:"Puteoli",x:578,y:636,lx:556,ly:686,fin:1,large:1,
+    role:"Un port en eau profonde, tourné vers l'Égypte et l'Orient. Avant les grands travaux d'Ostie, c'est ici qu'accostent les plus gros navires de blé.",
+    date:["194 av. J.-C.","Rome y installe une colonie de citoyens."],
+    anecdote:"La cendre volcanique des environs, mêlée à de la chaux, donne un mortier qui durcit même sous l'eau. On l'appelle encore pouzzolane, du nom de la ville.",
+    source:"À vérifier : Vitruve, De l'architecture, II, 6 ; le mot « pouzzolane » dans un dictionnaire.",
+    escale:"Des marins parlent grec, égyptien, syrien. Le latin vient en dernier."},
+  pompei:{nom:"Pompéi",latin:"Pompeii",x:648,y:642,lx:604,ly:708,large:1,
+    role:"Une ville moyenne, prospère, d'environ dix à quinze mille habitants. Elle vend du vin et du garum, une sauce de poisson fermenté que l'on met partout.",
+    date:["79 apr. J.-C.","Le Vésuve ensevelit la ville. La date du 24 août est discutée : une inscription découverte en 2018 fait penser à octobre."],
+    anecdote:"Un fabricant de garum, Aulus Umbricius Scaurus, a fait représenter ses propres flacons en mosaïque sur le sol de sa maison, étiquettes vantant sa sauce comprises.",
+    source:"À vérifier : maison d'Umbricius Scaurus, à Pompéi ; Pline le Jeune, Lettres, VI, 16, pour l'éruption.",
+    escale:""},
+  benevent:{nom:"Bénévent",latin:"Beneventum",x:672,y:560,lx:634,ly:528,
+    role:"Un carrefour dans la montagne. C'est ici qu'il faut choisir : la via Appia par Tarente, ou la via Traiana, plus directe.",
+    date:["114 apr. J.-C.","Un arc est dédié à Trajan à l'entrée de sa nouvelle route. Il est toujours debout."],
+    anecdote:"La ville s'appelait Maleventum, ce qui sonnait comme « mauvaise arrivée » en latin. Les Romains ont préféré la rebaptiser Beneventum, « bonne arrivée ».",
+    source:"À vérifier : Pline l'Ancien, Histoire naturelle, III, 105 ; arc de Trajan, à Bénévent.",
+    escale:"Les mules soufflent près de l'arc de Trajan, tout neuf : il a six ans."},
+  tarente:{nom:"Tarente",latin:"Tarentum",x:832,y:636,lx:842,ly:680,milieu:1,large:1,
+    role:"Une vieille cité grecque, fondée par des Spartiates. Elle vit de son port, de sa laine et de la pourpre, un colorant tiré de coquillages.",
+    date:["272 av. J.-C.","Tarente se rend à Rome, qui domine désormais tout le sud de la péninsule."],
+    anecdote:"La laine de Tarente était si fine qu'on habillait les brebis de peaux, pour qu'elles ne se salissent pas.",
+    source:"À vérifier : Varron, Économie rurale, II, 2 ; Pline l'Ancien, Histoire naturelle, IX, pour la pourpre.",
+    escale:"Les ateliers de pourpre sont rejetés hors des murs. On comprend vite pourquoi : l'odeur."},
+  brindes:{nom:"Brindes",latin:"Brundisium",x:905,y:600,lx:926,ly:594,large:1,
+    role:"Le port d'embarquement pour la Grèce et l'Orient, au bout de la via Appia. Soldats, marchands et étudiants en partance pour Athènes s'y croisent.",
+    date:["19 av. J.-C.","Le poète Virgile y meurt, au retour d'un voyage en Grèce. L'Énéide n'est pas tout à fait achevée."],
+    anecdote:"Horace a raconté son trajet de Rome à Brindes, une quinzaine de jours : mauvaise eau, moustiques, grenouilles qui empêchent de dormir et auberge où la cuisine prend feu.",
+    source:"À vérifier : Horace, Satires, I, 5. Aujourd'hui, la ville s'appelle Brindisi.",
+    escale:"Les navires venus de Grèce sont à quai."},
+  rhegium:{nom:"Rhégium",latin:"Regium",x:722,y:868,lx:788,ly:846,large:1,
+    role:"La pointe de la botte, face à la Sicile. Les bateaux y attendent le bon moment pour passer le détroit et ses courants.",
+    date:["vers 132 av. J.-C.","Une route relie Capoue à Rhégium : 321 milles romains, environ 475 km."],
+    anecdote:"Une inscription retrouvée à Polla donne les distances de cette route. Le magistrat qui l'a fait graver s'y vante aussi d'avoir capturé 917 esclaves en fuite et de les avoir rendus à leurs maîtres.",
+    source:"À vérifier : inscription de Polla, dite « lapis Pollae ». La ville s'appelle aujourd'hui Reggio de Calabre.",
+    escale:"Le pilote regarde l'eau du détroit et attend que le courant tourne."},
+  rimini:{nom:"Rimini",latin:"Ariminum",x:482,y:288,lx:462,ly:311,fin:1,
+    role:"La charnière entre la péninsule et la plaine du Pô. La via Flaminia y arrive de Rome, la via Aemilia en repart.",
+    date:["49 av. J.-C.","César franchit avec son armée le Rubicon, un petit fleuve tout proche, et occupe la ville. La guerre civile commence."],
+    anecdote:"Le pont à cinq arches achevé sous Tibère, en 21 apr. J.-C., est toujours en place. On le traverse encore aujourd'hui.",
+    source:"À vérifier : pont de Tibère, à Rimini ; Suétone, Vie de César, 31 et 32, pour le Rubicon.",
+    escale:"Fin de la via Flaminia. La plaine s'ouvre, les roues cessent enfin de grincer."},
+  ravenne:{nom:"Ravenne",latin:"Ravenna",x:442,y:222,lx:420,ly:210,fin:1,
+    role:"Une ville bâtie entre les lagunes. Auguste installe tout près, à Classe, la flotte de guerre qui surveille l'Adriatique.",
+    date:["402 apr. J.-C.","L'empereur Honorius y installe sa cour : les marais protègent mieux que des murailles."],
+    anecdote:"L'eau douce y était si rare que le poète Martial plaisantait : à Ravenne, mieux vaut posséder une citerne qu'une vigne, car l'eau s'y vend plus cher que le vin.",
+    source:"À vérifier : Martial, Épigrammes, III, 56.",
+    escale:"L'eau douce est hors de prix. On boit du vin coupé de très peu d'eau."},
+  plaisance:{nom:"Plaisance",latin:"Placentia",x:262,y:190,lx:243,ly:204,fin:1,
+    role:"Une colonie fondée sur le Pô pour tenir la plaine, peuplée de Gaulois. Deux grandes voies s'y croisent et des barques descendent le fleuve.",
+    date:["218 av. J.-C.","Rome fonde la colonie, quelques mois avant qu'Hannibal ne débouche des Alpes avec ses éléphants."],
+    anecdote:"En 1877, un laboureur a trouvé près de là un foie de mouton en bronze couvert de noms de dieux étrusques : sans doute un modèle pour apprendre à lire l'avenir dans les entrailles.",
+    source:"À vérifier : le « foie de Plaisance », conservé au musée municipal de la ville.",
+    escale:"Beau carrefour, mais long détour."},
+  milan:{nom:"Milan",latin:"Mediolanum",x:210,y:134,lx:210,ly:112,milieu:1,
+    role:"Une ancienne ville gauloise, au débouché des cols alpins. À la fin de l'Empire, elle devient résidence impériale : on y est plus près des frontières qu'à Rome.",
+    date:["313 apr. J.-C.","Constantin et Licinius s'y accordent pour laisser chacun libre de sa religion : c'est ce qu'on appelle l'édit de Milan."],
+    anecdote:"En 374, le gouverneur Ambroise vient calmer une foule qui se dispute le choix d'un évêque. C'est lui qu'on acclame, alors qu'il n'est même pas baptisé.",
+    source:"À vérifier : Paulin de Milan, Vie d'Ambroise, 6 ; Lactance, De la mort des persécuteurs, 48, pour 313.",
+    escale:"Les cols alpins ne sont plus loin. Ce n'est pas la bonne direction."},
+  aquilee:{nom:"Aquilée",latin:"Aquileia",x:528,y:98,lx:528,ly:75,milieu:1,
+    role:"La porte du nord-est. Le vin et l'huile partent d'ici vers les légions du Danube ; l'ambre de la Baltique y arrive, et les ateliers le sculptent.",
+    date:["181 av. J.-C.","Rome fonde la colonie pour surveiller la frontière."],
+    anecdote:"Sous Néron, un chevalier romain est parti chercher l'ambre jusqu'à la Baltique. D'après Pline, le plus gros morceau rapporté pesait 13 livres, un peu plus de 4 kg.",
+    source:"À vérifier : Pline l'Ancien, Histoire naturelle, XXXVII, 45.",
+    escale:"Les sculpteurs d'ambre travaillent devant leur porte, pour profiter du jour."}
+};
+
+const VOIES = {
+  appia:{nom:"Via Appia",date:"312 av. J.-C.",trajet:"Rome, Capoue, Bénévent, Tarente, Brindes",
+    texte:"Le censeur Appius Claudius la lance jusqu'à Capoue ; elle est ensuite prolongée jusqu'à Brindes. Le poète Stace l'appelle « la reine des longues routes ».",s:["ap1","ap2","ap3","ap4","ap5"]},
+  flaminia:{nom:"Via Flaminia",date:"220 av. J.-C.",trajet:"Rome, Rimini",
+    texte:"Elle traverse l'Apennin vers l'Adriatique. Au défilé du Furlo, un tunnel creusé dans la roche sous Vespasien est encore ouvert à la circulation.",s:["fl"]},
+  aemilia:{nom:"Via Aemilia",date:"187 av. J.-C.",trajet:"Rimini, Plaisance, puis Milan",
+    texte:"Elle file presque tout droit au pied de l'Apennin. Elle a donné son nom à une région d'aujourd'hui, l'Émilie-Romagne.",s:["ae","ae2"]},
+  postumia:{nom:"Via Postumia",date:"148 av. J.-C.",trajet:"Gênes, Plaisance, Vérone, Aquilée",
+    texte:"Elle traverse toute l'Italie du Nord, d'une mer à l'autre.",s:["po0","po"]},
+  popilia:{nom:"Route de Capoue à Rhégium",date:"vers 132 av. J.-C.",trajet:"Capoue, Nocera, Rhégium",
+    texte:"On l'appelle via Popilia ou via Annia : les historiens discutent encore du magistrat qui l'a construite. Elle passe à l'est de Pompéi, par Nocera.",s:["pp1","pp2"]},
+  annia:{nom:"Route de Rimini à Aquilée",date:"IIe siècle av. J.-C.",trajet:"Rimini, Ravenne, Aquilée",
+    texte:"Deux voies mises bout à bout, la via Popilia et la via Annia, longent les lagunes de l'Adriatique.",s:["pn","an"]},
+  ostiensis:{nom:"Via Ostiensis",date:"époque républicaine",trajet:"Rome, Ostie",
+    texte:"La plus courte de la carte et l'une des plus chargées : elle relie la capitale à son port.",s:["os"]},
+  domitiana:{nom:"Via Domitiana",date:"95 apr. J.-C.",trajet:"de la via Appia à Pouzzoles",
+    texte:"Un raccourci le long de la côte, voulu par Domitien. Stace raconte, dans un poème, l'ouverture du chantier : les sillons, les bordures, les pavés.",s:["do"]},
+  traiana:{nom:"Via Traiana",date:"109 apr. J.-C.",trajet:"Bénévent, Brindes",
+    texte:"Trajan ouvre cette variante plus plate, qui évite Tarente et fait gagner environ une journée.",s:["tr"]}
+};
+
+const TRACES = {
+  ap1:"M492 468C505 505 516 548 530 566S548 574 556 574",
+  ap2:"M556 574C570 574 585 566 600 562",
+  ap3:"M600 562C622 552 650 552 672 560",
+  ap4:"M672 560C700 580 760 590 832 636",
+  ap5:"M832 636C856 626 880 612 905 600",
+  tr:"M672 560C700 536 740 548 780 566S858 600 905 600",
+  fl:"M492 468C476 430 486 400 500 370S518 324 506 308S490 294 482 288",
+  ae:"M482 288C450 270 420 262 390 250S310 216 262 190",
+  ae2:"M262 190C250 168 228 152 210 134",
+  pn:"M482 288C468 268 454 246 442 222",
+  an:"M442 222C432 190 412 160 424 140S480 108 528 98",
+  po0:"M192 238C230 240 258 220 262 190",
+  po:"M262 190C285 160 320 140 352 134S470 92 528 98",
+  os:"M492 468C470 474 440 488 422 502",
+  do:"M556 574C560 590 566 612 578 636",
+  ca:"M600 562C598 590 590 615 578 636",
+  pp1:"M600 562C630 580 670 600 688 630",
+  pp2:"M688 630C712 680 760 700 764 750S742 830 722 868",
+  lo:"M648 642L688 630",
+  lo2:"M578 636C600 620 628 624 648 642",
+  m1:"M422 502C415 590 500 670 578 636",
+  m2:"M578 636C575 720 660 840 722 868",
+  m4:"M905 600C1000 650 990 770 920 840S770 985 722 868",
+  m5:"M905 600C880 520 800 440 690 370S500 260 442 222",
+  m6:"M442 222C500 205 512 150 528 98"
+};
+
+/* j : jours de voyage, estimés à 30 km par jour sur route */
+const ETAPES = [
+  {a:"rome",b:"ostie",s:["os"],km:25,j:1,v:"via Ostiensis"},
+  {a:"rome",b:"capoue",s:["ap1","ap2"],km:195,j:7,v:"via Appia"},
+  {a:"rome",b:"pouzzoles",s:["ap1","do"],km:210,j:7,v:"via Appia puis via Domitiana"},
+  {a:"rome",b:"rimini",s:["fl"],km:310,j:10,v:"via Flaminia"},
+  {a:"capoue",b:"benevent",s:["ap3"],km:50,j:2,v:"via Appia"},
+  {a:"capoue",b:"pouzzoles",s:["ca"],km:30,j:1,v:"route de Campanie"},
+  {a:"capoue",b:"pompei",s:["pp1","lo"],km:55,j:2,v:"route de Rhégium, par Nocera"},
+  {a:"capoue",b:"rhegium",s:["pp1","pp2"],km:475,j:16,v:"route de Rhégium"},
+  {a:"pouzzoles",b:"pompei",s:["lo2"],km:40,j:2,v:"route de la côte, par Naples"},
+  {a:"pompei",b:"rhegium",s:["lo","pp2"],km:420,j:14,v:"route de Rhégium, par Nocera"},
+  {a:"benevent",b:"tarente",s:["ap4"],km:230,j:8,v:"via Appia"},
+  {a:"benevent",b:"brindes",s:["tr"],km:300,j:10,v:"via Traiana"},
+  {a:"tarente",b:"brindes",s:["ap5"],km:70,j:3,v:"via Appia"},
+  {a:"rimini",b:"ravenne",s:["pn"],km:50,j:2,v:"route des lagunes"},
+  {a:"rimini",b:"plaisance",s:["ae"],km:260,j:9,v:"via Aemilia"},
+  {a:"plaisance",b:"milan",s:["ae2"],km:70,j:3,v:"via Aemilia prolongée"},
+  {a:"plaisance",b:"aquilee",s:["po"],km:350,j:12,v:"via Postumia"},
+  {a:"ravenne",b:"aquilee",s:["an"],km:240,j:8,v:"route des lagunes"},
+  {a:"ostie",b:"pouzzoles",s:["m1"],j:2,mer:1},
+  {a:"pouzzoles",b:"rhegium",s:["m2"],j:2,mer:1},
+  {a:"rhegium",b:"brindes",s:["m4"],j:4,mer:1},
+  {a:"brindes",b:"ravenne",s:["m5"],j:6,mer:1},
+  {a:"ravenne",b:"aquilee",s:["m6"],j:2,mer:1}
+];
+
+const COMMANDES = [
+  {ville:"capoue",texte:"Livrer le poivre à un parfumeur de Capoue",
+   arrivee:"Le poivre est livré. Primilla charge des vases de bronze, la spécialité de la ville."},
+  {ville:"rome",texte:"Vendre des vases de bronze de Capoue à Rome",
+   arrivee:"Les vases sont vendus. Primilla achète de l'huile d'Espagne pour les légions du Danube."},
+  {ville:"aquilee",texte:"Porter l'huile à Aquilée et acheter de l'ambre",
+   arrivee:"L'huile est livrée, l'ambre est dans le coffre."}
+];
+const SAISONS = {
+  ete:{nom:"juin",delai:30},
+  hiver:{nom:"décembre",delai:42}
+};
+
+/* ---------- Construction de la carte ---------- */
+
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const svg = $("carte"), panneau = $("panneau"), jeton = $("jeton");
+
+(function relief(){
+  const italie = "86,301 154,252 192,238 260,268 296,312 312,385 358,436 396,464 424,504 468,550 500,582 534,590 552,606 562,640 580,636 604,630 630,644 642,656 620,672 646,674 674,662 690,702 722,712 746,760 730,826 716,868 726,886 748,886 768,850 790,802 829,772 782,712 800,648 832,640 896,680 925,704 936,668 908,604 812,564 737,518 757,492 702,486 663,478 604,430 552,330 518,300 490,280 452,222 470,182 454,142 500,126 535,112 572,116 548,30 430,18 312,28 218,38 117,78 31,100 20,160 30,258";
+  const continent = "-900,-900 1900,-900 1900,700 1100,600 1010,540 1000,490 936,440 858,390 741,330 679,250 655,180 608,150 577,200 548,165 567,118 540,100 400,100 190,200 86,301 30,316 -60,330 -900,360";
+  const iles = ["690,872 600,868 535,866 500,872 468,880 480,910 551,950 604,972 672,1006 688,972 672,930",
+    "150,590 200,562 236,572 256,640 250,740 215,775 190,790 150,780 148,700 135,660",
+    "225,385 232,400 240,470 222,535 185,515 165,460 180,425 218,410"];
+  const toutes = [continent, italie, ...iles];
+  const trait = (w,c) => toutes.map(p => `<polygon points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join("");
+  const monts = [[62,160],[62,218],[120,112],[165,84],[268,62],[312,66],[356,54],[400,60],[330,270],[364,298],[398,336],[434,366],[548,398],[574,444],[610,488]];
+  $("relief").innerHTML =
+    trait(62,"#1b4a55") + trait(28,"#245862") +
+    [continent,...iles].map(p => `<polygon points="${p}" fill="#3d686e" stroke="#3d686e" stroke-width="5" stroke-linejoin="round"/>`).join("") +
+    `<polygon points="${italie}" fill="#e4e5dc" stroke="#e4e5dc" stroke-width="7" stroke-linejoin="round"/>` +
+    `<g fill="none" stroke="#7fa9ad" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M70 186C130 170 190 186 255 176S400 186 466 182"/>
+       <path d="M528 350C510 392 452 402 474 446S440 470 410 484"/></g>` +
+    `<g fill="none" stroke="#a9ada0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">` +
+      monts.map(([x,y]) => `<path d="M${x-15} ${y+10}L${x} ${y-11}L${x+15} ${y+10}"/>`).join("") + `</g>` +
+    `<text class="nom-mer" x="420" y="770" text-anchor="middle">mer Tyrrhénienne</text>
+     <text class="nom-mer" transform="translate(648 412) rotate(36)" text-anchor="middle">mer Adriatique</text>
+     <text class="nom-terre" x="588" y="918">Sicile</text><text class="nom-terre" x="588" y="940">(province)</text>
+     <text class="nom-terre" x="200" y="682">Sardaigne</text>
+     <text class="nom-terre" x="205" y="470">Corse</text>
+     <text class="nom-terre" x="850" y="250">Illyrie (province)</text>
+     <text class="note" x="60" y="918"><tspan x="60">Carte schématique : les environs de</tspan><tspan x="60" dy="27">Rome et de Naples sont agrandis</tspan><tspan x="60" dy="27">pour que chaque ville se touche.</tspan></text>`;
+})();
+
+const routeEl = {};
+for (const [id,d] of Object.entries(TRACES)) {
+  const p = document.createElementNS(NS,"path");
+  p.setAttribute("d",d);
+  p.setAttribute("class","route" + (id[0]==="m" ? " mer" : ""));
+  $("routes").appendChild(p);
+  routeEl[id] = p;
+}
+
+const villeEl = {};
+for (const [id,v] of Object.entries(VILLES)) {
+  const g = document.createElementNS(NS,"g");
+  const c = v.capitale ? 34 : 22;
+  g.setAttribute("tabindex","0");
+  g.setAttribute("role","button");
+  g.setAttribute("aria-label",v.nom);
+  g.dataset.ville = id;
+  g.innerHTML = `<circle class="cible" cx="${v.x}" cy="${v.y}" r="35"/>
+    <rect class="pierre" x="${v.x-c/2}" y="${v.y-c/2}" width="${c}" height="${c}"/>
+    <text x="${v.lx}" y="${v.ly}" text-anchor="${v.milieu?"middle":v.fin?"end":"start"}">${v.nom}</text>`;
+  $("villes").appendChild(g);
+  villeEl[id] = g;
+}
+
+/* ---------- État ---------- */
+
+const etat = {onglet:"villes", ville:null, voie:null, vues:new Set(), jeu:null, bilans:{}};
+let enRoute = false;
+
+const autre = (e,id) => e.a===id ? e.b : e.a;
+const etapesDe = id => ETAPES.filter(e => e.a===id || e.b===id);
+const jours = n => n + (n>1 ? " jours" : " jour");
+const maj = t => t[0].toUpperCase() + t.slice(1);
+
+/* Étapes permises au voyage : Pompéi n'existe plus en 120, la mer ferme en hiver */
+function possibles(id, saison){
+  return etapesDe(id)
+    .filter(e => autre(e,id)!=="pompei" && !(e.mer && saison==="hiver"))
+    .sort((x,y) => x.j-y.j);
+}
+
+/* Meilleur temps : plus court chemin sur (ville, nombre de commandes livrées) */
+function meilleurTemps(saison){
+  const cout = {"brindes|0":0}, file = ["brindes|0"], clos = new Set();
+  while (file.length){
+    file.sort((x,y) => cout[x]-cout[y]);
+    const cle = file.shift();
+    if (clos.has(cle)) continue;
+    clos.add(cle);
+    const [v,n] = cle.split("|");
+    if (+n===COMMANDES.length) return cout[cle];
+    for (const e of possibles(v,saison)){
+      const w = autre(e,v);
+      const k = w + "|" + (+n + (COMMANDES[+n].ville===w ? 1 : 0));
+      const c = cout[cle] + e.j;
+      if (!(k in cout) || c<cout[k]){ cout[k]=c; file.push(k); }
+    }
+  }
+}
+
+/* ---------- Affichage ---------- */
+
+function dessinerCarte(){
+  const jeu = etat.onglet==="voyage" ? etat.jeu : null;
+  const on = new Set(), fait = new Set(), voisines = new Set();
+  if (etat.onglet==="villes" && etat.ville)
+    etapesDe(etat.ville).forEach(e => e.s.forEach(s => on.add(s)));
+  if (etat.onglet==="voies" && etat.voie)
+    VOIES[etat.voie].s.forEach(s => on.add(s));
+  if (jeu){
+    jeu.trajet.forEach(t => t.etape.s.forEach(s => fait.add(s)));
+    if (!jeu.fini) possibles(jeu.ville,jeu.saison).forEach(e => { e.s.forEach(s => on.add(s)); voisines.add(autre(e,jeu.ville)); });
+  }
+  svg.classList.toggle("focus", on.size>0 || fait.size>0);
+  svg.classList.toggle("hiver", !!jeu && jeu.saison==="hiver");
+  for (const id in routeEl){
+    routeEl[id].classList.toggle("on",on.has(id));
+    routeEl[id].classList.toggle("fait",fait.has(id));
+  }
+  for (const id in villeEl){
+    const v = VILLES[id];
+    villeEl[id].setAttribute("class",["ville", v.large&&"large", v.capitale&&"capitale",
+      etat.vues.has(id) && !jeu && "vu",
+      etat.onglet==="villes" && etat.ville===id && "choisie",
+      jeu && jeu.ville===id && "choisie",
+      voisines.has(id) && "voisine",
+      jeu && id==="pompei" && "enfouie"].filter(Boolean).join(" "));
+  }
+  const but = jeu && !jeu.fini && VILLES[COMMANDES[jeu.livrees].ville];
+  $("fanion").setAttribute("visibility", but ? "visible" : "hidden");
+  if (but) $("fanion").setAttribute("transform",`translate(${but.x} ${but.y})`);
+  jeton.setAttribute("visibility", jeu ? "visible" : "hidden");
+  if (jeu && !enRoute) placerJeton(VILLES[jeu.ville]);
+}
+function placerJeton(p){ jeton.setAttribute("cx",p.x); jeton.setAttribute("cy",p.y); }
+
+function htmlCompte(){
+  const n = etat.vues.size, t = Object.keys(VILLES).length;
+  return `<div class="compte"><span class="tesselles" aria-hidden="true">${Object.keys(VILLES).map((_,i) => `<i class="${i<n?"vu":""}"></i>`).join("")}</span>
+    <span>${n===t ? "Toutes les villes sont visitées" : `${n} sur ${t} villes visitées`}</span></div>`;
+}
+
+function htmlAccueil(){
+  return `<h2>Touche une ville</h2>
+    <p class="role">Chaque carré de la carte est une ville romaine. Tu y trouveras son rôle, une date, une histoire à vérifier, et les chemins qui en partent.</p>
+    <h3>Lire la carte</h3>
+    <div class="legende">
+      <svg viewBox="0 0 44 22"><rect x="13" y="3" width="16" height="16" fill="#fff" stroke="#13262b" stroke-width="3.5"/></svg><span>ville à découvrir (noire une fois visitée)</span>
+      <svg viewBox="0 0 44 22"><path d="M3 15C15 4 28 18 41 8" fill="none" stroke="#b3301c" stroke-width="4" stroke-linecap="round"/></svg><span>voie romaine</span>
+      <svg viewBox="0 0 44 22"><rect width="44" height="22" fill="#143d47"/><path d="M5 11H41" stroke="#a5d0cf" stroke-width="3.5" stroke-dasharray="1 8" stroke-linecap="round"/></svg><span>liaison par mer</span>
+    </div>
+    <p class="role">Quand tu connais quelques villes, ouvre l'onglet Voyage : une négociante a trois commandes à livrer.</p>
+    <div class="rangee"><button class="bouton" data-aller="rome">Commencer par Rome</button></div>`;
+}
+
+function htmlVille(id){
+  const v = VILLES[id];
+  const liens = etapesDe(id).map(e => {
+    const w = autre(e,id);
+    return `<li><button data-aller="${w}"><strong>${VILLES[w].nom}</strong><small>${e.mer ? "par mer" : e.v}</small>
+      <span class="mesure">${e.mer ? jours(e.j) : e.km+" km"}</span></button></li>`;
+  }).join("");
+  return `<h2>${v.nom}</h2><p class="latin">${v.latin} en latin</p>
+    <p class="role">${v.role}</p>
+    <div class="date"><b>${v.date[0]}</b><span>${v.date[1]}</span></div>
+    <h3>Le savais-tu ?</h3>
+    <p>${v.anecdote}</p>
+    <p class="source">${v.source}</p>
+    <h3>Au départ de ${v.nom}</h3>
+    <ul class="liens">${liens}</ul>
+    <p class="source">Distances et durées arrondies.</p>
+    ${htmlCompte()}`;
+}
+
+function htmlVoies(){
+  return `<h2>Les voies romaines</h2>
+    <p class="role">Touche une voie pour la voir sur la carte. On y comptait en milles : un mille vaut mille doubles pas, soit environ 1,48 km.</p>
+    <ul class="liens" style="margin-top:16px">${Object.entries(VOIES).map(([id,r]) => {
+      const o = etat.voie===id;
+      return `<li><button data-voie="${id}" aria-expanded="${o}"><strong>${r.nom}</strong><small>${r.trajet}</small><span class="mesure">${r.date}</span></button>
+        ${o ? `<p class="detail">${r.texte}</p>` : ""}</li>`;
+    }).join("")}</ul>`;
+}
+
+function htmlDepart(){
+  return `<h2>Trois commandes pour Primilla</h2>
+    <p class="role">Nous sommes en l'an 120, sous l'empereur Hadrien. Vibia Primilla, négociante, débarque à Brindes avec des sacs de poivre. Elle doit passer par Capoue, puis Rome, puis Aquilée, dans cet ordre.</p>
+    <p>À toi de choisir ses étapes. La route est sûre mais lente ; la mer est rapide, quand elle est ouverte.</p>
+    <h3>Quand part-elle ?</h3>
+    <div class="saisons">
+      <button class="bouton" data-saison="ete">En juin<small>La mer est ouverte. Délai : ${SAISONS.ete.delai} jours.</small></button>
+      <button class="bouton clair" data-saison="hiver">En décembre<small>La mer est fermée. Délai : ${SAISONS.hiver.delai} jours.</small></button>
+    </div>
+    <p class="source">Vibia Primilla est un personnage inventé. Les villes, les routes et les marchandises sont attestées ; les durées sont des estimations, à raison de 30 km par jour sur route.</p>`;
+}
+
+function htmlVoyage(){
+  const g = etat.jeu, s = SAISONS[g.saison];
+  const choix = possibles(g.ville,g.saison);
+  return `<div class="compteur"><b>${g.jours ? jours(g.jours) : "Départ"}</b><span>départ en ${s.nom}, délai ${s.delai} jours</span></div>
+    <div class="jauge ${g.jours>s.delai?"trop":""}"><i style="width:${Math.min(100,g.jours/s.delai*100)}%"></i></div>
+    <ul class="commandes">${COMMANDES.map((c,i) => `<li class="${i<g.livrees?"fait":i===g.livrees?"ici":""}">${c.texte}</li>`).join("")}</ul>
+    ${g.alerte ? `<p class="alerte">${g.alerte}</p>` : `<p class="escale">${g.message}</p>`}
+    <h3>De ${VILLES[g.ville].nom}, aller à</h3>
+    <ul class="liens">${choix.map(e => {
+      const w = autre(e,g.ville);
+      return `<li><button data-etape="${ETAPES.indexOf(e)}"><strong>${VILLES[w].nom}</strong><small>${e.mer ? "par mer" : e.v}</small><span class="mesure">${jours(e.j)}</span></button></li>`;
+    }).join("")}</ul>
+    <div class="rangee">
+      <button class="bouton clair" data-action="retour" ${g.trajet.length?"":"disabled"}>Annuler l'étape</button>
+      <button class="bouton clair" data-action="quitter">Recommencer</button>
+    </div>`;
+}
+
+function htmlBilan(){
+  const g = etat.jeu, s = SAISONS[g.saison], best = meilleurTemps(g.saison);
+  const autreSaison = g.saison==="ete" ? "hiver" : "ete";
+  const b = etat.bilans;
+  const titre = g.jours<=s.delai ? "Livré à temps" : "Livré, mais en retard";
+  const avis = g.jours===best ? "C'est le trajet le plus rapide possible à cette saison."
+    : `Le trajet le plus rapide prend ${jours(best)} à cette saison. Regarde où tu aurais pu gagner du temps.`;
+  let j = 0;
+  const lignes = g.trajet.map(t => { j += t.etape.j;
+    return `<li><span>jour ${j}</span><span>${VILLES[t.vers].nom}, ${t.etape.mer ? "par mer" : t.etape.v}</span></li>`; }).join("");
+  const compare = b.ete && b.hiver
+    ? `<h3>Deux saisons, deux Italie</h3><p>Ton meilleur voyage prend ${jours(b.ete)} en juin et ${jours(b.hiver)} en décembre. Les marchandises et les villes sont les mêmes : seule la mer a changé.</p>
+       <p>Dans ton cahier : explique en trois phrases pourquoi Rome fait des réserves de blé avant l'hiver, en t'appuyant sur tes deux trajets.</p>`
+    : `<h3>Et si elle partait en ${SAISONS[autreSaison].nom} ?</h3><p>Refais le même voyage à l'autre saison, puis compare les deux durées.</p>`;
+  return `<h2>${titre}</h2>
+    <p class="role">${COMMANDES[2].arrivee} Vibia Primilla a voyagé ${jours(g.jours)} pour un délai de ${s.delai}. ${avis}</p>
+    <h3>Son itinéraire</h3>
+    <ol class="journal"><li><span>départ</span><span>Brindes</span></li>${lignes}</ol>
+    ${compare}
+    <p class="source">L'auteur romain Végèce écrit que la mer est « fermée » du 11 novembre au 10 mars (Traité de l'art militaire, IV, 39). En réalité, quelques navires prenaient tout de même le risque.</p>
+    <div class="rangee">
+      <button class="bouton" data-saison="${autreSaison}">Partir en ${SAISONS[autreSaison].nom}</button>
+      <button class="bouton clair" data-saison="${g.saison}">Refaire en ${s.nom}</button>
+    </div>`;
+}
+
+function afficher(garderDefilement){
+  document.querySelectorAll("[data-onglet]").forEach(b => b.setAttribute("aria-pressed", b.dataset.onglet===etat.onglet));
+  panneau.innerHTML =
+    etat.onglet==="villes" ? (etat.ville ? htmlVille(etat.ville) : htmlAccueil()) :
+    etat.onglet==="voies" ? htmlVoies() :
+    !etat.jeu ? htmlDepart() : etat.jeu.fini ? htmlBilan() : htmlVoyage();
+  if (!garderDefilement) panneau.scrollTop = 0;
+  dessinerCarte();
+}
+const annoncer = t => { $("annonce").textContent = t; };
+
+/* ---------- Actions ---------- */
+
+function visiter(id){
+  etat.ville = id;
+  etat.vues.add(id);
+  afficher();
+  annoncer(VILLES[id].nom + ". " + VILLES[id].role);
+}
+
+function partir(saison){
+  etat.jeu = {saison, ville:"brindes", jours:0, livrees:0, trajet:[], fini:false, alerte:"",
+    message:"Le poivre est chargé. " + (saison==="ete"
+      ? "Des navires partent vers le nord et vers le détroit ; deux voies mènent à l'intérieur des terres."
+      : "Aucun navire ne sort : il faudra marcher.")};
+  afficher();
+}
+
+function trajetPoints(etape, depart){
+  /* Suit les tracés dans le bon sens, quel que soit le sens du dessin */
+  let p = VILLES[depart];
+  const segs = depart===etape.a ? etape.s : [...etape.s].reverse();
+  const pts = [];
+  for (const s of segs){
+    const el = routeEl[s], L = el.getTotalLength();
+    const d0 = el.getPointAtLength(0), d1 = el.getPointAtLength(L);
+    const direct = Math.hypot(d0.x-p.x,d0.y-p.y) <= Math.hypot(d1.x-p.x,d1.y-p.y);
+    for (let i=0;i<=30;i++){
+      const q = el.getPointAtLength(L*(direct ? i/30 : 1-i/30));
+      pts.push({x:q.x,y:q.y});
+    }
+    p = pts[pts.length-1];
+  }
+  return pts;
+}
+
+function voyager(etape){
+  const g = etat.jeu;
+  if (enRoute || !g || g.fini) return;
+  const vers = autre(etape,g.ville);
+  const finir = () => {
+    enRoute = false;
+    g.trajet.push({etape, de:g.ville, vers, livreesAvant:g.livrees, messageAvant:g.message});
+    g.ville = vers;
+    g.jours += etape.j;
+    g.alerte = "";
+    g.message = VILLES[vers].escale;
+    if (COMMANDES[g.livrees].ville===vers){
+      g.message = COMMANDES[g.livrees].arrivee;
+      g.livrees++;
+      if (g.livrees===COMMANDES.length){
+        g.fini = true;
+        const b = etat.bilans[g.saison];
+        etat.bilans[g.saison] = b ? Math.min(b,g.jours) : g.jours;
+      }
+    }
+    afficher();
+    annoncer(`${VILLES[vers].nom}, jour ${g.jours}. ${g.message}`);
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return finir();
+  enRoute = true;
+  const pts = trajetPoints(etape,g.ville), duree = 350 + etape.j*70, t0 = performance.now();
+  (function pas(t){
+    const k = Math.min(1,Math.max(0,(t-t0)/duree));
+    placerJeton(pts[Math.round(k*(pts.length-1))]);
+    if (k<1) requestAnimationFrame(pas); else finir();
+  })(t0);
+}
+
+function toucherEnVoyage(id){
+  const g = etat.jeu;
+  if (!g || g.fini || enRoute || id===g.ville) return;
+  const choix = possibles(g.ville,g.saison).filter(e => autre(e,g.ville)===id);
+  if (choix.length===1) return voyager(choix[0]);
+  const ici = VILLES[g.ville].nom, la = VILLES[id].nom;
+  if (choix.length>1) g.alerte = `Pour ${la}, il y a deux chemins : par la route ou par mer. Choisis dans la liste.`;
+  else if (id==="pompei") g.alerte = "Pompéi est sous les cendres depuis l'an 79, il y a quarante et un ans. Personne n'y fait plus étape.";
+  else if (etapesDe(g.ville).some(e => e.mer && autre(e,g.ville)===id)) g.alerte = `De ${ici} à ${la}, on passe par la mer, et elle est fermée en décembre.`;
+  else g.alerte = `Pas de chemin direct de ${ici} à ${la} sur cette carte. Passe par une ville marquée en jaune.`;
+  afficher();
+  annoncer(g.alerte);
+}
+
+function toucherVille(id){
+  if (etat.onglet==="voyage" && etat.jeu) return toucherEnVoyage(id);
+  if (enRoute) return;
+  etat.onglet = "villes";
+  visiter(id);
+}
+
+svg.addEventListener("click", ev => {
+  const g = ev.target.closest("[data-ville]");
+  if (g) toucherVille(g.dataset.ville);
+});
+svg.addEventListener("keydown", ev => {
+  const g = ev.target.closest("[data-ville]");
+  if (g && (ev.key==="Enter" || ev.key===" ")){ ev.preventDefault(); toucherVille(g.dataset.ville); }
+});
+document.querySelector(".onglets").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-onglet]");
+  if (!b || enRoute) return;
+  etat.onglet = b.dataset.onglet;
+  afficher();
+});
+panneau.addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b || enRoute) return;
+  const d = b.dataset;
+  if (d.aller) visiter(d.aller);
+  else if (d.voie){ etat.voie = etat.voie===d.voie ? null : d.voie; afficher(true); }
+  else if (d.saison) partir(d.saison);
+  else if (d.etape) voyager(ETAPES[+d.etape]);
+  else if (d.action==="quitter"){ etat.jeu = null; afficher(); }
+  else if (d.action==="retour"){
+    const g = etat.jeu, t = g.trajet.pop();
+    if (!t) return;
+    g.ville = t.de; g.jours -= t.etape.j; g.livrees = t.livreesAvant; g.message = t.messageAvant; g.alerte = "";
+    afficher();
+  }
+});
+
+afficher();
+</script>
+</body>
+</html>

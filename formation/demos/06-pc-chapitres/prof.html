@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="06-pc-chapitres" data-vues="eleve,prof" data-fichiers="prof:prof.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Un chapitre de physique-chimie en ligne — vue prof</title>
+<!-- ============================================================
+     Démo 06, vue prof : l'espace « Physique-chimie 2nde » du tableau de
+     bord, onglet Suivi, vue « Chapitres et documents ».
+     Repris de prof/index.html : styles de la grille, rendreVueChapitres,
+     etatChapitre, fichiersDe, dateFr, derniereVisite, et la fiche d'un
+     élève (ouvrirEleve, parties « Les chapitres » et « Les documents
+     ouverts »). Branchés sur la fausse base des démos au lieu de ProfAPI.
+     · La liste des chapitres vient du vrai assets/js/sequences-espaces.js
+       (fichier généré), chargé tel quel.
+     · La ligne « Élève de la démo » lit ce que le VRAI suivi-pc.js a
+       écrit depuis la vue élève. Les six autres élèves sont fictifs, leurs
+       chiffres inventés ; ils servent à montrer une classe.
+     · maj_le (date d'écriture en base) n'existe pas dans la fausse base :
+       il est déduit des dates de la ligne.
+     · Pas repris : les autres vues du menu (outils de méthode, voir la
+       fiche 07), l'export des résumés, la gestion des élèves, la partie
+       « Les outils » de la fiche d'un élève.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<script src="../../../assets/js/sequences-espaces.js"></script>
+<style>
+/* repris de prof/index.html (variables, coquille, boutons, grille de suivi) */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --ok:#12805c; --ok-wash:#e0f2ea;
+  --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2,h3{font-family:'Space Grotesk','IBM Plex Sans',sans-serif;font-weight:600;margin:0}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--line);
+       background:var(--surface);color:var(--ink);padding:9px 14px}
+button:hover{border-color:var(--ink-faint)}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.muet{color:var(--ink-soft);font-size:14px}
+.tresmuet{color:var(--ink-faint);font-size:13px}
+header.barre{background:var(--surface);border-bottom:1px solid var(--line);
+    padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    position:sticky;top:0;z-index:5}
+header.barre .titre{font-family:'Space Grotesk',sans-serif;font-weight:600}
+header.barre .qui{font-size:13.5px;color:var(--ink-soft);margin-left:auto}
+nav.onglets{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap;
+    width:100%;max-width:1120px;margin:0 auto}
+nav.onglets button{border-radius:var(--r) var(--r) 0 0;border-bottom-color:transparent;
+    background:var(--surface-2);color:var(--ink-soft)}
+nav.onglets button.actif{background:var(--surface);color:var(--ink);font-weight:600}
+main{flex:1;padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
+.panneau{display:none;background:var(--surface);border:1px solid var(--line);
+    border-radius:0 14px 14px 14px;padding:20px}
+.panneau.actif{display:block}
+.rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+@media (max-width:520px){ main{padding:0 10px 24px} .panneau{border-radius:14px;margin-top:8px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+.sous{font-size:13px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--ink-faint);margin:20px 0 7px;font-weight:600}
+.qui-copie{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px}
+select{font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--surface);color:var(--ink);max-width:100%}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:14px 0 10px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.p.ok{background:#639922}.p.enc{background:#EF9F27}.p.gris{background:#B4B2A9}
+.tableau-enveloppe{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table.grille{border-collapse:collapse;width:100%;font-size:13.5px}
+table.grille th,table.grille td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center}
+table.grille th:first-child,table.grille td:first-child{text-align:left;position:sticky;left:0;
+    background:var(--surface);min-width:150px}
+table.grille thead th{font-weight:600;color:var(--ink-soft);font-size:12.5px;
+    text-transform:uppercase;letter-spacing:.03em}
+table.grille tbody tr:hover td{background:var(--surface-2)}
+table.grille tbody tr:hover td:first-child{background:var(--surface-2)}
+.case{display:inline-block;min-width:34px;padding:3px 6px;border-radius:5px;
+    font-size:12px;font-weight:600;color:#fff}
+.case.ok{background:#639922}.case.enc{background:#EF9F27;color:#412402}
+.case.gris{background:#B4B2A9;color:#2C2C2A}
+.nom-cliquable{background:none;border:0;padding:0;font:inherit;color:var(--link);
+    cursor:pointer;text-align:left}
+.dette{font-weight:600}.dette.zero{color:var(--ink-faint);font-weight:400}
+table.grille thead th{white-space:nowrap}
+.derniere{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* propre à la démo */
+button,select{min-height:40px}
+.nom-cliquable{min-height:40px;padding:0 4px}
+button:focus-visible,select:focus-visible,.nom-cliquable:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.demo-piste{width:100%;max-width:1120px;margin:12px auto 0;padding:0 16px}
+.demo-piste p{margin:0;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px}
+tr.moi td{background:#fffaf0}
+tr.moi td:first-child{background:#fffaf0}
+.case.neuf{animation:arrivee 1.6s ease-out}
+@keyframes arrivee{from{box-shadow:0 0 0 4px #ffd27a}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){ .case.neuf{animation:none;outline:2px solid #e8a33b} }
+html.demo-hors-cadre header.barre{top:44px}
+</style>
+</head>
+<body>
+  <header class="barre">
+    <span class="titre">Tableau de bord — Physique-chimie 2nde</span>
+    <span class="qui">2nde démo · données fictives</span>
+  </header>
+  <div class="demo-piste"><p>🔎 <b>Pour la démo</b>&nbsp;: la ligne «&nbsp;Élève de la démo&nbsp;», c'est vous dans la vue élève.
+    Ouvrez le chapitre, saisissez le code, ouvrez un PDF&nbsp;: sa case T3-C1 change ici. Touchez un nom pour la fiche de l'élève.</p></div>
+  <nav class="onglets" aria-label="Onglets (seul « Suivi » est actif dans la démo)">
+    <button type="button" class="actif" aria-current="page" id="onglet-suivi">Suivi</button>
+    <button type="button" disabled title="Pas dans cette démo">Signalements</button>
+    <button type="button" disabled title="Pas dans cette démo">Réglages</button>
+  </nav>
+  <main>
+    <section class="panneau actif" id="p-suivi">
+      <div class="rangee" style="margin-top:0">
+        <select id="g-classe" aria-label="Classe"><option>2nde démo</option></select>
+        <select id="g-theme" aria-label="Vue">
+          <option disabled>Tous les outils (pas dans cette démo)</option>
+          <option selected>Chapitres et documents</option>
+        </select>
+        <button id="g-rafraichir" type="button">Rafraîchir</button>
+      </div>
+      <div class="legende">
+        <span><i class="p ok"></i><span id="leg-ok">débloqué (code saisi)</span></span>
+        <span><i class="p enc"></i><span id="leg-enc">ouvert, pas débloqué</span></span>
+        <span><i class="p gris"></i>pas encore</span>
+      </div>
+      <div class="tableau-enveloppe">
+        <table class="grille" id="g-table"></table>
+      </div>
+      <p class="tresmuet" id="g-note"></p>
+    </section>
+
+    <section class="panneau" id="p-eleve">
+      <div class="rangee" style="margin-top:0">
+        <button id="e-retour" type="button">← Retour au suivi</button>
+        <span class="qui-copie" id="e-qui"></span>
+      </div>
+      <div id="e-contenu"></div>
+    </section>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  function echapper(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function sequencesDe(espace){ return (window.SEQUENCES_ESPACES || {})[espace] || []; }
+
+  /* ---------- la classe fictive ----------
+     En vrai : les élèves de la classe (eleves_classes), leur nom tiré de
+     la table des noms gardée sur l'appareil du professeur. Ici, des noms
+     inventés, et des chiffres inventés. */
+  var J = 86400000, H = 3600000, t0 = Date.now();
+  function il(jours, heures){ return new Date(t0 - jours * J - (heures || 0) * H).toISOString(); }
+  function vu(premier, dernier, visites, debloque){
+    var v = { premier_le: il(premier), dernier_le: il(dernier), visites: visites };
+    if (debloque != null) v.debloque_le = il(debloque);
+    return v;
+  }
+  function doc(page, premier, dernier, n){ return { page: page, premier_le: il(premier), dernier_le: il(dernier), n: n }; }
+  var Eleves = [
+    { id: 'eleve-demo', nom: 'Élève de la démo' },
+    { id: 'fictif-a', nom: 'Élève fictif A' },
+    { id: 'fictif-b', nom: 'Élève fictif B' },
+    { id: 'fictif-c', nom: 'Élève fictif C' },
+    { id: 'fictif-d', nom: 'Élève fictif D' },
+    { id: 'fictif-e', nom: 'Élève fictif E' },
+    { id: 'fictif-f', nom: 'Élève fictif F' }
+  ];
+  var FICTIFS = {
+    'fictif-a': {
+      'pc-t1-c1': vu(70, 41, 3, 64), 'pc-t1-c2': vu(52, 30, 2, 50), 'pc-t3-c1': vu(9, 2, 2),
+      'pc-telechargements': { fichiers: {
+        'fiche-2nde-t1c1.pdf': doc('pc-t1-c1', 70, 66, 2), 'fiche-2nde-t3c1.pdf': doc('pc-t3-c1', 9, 9, 1) } }
+    },
+    'fictif-b': {},
+    'fictif-c': {
+      'pc-t1-c1': vu(66, 66, 1, 66),
+      'pc-telechargements': { fichiers: { 'ds1-t1c1.pdf': doc('pc-t1-c1', 66, 66, 1) } }
+    },
+    'fictif-d': {
+      'pc-t1-c1': vu(71, 20, 5, 64), 'pc-t1-c2': vu(53, 18, 4, 50), 'pc-t1-c3': vu(40, 12, 2),
+      'pc-t3-c1': vu(10, 1, 2, 3),
+      'pc-telechargements': { fichiers: {
+        'fiche-2nde-t1c1.pdf': doc('pc-t1-c1', 71, 71, 1), 'tp05-panique-a-la-rentree.pdf': doc('pc-t1-c1', 68, 68, 1),
+        'fiche-2nde-t3c1.pdf': doc('pc-t3-c1', 10, 3, 2), 'tp01-analyse-d-un-son.pdf': doc('pc-t3-c1', 8, 8, 1) } }
+    },
+    'fictif-e': {
+      'pc-t3-c1': vu(4, 4, 1)
+    },
+    'fictif-f': {
+      'pc-t1-c1': vu(60, 45, 2), 'pc-t1-c2': vu(47, 47, 1)
+    }
+  };
+
+  /* Les lignes, à la forme de la table progression : { eleve_id, cle, valeur, maj_le }.
+     maj_le est posé par la base en vrai ; ici, la date la plus récente de la ligne. */
+  function majDe(v){
+    var d = [v.dernier_le, v.debloque_le];
+    if (v.fichiers) Object.keys(v.fichiers).forEach(function(k){ d.push(v.fichiers[k].dernier_le); });
+    return d.filter(Boolean).sort().pop() || null;
+  }
+  var Progs = [];
+  function charger(){
+    Progs = [];
+    var moi = (FauxBase.progression().cours) || {};
+    Eleves.forEach(function(e){
+      var src = e.id === 'eleve-demo' ? moi : (FICTIFS[e.id] || {});
+      Object.keys(src).forEach(function(cle){
+        if (!/^pc-/.test(cle)) return;
+        var v = src[cle] || {};
+        if (!Object.keys(v).length) return;
+        Progs.push({ eleve_id: e.id, cle: cle, valeur: v, maj_le: majDe(v) });
+      });
+    });
+  }
+  function progDe(eleveId, cle){
+    for (var i = 0; i < Progs.length; i++) if (Progs[i].eleve_id === eleveId && Progs[i].cle === cle) return Progs[i];
+    return null;
+  }
+
+  /* repris de prof/index.html (derniereVisite) */
+  function derniereVisite(p){
+    var iso = p && ((p.valeur && p.valeur.vu_le) || p.maj_le);
+    if(!iso) return '—';
+    var t = new Date(iso), j = new Date(); j.setHours(0, 0, 0, 0);
+    if(t >= j) return 'aujourd’hui';
+    var n = Math.ceil((j - t) / 86400000);
+    return n === 1 ? 'hier' : 'il y a ' + n + ' j';
+  }
+
+  /* repris de prof/index.html (CHAPITRES ET DOCUMENTS — PC 2nde, 13/09/2026) */
+  function fichiersDe(eleveId){
+    var p = progDe(eleveId, 'pc-telechargements');
+    return (p && p.valeur && p.valeur.fichiers) || {};
+  }
+  function etatChapitre(p, docs){
+    var v = p && p.valeur;
+    if(!v || !v.visites){ return { cls: 'gris', txt: docs ? '⬇' + docs : '·' }; }
+    var txt = v.visites + '×' + (docs ? ' ⬇' + docs : '');
+    return { cls: v.debloque_le ? 'ok' : 'enc', txt: txt };
+  }
+  function dateFr(iso){
+    return iso ? new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : '—';
+  }
+
+  /* propre à la démo : repérer la case qui vient de changer. En bascule,
+     la vue prof se recharge à chaque passage : ce qu'elle a montré la
+     dernière fois est gardé dans la mémoire de la démo. À la première
+     ouverture, tout ce qui est déjà inscrit sur la ligne de l'élève de
+     la démo est neuf : il vient de la vue élève. */
+  var dejaVu = Demo.lire('suivi-vu', null) || {};
+  function rendreVueChapitres(){
+    var chap = sequencesDe('pc2_chapitres');
+    var t = $('#g-table'); t.innerHTML = '';
+    var thead = document.createElement('thead');
+    var tr = document.createElement('tr');
+    ['Élève', 'Chapitres ouverts', 'Débloqués', 'Documents', 'Dernière activité'].forEach(function(x){
+      var th = document.createElement('th'); th.textContent = x; tr.appendChild(th);
+    });
+    chap.forEach(function(s){
+      var th = document.createElement('th'); th.textContent = s.num; th.title = s.nom; tr.appendChild(th);
+    });
+    thead.appendChild(tr); t.appendChild(thead);
+
+    var vus = {};
+    var tb = document.createElement('tbody');
+    Eleves.forEach(function(e){
+      var ligne = document.createElement('tr');
+      if (e.id === 'eleve-demo') ligne.className = 'moi';
+      var td0 = document.createElement('td');
+      var nb = document.createElement('button');
+      nb.type = 'button';
+      nb.className = 'nom-cliquable'; nb.textContent = e.nom;
+      nb.addEventListener('click', function(){ ouvrirEleve(e); });
+      td0.appendChild(nb); ligne.appendChild(td0);
+
+      var fichiers = fichiersDe(e.id), nbDocs = Object.keys(fichiers).length;
+      var parPage = {};
+      Object.keys(fichiers).forEach(function(k){ var pg = fichiers[k].page; if(pg) parPage[pg] = (parPage[pg] || 0) + 1; });
+      var ouverts = 0, debloques = 0, recente = progDe(e.id, 'pc-telechargements');
+      var cases = chap.map(function(s){
+        var p = progDe(e.id, s.cle);
+        if(p && p.valeur && p.valeur.visites){ ouverts++; if(p.valeur.debloque_le) debloques++; }
+        if(p && (!recente || String(p.maj_le) > String(recente.maj_le))) recente = p;
+        var et = etatChapitre(p, parPage[s.cle] || 0);
+        var v = p && p.valeur;
+        et.titre = s.num + ' · ' + s.nom + (v && v.visites
+          ? ' — ouvert ' + v.visites + ' fois, du ' + dateFr(v.premier_le) + ' au ' + dateFr(v.dernier_le)
+            + (v.debloque_le ? ', débloqué le ' + dateFr(v.debloque_le) : ', pas débloqué')
+          : ' — jamais ouvert') + (parPage[s.cle] ? ' · ' + parPage[s.cle] + ' document(s) ouvert(s)' : '');
+        et.cle = s.cle;
+        return et;
+      });
+      [ouverts + '/' + chap.length, String(debloques), String(nbDocs)].forEach(function(x, i){
+        var td = document.createElement('td');
+        var zero = i === 0 ? !ouverts : x === '0';
+        td.className = 'dette' + (zero ? ' zero' : ''); td.textContent = x;
+        ligne.appendChild(td);
+      });
+      var tdV = document.createElement('td');
+      tdV.innerHTML = '<span class="derniere">' + echapper(recente ? derniereVisite({ maj_le: recente.maj_le }) : '—') + '</span>';
+      ligne.appendChild(tdV);
+      cases.forEach(function(et){
+        var td = document.createElement('td');
+        var sp = document.createElement('span');
+        var id = e.id + '|' + et.cle;
+        vus[id] = et.cls + et.txt;
+        var neuf = id in dejaVu ? dejaVu[id] !== vus[id] : (e.id === 'eleve-demo' && vus[id] !== 'gris·');
+        sp.className = 'case ' + et.cls + (neuf ? ' neuf' : '');
+        sp.setAttribute('data-cle', et.cle);
+        sp.textContent = et.txt; sp.title = et.titre;
+        td.appendChild(sp); ligne.appendChild(td);
+      });
+      tb.appendChild(ligne);
+    });
+    t.appendChild(tb);
+    dejaVu = vus;
+    Demo.ecrire('suivi-vu', vus);
+    montrerColonne();
+    $('#g-note').textContent = !Eleves.length ? 'Aucun élève dans cette classe.'
+      : '« 3× » : chapitre ouvert trois fois (visites espacées de plus de 30 min) · vert : débloqué avec le code de fin de chapitre · ⬇ : PDF ouverts depuis la page. Survole une case pour les dates. Seuls les élèves connectés sont comptés.';
+  }
+
+  /* propre à la démo : la grille compte 14 colonnes de chapitres ; celle
+     que la vue élève fait changer (T3-C1) est loin à droite. On fait
+     défiler le tableau, pas la page ; la colonne des noms reste collée. */
+  function montrerColonne(){
+    var env = $('.tableau-enveloppe');
+    var c = env.querySelector('tr.moi .case.neuf') || env.querySelector('tr.moi [data-cle="pc-t3-c1"]');
+    var td = c && c.closest('td'), nom = env.querySelector('tr.moi td');
+    if(!td || !nom) return;
+    var cible = td.offsetLeft - nom.offsetWidth - 24;
+    if(td.offsetLeft + td.offsetWidth > env.scrollLeft + env.clientWidth || td.offsetLeft - nom.offsetWidth < env.scrollLeft)
+      env.scrollLeft = Math.max(0, cible);
+  }
+
+  /* repris de prof/index.html (ouvrirEleve, espace pc2 : « Les chapitres »
+     et « Les documents ouverts » ; « Les outils » n'est pas repris) */
+  var ouvert = null;
+  function ouvrirEleve(e){
+    ouvert = e;
+    $('#p-suivi').classList.remove('actif');
+    $('#p-eleve').classList.add('actif');
+    $('#e-qui').textContent = e.nom;
+    var z = $('#e-contenu');
+    z.innerHTML = '';
+    var l = Progs.filter(function(x){ return x.eleve_id === e.id; });
+    function titre(t){ var h = document.createElement('h3'); h.className = 'sous'; h.textContent = t; z.appendChild(h); }
+    function ligneEtat(et, nom, droite){
+      var d = document.createElement('div');
+      d.style.cssText = 'display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0';
+      var c = document.createElement('span'); c.className = 'case ' + et.cls; c.textContent = et.txt;
+      var n = document.createElement('span'); n.style.flex = '1'; n.textContent = nom;
+      var v = document.createElement('span'); v.className = 'derniere'; v.textContent = droite || '';
+      d.appendChild(c); d.appendChild(n); d.appendChild(v);
+      z.appendChild(d);
+    }
+    titre('Les chapitres');
+    sequencesDe('pc2_chapitres').forEach(function(s){
+      var p = l.find(function(x){ return x.cle === s.cle; }), v = p && p.valeur;
+      ligneEtat(etatChapitre(p, 0), s.num + ' · ' + s.nom,
+        v && v.visites ? ('dernière ouverture ' + dateFr(v.dernier_le) + (v.debloque_le ? ' · débloqué le ' + dateFr(v.debloque_le) : ''))
+                       : 'jamais ouvert');
+    });
+
+    titre('Les documents ouverts');
+    var tel = l.find(function(x){ return x.cle === 'pc-telechargements'; });
+    var fichiers = (tel && tel.valeur && tel.valeur.fichiers) || {};
+    var noms = Object.keys(fichiers).sort();
+    if(!noms.length){
+      var vide = document.createElement('p'); vide.className = 'tresmuet';
+      vide.textContent = 'Aucun PDF ouvert depuis le site.'; z.appendChild(vide);
+    }
+    var NOMS = {};
+    sequencesDe('pc2_chapitres').forEach(function(s){ NOMS[s.cle] = s.num + ' · ' + s.nom; });
+    noms.forEach(function(k){
+      var f = fichiers[k];
+      var ou = f.page ? (NOMS[f.page] || f.page) : '';
+      ligneEtat({ cls: 'ok', txt: (f.n || 1) + '×' }, k + (ou && ou !== f.page ? ' — depuis ' + ou : ''),
+                'le ' + dateFr(f.dernier_le));
+    });
+    $('#e-retour').focus();
+  }
+  function retour(){
+    ouvert = null;
+    $('#p-eleve').classList.remove('actif');
+    $('#p-suivi').classList.add('actif');
+  }
+  $('#e-retour').addEventListener('click', retour);
+  $('#onglet-suivi').addEventListener('click', retour);
+
+  function tout(){
+    charger();
+    rendreVueChapitres();
+    if (ouvert) ouvrirEleve(ouvert);
+  }
+  $('#g-rafraichir').addEventListener('click', tout);
+
+  /* En vrai, la grille se relit à l'ouverture de l'onglet ou au bouton
+     « Rafraîchir ». Dans la démo, elle suit aussi la vue élève quand les
+     deux sont côte à côte. */
+  Demo.ecouter('progression', function(v, distant){ if (distant) tout(); });
+  tout();
+})();
+</script>
+</body>
+</html>

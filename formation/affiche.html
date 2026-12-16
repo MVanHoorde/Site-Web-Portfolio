@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Affiche du hub — à imprimer</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<!-- À imprimer en A4, sans marges : page 1 = l'affiche (salle des profs),
+     page 2 = quatre petites à découper (espaces communs). Le QR ouvre
+     ensemble.html. Charte : logo fourni, jamais le nom en texte. -->
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EDEDED; color: #2A3058; font-family: 'Inter', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; overflow: hidden; background: #fff; break-after: page; }
+  .page:last-of-type { break-after: auto; }
+  h1, h2 { margin: 0; font-family: 'Space Grotesk', 'Inter', sans-serif; line-height: 1.02; }
+  p, ul { margin: 0; }
+  .lisere { height: 6mm; background: linear-gradient(90deg, #038C75 0 25%, #FFCE44 25% 50%, #F5A590 50% 75%, #D2555E 75% 100%); }
+  .une { display: flex; flex-direction: column; }
+  .haut { background: #2A3058; color: #fff; padding: 16mm 18mm 14mm; }
+  .haut h1 { font-size: 88pt; letter-spacing: -.02em; }
+  .haut h1 em { font-style: normal; color: #FFCE44; }
+  .haut p { font-size: 25pt; margin-top: 6mm; }
+  .milieu { flex: 1; display: grid; grid-template-columns: 1fr 88mm; gap: 12mm; align-items: center; padding: 8mm 18mm; }
+  .milieu ul { list-style: none; padding: 0; display: grid; gap: 8mm; font-size: 23pt; font-weight: 600; }
+  .milieu li { display: flex; align-items: center; gap: 5mm; line-height: 1.15; }
+  .milieu li span { font-size: 32pt; }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .qr p { text-align: center; font-weight: 700; font-size: 18pt; margin-top: 2mm; }
+  .bas { display: flex; justify-content: space-between; align-items: center; gap: 10mm; padding: 0 18mm 12mm; }
+  .bas img { height: 24mm; width: auto; }
+  .bas p { text-align: right; font-size: 12.5pt; line-height: 1.4; }
+  .quatre { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .petite { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4mm; text-align: center; outline: .2mm dashed #9aa0bb; padding: 8mm; }
+  .petite h2 { font-size: 30pt; }
+  .petite .qr { width: 62mm; }
+  .petite > p { font-size: 13pt; }
+  .petite img { height: 13mm; width: auto; }
+  @media screen { .page { margin: 10mm auto; box-shadow: 0 2mm 8mm rgba(0, 0, 0, .2); } }
+</style>
+</head>
+<body>
+<section class="page une">
+  <div class="haut">
+    <h1>L’IA,<br><em>on en parle&nbsp;?</em></h1>
+    <p>Le midi, entre collègues.</p>
+  </div>
+  <div class="lisere"></div>
+  <div class="milieu">
+    <ul>
+      <li><span aria-hidden="true">📅</span> Rendez&#8209;vous</li>
+      <li><span aria-hidden="true">🛠️</span> Projets</li>
+      <li><span aria-hidden="true">🔎</span> Découvertes</li>
+      <li><span aria-hidden="true">🙋</span> Questions</li>
+    </ul>
+    <div class="qr"><div data-qr></div><p>Scannez</p></div>
+  </div>
+  <div class="bas">
+    <img src="assets/img/logo-couleurs.png" alt="logo de l’établissement">
+    <p><b>Loïc Van Hoorde</b><br>professeur de physique-chimie<br>référent numérique pédagogique</p>
+  </div>
+</section>
+<section class="page quatre" id="petites"></section>
+<script src="../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script>
+(function () {
+  var U = 'https://mvanhoorde.github.io/Site-Web-Portfolio/formation/ensemble.html';
+  var une = '<div class="petite"><h2>L’IA,<br>on en parle&nbsp;?</h2><div class="qr"><div data-qr></div></div><p>Rendez-vous, projets, questions.</p><img src="assets/img/logo-couleurs.png" alt="logo de l’établissement"></div>';
+  document.getElementById('petites').innerHTML = une + une + une + une;
+  var q = window.qrcode(0, 'M'); q.addData(U); q.make();
+  var svg = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }).replace(/black|#000000/g, '#2A3058');
+  [].forEach.call(document.querySelectorAll('[data-qr]'), function (e) { e.innerHTML = svg; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'QR code : ' + U); });
+})();
+</script>
+</body>
+</html>

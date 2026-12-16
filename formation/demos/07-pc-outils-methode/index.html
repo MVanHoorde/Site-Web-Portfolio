@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="07-pc-outils-methode" data-vues="eleve">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · Outils de méthode de physique-chimie — vue élève</title>
+<!-- ============================================================
+     Démo 07, vue élève : trois extraits de trois vraies pages des
+     outils de méthode de physique-chimie (2nde), réunis en une seule
+     séance et servis par le VRAI moteur des séquences
+     (assets/js/sequence-snt.js), comme les pages d'origine :
+       1. outil 1, étape 1.2 — le curseur d'exposant et le tableau de
+          vérification (trous tolérants, indices à deux niveaux),
+          raccourci à trois lignes sur six ;
+       2. outil 8 au tableur, étape 1.2 — le sélecteur de matériel et
+          les cinq parcours ;
+       3. outil 8 à la calculatrice, étape 1.4 — les sept parcours,
+          dont deux NON VÉRIFIÉS sur la machine.
+     Repris de pages/2nde-pc-o1-ecriture-scientifique.html,
+     pages/2nde-pc-o8b-graphique-tableur.html et
+     pages/2nde-pc-o8c-graphique-calculatrice.html (HTML, styles et
+     scripts de page), sans changer un mot du contenu élève, sauf les
+     phrases qui renvoient « en haut de la page » et les liens, qui
+     sortiraient du cadre.
+     À la place de progression.js (Supabase), faux-progression.js :
+     même interface, rien ne part sur le réseau.
+     🔴 Le choix du matériel n'est PAS écrit en localStorage comme
+     dans les vraies pages : la démo vit sur la même origine que le
+     site, et elle préselectionnerait un parcours sur la vraie page.
+     Il passe par Demo (sessionStorage, effacé à la fermeture).
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+  /* ---------- repris de pages/2nde-pc-o1-ecriture-scientifique.html (styles de page) ---------- */
+  .point-cle{border-left:3px solid var(--link);background:var(--surface);padding:11px 14px;border-radius:0 10px 10px 0;font-size:14.5px;margin:10px 0}
+  .point-cle.alerte{border-left-color:var(--activity);background:var(--activity-wash)}
+  .nb{font-family:"IBM Plex Mono";white-space:nowrap}
+  .nb sup{font-size:.7em}
+
+  /* Curseur d'exposant (étape 1.2) — le cœur de l'outil */
+  .curseur{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:13px}
+  .cur-barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:13.5px;color:var(--ink-soft)}
+  .cur-barre .btn[aria-pressed="true"]{background:var(--link);color:var(--surface);border-color:var(--link)}
+  .cur-ecran{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 12px;text-align:center}
+  .cur-sci{font-family:"IBM Plex Mono";font-size:clamp(22px,6vw,30px);font-weight:600;color:var(--link);line-height:1.3}
+  .cur-sci sup{font-size:.6em}
+  .cur-eq{font-family:"IBM Plex Mono";font-size:20px;color:var(--ink-faint);margin:4px 0}
+  .cur-dec{font-family:"IBM Plex Mono";font-size:clamp(15px,3.6vw,20px);font-weight:600;color:var(--ink);
+           word-break:break-all;line-height:1.6}
+  .cur-dec .z{color:var(--activity)}
+  .cur-glose{font-size:13.5px;color:var(--ink-soft);margin-top:9px;line-height:1.5}
+  .cur-reglage{display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;margin-top:13px}
+  .cur-reglage span{font-family:"IBM Plex Mono";font-size:15px;color:var(--ink-soft)}
+  .cur-reglage output{font-family:"IBM Plex Mono";font-size:19px;font-weight:700;color:var(--link);min-width:3.2em;text-align:right}
+  .cur-reglage input[type="range"]{width:100%;height:30px;accent-color:var(--link);cursor:pointer}
+  .cur-reglage input[type="range"]:focus{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+
+  /* Table de saisie : a · signe de n · n */
+  .saisie{width:100%;border-collapse:collapse;font-size:15px}
+  .saisie th{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.07em;
+             color:var(--ink-faint);font-weight:600;text-align:left;padding:0 8px 7px;border-bottom:1px solid var(--line)}
+  .saisie th.c{text-align:center}
+  .saisie td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .saisie td.c{text-align:center}
+  .saisie tr:last-child td{border-bottom:0}
+  .saisie .depart{font-family:"IBM Plex Mono";font-size:15px;color:var(--ink);white-space:nowrap}
+  .saisie select.short{min-height:34px}
+  .saisie input.short{min-height:32px}
+  .cloze select{max-width:100%}
+  @media(max-width:560px){
+    .saisie{display:block}
+    .saisie tr:first-child{display:none}
+    .saisie tr{display:flex;flex-wrap:wrap;align-items:center;gap:9px 10px;
+               padding:11px 2px;border-bottom:1px solid var(--line)}
+    .saisie tr:last-child{border-bottom:0}
+    .saisie td{display:block;padding:0;border:0;text-align:left}
+    .saisie td.depart{flex-basis:100%;font-weight:600;white-space:normal}
+  }
+  .table-scroll .doc-table td,.table-scroll .doc-table th{white-space:nowrap}
+  .vers-fiche{display:inline-flex;align-items:center;gap:8px;font-size:14px;text-decoration:none;
+              color:var(--link);background:var(--link-wash);border:1px solid var(--line);
+              border-radius:10px;padding:9px 14px;margin-top:16px;min-height:44px}
+  #glo-ouvrir,.glo-back{display:none !important}
+
+  /* ---------- repris de pages/2nde-pc-o8b-graphique-tableur.html et
+     pages/2nde-pc-o8c-graphique-calculatrice.html (styles identiques) ---------- */
+  .f{font-family:"IBM Plex Mono";font-size:.93em;background:var(--surface-2);
+     border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+  .prereq{border:1.5px solid var(--link);border-radius:12px;background:var(--link-wash);
+          padding:13px 16px;margin:0 0 18px}
+  .prereq .et{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+              color:var(--link);font-weight:600;display:block;margin-bottom:6px}
+  .prereq p{font-size:14.5px;margin:0 0 8px;line-height:1.6}
+  .choix{border:1.5px solid var(--ink-faint);border-radius:14px;background:var(--surface);
+         padding:15px 17px;margin:0 0 20px}
+  .choix legend{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.09em;
+                text-transform:uppercase;color:var(--ink-soft);font-weight:600;padding:0 6px}
+  .choix .intro{font-size:14.5px;margin:2px 0 12px;line-height:1.6}
+  .choix-l{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .choix-o{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;
+           border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+           cursor:pointer;min-height:44px;background:var(--surface)}
+  .choix-o:hover{border-color:var(--link)}
+  .choix-o:focus-within{outline:2px solid var(--link);outline-offset:2px}
+  .choix-o input{margin:3px 0 0}
+  .choix-o .nom{font-size:15px;font-weight:600;display:block}
+  .choix-o .det{font-size:13px;color:var(--ink-soft);line-height:1.45;display:block;margin-top:2px}
+  .choix-o:has(input:checked){border-color:var(--link);border-width:2px;background:var(--link-wash);padding:10px 12px}
+  .parc[hidden]{display:none}
+  .parc-tete{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+             color:var(--link);font-weight:600;border-bottom:1px solid var(--line);
+             padding-bottom:6px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .parc-tete .vf{font-size:9.5px;letter-spacing:.05em;border-radius:4px;padding:1px 6px;font-weight:500}
+  .parc-tete .vf.non{color:var(--activity);border:1px solid var(--activity)}
+  .parc p{font-size:14.5px;margin:0 0 8px;line-height:1.6}
+  .jamais{border:1.5px solid var(--err);border-left:4px solid var(--err);background:var(--err-wash);
+          border-radius:0 10px 10px 0;padding:11px 14px;margin:12px 0}
+  .jamais .et{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+              color:var(--err);font-weight:600;display:block;margin-bottom:7px}
+  .jamais p{font-size:14.5px;margin:0 0 8px;line-height:1.6}
+  .jamais p:last-child{margin-bottom:0}
+  .avert{border:1.5px dashed var(--activity);background:var(--activity-wash);
+         border-radius:10px;padding:11px 14px;margin:12px 0}
+  .avert .et{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+             color:var(--activity);font-weight:600;display:block;margin-bottom:7px}
+  .avert p{font-size:14.5px;margin:0 0 8px;line-height:1.6}
+  .avert p:last-child{margin-bottom:0}
+  .attn{font-size:14px;color:var(--ink-soft);border-left:3px solid var(--activity);
+        padding:2px 0 2px 11px;margin:8px 0;line-height:1.6}
+  .tv-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  .tv{border-collapse:collapse;font-size:14px;min-width:100%}
+  .tv caption{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+              color:var(--ink-faint);text-align:left;padding-bottom:6px}
+  .tv th,.tv td{border:1px solid var(--line);padding:7px 11px;text-align:center;white-space:nowrap}
+  .tv th{background:var(--surface-2);font-family:"IBM Plex Mono";font-size:13px;
+         color:var(--ink);font-weight:600;text-align:left}
+  .tv td{font-family:"IBM Plex Mono"}
+  .reserve{border:1.5px dashed var(--activity);border-radius:10px;background:var(--papier,var(--surface-2));
+           padding:14px;margin:14px 0;min-height:160px;display:flex;flex-direction:column;
+           justify-content:center;gap:6px;text-align:center}
+  .reserve .rf{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.06em;
+               color:var(--activity);font-weight:600;word-break:break-all}
+  .reserve .rd{font-size:13px;color:var(--ink-soft);line-height:1.45}
+  .reserve .rr{font-family:"IBM Plex Mono";font-size:10.5px;color:var(--ink-faint)}
+
+  /* ---------- propre à la démo ---------- */
+  .masthead .lede{max-width:62ch}
+  .demo-piste{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px;line-height:1.55}
+  /* « Dans le code » : le commentaire de source que chaque procédure
+     porte dans le HTML de la vraie page. L'élève ne le voit pas. */
+  .demo-source{margin:10px 0 4px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;
+               background:var(--surface-2);font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  .demo-source b{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+  .demo-source code{font-family:"IBM Plex Mono";font-size:.95em;color:var(--ink)}
+  .demo-source.non code{color:var(--activity)}
+  .cur-barre .btn,.choix-o{min-height:44px}
+  .cur-barre .btn{min-width:56px}
+  .themes .theme-chip{font-size:12px}
+  @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto !important} }
+</style>
+</head><body data-sequence="demo-07-outils" data-etapes="ouvertes">
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Physique-Chimie · Outils transversaux · Seconde</div>
+    <h1 class="title">Outils de méthode <span class="tag" style="display:block;margin-top:8px">trois extraits de trois pages, raccourcis</span></h1>
+    <p class="lede">Une page par geste de méthode, ouverte toute l'année, avec ses exercices corrigés et une fiche à coller. La démo en reprend trois morceaux&nbsp;: l'outil&nbsp;1, puis l'outil&nbsp;8 au tableur et à la calculatrice.</p>
+    <div class="themes">
+      <span class="theme-chip on">Outil 1 · Écriture scientifique</span><span class="theme-chip">Outil 2 · Chiffres significatifs</span><span class="theme-chip">Outil 3 · Sécurité au labo</span><span class="theme-chip">Outil 4 · Verrerie</span><span class="theme-chip">Outil 5 · Compte rendu de TP</span><span class="theme-chip">Outil 6 · Présenter un calcul</span><span class="theme-chip">Outil 7 · Relation algébrique</span><span class="theme-chip">Outil 8 · Graphique à la main</span><span class="theme-chip on">Outil 8 · Au tableur</span><span class="theme-chip on">Outil 8 · À la calculatrice</span>
+    </div>
+    <a class="vers-fiche" href="../../../assets/pdf/pc/fiches/fiche-2nde-o1-ecriture-scientifique.pdf" target="_blank" rel="noopener">🖨️ Fiche outil (PDF) — la méthode complète, à imprimer et à coller</a>
+  </div>
+</header>
+<nav class="seances">
+  <div class="wrap">
+    <a href="#s1"><span class="n">1</span>Trois gestes, trois outils</a>
+    <span class="spacer"></span>
+    <input type="checkbox" id="teacherMode" hidden>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="legend">
+    <span class="dot"><span class="pip"></span>À faire</span>
+    <span class="dot"><span class="pip doing"></span>En cours</span>
+    <span class="dot"><span class="pip done"></span>Validé</span>
+  </div>
+
+  <section class="seance" id="s1" data-seance="1">
+    <div class="seance-head">
+      <h2><span class="s-num">1</span>Trois gestes, trois outils</h2>
+      <span class="seance-time">≈ 3 min</span>
+    </div>
+    <p class="seance-goal">Écrire un nombre sous la forme <span class="nb">a × 10<sup>n</sup></span>, puis faire tracer et lire une droite par son propre matériel.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+      <!-- ===== 1 · repris de l'outil 1, étape 1.2 (tableau raccourci à trois lignes sur six) ===== -->
+      <div class="step" data-step data-gate data-cle="demo07-o1-forme" id="etape-o1">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">OUTIL 1 · ÉTAPE 1.2</div>
+            <h3 class="step-title">La forme <span class="nb">a × 10<sup>n</sup></span></h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> savoir placer la virgule au bon endroit, et reconnaître une écriture qui n'en est pas une.</span></div>
+          </div>
+          <div class="card-body">
+
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> faites glisser l'exposant, puis remplissez le tableau en vous <b>trompant exprès</b> sur une case. Un bouton «&nbsp;indice&nbsp;» n'apparaît qu'en face de la case fausse, et il a deux niveaux.</p>
+
+            <div class="block-label">Les deux conditions, et il n'y en a que deux<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
+            <div class="point-cle"><b>1 ·</b> le nombre <b>a</b> vérifie <span class="nb">1 ⩽ a &lt; 10</span> — donc <b>un seul chiffre non nul avant la virgule</b>&nbsp;;<br><b>2 ·</b> l'exposant <b>n</b> est un <b>entier relatif</b> — positif, négatif ou nul, mais jamais à virgule.</div>
+
+            <div class="block-label">Déplace la virgule, et regarde les zéros<span class="niv" style="margin-left:8px">○ <b>support</b></span></div>
+            <p style="font-size:14.5px;margin:4px 0 10px">Choisis un nombre <b>a</b>, puis fais glisser l'exposant. Le nombre du bas est <b>exactement le même</b> que celui du haut&nbsp;: seule son écriture change. Les chiffres colorés sont les zéros que l'exposant fait apparaître.</p>
+
+            <div class="curseur" data-curseur>
+              <div class="cur-barre">
+                <span>Choisis <b>a</b>&nbsp;:</span>
+                <button class="btn ghost sm" type="button" data-a="1,6" aria-pressed="true">1,6</button>
+                <button class="btn ghost sm" type="button" data-a="5,25" aria-pressed="false">5,25</button>
+                <button class="btn ghost sm" type="button" data-a="9,1" aria-pressed="false">9,1</button>
+              </div>
+              <div class="cur-ecran">
+                <div class="cur-sci" data-cur-sci>1,6 × 10<sup>0</sup></div>
+                <div class="cur-eq">=</div>
+                <div class="cur-dec" data-cur-dec>1,6</div>
+                <div class="cur-glose" data-cur-glose aria-live="polite">Exposant nul&nbsp;: la virgule ne bouge pas. <span class="nb">10<sup>0</sup></span> vaut 1.</div>
+              </div>
+              <label class="cur-reglage">
+                <span>n =</span>
+                <input type="range" min="-12" max="12" step="1" value="0" data-cur-range aria-label="exposant n, de moins 12 à plus 12">
+                <output data-cur-out>0</output>
+              </label>
+            </div>
+
+            <div class="block-label">À toi — vérifie que tu as suivi<span class="niv" style="margin-left:8px">★ <b>à savoir faire</b></span></div>
+            <div class="field">
+              <span class="field-type">Vérification</span>
+              <div class="field-q">Trois nombres, dans les deux sens — et une écriture fausse à corriger. Choisis le signe de l'exposant dans le menu, puis écris sa valeur.</div>
+              <div class="cloze" data-cloze data-cle="verif">
+                <div class="table-scroll">
+                  <table class="saisie">
+                    <tr><th>Nombre</th><th class="c">a</th><th class="c">signe de n</th><th class="c">n</th></tr>
+                    <tr>
+                      <td class="depart">0,00047</td>
+                      <td class="c"><input class="short" data-answer="4,7" placeholder="a" aria-label="valeur de a pour 0,00047" data-indice1="Place la virgule derrière le premier chiffre non nul : le 4." data-indice2="Il ne reste que deux chiffres significatifs devant toi."></td>
+                      <td class="c"><select class="short" data-answer="neg" aria-label="signe de l'exposant pour 0,00047"><option value="">?</option><option value="pos">+</option><option value="neg">−</option></select></td>
+                      <td class="c"><input class="short" data-answer="4" placeholder="n" aria-label="valeur de n pour 0,00047" data-indice1="Compte les rangs que la virgule franchit pour venir se placer derrière le 4." data-indice2="Le nombre est plus petit que 1 : la virgule avance."></td>
+                    </tr>
+                    <tr>
+                      <td class="depart">62 000</td>
+                      <td class="c"><input class="short" data-answer="6,2" placeholder="a" aria-label="valeur de a pour 62000" data-indice1="Un seul chiffre non nul avant la virgule." data-indice2="Les zéros de droite ne se recopient pas dans a."></td>
+                      <td class="c"><select class="short" data-answer="pos" aria-label="signe de l'exposant pour 62000"><option value="">?</option><option value="pos">+</option><option value="neg">−</option></select></td>
+                      <td class="c"><input class="short" data-answer="4" placeholder="n" aria-label="valeur de n pour 62000" data-indice1="Compte les rangs franchis en reculant la virgule jusque derrière le 6." data-indice2="Le nombre est grand : la virgule recule."></td>
+                    </tr>
+                    <tr>
+                      <td class="depart">47,5 × 10<sup>3</sup> <span style="color:var(--err);font-size:12.5px">écriture fausse, à corriger</span></td>
+                      <td class="c"><input class="short" data-answer="4,75" placeholder="a" aria-label="valeur de a corrigée pour 47,5 fois 10 puissance 3" data-indice1="47,5 dépasse 10 : recule la virgule d'un rang." data-indice2="Ce que a perd, l'exposant le gagne."></td>
+                      <td class="c"><select class="short" data-answer="pos" aria-label="signe de l'exposant corrigé pour 47,5 fois 10 puissance 3"><option value="">?</option><option value="pos">+</option><option value="neg">−</option></select></td>
+                      <td class="c"><input class="short" data-answer="4" placeholder="n" aria-label="valeur de n corrigée pour 47,5 fois 10 puissance 3" data-indice1="La virgule a reculé d'un rang : l'exposant monte d'une unité." data-indice2="De 3, il passe à 4."></td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+              <div style="margin-top:12px"><button class="btn ghost" data-check-cloze>Vérifier</button></div>
+              <div class="verdict"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 2 · repris de l'outil 8 au tableur : prérequis, sélecteur, présentation des parcours, étape 1.2 ===== -->
+      <div class="step" data-step data-gate data-valide-sur-interaction data-cle="demo07-o8b-nuage" id="etape-tableur">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">OUTIL 8 AU TABLEUR · ÉTAPE 1.2</div>
+            <h3 class="step-title">Insérer un nuage de points</h3>
+          </div>
+          <div class="card-body">
+
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> choisissez un tableur. Seule sa procédure s'affiche. Essayez «&nbsp;Excel en ligne ou sur tablette&nbsp;», celui de l'ENT.</p>
+
+            <div class="prereq">
+              <span class="et">à lire avant cette page</span>
+              <p>Cette page t'apprend à faire faire le travail par une machine. <b>Elle ne t'apprend pas ce que tu lui demandes.</b> Coefficient directeur, droite moyenne, unité de la pente, domaine de validité&nbsp;: tout cela est dans l'<b>outil 8, «&nbsp;à la main&nbsp;»</b>.</p>
+              <p>Une machine te donnera toujours une pente — <b>même quand une droite ne convient pas</b>. Savoir le voir s'apprend sur le papier, pas ici.</p>
+            </div>
+
+            <fieldset class="choix" id="choix-tableur" data-choix-materiel="tableur">
+              <legend>Mon matériel</legend>
+              <p class="intro">Choisis ce que tu as vraiment sous la main. Un seul parcours s'affichera ensuite — les six étapes sont les mêmes pour tous, seuls les menus changent.</p>
+              <div class="choix-l">
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8b-materiel" value="excel-bureau">
+                  <span><span class="nom">Excel sur ordinateur</span><span class="det">Microsoft Excel installé sur un PC ou un Mac (Microsoft 365, 2021, 2024)</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8b-materiel" value="excel-web">
+                  <span><span class="nom">Excel en ligne ou sur tablette</span><span class="det">Excel ouvert depuis l'ENT, dans le navigateur, ou l'application sur iPad ou Android</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8b-materiel" value="libreoffice">
+                  <span><span class="nom">LibreOffice Calc</span><span class="det">Gratuit, installé sur beaucoup de postes du lycée, et téléchargeable chez toi</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8b-materiel" value="google-sheets">
+                  <span><span class="nom">Google Sheets</span><span class="det">Dans le navigateur, avec un compte Google</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8b-materiel" value="rien">
+                  <span><span class="nom">Je n'ai rien de tout ça</span><span class="det">Pas de tableur installé, pas de compte — seulement un navigateur</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- présentation de chaque parcours (en vrai : en tête de page, sous le sélecteur) -->
+            <div class="parc" data-mat="excel-bureau" hidden>
+              <div class="point-cle">Le parcours complet&nbsp;: Excel de bureau sait tout faire, courbe de tendance comprise. Si tu as le choix, c'est celui-là.</div>
+            </div>
+            <div class="parc" data-mat="excel-web" hidden>
+              <div class="point-cle">🔴 <b>Ici, la courbe de tendance n'existe pas.</b> Ce n'est pas une option cachée&nbsp;: Microsoft ne l'a pas mise dans la version web. On l'obtient autrement, et le résultat est exactement le même — ce parcours est aussi complet que celui d'Excel de bureau.</div>
+              <div class="avert"><span class="et">⚠ ce que cette version ne sait pas faire</span><p><b>Vérifié le 20/09/2026</b> auprès de la documentation Microsoft&nbsp;: sur un <b>nuage de points</b>, Excel pour le web ne permet <b>pas de créer</b> une courbe de tendance. Un graphique fabriqué sur Excel de bureau, lui, s'y <b>affiche</b> normalement. Si un jour le bouton apparaît chez toi, préviens ton professeur&nbsp;: cette page sera à mettre à jour.</p></div>
+            </div>
+            <div class="parc" data-mat="libreoffice" hidden>
+              <div class="point-cle">Parcours complet, et gratuit. LibreOffice sait tout ce que sait Excel de bureau — les menus portent d'autres noms, voilà tout.</div>
+            </div>
+            <div class="parc" data-mat="google-sheets" hidden>
+              <div class="point-cle">Parcours complet dans le navigateur. Une seule limite&nbsp;: forcer le passage par l'origine n'est pas proposé directement.</div>
+            </div>
+            <div class="parc" data-mat="rien" hidden>
+              <div class="point-cle">Un navigateur suffit. <b>GeoGebra</b> fonctionne en ligne, <b>gratuitement et sans compte</b>, sur ordinateur comme sur tablette — et il fait exactement le travail attendu.</div>
+            </div>
+
+            <!-- l'étape 1.2 elle-même -->
+            <div class="parc" data-mat="excel-bureau" data-verifie="oui" hidden>
+              <div class="parc-tete">Excel sur ordinateur</div>
+              <p><b>Insertion</b> → <b>Nuage de points</b> → la première vignette, <b>marqueurs seuls</b>.</p>
+              <div class="jamais">
+              <span class="et">🔴 jamais « Ligne » ni « Courbe »</span>
+              <p>C'est l'erreur numéro un, et elle est invisible. Un graphique «&nbsp;Ligne&nbsp;» traite les abscisses comme des <b>étiquettes</b> rangées à intervalles égaux&nbsp;: tes valeurs de <span class="nb">I</span> sont alors espacées régulièrement à l'écran, quel que soit leur écart réel. La courbe a l'air juste. <b>La pente, elle, est fausse.</b></p>
+              <p>Le nuage de points, lui, place chaque point à sa vraie abscisse. C'est le seul type de graphique qui convienne à une mesure de physique.</p>
+              </div>
+              <div class="reserve" data-figure-id="O8-10">
+                <div class="rf">o8-excel-bureau-insertion-nuage.png</div>
+                <div class="rd"><b>Capture manquante.</b><br>Le ruban <b>Insertion</b> d'Excel de bureau, onglet ouvert, avec le bouton <b>Nuage de points</b> et son menu déroulant déployé. On doit distinguer la vignette « Nuage de points » (marqueurs seuls, celle qu'il faut) des vignettes « Ligne » et « Courbe » voisines.</div>
+                <div class="rr">capture NON ROGNÉE, non annotée · fenêtre entière · ≥ 1200 px de large</div>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: Microsoft Learn.</p>
+            </div>
+
+            <div class="parc" data-mat="excel-web" data-verifie="oui" hidden>
+              <div class="parc-tete">Excel en ligne ou sur tablette</div>
+              <p><b>Insertion</b> → <b>Graphique</b> → <b>Nuage de points</b>. Cette partie-là fonctionne en ligne.</p>
+              <div class="jamais">
+              <span class="et">🔴 jamais « Ligne » ni « Courbe »</span>
+              <p>Même piège qu'ailleurs, et même conséquence&nbsp;: un graphique «&nbsp;Ligne&nbsp;» range les abscisses à intervalles égaux comme s'il s'agissait d'étiquettes. Le dessin paraît juste, la pente est fausse.</p>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: le nuage de points est disponible en ligne&nbsp;; seule la courbe de tendance ne l'est pas.</p>
+            </div>
+
+            <div class="parc" data-mat="libreoffice" data-verifie="oui" hidden>
+              <div class="parc-tete">LibreOffice Calc</div>
+              <p><b>Insertion</b> → <b>Diagramme…</b> → type <b>XY (Nuage de points)</b> → <b>Points seuls</b> → <b>Terminer</b>.</p>
+              <div class="jamais">
+              <span class="et">🔴 le type XY est obligatoire</span>
+              <p>Avec un diagramme «&nbsp;Ligne&nbsp;» ou «&nbsp;Colonne&nbsp;», LibreOffice traite les abscisses comme des catégories&nbsp;: la courbe de tendance qu'il calculera ensuite sera <b>fausse</b>, et rien ne te le dira.</p>
+              </div>
+              <div class="reserve" data-figure-id="O8-12">
+                <div class="rf">o8-libreoffice-type-xy.png</div>
+                <div class="rd"><b>Capture manquante.</b><br>La boîte de dialogue <b>Type de diagramme</b> de LibreOffice Calc, avec <b>XY (Nuage de points)</b> sélectionné dans la liste de gauche et la vignette <b>Points seuls</b> choisie à droite.</div>
+                <div class="rr">capture d'écran de la fenêtre de dialogue entière · ≥ 900 px de large</div>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: LibreOffice, type de graphique «&nbsp;XY (Nuage de points)&nbsp;» obligatoire, sinon l'équation est fausse.</p>
+            </div>
+
+            <div class="parc" data-mat="google-sheets" data-verifie="oui" hidden>
+              <div class="parc-tete">Google Sheets</div>
+              <p><b>Insertion</b> → <b>Graphique</b>. Dans le volet <b>Configuration</b>, choisis le type <b>Nuage de points</b>.</p>
+              <div class="jamais">
+              <span class="et">🔴 jamais « Courbe » ni « Ligne »</span>
+              <p>Google Sheets propose souvent un graphique «&nbsp;Courbe&nbsp;» tout seul&nbsp;: il range les abscisses à intervalles réguliers. Change le type à la main.</p>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: Google, Insertion → Graphique, puis type «&nbsp;Nuage de points&nbsp;».</p>
+            </div>
+
+            <div class="parc" data-mat="rien" data-verifie="oui" hidden>
+              <div class="parc-tete">Je n'ai rien de tout ça</div>
+              <p>Les deux colonnes étant sélectionnées&nbsp;: clic droit → <b>Analyse de deux variables</b>. Le nuage s'affiche.</p>
+              <p>Autre chemin, par la ligne de saisie&nbsp;: <span class="f">NuagePoints({{0,0},{0.02,1.98},…})</span>.</p>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: GeoGebra, Analyse de deux variables, ou commande NuagePoints.</p>
+            </div>
+            <p class="sans-choix" hidden><b>Choisis d'abord ton matériel</b> — le sélecteur est juste au-dessus.</p>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 3 · repris de l'outil 8 à la calculatrice : sélecteur, présentation des parcours, étape 1.4 ===== -->
+      <div class="step" data-step data-gate data-valide-sur-interaction data-cle="demo07-o8c-lire" id="etape-calculatrice">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">OUTIL 8 À LA CALCULATRICE · ÉTAPE 1.4</div>
+            <h3 class="step-title">Lire a, b, r et r²</h3>
+          </div>
+          <div class="card-body">
+
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> choisissez une calculatrice. Comparez la <b>TI-83 Premium CE</b>, vérifiée, et la <b>TI-82 Advanced</b>, qui ne l'est pas&nbsp;: la page le dit à l'élève au lieu de deviner. Les cadres «&nbsp;Capture manquante&nbsp;» sont aussi dans la vraie page.</p>
+
+            <!-- Démo : le tableau de la loi d'Ohm, posé par le vrai assets/js/o8-donnees.js. En vrai, il est dans la partie « S'entraîner ». -->
+            <div data-o8-tableau="D1" data-brut></div>
+
+            <fieldset class="choix" id="choix-calculatrice" data-choix-materiel="calculatrice">
+              <legend>Mon matériel</legend>
+              <p class="intro">Choisis ton modèle. Un seul parcours s'affichera ensuite — les sept étapes sont les mêmes pour tous, seules les touches changent. <b>Si ta machine ne répond pas comme décrit, ne t'acharne pas&nbsp;: passe au simulateur en ligne</b>, en bas de la liste.</p>
+              <div class="choix-l">
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="numworks">
+                  <span><span class="nom">NumWorks</span><span class="det">La calculatrice à écran couleur, avec l'application « Régressions »</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="ti83">
+                  <span><span class="nom">TI-83 Premium CE</span><span class="det">Y compris l'Édition Python — les menus de statistiques sont les mêmes</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="ti82">
+                  <span><span class="nom">TI-82 Advanced</span><span class="det">Modèle plus ancien que la TI-83 Premium CE</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="casio35">
+                  <span><span class="nom">Casio Graph 35+E II</span><span class="det">Écran monochrome, menu STAT</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="casio90">
+                  <span><span class="nom">Casio Graph 90+E</span><span class="det">Écran couleur — et la Graph Math+, qui lui succède depuis 2024</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="fx92">
+                  <span><span class="nom">Casio fx-92 Collège</span><span class="det">La calculatrice du collège — non graphique</span></span>
+                </label>
+                <label class="choix-o">
+                  <input type="radio" name="demo-o8c-materiel" value="sans">
+                  <span><span class="nom">Je n'ai pas de calculatrice graphique</span><span class="det">Un navigateur suffit — sur ordinateur, tablette ou téléphone</span></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- présentation de chaque parcours (en vrai : en tête de page, sous le sélecteur) -->
+            <div class="parc" data-mat="numworks" hidden>
+              <div class="point-cle">Le parcours le plus court des sept — NumWorks a une application dédiée, et elle affiche <b>a, b, r et r²</b> ensemble, sans réglage préalable.</div>
+            </div>
+            <div class="parc" data-mat="ti83" hidden>
+              <div class="point-cle">Parcours complet et documenté. <b>Une seule chose à ne pas rater&nbsp;: l'activation du diagnostic</b>, sans laquelle <span class="nb">r</span> et <span class="nb">r²</span> ne s'affichent pas du tout. C'est une étape à part entière ici, pas une note en bas de page.</div>
+            </div>
+            <div class="parc" data-mat="ti82" hidden>
+              <div class="point-cle alerte">🔴 <b>Parcours non vérifié.</b> Nous n'avons pas de documentation officielle propre à ce modèle, et nous refusons d'y recopier les menus d'une autre machine&nbsp;: les intitulés changent d'un modèle et d'une version de système à l'autre.</div>
+            </div>
+            <div class="parc" data-mat="casio35" hidden>
+              <div class="point-cle">Parcours complet et documenté. Avantage sur les TI&nbsp;: <b>le r² s'affiche directement</b>, sans réglage à activer.</div>
+            </div>
+            <div class="parc" data-mat="casio90" hidden>
+              <div class="point-cle">Les mêmes touches que la Graph 35+E II&nbsp;: la documentation Casio couvre les deux machines ensemble. <b>La Graph Math+, en revanche, a une interface rénovée que nous n'avons pas vérifiée.</b></div>
+            </div>
+            <div class="parc" data-mat="fx92" hidden>
+              <div class="point-cle alerte">🔴 <b>Parcours non vérifié</b>, et forcément incomplet&nbsp;: cette machine <b>ne trace pas de nuage de points</b>. Elle sait en revanche calculer une régression, ce qui suffit pour obtenir la pente — et c'est déjà beaucoup si tu n'as rien d'autre.</div>
+            </div>
+            <div class="parc" data-mat="sans" hidden>
+              <div class="point-cle"><b>NumWorks met son simulateur en ligne, gratuitement.</b> C'est la vraie machine, dans ton navigateur, avec les mêmes écrans et les mêmes touches — et donc exactement le parcours NumWorks ci-dessous. C'est aussi la solution de repli quand une autre machine ne répond pas comme prévu.</div>
+            </div>
+
+            <!-- l'étape 1.4 elle-même -->
+            <div class="parc" data-mat="numworks" data-verifie="oui" hidden>
+              <div class="parc-tete">NumWorks</div>
+              <p>Onglet <b>Stats</b>&nbsp;: <span class="nb">a</span>, <span class="nb">b</span>, <span class="nb">r</span> et <span class="nb">r²</span> sont affichés <b>ensemble</b>, sans rien à activer.</p>
+              <p>Sur la loi d'Ohm, tu dois lire une pente proche de <span class="nb"><span data-o8-valeur="D1.aTexte"></span></span> et un <span class="nb">r²</span> proche de <span class="nb" data-o8-valeur="D1.r2Texte"></span>.</p>
+              <p class="attn">⚠ <b>La machine ne met pas d'unité.</b> C'est à toi de l'écrire&nbsp;: une pente de tension sur intensité est en <b>ohms</b>.</p>
+              <div class="reserve" data-figure-id="O8-20">
+                <div class="rf">o8-numworks-stats.png</div>
+                <div class="rd"><b>Capture manquante.</b><br>L'écran <b>Stats</b> de l'application <b>Régressions</b> de NumWorks, affichant les valeurs de <b>a</b>, <b>b</b>, <b>r</b> et <b>r²</b> pour le jeu de la loi d'Ohm.</div>
+                <div class="rr">capture du simulateur NumWorks en ligne · écran entier de la machine · ≥ 600 px de large</div>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: NumWorks, l'onglet Stats affiche a, b, r et r².</p>
+            </div>
+
+            <div class="parc" data-mat="ti83" data-verifie="oui" hidden>
+              <div class="parc-tete">TI-83 Premium CE</div>
+              <div class="jamais">
+              <span class="et">🔴 sans ceci, r et r² ne s'afficheront jamais</span>
+              <p>Par défaut, la TI n'affiche que <span class="nb">a</span> et <span class="nb">b</span>. Le coefficient de corrélation est <b>masqué</b> — et rien ne te dit qu'il existe.</p>
+              <p><b>Pour l'activer&nbsp;:</b> <b>2nde</b> <b>[catalog]</b> → descends jusqu'à <b>DiagnosticOn</b> (ou <b>CorrelAff</b> selon la version de ton système) → <b>entrer</b>, puis <b>entrer</b> à nouveau. L'écran affiche <b>Done</b> ou <b>Fait</b>.</p>
+              <p>Sur certains systèmes, le réglage se trouve dans <b>mode</b>, sous l'entrée <b>DIAGNOSTIC STAT</b>.</p>
+              <p>C'est à faire <b>une fois</b> : la machine s'en souvient.</p>
+              </div>
+              <p>Relance alors la régression&nbsp;: <span class="nb">a</span>, <span class="nb">b</span>, <span class="nb">r</span> et <span class="nb">r²</span> s'affichent ensemble.</p>
+              <p>Sur la loi d'Ohm, tu dois lire une pente proche de <span class="nb"><span data-o8-valeur="D1.aTexte"></span></span> et un <span class="nb">r²</span> proche de <span class="nb" data-o8-valeur="D1.r2Texte"></span>.</p>
+              <div class="reserve" data-figure-id="O8-21">
+                <div class="rf">o8-ti83-reglin.png</div>
+                <div class="rd"><b>Capture manquante.</b><br>L'écran de résultat de <b>RégLin(ax+b)</b> sur TI-83 Premium CE, diagnostic activé, montrant <b>a</b>, <b>b</b>, <b>r²</b> et <b>r</b> pour le jeu de la loi d'Ohm.</div>
+                <div class="rr">capture d'écran de la machine (ou rendu aux Key Fonts officielles TI) · ≥ 600 px de large</div>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: Texas Instruments, DiagnosticOn / CorrelAff, catalogue&nbsp;; solution 11918.</p>
+            </div>
+
+            <div class="parc" data-mat="ti82" data-verifie="non" hidden>
+              <div class="parc-tete">TI-82 Advanced<span class="vf non">à vérifier sur la machine</span></div>
+              <p>Note bien <span class="nb">a</span> et <span class="nb">b</span>.</p>
+              <p class="attn">⚠ <b>Comme sur les autres machines Texas Instruments</b>, il est possible que <span class="nb">r</span> et <span class="nb">r²</span> soient <b>masqués par défaut</b> et demandent l'activation d'un réglage de diagnostic. <b>À vérifier sur ta machine.</b> Si tu ne les trouves pas, ce n'est pas bloquant&nbsp;: la pente et l'ordonnée suffisent à l'exercice.</p>
+              <p class="demo-source non"><b>Dans le code</b> · <code>data-verifie="non"</code> · source citée&nbsp;: aucune source propre à la TI-82 Advanced, l'existence d'un réglage de diagnostic est à vérifier.</p>
+            </div>
+
+            <div class="parc" data-mat="casio35" data-verifie="oui" hidden>
+              <div class="parc-tete">Casio Graph 35+E II</div>
+              <p>La fenêtre <b>LinearReg</b> donne <span class="nb">a</span>, <span class="nb">b</span>, <span class="nb">r</span> et <span class="nb">r²</span> <b>ensemble</b>, sans rien à activer — contrairement aux machines Texas Instruments.</p>
+              <p>Sur la loi d'Ohm, tu dois lire une pente proche de <span class="nb"><span data-o8-valeur="D1.aTexte"></span></span> et un <span class="nb">r²</span> proche de <span class="nb" data-o8-valeur="D1.r2Texte"></span>.</p>
+              <p class="attn">⚠ <b>La machine ne met pas d'unité.</b> Une pente de tension sur intensité est en <b>ohms</b>&nbsp;: c'est à toi de l'écrire.</p>
+              <div class="reserve" data-figure-id="O8-22">
+                <div class="rf">o8-casio35-linearreg.png</div>
+                <div class="rd"><b>Capture manquante.</b><br>L'écran <b>LinearReg</b> d'une Casio Graph 35+E II affichant <b>a</b>, <b>b</b>, <b>r</b> et <b>r²</b> pour le jeu de la loi d'Ohm.</div>
+                <div class="rr">capture par Screen Receiver ou émulateur officiel Casio · écran entier de la machine · ≥ 600 px de large</div>
+              </div>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: Casio, la fenêtre LinearReg affiche a, b, r et r².</p>
+            </div>
+
+            <div class="parc" data-mat="casio90" data-verifie="oui" hidden>
+              <div class="parc-tete">Casio Graph 90+E</div>
+              <p><span class="nb">a</span>, <span class="nb">b</span>, <span class="nb">r</span> et <span class="nb">r²</span> sont affichés ensemble, sans réglage préalable.</p>
+              <p>Sur la loi d'Ohm&nbsp;: pente proche de <span class="nb"><span data-o8-valeur="D1.aTexte"></span></span>, <span class="nb">r²</span> proche de <span class="nb" data-o8-valeur="D1.r2Texte"></span>.</p>
+              <p class="attn">⚠ <b>L'unité est à toi de l'écrire</b> — la machine n'en met pas.</p>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: Casio, LinearReg affiche a, b, r et r².</p>
+            </div>
+
+            <div class="parc" data-mat="fx92" data-verifie="non" hidden>
+              <div class="parc-tete">Casio fx-92 Collège<span class="vf non">à vérifier sur la machine</span></div>
+              <div class="jamais">
+              <span class="et">🔴 attention à la convention : ici a et b sont INVERSÉS</span>
+              <p>Cette machine écrit le modèle <span class="nb">y = a + b x</span>. Le <b>coefficient directeur</b> y est donc <span class="nb">b</span>, et l'<b>ordonnée à l'origine</b> est <span class="nb">a</span> — l'inverse de ce qu'on note partout ailleurs dans cet outil.</p>
+              <p><b>Vérifie par le bon sens&nbsp;:</b> sur la loi d'Ohm, le coefficient directeur doit valoir environ <span class="nb"><span data-o8-valeur="D1.aTexte"></span></span>. Si tu lis un tout petit nombre, tu as pris l'autre.</p>
+              </div>
+              <p class="demo-source non"><b>Dans le code</b> · <code>data-verifie="non"</code> · source citée&nbsp;: à vérifier, attention à la convention <span class="nb">y = a + bx</span>.</p>
+            </div>
+
+            <div class="parc" data-mat="sans" data-verifie="oui" hidden>
+              <div class="parc-tete">Je n'ai pas de calculatrice graphique</div>
+              <p>Onglet <b>Stats</b>&nbsp;: <span class="nb">a</span>, <span class="nb">b</span>, <span class="nb">r</span> et <span class="nb">r²</span> s'affichent ensemble.</p>
+              <p>Sur la loi d'Ohm&nbsp;: pente proche de <span class="nb"><span data-o8-valeur="D1.aTexte"></span></span>, <span class="nb">r²</span> proche de <span class="nb" data-o8-valeur="D1.r2Texte"></span>.</p>
+              <p class="demo-source"><b>Dans le code</b> · <code>data-verifie="oui"</code> · source citée&nbsp;: NumWorks, onglet Stats.</p>
+            </div>
+            <p class="sans-choix" hidden><b>Choisis d'abord ton matériel</b> — le sélecteur est juste au-dessus.</p>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+  </section>
+
+  <footer class="note">
+    <b>Démo, données d'exemple.</b> Trois extraits des outils de méthode de physique-chimie de seconde, raccourcis. Dans les vraies pages, une séance d'exercices suit la méthode, chaque exercice avec son <b>corrigé rédigé</b>, à déplier&nbsp;; et le matériel se choisit une fois en haut de page, pour toutes les étapes.
+  </footer>
+</div>
+
+<script>
+  /* L'élève fictif de la démo. */
+  FauxBase.profil({ eleveId: 'eleve-demo', pseudo: 'eleve-demo', classe: '2nde démo' });
+</script>
+<script src="../../../assets/js/sequence-snt.js?v=68"></script>
+<!-- Les jeux de données partagés par les trois pages de l'outil 8, chargés tels quels -->
+<script src="../../../assets/js/o8-donnees.js?v=1"></script>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     repris de pages/2nde-pc-o1-ecriture-scientifique.html
+     (developper, enHTML, glose, curseur) — sans changement ; repeter,
+     inutile ici, n'est pas repris.
+     Tout est fait sur des CHAÎNES, jamais sur des flottants :
+     1,6 × 10⁻¹² calculé en Number affiche 1.5999999999999999e-12.
+     ========================================================= */
+  function developper(a, n){
+    var p = a.split(','), chiffres = p[0] + (p[1] || ''), pos = p[0].length + n, out = [], i;
+    if (pos <= 0){
+      out.push({ c:'0', z:false }); out.push({ c:',', z:false });
+      for (i = 0; i < -pos; i++) out.push({ c:'0', z:true });
+      for (i = 0; i < chiffres.length; i++) out.push({ c:chiffres[i], z:false });
+      return out;
+    }
+    if (pos >= chiffres.length){
+      for (i = 0; i < chiffres.length; i++) out.push({ c:chiffres[i], z:false });
+      for (i = 0; i < pos - chiffres.length; i++) out.push({ c:'0', z:true });
+      return out;
+    }
+    for (i = 0; i < chiffres.length; i++){
+      if (i === pos) out.push({ c:',', z:false });
+      out.push({ c:chiffres[i], z:false });
+    }
+    return out;
+  }
+
+  function enHTML(liste){
+    var virgule = -1, i;
+    for (i = 0; i < liste.length; i++) if (liste[i].c === ',') { virgule = i; break; }
+    var ent = virgule < 0 ? liste : liste.slice(0, virgule);
+    var fra = virgule < 0 ? [] : liste.slice(virgule + 1);
+    var sortie = [];
+    for (i = 0; i < ent.length; i++){
+      if (i > 0 && (ent.length - i) % 3 === 0) sortie.push({ sep:true });
+      sortie.push(ent[i]);
+    }
+    if (fra.length){
+      sortie.push({ c:',', z:false });
+      for (i = 0; i < fra.length; i++){
+        if (i > 0 && i % 3 === 0) sortie.push({ sep:true });
+        sortie.push(fra[i]);
+      }
+    }
+    var html = '', enZero = false;
+    sortie.forEach(function(x){
+      if (x.sep){ html += ' '; return; }
+      if (x.z && !enZero){ html += '<span class="z">'; enZero = true; }
+      if (!x.z && enZero){ html += '</span>'; enZero = false; }
+      html += x.c;
+    });
+    if (enZero) html += '</span>';
+    return html;
+  }
+
+  function glose(n){
+    if (n === 0) return 'Exposant nul : la virgule ne bouge pas. 10<sup>0</sup> vaut 1.';
+    var r = Math.abs(n) + (Math.abs(n) > 1 ? ' rangs' : ' rang');
+    return n > 0
+      ? 'Exposant <b>positif</b> : la virgule avance de ' + r + ' vers la <b>droite</b>. Le nombre devient <b>plus grand</b>.'
+      : 'Exposant <b>négatif</b> : la virgule recule de ' + r + ' vers la <b>gauche</b>. Le nombre devient <b>plus petit</b>.';
+  }
+
+  function curseur(hote){
+    var range = hote.querySelector('[data-cur-range]'),
+        out   = hote.querySelector('[data-cur-out]'),
+        sci   = hote.querySelector('[data-cur-sci]'),
+        dec   = hote.querySelector('[data-cur-dec]'),
+        gl    = hote.querySelector('[data-cur-glose]'),
+        btns  = Array.prototype.slice.call(hote.querySelectorAll('[data-a]')),
+        a     = '1,6';
+    if (!range || !sci || !dec) return;
+
+    function maj(){
+      var n = parseInt(range.value, 10) || 0;
+      out.textContent = (n > 0 ? '+' : '') + n;
+      sci.innerHTML = a + ' × 10<sup>' + (n < 0 ? '−' + Math.abs(n) : n) + '</sup>';
+      dec.innerHTML = enHTML(developper(a, n));
+      gl.innerHTML = glose(n);
+    }
+    range.addEventListener('input', maj);
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        a = b.dataset.a;
+        btns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        maj();
+      });
+    });
+    maj();
+  }
+
+  /* =========================================================
+     repris de pages/2nde-pc-o1-ecriture-scientifique.html
+     (retirerBoutonsFiche, surveillerModale, retirerFichePDF,
+     allegerBarre, retirerGlossaire) : ce que le moteur dit et qui
+     ne vaut pas pour un outil. Seul ajout de la démo : le lien
+     « Retour » de la barre est retiré, il sortirait du cadre.
+     ========================================================= */
+  var TEXTE_FICHE = '🖨️ Pour garder la méthode sous les yeux, imprime la <b>fiche outil</b> — '
+                  + 'le lien est en haut de la page.';
+
+  function retirerBoutonsFiche(racine){
+    Array.prototype.forEach.call(racine.querySelectorAll('.btn.dl'), function(b){
+      if (b.parentNode) b.parentNode.removeChild(b);
+    });
+  }
+
+  function surveillerModale(){
+    var mb = document.querySelector('.modal-back');
+    if (!mb || !window.MutationObserver) return;
+    function corriger(){
+      retirerBoutonsFiche(mb);
+      var titre = mb.querySelector('h3'), p = mb.querySelector('.m-body p');
+      if (!titre || !p || p.classList.contains('sans-fiche')) return;
+      if (titre.textContent.indexOf('Recommencer') >= 0){
+        p.innerHTML = 'Tu vas repartir d\'une partie vierge : ce que tu as écrit sera effacé de '
+                    + 'l\'écran. La <b>fiche outil</b> imprimable, elle, ne bouge pas.';
+        p.classList.add('sans-fiche');
+      } else if (titre.textContent.indexOf('terminée') >= 0){
+        p.innerHTML = TEXTE_FICHE;
+        p.classList.add('sans-fiche');
+      }
+    }
+    new MutationObserver(corriger).observe(mb, {childList:true, subtree:true});
+    corriger();
+  }
+
+  function retirerFichePDF(){
+    Array.prototype.forEach.call(document.querySelectorAll('.seance-actions'), function(bar){
+      retirerBoutonsFiche(bar);
+      var lab = bar.querySelector('.sa-label');
+      if (lab && lab.dataset.reecrit !== '1'){
+        lab.dataset.reecrit = '1';
+        lab.innerHTML = TEXTE_FICHE;
+      }
+    });
+    surveillerModale();
+  }
+
+  function allegerBarre(){
+    var b4 = document.getElementById('prog4');
+    if (!b4) return;
+    var menu = b4.querySelector('.p4-menu');
+    if (menu && menu.parentNode) menu.parentNode.removeChild(menu);
+    /* démo : le retour mènerait hors du cadre de la fiche */
+    var ret = b4.querySelector('.p4-retour');
+    if (ret && ret.parentNode) ret.parentNode.removeChild(ret);
+  }
+
+  function retirerGlossaire(){
+    ['#glo-ouvrir', '.glo-back'].forEach(function(sel){
+      var n = document.querySelector(sel);
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    });
+  }
+
+  /* =========================================================
+     repris de pages/2nde-pc-o8b-graphique-tableur.html et
+     pages/2nde-pc-o8c-graphique-calculatrice.html (appliquer,
+     demarrer) — adapté sur deux points, et sur ces deux-là seulement :
+       · deux sélecteurs dans la même page : chacun ne gouverne que
+         les parcours de son étape (en vrai, un par page) ;
+       · le choix est gardé par Demo (sessionStorage de l'onglet) et
+         non en localStorage, pour ne pas toucher au choix fait sur
+         les vraies pages, qui vivent sur la même origine.
+     ========================================================= */
+  function appliquer(racine, choix){
+    Array.prototype.forEach.call(racine.querySelectorAll('.parc'), function(p){
+      var montrer = (p.dataset.mat === choix);
+      /* on n'écrit que si ça change : un MutationObserver du moteur
+         surveille le sous-arbre des étapes, et une écriture
+         inconditionnelle le réveille pour rien */
+      if (p.hidden === montrer) p.hidden = !montrer;
+    });
+    Array.prototype.forEach.call(racine.querySelectorAll('.sans-choix'), function(p){
+      var cacher = !!choix;
+      if (p.hidden !== cacher) p.hidden = cacher;
+    });
+  }
+
+  /* propre à la démo : une phrase sous le cadre, pour la salle */
+  function raconterChoix(famille, b){
+    var nom = b.closest('.choix-o').querySelector('.nom').textContent;
+    var racine = b.closest('.card-body');
+    var etape = racine ? racine.querySelector('.parc[data-mat="' + b.value + '"][data-verifie]') : null;
+    var nonVerifie = etape && etape.getAttribute('data-verifie') === 'non';
+    var phrase;
+    if (nonVerifie) phrase = '« ' + nom + ' » : procédure non vérifiée sur la machine. La page le dit à l’élève et l’envoie vers le simulateur NumWorks.';
+    else if (b.value === 'excel-web') phrase = '« ' + nom + ' » : la page annonce d’emblée que la courbe de tendance n’y existe pas, et donne un autre chemin.';
+    else phrase = '« ' + nom + ' » : seule cette procédure s’affiche' + (famille === 'tableur' ? ' ; les autres restent cachées.' : ', vérifiée sur une source officielle.');
+    Demo.evenement(phrase);
+  }
+
+  function selecteurs(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-choix-materiel]'), function(fs){
+      var famille = fs.getAttribute('data-choix-materiel');
+      var racine = fs.closest('.card-body');
+      var cle = 'materiel-' + famille;
+      var boutons = fs.querySelectorAll('input[type=radio]');
+      var initial = Demo.lire(cle, '') || '';
+      Array.prototype.forEach.call(boutons, function(b){
+        if (b.value === initial) b.checked = true;
+        b.addEventListener('change', function(){
+          if (!b.checked) return;
+          Demo.ecrire(cle, b.value);
+          appliquer(racine, b.value);
+          raconterChoix(famille, b);
+        });
+      });
+      appliquer(racine, initial);
+    });
+  }
+
+  /* propre à la démo : ce que fait le moteur, raconté sous le cadre.
+     Délégation sur le document : le moteur remplace le bouton
+     « Vérifier » par un clone à l'initialisation. */
+  function raconterMoteur(){
+    var etape = document.getElementById('etape-o1');
+    var curseurVu = false;
+    document.addEventListener('input', function(e){
+      if (curseurVu || !e.target.matches('[data-cur-range]')) return;
+      curseurVu = true;
+      Demo.evenement('Le curseur déplace la virgule : le nombre ne change pas, seule son écriture change.');
+    });
+    document.addEventListener('click', function(e){
+      if (!etape) return;
+      if (e.target.closest('[data-check-cloze]') && etape.contains(e.target)){
+        setTimeout(function(){
+          var faux = etape.querySelectorAll('.cloze .revoir').length;
+          var tout = etape.querySelectorAll('.cloze [data-answer]').length;
+          Demo.evenement(faux
+            ? faux + ' case' + (faux > 1 ? 's' : '') + ' à revoir sur ' + tout + ' : un bouton « indice » apparaît en face de chacune, et seulement là.'
+            : 'Tout est juste : aucun indice ne s’affiche.');
+        }, 60);
+        return;
+      }
+      var ind = e.target.closest('.indice');
+      if (ind && etape.contains(ind)){
+        var n = parseInt(ind.dataset.niveau, 10) || 0;
+        Demo.evenement(n >= 2 ? 'Indice de niveau 2 : plus précis, il peut aller jusqu’à la réponse.' : 'Indice de niveau 1 : une piste de méthode.');
+      }
+    });
+  }
+
+  function demarrer(){
+    document.querySelectorAll('[data-curseur]').forEach(curseur);
+    retirerFichePDF();
+    allegerBarre();
+    retirerGlossaire();
+    selecteurs();
+    raconterMoteur();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+  else demarrer();
+})();
+</script>
+</body>
+</html>

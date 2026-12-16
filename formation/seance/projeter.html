@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A3058">
+<title>Séance · projection</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/css/emc.css">
+<link rel="stylesheet" href="../assets/formation.css">
+<link rel="stylesheet" href="assets/seance.css">
+<link rel="stylesheet" href="assets/idees.css">
+<link rel="stylesheet" href="assets/reactions.css">
+<link rel="stylesheet" href="etapes/accueil.css">
+<link rel="stylesheet" href="etapes/meteo.css">
+<link rel="stylesheet" href="etapes/nuage.css">
+<link rel="stylesheet" href="etapes/donnees.css">
+<link rel="stylesheet" href="etapes/ouverture.css">
+<link rel="stylesheet" href="etapes/ouverture-idees.css">
+<link rel="stylesheet" href="etapes/diapason.css">
+<link rel="stylesheet" href="etapes/mots.css">
+<link rel="stylesheet" href="etapes/balade.css">
+<link rel="stylesheet" href="etapes/stats.css">
+<link rel="stylesheet" href="etapes/avis.css">
+<link rel="stylesheet" href="etapes/comparer.css">
+<link rel="stylesheet" href="etapes/atelier.css">
+<link rel="stylesheet" href="etapes/suite.css">
+<link rel="stylesheet" href="etapes/retours.css">
+</head>
+<body class="s-page s-projeter">
+<div class="s-cadre" id="s-cadre">
+  <header class="s-entete">
+    <span class="s-logo"><img src="../assets/img/logo-court-couleurs-blanc.png" width="900" height="283" alt="Logo de l’établissement"></span>
+    <span class="s-marque"><span class="s-marque-ia">IA</span> &amp; pédagogie</span>
+    <h1 class="s-entete-titre" id="s-titre"></h1>
+    <div class="s-coin">
+      <span class="s-mode-test" id="s-mode-test" hidden>Mode test</span>
+      <span class="s-compteur" id="s-compteur" title="tablettes connectées"><span aria-hidden="true">📱</span> <b>0</b></span>
+      <span class="s-adresse" id="s-adresse" hidden></span>
+    </div>
+  </header>
+  <main class="s-scene" id="s-scene" aria-live="polite"></main>
+  <section class="s-vuec" id="s-vuec" hidden aria-label="Ma page de conduite"></section>
+  <div class="s-coin-qr" id="s-coin-qr" hidden></div>
+</div>
+
+<script src="contenus/deroule.js"></script>
+<script src="contenus/objectif.js"></script>
+<script src="contenus/ouverture.js"></script>
+<script src="contenus/champs-lexicaux.js"></script>
+<script src="contenus/mots.js"></script>
+<script src="contenus/donnees-collegues.js"></script>
+<script src="contenus/atelier.js"></script>
+<script src="contenus/suite.js"></script>
+<script src="../donnees/quelle-ia.js"></script>
+<script src="../donnees/profils.js"></script>
+<script src="../donnees/coups-de-coeur.js"></script>
+<script src="../../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="../donnees/exemples.js"></script>
+<script src="assets/seance.js"></script>
+<script src="assets/seance-supabase.js"></script>
+<script src="assets/traces.js"></script>
+<script src="assets/reactions.js"></script>
+<script src="assets/miroir.js"></script>
+<script src="assets/idees.js"></script>
+<script src="etapes/accueil.js"></script>
+<script src="etapes/meteo.js"></script>
+<script src="assets/amphi.js"></script>
+<script src="etapes/nuage.js"></script>
+<script src="etapes/donnees.js"></script>
+<script src="etapes/ouverture-idees.js"></script>
+<script src="etapes/ouverture.js"></script>
+<script src="etapes/diapason.js"></script>
+<script src="etapes/mots.js"></script>
+<script src="etapes/balade.js"></script>
+<script src="etapes/stats.js"></script>
+<script src="etapes/avis.js"></script>
+<script src="../assets/quelle-ia.js"></script>
+<script src="etapes/comparer.js"></script>
+<script src="etapes/retours.js"></script>
+<script src="etapes/atelier.js"></script>
+<script src="etapes/suite.js"></script>
+<script>
+/* la page de projection : en-tête (logo, titre, compteur, adresse, QR en coin)
+   et la vue conducteur (touche V, ou « Montrer ma page » sur le conducteur) */
+(function () {
+  if (!window.Seance) return;
+  var P = Seance._page;
+  var esc = Seance.esc;
+  var cadre = document.getElementById('s-cadre');
+  var scene = document.getElementById('s-scene');
+  var titre = document.getElementById('s-titre');
+  var compteur = document.getElementById('s-compteur');
+  var adresse = document.getElementById('s-adresse');
+  var coinQr = document.getElementById('s-coin-qr');
+  var vuec = document.getElementById('s-vuec');
+  var dernier = 0;
+  var enVue = false;
+
+  function majCoin() {
+    var etape = Seance.etapeCourante();
+    // l'adresse et le petit QR, à partir de la météo (l'accueil a le sien, en grand)
+    var d = Seance.deroule, i = -1, iMeteo = -1;
+    for (var k = 0; k < d.length; k++) { if (etape && d[k].id === etape.id) i = k; if (d[k].type === 'meteo' && iMeteo < 0) iMeteo = k; }
+    var montrer = !!etape && etape.type !== 'accueil' && i >= (iMeteo < 0 ? 1 : iMeteo);
+    adresse.hidden = !montrer;
+    // un module dont la scène occupe le coin bas droite le dit par qrCoin: false
+    var mod = etape && Seance.modules ? Seance.modules[etape.type] : null;
+    coinQr.hidden = enVue || !montrer || !!(mod && mod.qrCoin === false);
+    titre.textContent = enVue ? 'Ma page de conduite' : (etape ? (etape.titre || '') : '');
+  }
+
+  P.demarrer = function () {
+    adresse.textContent = Seance.adresseCourte();
+    coinQr.innerHTML = Seance.qrSvg(Seance.adresseTablette(), { marge: 1 });
+  };
+  P.apresRendu = function (etape) {
+    majCoin();
+    document.body.setAttribute('data-etape', etape ? etape.type : '');
+  };
+  Seance.surChangement(function () {
+    document.getElementById('s-mode-test').hidden = Seance.transport().nom !== 'local';
+    var n = Seance.tablettes();
+    compteur.querySelector('b').textContent = n;
+    if (n > dernier && !document.documentElement.classList.contains('s-reduit')) {
+      compteur.classList.remove('s-bump'); void compteur.offsetWidth; compteur.classList.add('s-bump');
+    }
+    dernier = n;
+    if (enVue) majCompteurs();
+  });
+
+  /* ---------- la vue conducteur projetée ----------
+     Normalement, la page du conducteur telle qu'elle est (assets/miroir.js),
+     par-dessus celle-ci. Ce qui suit est le repli, si le conducteur n'est pas
+     ouvert sur cet ordinateur : le déroulé, l'étape, les notes, les compteurs
+     et le pilotage de l'étape. Jamais les idées nominatives (le noyau ne les
+     garde pas ici), jamais une note qui commence par 🔒, ni un
+     « [à compléter…] ». */
+  var quitterPilotage = null;
+  var minuterie = null;
+
+  function notesProjetables(e) {
+    var n = e && e.notes;
+    if (typeof n === 'string') n = [n];
+    if (!Array.isArray(n)) return [];
+    return n.map(String).filter(function (x) {
+      var t = x.trim();
+      return t && t.indexOf('🔒') !== 0 && !/\[à compléter/i.test(t);
+    });
+  }
+  function nbIdees() {
+    var t = Seance.toutes('idees'), ids = {};
+    Object.keys(t).forEach(function (c) { t[c].forEach(function (x) { ids[x.p] = 1; }); });
+    return Object.keys(ids).length;
+  }
+  function fermerPilotage() {
+    if (observateur) { observateur.disconnect(); observateur = null; }
+    if (quitterPilotage) { quitterPilotage(); quitterPilotage = null; }
+  }
+  /* le pilotage d'un module peut porter des marques « proposition, à
+     valider » ou « [à compléter] » : réservées à l'ordinateur, jamais
+     projetées (CONTRAT § 5). On les retire ici, et à chaque nouveau rendu
+     du module (observation des seuls ajouts : masquer ne la relance pas). */
+  var RESERVE = /(proposition|à valider|à vérifier|à compléter|à confirmer)/i;
+  var observateur = null, attente = 0;
+  function masquerReserve(racine) {
+    // des plus petits éléments de texte ; un li seulement s'il ne contient pas de bloc
+    racine.querySelectorAll('p, span, small, summary, h3, h4, li').forEach(function (n) {
+      if (n.hasAttribute('data-reserve')) return;
+      if (n.tagName === 'LI' && n.querySelector('p, ul, ol, div, details')) return;
+      var t = n.textContent || '';
+      if (RESERVE.test(t)) {
+        var cible = n.tagName === 'SUMMARY' && n.parentNode ? n.parentNode : n;
+        cible.style.display = 'none';
+        cible.setAttribute('data-reserve', '');
+        n.setAttribute('data-reserve', '');
+      }
+    });
+  }
+  function surveiller(racine) {
+    masquerReserve(racine);
+    if (!window.MutationObserver) return;
+    observateur = new MutationObserver(function () {
+      if (attente) return;
+      attente = requestAnimationFrame(function () { attente = 0; masquerReserve(racine); ajusterZoom(); });
+    });
+    observateur.observe(racine, { childList: true, subtree: true, characterData: true });
+  }
+  function dessinerVue() {
+    fermerPilotage();
+    var e = Seance.etapeCourante();
+    var h = Seance.horaires(), iCour = -1;
+    h.forEach(function (x, i) { if (e && x.etape.id === e.id) iCour = i; });
+    var total = h.reduce(function (s, x) { return s + x.duree; }, 0);
+    var notes = notesProjetables(e);
+    vuec.innerHTML =
+      '<aside class="s-vuec-gauche">' +
+        '<ol class="s-vuec-deroule">' + h.map(function (x, i) {
+          var cls = i === iCour ? 's-en-cours' : (i < iCour ? 's-passee' : '');
+          return '<li class="' + cls + '"' + (i === iCour ? ' aria-current="step"' : '') + '>' +
+            '<span class="s-h">' + esc(x.debut) + '</span>' +
+            '<span class="s-t">' + esc(x.etape.titre || x.etape.id) + '</span>' +
+            '<span class="s-d">' + (x.duree ? x.duree + '′' : 'bonus') + '</span></li>';
+        }).join('') + '</ol>' +
+        '<p class="s-vuec-fin">Fin prévue <b>' + esc(h.length ? h[h.length - 1].fin : '') + '</b> · ' + total + ' min</p>' +
+        '<div class="s-vuec-compteurs">' +
+          '<span><b data-c="tablettes">0</b> tablettes</span>' +
+          '<span><b data-c="actifs">0</b> ont répondu</span>' +
+          '<span data-c-idees hidden><b data-c="idees">0</b> <span data-c="idees-l">idées notées</span></span>' +
+        '</div>' +
+      '</aside>' +
+      '<div class="s-vuec-droite">' +
+        '<div class="s-vuec-tete">' +
+          '<span class="s-vuec-num">' + (e ? 'Étape ' + (iCour + 1) + ' sur ' + h.length + ' · ' + (Seance.dureeDe(e) ? Seance.dureeDe(e) + ' min' : 'bonus') : '') + '</span>' +
+          '<span class="s-vuec-chrono" data-chrono></span>' +
+        '</div>' +
+        '<h2 class="s-vuec-titre">' + esc(e ? (e.titre || e.id) : '—') + '</h2>' +
+        (notes.length ? '<ul class="s-vuec-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+        '<div class="s-vuec-pilotage"><p class="s-vuec-pil-titre">Pilotage de l’étape</p><div class="s-vuec-zoom"></div></div>' +
+      '</div>';
+    var zone = vuec.querySelector('.s-vuec-zoom');
+    var mod = e && Seance.modules ? Seance.modules[e.type] : null;
+    if (e && !(mod && mod.pilotageProjete === false)) {
+      quitterPilotage = Seance.monter(e.id, zone, 'conducteur', { vueProjetee: true });
+      if (!quitterPilotage.rendu) zone.innerHTML = '<p class="s-panneau-vide">Rien à piloter ici : → avance, ← recule.</p>';
+      else surveiller(zone);
+    } else {
+      zone.innerHTML = '<p class="s-panneau-vide">→ avance, ← recule.</p>';
+    }
+    ajusterZoom();
+    majCompteurs();
+    chrono();
+  }
+  /* le pilotage est dessiné pour l'ordinateur (≈ 720 px de large) : on le
+     grossit à la largeur du cadre, pour le fond de l'amphi */
+  function ajusterZoom() {
+    var pil = vuec.querySelector('.s-vuec-pilotage'), z = vuec.querySelector('.s-vuec-zoom');
+    if (!pil || !z) return;
+    var k = Math.max(0.9, Math.min(2.2, pil.clientWidth / 720));
+    z.style.zoom = String(k);
+    pil.classList.toggle('s-deborde', z.scrollHeight * k > pil.clientHeight + 2);
+  }
+  function majCompteurs() {
+    var set = function (c, v) { var b = vuec.querySelector('[data-c="' + c + '"]'); if (b) b.textContent = v; };
+    set('tablettes', Seance.tablettes());
+    set('actifs', Seance.participants().length);
+    var n = nbIdees();
+    set('idees', n);
+    set('idees-l', n > 1 ? 'idées notées' : 'idée notée');
+    var li = vuec.querySelector('[data-c-idees]');
+    if (li) li.hidden = n === 0;
+    ajusterZoom();
+  }
+  function chrono() {
+    var el = vuec.querySelector('[data-chrono]'), e = Seance.etapeCourante();
+    if (!el) return;
+    var s = Math.max(0, Math.floor((Date.now() - Seance.depuis()) / 1000));
+    el.textContent = '⏱ ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+    el.classList.toggle('s-depasse', !!e && Seance.dureeDe(e) > 0 && s > Seance.dureeDe(e) * 60);
+  }
+  P.vue = function (v) {
+    enVue = v === 'conducteur';
+    document.body.classList.toggle('s-vue-conducteur', enVue);
+    vuec.hidden = !enVue;
+    clearInterval(minuterie);
+    if (enVue) { dessinerVue(); minuterie = setInterval(chrono, 1000); }
+    else { fermerPilotage(); vuec.innerHTML = ''; }
+    majCoin();
+  };
+  Seance.surEtape(function () { if (enVue) dessinerVue(); });
+  window.addEventListener('resize', function () { if (enVue) ajusterZoom(); });
+
+  /* le curseur se cache après trois secondes d'immobilité */
+  var minuterieCurseur = null;
+  document.addEventListener('mousemove', function () {
+    document.body.classList.remove('s-curseur-cache');
+    clearTimeout(minuterieCurseur);
+    minuterieCurseur = setTimeout(function () { document.body.classList.add('s-curseur-cache'); }, 3000);
+  });
+})();
+if (window.Seance) Seance.demarrer('projeter');
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2A3058">
+<title>Et vous&nbsp;? — IA &amp; pédagogie</title>
+<meta name="description" content="Ce qui vous a parlé, par où commencer selon votre public, votre idée&nbsp;: la dernière phase de la formation, tournée vers la suite.">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/emc.css">
+<link rel="stylesheet" href="assets/formation.css">
+<link rel="stylesheet" href="assets/avenir.css">
+<link rel="stylesheet" href="assets/acces.css">
+<script src="assets/acces.js"></script>
+</head>
+<!-- « Et vous ? » : la dernière phase de la séance (cadrage, décidé le 13/12 :
+     « orientation vers l'avenir, ce qui leur a parlé » ; « l'espace reste en
+     ligne après la séance »). Quatre blocs :
+       #favoris   les fiches marquées ♥ (Formation.favoris) ;
+       #commencer des parcours par profil, calculés depuis les pôles des fiches ;
+       #idee      un petit formulaire gardé sur l'appareil (localStorage
+                  « formation.idee »), copié à la main vers EcoleDirecte ;
+       #suite     l'adresse de l'espace, son QR code, ce qui viendrait ensuite.
+     Le rendu est dans assets/avenir.js. Ces notes restent sur l'appareil. -->
+<body class="f-page" data-page="avenir">
+<header id="f-entete"></header>
+
+<main class="f-contenu av-avenir">
+  <p class="f-surtitre">La suite, c’est vous</p>
+  <h1 class="f-titre">Et vous&nbsp;?</h1>
+  <p class="f-chapo">Ce qui vous a parlé, par où commencer selon votre public, l’idée que vous aimeriez creuser.</p>
+
+  <nav class="av-sommaire" aria-label="Sur cette page">
+    <a href="#favoris"><span aria-hidden="true">♥</span>&nbsp;Vos favoris</a>
+    <a href="#commencer">Par où commencer</a>
+    <a href="#idee">Votre idée</a>
+    <a href="#suite">La suite</a>
+  </nav>
+
+  <!-- 1. Vos favoris -->
+  <section class="av-bloc" id="favoris" aria-labelledby="av-fav-titre">
+    <h2 id="av-fav-titre"><span class="av-h2-coeur" aria-hidden="true">♥</span> Ce qui vous a parlé</h2>
+    <p class="av-intro">Les réalisations que vous avez marquées d’un cœur dans le hub. Vos favoris restent sur cette tablette. Pendant la séance, ils s’affichent aussi à l’écran, sans votre nom.</p>
+    <p class="av-compte" id="av-fav-compte"></p>
+    <ul class="av-cartes" id="av-fav-liste" hidden></ul>
+    <p class="av-annonce" id="av-fav-annonce" role="status" hidden></p>
+    <div class="av-vide" id="av-fav-vide" hidden>
+      <p>Vous n’avez encore rien marqué. Dans le hub, le cœur <span aria-hidden="true">♥</span> d’une réalisation la garde ici, pour y revenir plus tard.</p>
+      <a class="bouton primaire" href="decouvrir.html">Ouvrir les réalisations</a>
+    </div>
+    <p class="av-actions" id="av-fav-actions" hidden><a class="bouton" href="decouvrir.html#fav=1">Les retrouver dans le hub</a></p>
+  </section>
+
+  <!-- 2. Par où commencer -->
+  <section class="av-bloc" id="commencer" aria-labelledby="av-com-titre">
+    <h2 id="av-com-titre">Par où commencer</h2>
+    <p class="av-intro">Choisissez votre public&nbsp;: voici quelques réalisations pour démarrer, en variant les verbes autant que possible. C’est une suggestion, calculée à partir des pôles de chaque réalisation, pas un programme.</p>
+    <div class="av-profils" id="av-profils" role="group" aria-label="Votre public"></div>
+    <div class="av-parcours" id="av-parcours" aria-live="polite"></div>
+  </section>
+
+  <!-- 3. Votre idée -->
+  <section class="av-bloc" id="idee" aria-labelledby="av-idee-titre">
+    <h2 id="av-idee-titre">Votre idée</h2>
+    <p class="av-intro">Nous en avons tous une qui traîne quelque part&nbsp;: une tâche qui nous pèse, une notion qu’on aimerait faire manipuler, un suivi qu’on refait chaque année à la main. Notez-la telle quelle, même floue. Entre l’idée et l’outil, il y a du temps, des essais ratés et de la relecture&nbsp;; mais tout commence par la formuler. Ce que vous notez ici ne quitte pas votre tablette.</p>
+
+    <div class="av-idee">
+      <form class="f-carte av-form" id="av-form" autocomplete="off" novalidate>
+        <label for="av-quoi">Ce que je voudrais faire</label>
+        <textarea id="av-quoi" name="quoi" rows="4" maxlength="2000" placeholder="Une idée, même floue."></textarea>
+
+        <label for="av-classe">Avec quelle classe (ou quel groupe)</label>
+        <input type="text" id="av-classe" name="classe" maxlength="200" placeholder="Un niveau, une classe, un service…">
+
+        <label for="av-frein" id="av-frein-titre">Ce qui me retient</label>
+        <div class="av-freins" role="group" aria-label="Ajouter une raison courante">
+          <button type="button" class="av-puce" data-av-frein="le temps" aria-pressed="false">le temps</button>
+          <button type="button" class="av-puce" data-av-frein="la technique" aria-pressed="false">la technique</button>
+          <button type="button" class="av-puce" data-av-frein="les données des élèves" aria-pressed="false">les données des élèves</button>
+          <button type="button" class="av-puce" data-av-frein="je ne sais pas par où commencer" aria-pressed="false">je ne sais pas par où commencer</button>
+        </div>
+        <textarea id="av-frein" name="frein" rows="3" maxlength="2000" placeholder="En quelques mots."></textarea>
+
+        <label class="av-case"><input type="checkbox" id="av-joindre" checked> Joindre la liste de mes favoris</label>
+        <p class="av-rgpd">Aucun nom d’élève, s’il vous plaît&nbsp;: un niveau, une classe, une situation suffisent.</p>
+
+        <div class="av-boutons">
+          <button type="button" class="primaire" id="av-copier">Copier</button>
+          <button type="button" id="av-effacer">Effacer</button>
+        </div>
+        <p class="av-etat" id="av-etat" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="av-envoi">
+        <h3>Pour l’envoyer</h3>
+        <ol class="av-etapes">
+          <li>Touchez <b>Copier</b>&nbsp;: le message ci-dessous est copié.</li>
+          <li>Ouvrez la messagerie d’EcoleDirecte et écrivez à Loïc Van Hoorde.</li>
+          <li>Collez, relisez, envoyez.</li>
+        </ol>
+        <p class="tresmuet">Rien ne part tout seul&nbsp;: tant que vous ne l’envoyez pas vous-même, le texte reste sur cette tablette.</p>
+        <label for="av-apercu">Le message, tel qu’il sera copié</label>
+        <textarea id="av-apercu" readonly rows="10" placeholder="Le message se compose ici, à mesure que vous écrivez."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. La suite -->
+  <section class="av-bloc" id="suite" aria-labelledby="av-suite-titre">
+    <h2 id="av-suite-titre">La suite</h2>
+    <div class="av-suite">
+      <div class="f-carte av-qr-carte">
+        <div class="av-qr" id="av-qr" role="img" aria-label="QR code de l’adresse de cet espace"></div>
+        <p class="av-adresse"><a href="https://mvanhoorde.github.io/Site-Web-Portfolio/formation/">mvanhoorde.github.io/<wbr>Site-Web-Portfolio/<wbr>formation/</a></p>
+        <button type="button" id="av-copier-url">Copier l’adresse</button>
+        <p class="av-etat" id="av-url-etat" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="av-suite-texte">
+        <h3>Cet espace reste en ligne</h3>
+        <p>Après la séance du 18&nbsp;décembre, vous pouvez y revenir quand vous voulez, de chez vous comme du lycée&nbsp;: refaire les démos, relire les retours, suivre ce qui se construit ensuite. Sans compte à créer.</p>
+
+        <h3>Vos notes restent sur cet appareil</h3>
+        <p>Vos favoris et votre idée ne vous suivent pas d’un appareil à l’autre. Sur une tablette partagée, copiez votre idée, puis effacez tout.</p>
+        <p class="av-boutons"><button type="button" id="av-tout-effacer">Effacer mes favoris et mon idée</button></p>
+        <p class="av-etat" id="av-tout-etat" role="status" aria-live="polite"></p>
+
+        <h3>Et ensuite&nbsp;?</h3>
+        <p>Des groupes motivés, des projets, et une charte à construire dès janvier. Les dates et les comptes rendus arrivent sur la page <a href="ensemble.html">Ensemble</a>&nbsp;: vous pouvez m’y écrire tout de suite.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="f-pied"></footer>
+<script src="donnees/fiches.js"></script>
+<script src="donnees/exemples.js"></script>
+<script src="assets/formation.js"></script>
+<script src="../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="assets/avenir.js"></script>
+</body>
+</html>

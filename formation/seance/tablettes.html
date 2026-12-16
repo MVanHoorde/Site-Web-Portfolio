@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Séance · ce que voient les tablettes</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/css/emc.css">
+<link rel="stylesheet" href="../assets/formation.css">
+<style>
+  /* Le mur des tablettes : une tablette par étape, dans une salle à part
+     (« APERCU »), pour la répétition. Chacune est vivante : on peut toucher. */
+  body { margin: 0; background: #e9ebf2; color: #2A3058; font-family: Inter, system-ui, sans-serif; }
+  .t-barre { background: #2A3058; color: #fff; padding: .8rem 1.4rem; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; position: sticky; top: 0; z-index: 5; }
+  .t-barre h1 { font-size: 1.25rem; margin: 0; color: #fff; }
+  .t-barre p { margin: 0; flex: 1 1 18rem; }
+  .t-barre button { min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .t-mur { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--large, 410px)), 1fr)); gap: 1.6rem 1.2rem; padding: 1.4rem; }
+  .t-une h2 { font-size: 1.1rem; margin: 0 0 .1rem; }
+  .t-une p { margin: 0 0 .5rem; min-height: 2.7em; line-height: 1.35; }
+  .t-cadre { position: relative; overflow: hidden; border-radius: 18px; border: 8px solid #20243f; background: #fff; box-sizing: content-box; }
+  .t-cadre iframe { border: 0; transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<header class="t-barre">
+  <h1>Ce que voient les tablettes</h1>
+  <p>Une tablette par écran, dans l’ordre de la séance. Touchez dedans : elles répondent. Rien n’est envoyé.</p>
+  <button type="button" id="t-tourner">Tourner les tablettes</button>
+</header>
+<main class="t-mur" id="t-mur"></main>
+<script>
+(function () {
+  'use strict';
+  var ECRANS = [
+    ['accueil', 'On s’installe', 'Après le QR code : un seul bouton.'],
+    ['meteo', 'La météo', 'Sa place dans l’amphi, puis sa météo, puis le nuage de mots.'],
+    ['nuage', 'Le nuage', 'S’ouvre tout seul, une fois la météo donnée.'],
+    ['ouverture', 'Comment je produis', 'Ils écoutent : la tablette garde l’objectif du jour.'],
+    ['diapason', 'À vous de jouer', 'L’équipe, puis Diapason s’ouvre ici même.'],
+    ['mots', 'Les mots de l’IA', 'On touche les mots inconnus.'],
+    ['balade', 'La balade', 'Trois questions (métier, matière, envie), puis les fiches.'],
+    ['atelier', 'À vous d’essayer', 'Atelier ouvert. « Je regarde » mène aux exemples déjà faits.', { ouvert: true, bilan: false, debut: Date.now() - 2000, budget: 25, essais: 3, jetons: 25000 }],
+    ['retours', 'On en parle', 'On parle ; chacun peut écrire son idée.'],
+    ['suite', 'La suite, ensemble', 'Pour quoi, quand, combien de temps, à combien.'],
+    ['stats', 'Une dernière chose', 'Ses propres chiffres, puis l’objectif du jour.'],
+    ['avis', 'Votre avis', 'Le retour sur la séance, si le temps le permet.']
+  ];
+  var mur = document.getElementById('t-mur'), paysage = false, canaux = [];
+  function dessiner() {
+    canaux.forEach(function (c) { c.close(); }); canaux = [];
+    var L = paysage ? 1180 : 820, H = paysage ? 820 : 1180;
+    document.documentElement.style.setProperty('--large', paysage ? '560px' : '410px');
+    mur.innerHTML = '';
+    ECRANS.filter(function (x) { return !window.SEANCE_DEROULE || window.SEANCE_DEROULE.some(function (e) { return e.id === x[0]; }); }).forEach(function (x, i) {
+      var salle = 'APERCU-' + (i + 1), d = document.createElement('section');
+      d.className = 't-une';
+      d.innerHTML = '<h2></h2><p></p><div class="t-cadre"><iframe></iframe></div>';
+      d.querySelector('h2').textContent = x[1]; d.querySelector('p').textContent = x[2];
+      mur.appendChild(d);
+      /* une salle par tablette ; ce mur y tient le rôle du conducteur */
+      var c = new BroadcastChannel('formation-seance-' + salle); canaux.push(c);
+      c.onmessage = function (ev) {
+        if (!ev.data || ev.data.k !== 'bonjour') return;
+        var etat = {}; if (x[3]) etat[x[0]] = x[3];
+        c.postMessage({ k: 'instantane', donnees: { rep: {}, etat: etat, etape: x[0], depuis: Date.now() } });
+      };
+      var cadre = d.querySelector('.t-cadre'), f = d.querySelector('iframe'), k = Math.min(1, (d.clientWidth - 16) / L);
+      f.title = 'Tablette : ' + x[1]; f.style.width = L + 'px'; f.style.height = H + 'px'; f.style.transform = 'scale(' + k + ')';
+      cadre.style.width = Math.floor(L * k) + 'px'; cadre.style.height = Math.floor(H * k) + 'px';
+      f.src = 'participer.html?salle=' + salle + '&etape=' + x[0] + (/[?&]relecture=1/.test(location.search) ? '&relecture=1' : '');
+    });
+  }
+  document.getElementById('t-tourner').addEventListener('click', function () { paysage = !paysage; dessiner(); });
+  window.addEventListener('load', dessiner);
+})();
+</script>
+<script src="contenus/deroule.js"></script>
+</body>
+</html>

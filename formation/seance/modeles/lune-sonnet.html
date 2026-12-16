@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les phases de la Lune</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1026;color:#eef;-webkit-user-select:none;user-select:none}
+  h1{font-size:1.5rem;margin:0;padding:12px 16px 0}
+  p.intro{margin:4px 16px 8px;color:#bcd;font-size:1.05rem}
+  .wrap{display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px}
+  .card{background:#141c3d;border-radius:14px;padding:10px;flex:1 1 380px}
+  .card h2{margin:0 0 6px;font-size:1.1rem;color:#ffd96b}
+  svg{width:100%;height:auto;display:block;touch-action:none}
+  #nom{font-size:1.6rem;font-weight:bold;text-align:center;margin:6px 0 2px}
+  #expl{text-align:center;color:#cde;font-size:1.05rem;min-height:3.2em;padding:0 6px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 16px;justify-content:center}
+  button{font-size:1.05rem;padding:12px 14px;border-radius:10px;border:0;background:#2c3a7a;color:#fff;min-height:48px}
+  button:active,button.on{background:#e8b923;color:#000}
+  .svgtxt{fill:#cde;font-size:15px}
+</style>
+</head>
+<body>
+<h1>🌙 Les phases de la Lune</h1>
+<p class="intro">Touche la Lune et fais-la tourner autour de la Terre. À droite, regarde ce qu'on voit depuis la France.</p>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Vu de dessus (depuis l'espace)</h2>
+    <svg id="espace" viewBox="0 0 400 400">
+      <defs>
+        <clipPath id="clipMoonDiag"><circle id="cmd" r="22"/></clipPath>
+        <clipPath id="clipEarth"><circle cx="200" cy="200" r="34"/></clipPath>
+      </defs>
+      <!-- Soleil -->
+      <circle cx="-10" cy="200" r="55" fill="#ffb300"/>
+      <circle cx="-10" cy="200" r="70" fill="#ffb300" opacity=".25"/>
+      <text x="62" y="140" class="svgtxt" font-size="15">☀ Soleil</text>
+      <g stroke="#ffe27a" stroke-width="2" opacity=".6">
+        <line x1="60" y1="60" x2="395" y2="60"/><line x1="60" y1="110" x2="395" y2="110"/>
+        <line x1="60" y1="160" x2="395" y2="160"/><line x1="60" y1="240" x2="395" y2="240"/>
+        <line x1="60" y1="290" x2="395" y2="290"/><line x1="60" y1="340" x2="395" y2="340"/>
+      </g>
+      <g fill="#ffe27a" opacity=".8">
+        <path d="M380 54l15 6-15 6z"/><path d="M380 104l15 6-15 6z"/><path d="M380 154l15 6-15 6z"/>
+        <path d="M380 234l15 6-15 6z"/><path d="M380 284l15 6-15 6z"/><path d="M380 334l15 6-15 6z"/>
+      </g>
+      <!-- orbite -->
+      <circle cx="200" cy="200" r="130" fill="none" stroke="#6b7bb8" stroke-dasharray="6 6" stroke-width="2"/>
+      <!-- Terre : moitié éclairée à gauche -->
+      <circle cx="200" cy="200" r="34" fill="#12306b"/>
+      <g clip-path="url(#clipEarth)"><rect x="166" y="166" width="34" height="68" fill="#2f7be0"/></g>
+      <circle cx="200" cy="200" r="34" fill="none" stroke="#9cf" stroke-width="1"/>
+      <text x="200" y="256" text-anchor="middle" class="svgtxt">Terre</text>
+      <!-- ligne de visée vers la Lune -->
+      <line id="vis" x1="200" y1="200" x2="300" y2="200" stroke="#ff7b7b" stroke-width="2" stroke-dasharray="4 4"/>
+      <!-- France -->
+      <circle id="fr" cx="200" cy="168" r="4" fill="#fff"/>
+      <!-- Lune -->
+      <g id="lune" style="cursor:grab">
+        <circle r="46" fill="#fff" opacity="0.001"/>
+        <circle r="22" fill="#333a55"/>
+        <g clip-path="url(#clipMoonDiag)"><rect id="moitie" x="-22" y="-22" width="22" height="44" fill="#f4f1e2"/></g>
+        <circle r="22" fill="none" stroke="#ccd" stroke-width="1"/>
+      </g>
+      <text x="200" y="395" text-anchor="middle" class="svgtxt" font-size="14">Le côté de la Lune tourné vers le Soleil est toujours éclairé.</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>Vue depuis la France (dans le ciel)</h2>
+    <svg id="ciel" viewBox="0 0 400 400">
+      <rect width="400" height="400" rx="12" fill="#050816"/>
+      <g fill="#fff" opacity=".7">
+        <circle cx="40" cy="50" r="1.5"/><circle cx="120" cy="320" r="1.5"/><circle cx="350" cy="80" r="2"/>
+        <circle cx="320" cy="340" r="1.5"/><circle cx="70" cy="200" r="1"/><circle cx="360" cy="220" r="1.2"/>
+        <circle cx="150" cy="40" r="1.2"/><circle cx="260" cy="30" r="1.5"/><circle cx="30" cy="350" r="1.2"/>
+      </g>
+      <circle cx="200" cy="200" r="110" fill="#2b3050"/>
+      <path id="clair" fill="#f6f2dc"/>
+      <circle cx="200" cy="200" r="110" fill="none" stroke="#556" stroke-width="1"/>
+      <g fill="#000" opacity=".08" id="mers"></g>
+    </svg>
+    <div id="nom">Nouvelle Lune</div>
+    <div id="expl"></div>
+  </div>
+</div>
+
+<div class="btns" id="btns"></div>
+<div class="btns"><button id="anim">▶ Laisser tourner</button></div>
+
+<script>
+(function(){
+  var CX=200, CY=200, R=130;
+  var phi=0; // angle depuis la direction du Soleil, 0 = Nouvelle Lune
+  var D=Math.PI/180;
+  var phases=[
+    {a:0,n:"Nouvelle Lune",t:"La Lune est du côté du Soleil : sa face éclairée regarde loin de nous. On ne la voit pas."},
+    {a:45,n:"Premier croissant",t:"On voit un fin croissant, éclairé à droite. La Lune grossit : c'est le début du cycle."},
+    {a:90,n:"Premier quartier",t:"On voit la moitié droite éclairée. Le Soleil, la Terre et la Lune forment un angle droit."},
+    {a:135,n:"Lune gibbeuse croissante",t:"Presque toute la face est éclairée, il reste un bout sombre à gauche."},
+    {a:180,n:"Pleine Lune",t:"La Terre est entre le Soleil et la Lune : on voit toute la face éclairée."},
+    {a:225,n:"Lune gibbeuse décroissante",t:"La Lune rapetisse : le bout sombre est maintenant à droite."},
+    {a:270,n:"Dernier quartier",t:"On voit la moitié gauche éclairée."},
+    {a:315,n:"Dernier croissant",t:"Un fin croissant éclairé à gauche. La Lune va bientôt disparaître."}
+  ];
+  var $=function(i){return document.getElementById(i)};
+  var lune=$("lune"), vis=$("vis"), moitie=$("moitie"), cmd=$("cmd"), clair=$("clair"), svg=$("espace");
+
+  // quelques cratères
+  var m="";[[-30,-35,14],[35,-10,18],[-10,40,12],[-45,20,10],[20,55,9],[50,50,8]].forEach(function(c){
+    m+='<circle cx="'+(200+c[0])+'" cy="'+(200+c[1])+'" r="'+c[2]+'"/>';});
+  $("mers").innerHTML=m;
+
+  function norm(a){a%=360;if(a<0)a+=360;return a}
+
+  function nomPhase(a){
+    a=norm(a);
+    var best=null,bd=999;
+    phases.forEach(function(p){var d=Math.abs(((a-p.a+540)%360)-180);if(d<bd){bd=d;best=p}});
+    return best;
+  }
+
+  function maj(){
+    var a=norm(phi), r=a*D;
+    var x=CX-R*Math.cos(r), y=CY+R*Math.sin(r);
+    lune.setAttribute("transform","translate("+x+","+y+")");
+    cmd.setAttribute("cx",x);cmd.setAttribute("cy",y);
+    // le clipPath est en coordonnées utilisateur de l'élément : on le centre sur la lune
+    cmd.setAttribute("cx",0);cmd.setAttribute("cy",0);
+    vis.setAttribute("x2",x);vis.setAttribute("y2",y);
+    // Moitié éclairée dans le dessin du dessus : côté Soleil (gauche)
+    // Vue depuis la France
+    var Rr=110, c=Math.cos(r), rx=Rr*Math.abs(c);
+    var waxing=a<180;
+    var d;
+    var top=(CX)+","+(CY-Rr), bot=(CX)+","+(CY+Rr);
+    if(a<0.5||a>359.5){ d=""; }
+    else if(Math.abs(a-180)<0.5){ d="M"+CX+" "+(CY-Rr)+"A"+Rr+" "+Rr+" 0 1 1 "+CX+" "+(CY+Rr)+"A"+Rr+" "+Rr+" 0 1 1 "+CX+" "+(CY-Rr)+"Z"; }
+    else {
+      // limbe éclairé côté droit (croissante) ; terminateur elliptique
+      var termSweep = c>0 ? 0 : 1; // c>0 : croissant, le terminateur passe par la droite
+      d="M"+top+"A"+Rr+" "+Rr+" 0 0 1 "+bot+"A"+rx+" "+Rr+" 0 0 "+termSweep+" "+top+"Z";
+    }
+    clair.setAttribute("d",d);
+    // décroissante : miroir
+    clair.setAttribute("transform", waxing ? "" : "translate(400 0) scale(-1 1)");
+    var p=nomPhase(a);
+    $("nom").textContent=p.n;
+    $("expl").textContent=p.t;
+    var bs=document.querySelectorAll("#btns button");
+    for(var i=0;i<bs.length;i++){bs[i].className=(phases[i]===p)?"on":""}
+  }
+
+  // boutons
+  phases.forEach(function(p,i){
+    var b=document.createElement("button");b.textContent=p.n;
+    b.onclick=function(){stop();phi=p.a;maj()};
+    $("btns").appendChild(b);
+  });
+
+  // glisser
+  var drag=false;
+  function pt(e){
+    var rc=svg.getBoundingClientRect();
+    var k=400/rc.width;
+    return [(e.clientX-rc.left)*k,(e.clientY-rc.top)*k];
+  }
+  function suivre(e){
+    var q=pt(e), dx=q[0]-CX, dy=q[1]-CY;
+    if(dx*dx+dy*dy<100)return;
+    // x=CX-R cos, y=CY+R sin  =>  cos=-dx, sin=dy
+    phi=norm(Math.atan2(dy,-dx)/D);
+    maj();
+  }
+  svg.addEventListener("pointerdown",function(e){
+    stop();drag=true;svg.setPointerCapture(e.pointerId);suivre(e);lune.style.cursor="grabbing";e.preventDefault();
+  });
+  svg.addEventListener("pointermove",function(e){if(drag){suivre(e);e.preventDefault()}});
+  function fin(){drag=false;lune.style.cursor="grab"}
+  svg.addEventListener("pointerup",fin);svg.addEventListener("pointercancel",fin);
+
+  // animation
+  var timer=null,last=0;
+  function stop(){if(timer){cancelAnimationFrame(timer);timer=null;$("anim").textContent="▶ Laisser tourner"}}
+  function pas(t){
+    if(!last)last=t;
+    phi=norm(phi+(t-last)*0.03);last=t;maj();
+    timer=requestAnimationFrame(pas);
+  }
+  $("anim").onclick=function(){
+    if(timer){stop();return}
+    last=0;$("anim").textContent="⏸ Arrêter";timer=requestAnimationFrame(pas);
+  };
+
+  phi=100;maj();
+})();
+</script>
+</body>
+</html>

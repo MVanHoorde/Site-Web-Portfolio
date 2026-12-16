@@ -1,0 +1,181 @@
+{
+  "id": "38",
+  "dossier": "38-correcteur",
+  "titre": "Le Correcteur : des copies papier filmées, lues sous pseudonyme",
+  "accroche": "Je filme la pile de copies au téléphone, une IA lit des pages sans nom, je relis tout et je fixe la note ; l'élève ouvre sa correction complète avec un QR code.",
+  "portes": [
+    "corriger",
+    "coulisses"
+  ],
+  "poles": [
+    "2nde",
+    "tle"
+  ],
+  "demo": {
+    "type": "scinde",
+    "vues": [
+      "prof",
+      "eleve"
+    ],
+    "entree": "index.html",
+    "consigne": "À gauche, corrigez la lecture douteuse de la question 2 (l'élève a écrit 0,79), redonnez les points, tranchez les 🟠 et validez la note. À droite, l'élève ouvre sa correction : essayez les trois affichages.",
+    "simule": "Ni serveur ni vraie copie. L'écran de gauche est recopié de l'appli, qui ne tourne que sur mon PC ; ses fichiers sont remplacés par une mémoire effacée à la fermeture de l'onglet. Les « photos » des pages sont des dessins fictifs, visibles seulement sur un écran de plus de 1 200 px, comme dans l'appli. Les étapes 1 à 4 et 6, dont celle des noms, ne sont pas dans la démo. En vrai, entre la validation et le téléphone de l'élève, il y a la fiche papier imprimée et l'envoi chiffré du lot, faits par des scripts hors de l'appli : ici, la validation publie aussitôt. La page de droite est la vraie page en ligne, avec un contenu fictif ; l'appréciation et le bilan, qu'elle sait afficher, ne sont pas remplis ici. Depuis le DS2, mes audits se font dans une page à part, plus complète, qui n'est dans aucun dépôt : la démo montre l'écran de l'appli.",
+    "code": [
+      {
+        "source": "Correcteur/correcteur/web/app.js",
+        "quoi": "barre, vueAudit, dessinerListe, dessinerPages, boutonsPts, carteQuestion, teteCopie, dessinerCorrection, brancherTete, modifier",
+        "comment": "recopiés tels quels (l'appli n'est pas en ligne) ; api() et urlVue() remplacés par un faux serveur et une page dessinée"
+      },
+      {
+        "source": "Correcteur/correcteur/web/style.css",
+        "quoi": "toute la feuille",
+        "comment": "recopiée telle quelle ; cibles agrandies pour l'iPad, à part"
+      },
+      {
+        "source": "Correcteur/correcteur/serveur.py",
+        "quoi": "modifier_correction, COMP_DEFAUT (et arrondir, de claude_lots.py)",
+        "comment": "traduits en JavaScript dans faux-serveur.js"
+      },
+      {
+        "source": "Correcteur/correcteur/pdf_eleve.py",
+        "quoi": "DEMARCHE",
+        "comment": "recopié : le texte « Comment ta copie a été corrigée »"
+      },
+      {
+        "source": "outils/correction/index.html",
+        "quoi": "la page entière : afficher, les trois affichages, l'énoncé annoté",
+        "comment": "chargée telle quelle ; le contenu fictif passe par sa « maquette locale »"
+      }
+    ]
+  },
+  "enBref": "Le Correcteur est une appli qui tourne sur mon PC, jamais en ligne. Je filme les copies au téléphone : elle en tire une image nette par page, range les pages par copie, floute les en-têtes et donne à chaque copie un code. Une IA lit et pré-corrige ces pages sans nom avec mes règles ; je relis tout et je fixe la note. L'élève reçoit une fiche papier et un QR code vers sa correction complète, chiffrée.",
+  "identite": {
+    "temps": "Deux longues journées, puis deux soirées",
+    "pourQui": "Copies papier de 2nde et de terminale",
+    "outil": "Claude Code ; l'appli tourne sur mon PC"
+  },
+  "tuiles": [
+    {
+      "valeur": "18",
+      "libelle": "copies dans 6 minutes de vidéo"
+    },
+    {
+      "valeur": "75",
+      "libelle": "corrections, sujets, corrigés chiffrés en ligne"
+    },
+    {
+      "valeur": "≈ 3 600",
+      "libelle": "lignes de code pour l'appli"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Une vidéo de la pile suffit : l'appli range les pages par copie.",
+      "L'IA ne voit que des pages floutées et un code.",
+      "Au stylo, la lecture est bonne ; un mot douteux, elle le dit.",
+      "En terminale, je tranche tout, sauf le vide et le tout juste."
+    ],
+    "rate": [
+      "Rien n'a marché du premier coup.",
+      "Le crayon à papier pâle passait mal à la vidéo.",
+      "Au DS2, des QCM sont partis dans la mauvaise copie.",
+      "Une partie de la chaîne vit hors de l'appli : pas prête pour les collègues."
+    ],
+    "cout": [
+      "L'appli : deux longues journées, les 4 et 5 décembre.",
+      "Chaque devoir apporte ses réglages : filmage, pages mal reconnues, copies mêlées.",
+      "Je relis chaque copie et je tranche chaque point en doute.",
+      "Le but n'était pas de gagner du temps."
+    ],
+    "apport": [
+      "Chaque élève retrouve ce qu'il a écrit, ses points, le corrigé.",
+      "Un conseil sur sa vraie erreur ; en terminale, ses priorités.",
+      "Les élèves vérifient eux-mêmes leur correction.",
+      "Je le leur dis : une IA a préparé la lecture, la note est la mienne."
+    ],
+    "pourVous": [
+      "Rendre, à côté de ce que l'élève a écrit, ce qui était attendu.",
+      "Un conseil qui vise sa vraie erreur.",
+      "Avec une IA : aucun nom ne part, et vous relisez tout.",
+      "La note reste la vôtre, et vous le dites aux élèves."
+    ]
+  },
+  "citation": {
+    "texte": "Moi, j'aimerais que ça soit utilisable par tous, sans matériel, donc avec tablette ou téléphone.",
+    "contexte": "Le 04/12/2026, au lancement du projet, à propos du matériel pour saisir les copies"
+  },
+  "retour": {
+    "verdict": "peaufiner",
+    "pourquoi": "Je voulais corriger des copies « en ayant de la plus-value pour les élèves » : que chacun retrouve, question par question, ce qu'il a écrit, ce qui était attendu, et un conseil. Photographier chaque page à la main était trop long, et le scanner bute sur les agrafes. Il fallait que ça marche sans matériel, avec un téléphone, et qu'aucun nom d'élève ne parte vers l'IA.",
+    "marche": "Une vidéo de la pile suffit : l'appli retrouve les pages et les range par copie. Au DS2, 18 copies sur 6 minutes de vidéo. L'IA ne voit que des pages floutées et un code ; les noms restent chiffrés sur mon PC. Au stylo, la lecture est bonne, et quand un mot est douteux, elle le dit. Mes règles (valoriser, une erreur ne se paie qu'une fois, ne pas exiger plus que la consigne) sont écrites une fois et reprises à chaque lot. En terminale, seuls le vide et le tout juste sont validés d'office ; tout le reste, je le tranche moi-même.",
+    "rate": "Rien n'a marché du premier coup. Au DS2, la première version voyait 15 copies mêlées ; une page couverte de pointillés n'a jamais été reconnue ; des QCM sont partis dans la mauvaise copie, d'où un contrôle de l'assemblage avant toute correction. Le crayon à papier pâle passait mal à la vidéo. J'ai essayé de mettre en ligne les photos des copies, puis j'ai renoncé : 13 Mo par lot. Enfin, une bonne partie de la chaîne vit encore hors de l'appli : elle n'est pas prête pour les collègues.",
+    "cout": "L'appli elle-même : deux longues journées, les 4 et 5 décembre, puis la correction en ligne le 6 et le 12. Chaque devoir a apporté ses réglages : ma façon de filmer, les pages mal reconnues, les copies mêlées. Et la relecture ne disparaît pas : je relis chaque copie et je tranche chaque point en doute. Le but n'était pas de gagner du temps.",
+    "apport": "Chaque élève reçoit une correction détaillée : ce qu'il a écrit, ses points, un conseil sur sa vraie erreur, le corrigé, et en terminale un bilan avec ses priorités. Et la correction repasse par les élèves, qui la vérifient eux-mêmes. Et je peux le leur dire franchement : une IA a préparé la lecture, j'ai tout relu, et la note est la mienne.",
+    "pourVous": "Pas besoin d'appli pour en garder l'esprit : rendre à chaque élève, à côté de ce qu'il a écrit, ce qui était attendu et un conseil qui vise sa vraie erreur. Et si vous essayez une IA sur des copies : aucun nom ne part, vous relisez tout, la note reste la vôtre, et vous le dites aux élèves."
+  },
+  "chiffres": [
+    {
+      "valeur": "75",
+      "libelle": "contenus chiffrés déposés en ligne au 13/12/2026 : les corrections des élèves et, pour chaque devoir, le sujet et le corrigé"
+    },
+    {
+      "valeur": "18",
+      "libelle": "copies retrouvées dans 6 minutes de vidéo au DS2 de 2nde, là où la première version en voyait 15, mêlées"
+    },
+    {
+      "valeur": "≈ 3 600",
+      "libelle": "lignes de code pour l'appli (Python et page locale)"
+    }
+  ],
+  "temps": {
+    "estimation": "l'appli : deux longues journées (04 et 05/12), hors Git ; la page en ligne : deux soirées (06 et 12/12) ; chaque devoir ajoute ses réglages et mon audit",
+    "versions": 4,
+    "jours": 2,
+    "debut": "06/12/2026",
+    "fin": "12/12/2026",
+    "fourchetteGit": [
+      3,
+      4
+    ],
+    "note": "Git ne voit que la page en ligne (4 commits du site du cours, 06/12 et 12/12) : l'appli Correcteur n'a encore aucun commit, et les scripts des fiches et de l'envoi en ligne vivent hors de tout dépôt. Le vrai temps est bien plus large que la fourchette."
+  },
+  "traces": [
+    {
+      "date": "04/12/2026",
+      "texte": "L'idée : corriger des copies « en ayant de la plus-value pour les élèves », sans matériel. Premier essai : une vidéo de 4 copies, 4 505 images, 19 pages, 4 copies retrouvées."
+    },
+    {
+      "date": "04/12/2026",
+      "texte": "Première version de l'appli en service, en six étapes, sans API : je dépose moi-même les lots dans Claude."
+    },
+    {
+      "date": "04/12/2026",
+      "texte": "DS2 de 2nde : 15 copies mêlées. Après correction de l'appli, 18 copies ; la page de pointillés n'est jamais reconnue."
+    },
+    {
+      "date": "05/12/2026",
+      "texte": "En auditant la première copie du DS2, je fixe mes règles de correction ; elles partent avec chaque lot."
+    },
+    {
+      "date": "05/12/2026",
+      "texte": "TP4 de 2nde : 11 copies retrouvées, mais une page peu imprimée manque dans 3 d'entre elles."
+    },
+    {
+      "date": "06/12/2026",
+      "texte": "Fiche papier et QR code vers la correction complète, chiffrée sur le PC (table 056, page outils/correction). Photos des copies en ligne essayées, puis abandonnées."
+    },
+    {
+      "date": "12/12/2026",
+      "texte": "DS3 de terminale : contrôle de l'assemblage avant toute correction ; seuls le vide et le tout juste validés d'office. La correction en ligne passe à trois affichages."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "La page de correction en ligne (elle ne s'ouvre qu'avec le QR code d'un élève)",
+      "chemin": "outils/correction/index.html"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}

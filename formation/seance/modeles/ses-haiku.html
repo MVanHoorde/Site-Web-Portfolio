@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Au bureau de la directrice - SES seconde</title>
+<style>
+:root{--bleu:#1d4e6b;--vert:#2e7d4f;--rouge:#b03a2e;--fond:#f4f6f8;--carte:#fff;--texte:#1d2529;--gris:#5b6770}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:var(--texte);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+header{background:var(--bleu);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;opacity:.92;font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:20px;max-width:1180px;margin:0 auto;align-items:start}
+section{background:var(--carte);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:20px}
+h2{font-size:21px;margin:0 0 10px;color:var(--bleu)}
+h3{font-size:18px;margin:14px 0 8px;color:var(--bleu)}
+p{margin:8px 0}
+.decision{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e5e9ec}
+.decision:last-of-type{border-bottom:0}
+.decision .label{flex:1;min-width:0}
+.decision .label small{display:block;color:var(--gris);font-size:15px}
+.ctrl{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ctrl output{min-width:96px;text-align:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+button{font:inherit;min-width:56px;min-height:56px;border-radius:12px;border:2px solid var(--bleu);background:#fff;color:var(--bleu);font-weight:700;font-size:24px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{background:#dde9ef}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.principal{background:var(--vert);border-color:var(--vert);color:#fff;font-size:20px;min-width:0;width:100%;padding:14px;margin-top:16px}
+button.secondaire{font-size:16px;min-height:48px;min-width:0;padding:8px 14px;border-color:var(--gris);color:var(--gris);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #e5e9ec}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--gris);font-weight:600;font-size:14px}
+.neg{color:var(--rouge);font-weight:700}
+.pos{color:var(--vert);font-weight:700}
+.alerte{background:#fdecea;color:var(--rouge);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:16px}
+.info{background:#eef5f9;padding:10px 12px;border-radius:10px;font-size:16px;margin:10px 0}
+.ok{background:#e8f4ec;color:var(--vert);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:16px}
+details{margin:8px 0;background:#f8fafb;border-radius:10px;padding:6px 12px}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--bleu)}
+details p{margin:4px 0 8px;font-size:16px}
+.mois{display:flex;gap:6px;margin-bottom:12px}
+.mois span{flex:1;text-align:center;padding:8px 0;border-radius:8px;background:#e5e9ec;font-weight:700;font-size:14px;color:var(--gris)}
+.mois span.fait{background:#d6ead9;color:var(--vert)}
+.mois span.courant{background:var(--bleu);color:#fff}
+.compte{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #d8dee3;font-size:17px}
+.compte.total{font-weight:700;border-bottom:2px solid var(--texte);font-size:18px}
+.compte small{display:block;color:var(--gris);font-size:14px;font-weight:400}
+.compte b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gros{font-size:22px;font-weight:700;margin-top:12px}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;color:var(--gris);font-size:14px}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Au bureau de la directrice</h1>
+  <p>Entreprise fictive « Tote &amp; Co », qui fabrique des sacs en toile. La directrice (Mme Dubreuil) et les salariés sont des personnages inventés. Pendant six mois, c'est vous qui décidez.</p>
+</header>
+
+<main>
+  <div id="gauche"></div>
+  <div id="droite"></div>
+</main>
+
+<footer>
+  Les chiffres sont simplifiés pour la classe : ils ne reproduisent pas une vraie comptabilité.
+</footer>
+
+<script>
+var CONJ = [1, 1, 0.85, 0.85, 1.1, 1.1];
+var CONJ_TXT = [
+  "Conjoncture normale.",
+  "Conjoncture normale.",
+  "Ralentissement : la demande baisse de 15 %.",
+  "Ralentissement : la demande baisse de 15 %.",
+  "Reprise : la demande augmente de 10 %.",
+  "Reprise : la demande augmente de 10 %."
+];
+var P = {
+  coutMatiere: 4,      // € de matières par sac vendu
+  salaire: 1200,       // € par salarié et par mois
+  fixes: 1500,         // € de charges fixes par mois (loyer, électricité...)
+  amort: 250,          // € d'amortissement par machine et par mois
+  prixMachine: 6000,   // € par machine achetée
+  capaSalarie: 200,    // sacs par mois que peut faire un salarié
+  capaMachine: 300,    // sacs par mois que peut faire une machine
+  demandeBase: 1200,   // demande (sacs) si le prix est 0 €
+  pente: 40            // chaque euro de prix fait baisser la demande de 40 sacs
+};
+
+function etatInitial() {
+  return { mois: 1, tresorerie: 20000, machines: 1, salaries: 2, prix: 15, production: 400, achats: 0, historique: [], fin: false };
+}
+var S = etatInitial();
+
+function eur(n) { return Math.round(n).toLocaleString('fr-FR') + ' €'; }
+function num(n) { return Math.round(n).toLocaleString('fr-FR'); }
+function borne(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+// Calcul du mois à partir des décisions en cours (aperçu avant validation)
+function calc() {
+  var machinesTot = S.machines + S.achats;
+  var capacite = P.capaSalarie * S.salaries + P.capaMachine * machinesTot;
+  var production = Math.min(S.production, capacite);
+  var demande = Math.max(0, Math.round((P.demandeBase - P.pente * S.prix) * CONJ[S.mois - 1]));
+  var ventes = Math.min(production, demande);
+  var ca = ventes * S.prix;
+  var ci = ventes * P.coutMatiere;
+  var va = ca - ci;
+  var salaires = P.salaire * S.salaries;
+  var amort = P.amort * machinesTot;
+  var benefice = va - salaires - P.fixes - amort;
+  var invest = P.prixMachine * S.achats;
+  var flux = ca - ci - salaires - P.fixes - invest;
+  return {
+    capacite: capacite, production: production, demande: demande, ventes: ventes,
+    invendus: production - ventes, ca: ca, ci: ci, va: va, salaires: salaires,
+    amort: amort, benefice: benefice, invest: invest, flux: flux,
+    tresorFin: S.tresorerie + flux, machinesTot: machinesTot
+  };
+}
+
+function ajuster(champ, delta) {
+  if (champ === 'prix') {
+    S.prix = borne(S.prix + delta, 5, 40);
+  } else if (champ === 'production') {
+    var cap = calc().capacite;
+    S.production = borne(S.production + delta, 0, cap);
+  } else if (champ === 'salaries') {
+    S.salaries = borne(S.salaries + delta, 1, 10);
+  } else if (champ === 'achats') {
+    S.achats = borne(S.achats + delta, 0, 3);
+  }
+  render();
+}
+
+function valider() {
+  var r = calc();
+  S.historique.push({
+    mois: S.mois, prix: S.prix, ventes: r.ventes, ca: r.ca, ci: r.ci,
+    va: r.va, benefice: r.benefice, tresor: r.tresorFin, invendus: r.invendus
+  });
+  S.tresorerie = r.tresorFin;
+  S.machines = r.machinesTot;
+  S.achats = 0;
+  S.production = r.production;
+  S.mois += 1;
+  if (S.mois > 6) { S.fin = true; }
+  render();
+}
+
+function recommencer() {
+  S = etatInitial();
+  render();
+}
+
+function classe(v) { return v < 0 ? 'neg' : 'pos'; }
+
+function decisionHTML(titre, sous, champ, valeur, texte) {
+  return '<div class="decision">' +
+    '<div class="label">' + titre + '<small>' + sous + '</small></div>' +
+    '<div class="ctrl">' +
+      '<button onclick="ajuster(\'' + champ + '\',-' + (champ === 'production' ? 50 : 1) + ')" aria-label="Diminuer">−</button>' +
+      '<output>' + texte.replace('VALEUR', valeur) + '</output>' +
+      '<button onclick="ajuster(\'' + champ + '\',' + (champ === 'production' ? 50 : 1) + ')" aria-label="Augmenter">+</button>' +
+    '</div></div>';
+}
+
+function gaucheHTML(r) {
+  var mois = '';
+  for (var m = 1; m <= 6; m++) {
+    var cl = m < S.mois ? 'fait' : (m === S.mois ? 'courant' : '');
+    mois += '<span class="' + cl + '">Mois ' + m + '</span>';
+  }
+  return '<section>' +
+    '<div class="mois">' + mois + '</div>' +
+    '<h2>Vos décisions pour le mois ' + S.mois + '</h2>' +
+    '<p class="info">' + CONJ_TXT[S.mois - 1] + '</p>' +
+    decisionHTML('Prix de vente', 'Prix d’un sac (entre 5 et 40 €)', 'prix', S.prix, 'VALEUR €') +
+    decisionHTML('Production', 'Sacs fabriqués (capacité : ' + num(r.capacite) + ')', 'production', S.production, 'VALEUR') +
+    decisionHTML('Salariés', 'Coût : ' + num(P.salaire) + ' € par mois chacun', 'salaries', S.salaries, 'VALEUR') +
+    decisionHTML('Machines achetées', 'Ce mois-ci, ' + num(P.prixMachine) + ' € chacune', 'achats', S.achats, 'VALEUR') +
+    '<button class="principal" onclick="valider()">Valider le mois ' + S.mois + ' et passer au suivant</button>' +
+    '</section>' +
+    '<section>' +
+    '<h2>Les notions, simplement</h2>' +
+    '<details open><summary>Chiffre d’affaires (CA)</summary><p>L’argent gagné en vendant. Ici : nombre de sacs vendus × prix.</p></details>' +
+    '<details><summary>Consommations intermédiaires (CI)</summary><p>Ce qu’il faut acheter pour fabriquer, et qui disparaît dans la fabrication : ici, les matières (4 € par sac vendu).</p></details>' +
+    '<details><summary>Valeur ajoutée (VA)</summary><p>Ce que l’entreprise crée elle-même : CA − CI. C’est elle qui doit payer les salariés, les charges et les machines.</p></details>' +
+    '<details><summary>Amortissement</summary><p>L’usure d’une machine, comptée chaque mois dans les charges. Ce n’est pas une dépense d’argent ce mois-là : l’achat de la machine, lui, a coûté de la trésorerie d’un coup.</p></details>' +
+    '<details><summary>Bénéfice</summary><p>Ce qui reste après avoir payé les salariés, les charges fixes et les amortissements : VA − salaires − charges fixes − amortissements. Si c’est négatif, c’est une perte.</p></details>' +
+    '<details><summary>Trésorerie</summary><p>L’argent réellement disponible sur le compte. Elle n’est pas égale au bénéfice : l’investissement fait baisser la trésorerie sans changer le bénéfice du mois.</p></details>' +
+    '</section>';
+}
+
+function droiteHTML(r) {
+  var alertes = '';
+  if (r.demande < r.production) {
+    alertes += '<div class="info">Vous fabriquez plus que vous ne vendez : ' + num(r.invendus) + ' sacs restent en stock et ne sont pas comptés ce mois-ci.</div>';
+  }
+  if (r.demande > r.production) {
+    alertes += '<div class="info">La demande (' + num(r.demande) + ' sacs) dépasse votre production : vous pourriez vendre davantage si vous fabriquiez plus.</div>';
+  }
+  if (S.production > r.capacite) {
+    alertes += '<div class="info">Capacité atteinte : embauchez ou achetez des machines pour produire davantage.</div>';
+  }
+  if (r.benefice < 0) {
+    alertes += '<div class="alerte">Perte ce mois-ci : vos charges sont plus élevées que la valeur ajoutée créée.</div>';
+  }
+  if (r.tresorFin < 0) {
+    alertes += '<div class="alerte">Trésorerie négative : l’entreprise aurait besoin d’un emprunt.</div>';
+  }
+
+  return '<section>' +
+    '<h2>Aperçu du mois ' + S.mois + ' (avant validation)</h2>' +
+    '<p>Demande possible au prix choisi : <b>' + num(r.demande) + ' sacs</b>. Ventes : <b>' + num(r.ventes) + ' sacs</b>.</p>' +
+    alertes +
+    '<div class="compte"><div>Chiffre d’affaires (CA)<small>ventes × prix</small></div><b>' + eur(r.ca) + '</b></div>' +
+    '<div class="compte"><div>− Consommations intermédiaires (CI)<small>matières : ' + num(P.coutMatiere) + ' € par sac vendu</small></div><b>' + eur(r.ci) + '</b></div>' +
+    '<div class="compte total"><div>= Valeur ajoutée (VA)</div><b>' + eur(r.va) + '</b></div>' +
+    '<div class="compte"><div>− Salaires<small>' + S.salaries + ' salarié(s)</small></div><b>' + eur(r.salaires) + '</b></div>' +
+    '<div class="compte"><div>− Charges fixes<small>loyer, électricité...</small></div><b>' + eur(P.fixes) + '</b></div>' +
+    '<div class="compte"><div>− Amortissements<small>' + r.machinesTot + ' machine(s)</small></div><b>' + eur(r.amort) + '</b></div>' +
+    '<div class="compte total"><div>= Bénéfice</div><b class="' + classe(r.benefice) + '">' + eur(r.benefice) + '</b></div>' +
+    '<h3>Trésorerie (argent sur le compte)</h3>' +
+    '<div class="compte"><div>Au début du mois</div><b>' + eur(S.tresorerie) + '</b></div>' +
+    '<div class="compte"><div>Entrées − sorties (hors amortissements)<small>dont investissement : ' + eur(r.invest) + '</small></div><b class="' + classe(r.flux) + '">' + (r.flux >= 0 ? '+ ' : '') + eur(r.flux) + '</b></div>' +
+    '<div class="gros">Trésorerie en fin de mois : <span class="' + classe(r.tresorFin) + '">' + eur(r.tresorFin) + '</span></div>' +
+    '</section>' +
+    historiqueHTML();
+}
+
+function historiqueHTML() {
+  var lignes = '';
+  for (var i = 0; i < S.historique.length; i++) {
+    var h = S.historique[i];
+    lignes += '<tr><td>Mois ' + h.mois + '</td><td>' + h.prix + ' €</td><td>' + num(h.ventes) + '</td>' +
+      '<td>' + eur(h.ca) + '</td><td>' + eur(h.ci) + '</td><td>' + eur(h.va) + '</td>' +
+      '<td class="' + classe(h.benefice) + '">' + eur(h.benefice) + '</td>' +
+      '<td class="' + classe(h.tresor) + '">' + eur(h.tresor) + '</td></tr>';
+  }
+  var corps = S.historique.length
+    ? '<table><tr><th>Mois</th><th>Prix</th><th>Ventes</th><th>CA</th><th>CI</th><th>VA</th><th>Bénéfice</th><th>Trésorerie</th></tr>' + lignes + '</table>'
+    : '<p>Aucun mois validé pour l’instant. Le tableau se remplit à chaque mois validé.</p>';
+  return '<section><h2>Historique des mois validés</h2>' + corps + '</section>';
+}
+
+function bilanHTML() {
+  var total = 0;
+  for (var i = 0; i < S.historique.length; i++) { total += S.historique[i].benefice; }
+  return '<section>' +
+    '<h2>Bilan des six mois</h2>' +
+    '<p>Trésorerie finale : <b class="' + classe(S.tresorerie) + '">' + eur(S.tresorerie) + '</b> (au départ : 20 000 €).</p>' +
+    '<p>Somme des bénéfices mensuels : <b class="' + classe(total) + '">' + eur(total) + '</b>.</p>' +
+    '<div class="ok">À retenir : le prix change les ventes, mais la production limite aussi ce qui peut être vendu. La valeur ajoutée ne suffit que si elle couvre les salariés, les charges et les machines. Un bénéfice positif n’assure pas une trésorerie positive si l’on investit beaucoup.</div>' +
+    '<button class="secondaire" onclick="recommencer()">Recommencer depuis le mois 1</button>' +
+    '</section>';
+}
+
+function render() {
+  var r = calc();
+  var g = document.getElementById('gauche');
+  var d = document.getElementById('droite');
+  if (S.fin) {
+    g.innerHTML = bilanHTML();
+    d.innerHTML = historiqueHTML();
+  } else {
+    g.innerHTML = gaucheHTML(r);
+    d.innerHTML = droiteHTML(r);
+  }
+}
+
+render();
+</script>
+</body>
+</html>

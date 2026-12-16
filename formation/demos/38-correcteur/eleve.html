@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="38-correcteur" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Le Correcteur — vue élève</title>
+<!-- ============================================================
+     Démo 38, vue élève : la correction en ligne que l'élève ouvre avec le
+     QR code de sa fiche papier. C'est la VRAIE page du site
+     (outils/correction/index.html), chargée telle quelle : elle prévoit une
+     « maquette locale » (élément #donnees-maquette) qui lui fournit le
+     contenu sans rien demander au serveur. La démo glisse ce contenu,
+     fictif, construit à partir de ce que le professeur a validé à gauche.
+     En vrai, ce contenu est préparé hors de l'appli, chiffré sur le PC et
+     déposé en base (bdd/schema/056) ; la clé n'est que dans le QR.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<style>
+:root { --encre:#1b2430; --doux:#5d6b7a; --trait:#e2e7ee; --fond:#f5f7fa; --bleu:#2563a8; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; }
+.tel { padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--trait); font-size: .92rem; }
+.tel b { font-weight: 700; }
+.tel p { margin: 0; }
+.attente { max-width: 560px; margin: 24px auto; padding: 18px 20px; background: #fff; border: 1px dashed #b9c3cf; border-radius: 12px; }
+.attente h1 { font-size: 1.15rem; margin: 0 0 6px; }
+.attente p { margin: .4em 0; }
+.doux { color: var(--doux); font-size: .9rem; }
+#page { flex: 1 1 auto; width: 100%; min-height: 70vh; border: 0; background: var(--fond); display: block; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="tel" id="tel"><p><b>Le téléphone de l’élève fictif A</b> · <span id="tel-etat">rien de reçu</span></p></div>
+  <section class="attente" id="attente" aria-live="polite">
+    <h1>Rien en ligne pour l’instant</h1>
+    <p>La correction de l’élève fictif A ne part qu’une fois sa note <b>validée par le professeur</b> (à gauche).</p>
+    <p class="doux">En vrai, l’élève reçoit ensuite une fiche papier (note, grille, appréciation) avec un QR code. Le QR ouvre la correction complète de sa copie, en ligne jusqu’au 31 août.</p>
+  </section>
+  <iframe id="page" title="La correction en ligne : la vraie page, avec un contenu fictif" hidden></iframe>
+
+<script src="donnees-demo.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (!window.DONNEES38 || !window.Demo || Demo.redirection) return;
+  var D = DONNEES38, G = D.GRILLE, A = 'K7QX';
+
+  /* repris de Correcteur/correcteur/pdf_eleve.py (DEMARCHE) : le texte par
+     défaut de « Comment ta copie a été corrigée », modifiable par évaluation. */
+  var DEMARCHE = "J'ai lu et vérifié toute ta copie. Pour t'apporter une analyse plus complète et plus " +
+    "poussée, qui t'aide à progresser, une intelligence artificielle a préparé une première " +
+    "lecture à partir de photos de ta copie, sur lesquelles ton nom était masqué. J'ai relu " +
+    "chaque réponse et corrigé ce qui devait l'être : cette correction et la note sont les miennes.";
+
+  /* L'énoncé fictif, pour l'affichage « Sur l'énoncé » (format lu par vueEnonce). */
+  var ENONCE = {
+    blocs: [
+      { t: 'exo', titre: 'Un liquide inconnu', pts: '4 points', duree: '15 min', source: 'sujet fictif de la démo' },
+      { t: 'p', x: 'Un flacon contient un liquide incolore. On mesure sa [[m|masse m = 15,8 g]] et son [[v|volume V = 20,0 mL]].' },
+      { t: 'donnees', items: ['eau : 1,00 g/mL', 'huile d’olive : 0,92 g/mL', 'éthanol : 0,79 g/mL'] },
+      { t: 'q', q: '1', bar: 1, x: 'Relever la masse m et le volume V du liquide.' },
+      { t: 'q', q: '2', bar: 2, x: 'Calculer la masse volumique ρ du liquide. Rédiger le résultat.' },
+      { t: 'q', q: '3', bar: 1, x: 'Identifier le liquide à l’aide des données.' }
+    ],
+    ancres: {
+      m: { crits: ['1#0'], ok: 'Masse relevée avec son unité.', ko: 'Relis la masse et son unité.' },
+      v: { crits: ['1#0'], ok: 'Volume relevé avec son unité.', ko: 'Relis le volume et son unité.' }
+    }
+  };
+
+  /* La correction validée → le contenu que lit la page en ligne.
+     En vrai, ce passage est fait hors de l'appli, sur le PC (scripts qui ne
+     sont pas dans un dépôt) : la démo en fait une version simple. */
+  function construire(cc) {
+    var parComp = {};
+    var questions = Object.keys(G.QUESTIONS).map(function (q) {
+      var lu = (cc.lu || {})[q] || '';
+      var crits = G.GRILLE.filter(function (g) { return String(g.q) === q; }).map(function (g) {
+        var r = (cc.res || {})[g.id] || {}, c = G.COMP[g.comp];
+        var pts = r.pts == null ? null : Number(r.pts);
+        var auto = (pts === 0 && !lu.trim()) || (pts != null && pts >= g.bar - 1e-9 && r.st === 'v' && r.auteur === 'ia');
+        var pc = parComp[g.comp] = parComp[g.comp] || { sym: c.sym, nom: c.nom, couleur: c.couleur, pts: 0, bar: 0 };
+        pc.pts += pts || 0; pc.bar += g.bar;
+        return { sym: c.sym, couleur: c.couleur, crit: g.crit, redige: !!g.redige, conseil: r.conseil || '', pts: pts, bar: g.bar, decide: pts != null && !auto };
+      });
+      var notes = crits.map(function (c) { return c.pts; });
+      return {
+        q: q, titre: G.QUESTIONS[q], corrige: G.CORRIGE[q],
+        lu: lu.replace(/\{\{(.*?)\}\}/g, '$1 [?]'),
+        bar: crits.reduce(function (s, c) { return s + c.bar; }, 0),
+        pts: notes.every(function (p) { return p == null; }) ? null : notes.reduce(function (s, p) { return s + (p || 0); }, 0),
+        crits: crits
+      };
+    });
+    return {
+      titre: D.EVAL.titre, sous_titre: G.sous_titre, note: cc.note_finale, sur: G.total,
+      questions: questions,
+      comps: Object.keys(G.COMP).filter(function (k) { return parComp[k]; }).map(function (k) { return parComp[k]; }),
+      enonce: ENONCE, demarche: DEMARCHE, enseignant: 'Le professeur de la démo', efface_le: '31/08/2027'
+    };
+  }
+
+  var cadre = document.getElementById('page'), attente = document.getElementById('attente'), etat = document.getElementById('tel-etat');
+  var vraiePage = null, dejaVu = {};
+
+  /* La vraie page, chargée telle quelle, avec le contenu glissé en maquette. */
+  function charger() {
+    if (vraiePage) return Promise.resolve(vraiePage);
+    return fetch('../../../outils/correction/index.html').then(function (r) {
+      if (!r.ok) throw new Error('page introuvable');
+      return r.text();
+    }).then(function (t) { vraiePage = t; return t; });
+  }
+  function montrer() {
+    var cc = (Demo.lire('publie', {}) || {})[A];
+    if (!cc) { cadre.hidden = true; attente.hidden = false; etat.textContent = 'rien de reçu'; return; }
+    charger().then(function (t) {
+      var base = new URL('../../../outils/correction/', location.href).href;
+      var json = JSON.stringify(construire(cc)).replace(/</g, '\\u003c');
+      cadre.srcdoc = t.replace('<head>', '<head><base href="' + base + '">')
+                      .replace('<body>', '<body><script type="application/json" id="donnees-maquette">' + json + '<\/script>');
+      attente.hidden = true; cadre.hidden = false;
+      var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(cc.valide_le || '');
+      etat.textContent = 'QR code scanné : sa correction' + (m ? ', validée le ' + m[3] + '/' + m[2] + '/' + m[1] + ' à ' + m[4] : '');
+    }).catch(function () {
+      attente.querySelector('p').textContent = 'La vraie page de correction n’a pas pu être chargée ici.';
+    });
+  }
+  /* Raconter ce que fait l'élève dans la vraie page (même origine). */
+  cadre.addEventListener('load', function () {
+    var doc = cadre.contentDocument;
+    if (!doc) return;
+    doc.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-mode]');
+      if (!b || dejaVu[b.getAttribute('data-mode')]) return;
+      dejaVu[b.getAttribute('data-mode')] = true;
+      Demo.evenement('L’élève passe à l’affichage « ' + b.querySelector('b').textContent + ' ».');
+    });
+  });
+
+  Demo.ecouter('publie', function () { montrer(); });
+  montrer();
+})();
+</script>
+</body>
+</html>

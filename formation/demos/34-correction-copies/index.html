@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="34-correction-copies" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Corriger les réponses rédigées — vue prof</title>
+<!-- ============================================================
+     Démo 34, vue prof : l'onglet « À corriger » du tableau de bord.
+     Repris de prof/index.html (#p-correction) : la file des copies et
+     ses couleurs d'attente, le tri, la copie ouverte face à sa question,
+     les neuf phrases de Loïc (constante PHRASES, recopiée telle quelle),
+     la bibliothèque de réponses types et le volet 👥 des collègues,
+     « Annuler ». Branché sur FauxBase (formation/assets/faux-progression.js)
+     au lieu de ProfAPI : rien ne part sur le réseau.
+     La question vient du VRAI répertoire assets/js/questions-snt.js,
+     chargé tel quel.
+     Différences voulues :
+     · les copies des « élèves fictifs » A, B, C et les réponses types
+       (les miennes comme celles des « collègues ») sont inventées ;
+     · en vrai, la file se recharge toutes les 3 minutes ou au bouton
+       « Recharger la file » ; ici elle suit l'autre moitié de l'écran ;
+     · l'ordre de tri choisi reste dans la démo (sessionStorage) : en
+       vrai il vit dans le localStorage de l'appareil, et la démo ne doit
+       pas toucher au réglage du vrai tableau de bord (même origine) ;
+     · boutons portés à 40 px de haut pour l'iPad.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<script src="../../../assets/js/questions-snt.js"></script>
+<style>
+/* repris de prof/index.html (variables, coquille, boutons, file de correction) */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --ok:#12805c; --ok-wash:#e0f2ea;
+  --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2,h3{font-family:'Space Grotesk','IBM Plex Sans',sans-serif;font-weight:600;margin:0}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--line);
+       background:var(--surface);color:var(--ink);padding:9px 14px;min-height:40px}
+button:hover{border-color:var(--ink-faint)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button.primaire{background:var(--link);border-color:var(--link);color:#fff}
+button[disabled]{opacity:.45;cursor:not-allowed}
+label{font-size:13.5px;color:var(--ink-soft)}
+.muet{color:var(--ink-soft);font-size:14px}
+.tresmuet{color:var(--ink-faint);font-size:13px}
+.alerte{margin-top:14px;padding:10px 12px;border-radius:var(--r);font-size:14px;display:none}
+.alerte.show{display:block}
+.alerte.err{background:var(--err-wash);color:#8f2a22;border:1px solid var(--err)}
+header.barre{background:var(--surface);border-bottom:1px solid var(--line);
+    padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.barre .titre{font-family:'Space Grotesk',sans-serif;font-weight:600}
+header.barre .qui{font-size:13.5px;color:var(--ink-soft);margin-left:auto}
+nav.onglets{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap;width:100%;max-width:1120px;margin:0 auto}
+nav.onglets button{border-radius:var(--r) var(--r) 0 0;border-bottom-color:transparent;
+    background:var(--surface-2);color:var(--ink-soft)}
+nav.onglets button.actif{background:var(--surface);color:var(--ink);font-weight:600}
+main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
+.panneau{background:var(--surface);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:20px}
+.vide{text-align:center;padding:34px 16px;color:var(--ink-soft)}
+.vide .g{font-size:15px;color:var(--ink);font-weight:600;margin-bottom:6px}
+.rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.pastille{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pastille.att{background:var(--wait-wash);color:#7a5400}
+select{font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--surface);color:var(--ink);min-height:40px;max-width:100%}
+@media (max-width:520px){ main{padding:0 10px 24px} .panneau{border-radius:14px;margin-top:8px;padding:14px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);
+    border-radius:var(--r);background:var(--surface);color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--link);outline-offset:1px}
+.sous{font-size:13px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--ink-faint);margin:20px 0 7px;font-weight:600}
+.entete-copie{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding-bottom:12px;border-bottom:1px solid var(--line)}
+.qui-copie{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px}
+.enonce{padding:11px 14px;background:var(--link-wash);border:1px solid #b9c4ef;
+    border-radius:var(--r);font-size:14.5px}
+.enonce .t{display:block;font-weight:600;margin-bottom:3px}
+.phrase{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--surface-2)}
+.dec{display:inline-block;min-width:1.5em;padding:0 5px;border-radius:999px;font-weight:700;
+    font-size:12px;text-align:center;line-height:1.6}
+.dec.v{background:var(--ok-wash);color:#0c5c42}
+.dec.r{background:#fdecdf;color:#8a4b16}
+button.dec{border:0;cursor:pointer;flex:0 0 auto}
+.phrase .dec{margin-right:5px}
+.dec.o{background:var(--link-wash);color:var(--ink,#1d2433)}
+.phrase.complement{border:1px dashed var(--line)}
+.modele{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid var(--line);
+    border-radius:var(--r);background:var(--surface-2);margin-bottom:5px;font-size:13.5px}
+.modele .txt{flex:1;text-align:left;background:none;border:0;font:inherit;color:var(--ink);
+    cursor:pointer;padding:6px 0}
+.modele .txt:hover{color:var(--link)}
+.modele .cpt{font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
+.modele .sup{background:none;border:0;color:var(--ink-faint);cursor:pointer;padding:0 2px;font-size:15px;min-width:40px}
+.modele .sup:hover{color:var(--err)}
+.biblio-titre{font-size:12px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;margin:0 0 5px}
+.btn-coll{margin-left:8px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:none;
+    color:var(--ink-faint);font-size:11.5px;line-height:1.6;cursor:pointer;text-transform:none;letter-spacing:0;vertical-align:1px}
+.btn-coll:hover,.btn-coll[aria-expanded="true"]{color:var(--link);border-color:var(--link)}
+.modele.coll{background:none;border-style:dashed}
+.modele.coll .txt{cursor:default;color:var(--ink-soft)}
+.modele .garder{background:none;border:0;color:var(--link);cursor:pointer;padding:0 4px;font-size:12.5px;white-space:nowrap}
+.modele .garder:disabled{opacity:.5;cursor:default}
+.copie-texte{margin:0;padding:13px 15px;background:var(--surface-2);
+    border-left:3px solid var(--link);border-radius:0 var(--r) var(--r) 0;white-space:pre-wrap}
+.annuler{position:sticky;bottom:0;margin-top:16px;padding:11px 14px;background:var(--ink);
+    color:#fff;border-radius:var(--r);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.annuler button{background:transparent;color:#fff;border-color:#5a6580}
+.k-grille{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
+.k-file{position:sticky;top:12px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--surface-2);display:flex;flex-direction:column;max-height:calc(100dvh - 90px)}
+.k-file-tete{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px}
+.k-file-tete b{color:var(--ink);font-size:14px}
+#btn-file{display:none;width:100%;text-align:left}
+.k-liste{list-style:none;margin:0;padding:6px;overflow-y:auto;flex:1}
+.k-liste button{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:0 9px;width:100%;
+    text-align:left;padding:7px 9px 7px 7px;border:1px solid transparent;border-radius:8px;
+    background:transparent;margin-bottom:2px;align-items:center}
+.k-liste button:hover{background:var(--surface);border-color:var(--line)}
+.k-liste button:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.k-liste button[aria-current="true"]{background:var(--surface);border-color:var(--link);
+    box-shadow:0 0 0 1px var(--link) inset}
+.k-groupe{padding:9px 9px 3px;font-size:12px;font-weight:600;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-groupe:first-child{padding-top:3px}
+.k-groupe span{font-weight:400;text-transform:none;letter-spacing:0}
+.k-age{grid-row:1 / span 2;align-self:stretch;border-radius:3px}
+.k-nom{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-sous{grid-column:2;font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-legende{padding:8px 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);
+    display:flex;flex-wrap:wrap;gap:4px 10px}
+.k-legende i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
+.age-frais{background:#3f9a4a}.age-seance{background:#e2b100}
+.age-long{background:#e07a1f}.age-vieux{background:#c33a2f}
+.k-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.k-nav button{padding:6px 11px;font-size:13.5px}
+@media (max-width:900px){
+  .k-grille{grid-template-columns:minmax(0,1fr);gap:12px}
+  .k-file{position:static;max-height:none}
+  #btn-file{display:block}
+  .k-file.replie .k-liste,.k-file.replie .k-legende,.k-file.replie .k-file-tete{display:none}
+  .k-liste{max-height:55dvh}
+}
+/* propre à la démo : la copie qui vient d'arriver se signale un instant */
+.k-liste button.neuf{animation:arrivee 1.4s ease-out}
+@keyframes arrivee{from{box-shadow:0 0 0 4px #ffd27a}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){ .k-liste button.neuf{animation:none} }
+</style>
+</head>
+<body>
+  <header class="barre">
+    <span class="titre">Tableau de bord SNT</span>
+    <span class="qui">2nde démo · données fictives</span>
+  </header>
+  <nav class="onglets" aria-label="Onglets (seul « À corriger » est actif dans la démo)">
+    <button type="button" class="actif" aria-current="page">À corriger</button>
+    <button type="button" disabled title="Pas dans cette démo">Séance</button>
+    <button type="button" disabled title="Pas dans cette démo">Suivi</button>
+    <button type="button" disabled title="Pas dans cette démo">Signalements</button>
+  </nav>
+
+  <main>
+    <section class="panneau" id="p-correction">
+      <div class="rangee" style="margin-top:0">
+        <label for="k-classe" style="margin:0">Classe</label>
+        <select id="k-classe"></select>
+        <label for="k-tri" style="margin:0">Trier par</label>
+        <select id="k-tri" title="L'ordre de la file des copies">
+          <option value="eleve">Élève</option>
+          <option value="date">Date de dépôt</option>
+          <option value="question">Question (ordre du cours)</option>
+        </select>
+        <button id="btn-recharger" type="button">Recharger la file</button>
+        <span id="etat-file" class="muet" aria-live="polite"></span>
+      </div>
+
+      <div id="file-vide" class="vide" style="display:none">
+        <div class="g" id="file-vide-titre">Rien à corriger</div>
+        <span id="file-vide-txt">Aucune copie en attente&nbsp;: tes élèves n’ont rien envoyé de nouveau.</span>
+      </div>
+
+      <div class="k-grille" id="k-grille" style="display:none">
+      <aside class="k-file" id="k-file" aria-label="File des copies">
+        <button id="btn-file" type="button" aria-expanded="false" aria-controls="k-liste"></button>
+        <div class="k-file-tete"><b id="k-compte"></b><span id="k-classe-nom"></span></div>
+        <ol class="k-liste" id="k-liste"></ol>
+        <div class="k-legende" aria-label="Légende des couleurs d'attente">
+          <span><i class="age-frais"></i>&lt; 10 min</span>
+          <span><i class="age-seance"></i>10 à 40 min</span>
+          <span><i class="age-long"></i>&gt; 40 min</span>
+          <span><i class="age-vieux"></i>depuis la veille</span>
+        </div>
+      </aside>
+
+      <article id="copie" style="display:none">
+        <div class="entete-copie">
+          <div>
+            <span class="qui-copie" id="c-qui"></span>
+            <span class="tresmuet" id="c-meta"></span>
+          </div>
+          <div class="k-nav">
+            <button id="btn-precedente" type="button" title="Copie précédente (flèche gauche)">← Précédente</button>
+            <span id="jauge-file" class="pastille att"></span>
+            <button id="btn-suivante" type="button" title="Copie suivante (flèche droite)">Suivante →</button>
+          </div>
+        </div>
+
+        <h3 class="sous">La question posée</h3>
+        <div class="enonce" id="c-question"></div>
+
+        <h3 class="sous">Ce qu'a écrit l'élève</h3>
+        <blockquote class="copie-texte" id="c-texte"></blockquote>
+
+        <h3 class="sous">Ta décision</h3>
+        <label for="c-mot">Ton message (facultatif pour valider, obligatoire pour renvoyer)</label>
+        <textarea id="c-mot" rows="3" placeholder="L'élève le lira sous sa réponse."></textarea>
+        <p class="tresmuet" style="margin:8px 0 0">Toucher une phrase <b>envoie aussitôt</b>&nbsp;:
+          <span class="dec v">✓</span> valide, <span class="dec r">↺</span> renvoie à refaire. Ce que tu as
+          tapé passe devant la phrase. Une erreur se rattrape avec «&nbsp;Annuler&nbsp;».</p>
+        <div class="rangee" id="phrases" style="gap:7px;margin:9px 0 0"></div>
+
+        <div id="biblio" style="margin-top:12px"></div>
+        <div class="rangee" style="margin-top:6px;gap:7px">
+          <span class="tresmuet">Mémoriser ce message pour cette question&nbsp;:</span>
+          <button id="btn-memoriser-v" type="button" style="font-size:13px"><span class="dec v">✓</span> qui valide</button>
+          <button id="btn-memoriser-r" type="button" style="font-size:13px"><span class="dec r">↺</span> qui renvoie à refaire</button>
+        </div>
+
+        <div class="rangee">
+          <button id="btn-valider" type="button" class="primaire">Valider</button>
+          <button id="btn-signaler" type="button">Renvoyer à refaire</button>
+        </div>
+        <div id="err-action" class="alerte err" role="alert"></div>
+      </article>
+      </div>
+
+      <div id="annuler-zone" class="annuler" style="display:none">
+        <span id="annuler-txt"></span>
+        <button id="btn-annuler" type="button">Annuler</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+
+  /* ---------- la fausse base : trois copies d'élèves fictifs ----------
+     Inventées sur le modèle de ce que les élèves écrivent ; aucune copie
+     réelle. Questions réelles du thème 1 (codes de questions-snt.js). */
+  var MIN = 60000, H = 60 * MIN, maint = Date.now();
+  function iso(ms){ return new Date(ms).toISOString(); }
+  var minuit = new Date(); minuit.setHours(0, 0, 0, 0);
+  FauxBase.semer('autres-copies', [
+    { id: 'fictif-a', eleve: 'Élève fictif A', code_activite: 'NET-2c', version: 1, statut: 'en_attente',
+      envoye_le: iso(maint - 35 * MIN),
+      texte: 'Avant Internet il y avait déjà le télégraphe, le téléphone et la radio. Ce qui change avec Internet, c’est que tout est numérique : le texte, le son et les vidéos passent par le même réseau, découpés en paquets.' },
+    { id: 'fictif-b', eleve: 'Élève fictif B', code_activite: 'NET-2c', version: 1, statut: 'en_attente',
+      envoye_le: iso(minuit.getTime() - 7 * H - 20 * MIN),
+      texte: 'oui, le téléphone et les lettres' },
+    { id: 'fictif-c', eleve: 'Élève fictif C', code_activite: 'NET-G-satellite', version: 2, statut: 'en_attente',
+      envoye_le: iso(maint - 6 * MIN),
+      texte: 'Avantage : ça marche partout, même là où aucun câble n’arrive. Défaut : c’est plus long à répondre (la latence), parce que le signal monte très haut puis redescend.' }
+  ]);
+  /* Ma bibliothèque (en vrai : table modeles_correction, 011), inventée. */
+  FauxBase.semer('modeles', {
+    'NET-2c': [ { id: 'm-1', decision: 'refaire', usages: 4,
+                  texte: 'Tu cites bien des moyens anciens. Il manque ce qui rend Internet différent : relis le passage sur le numérique et les paquets.' } ]
+  });
+  /* Les réponses types des « collègues » (en vrai : modeles_collegues(), 027,
+     qui rend le texte, la décision et le nom du collègue), inventées. */
+  var COLLEGUES = {
+    'NET-2c': [
+      { texte: 'Le téléphone et le télégraphe, c’est juste. Et Internet, qu’a-t-il de différent ? Une phrase de plus suffit.', decision: 'refaire', auteur: 'Collègue fictif A', usages: 6 },
+      { texte: 'Les deux parties sont traitées : moyens anciens et nouveauté d’Internet.', decision: 'valider', auteur: 'Collègue fictif B', usages: 3 }
+    ],
+    'NET-G-satellite': [
+      { texte: 'Avantage et défaut bien identifiés. Pense au mot « latence ».', decision: 'valider', auteur: 'Collègue fictif A', usages: 2 }
+    ]
+  };
+
+  /* repris de prof/index.html (PHRASES, ORTHOGRAPHE) — telles quelles */
+  var PHRASES = [
+    { e: "Très bien",                       t: "Très bien.",                                                                              d: 'valider' },
+    { e: "Juste, à enrichir",               t: "Bonne réponse. Tu pourrais ajouter d’autres détails néanmoins.",                         d: 'valider' },
+    { e: "Juste, rédaction difficile",      t: "C’est correct mais attention à l’expression écrite, il est difficile de te comprendre.", d: 'valider' },
+    { e: "Trop peu développé",              t: "Peux-tu ajouter des précisions ? Prends le temps de rédiger tes réponses.",              d: 'refaire' },
+    { e: "Une partie manque",               t: "Une partie de la question n’a pas été traitée.",                                         d: 'refaire' },
+    { e: "Bon début, il manque la fin",     t: "Très bien. Il manque simplement la fin de la question.",                                 d: 'refaire' },
+    { e: "Une erreur à corriger",           t: "Il y a de bons éléments, mais une partie est fausse. Reprends le cours sur ce point.",   d: 'refaire' },
+    { e: "À côté de la question",           t: "Je ne vois pas bien le lien avec la question posée. Peux-tu la reprendre ?",             d: 'refaire' },
+    { e: "Incompréhensible",                t: "Je ne comprends pas ta réponse. Prends le temps d’une rédaction soignée.",               d: 'refaire' }
+  ];
+  var ORTHOGRAPHE = "Attention à l’orthographe.";
+
+  var toutes = [], file = [], rang = 0, derniere = null;
+  var kClasse = 'demo';
+  var connues = null;      /* id#version des copies déjà vues, pour repérer les nouvelles */
+  var neuves = {};
+
+  /* repris de prof/index.html (classeAge, quandCourt) */
+  var AGE_FRAIS_MIN = 10, AGE_SEANCE_MIN = 40;
+  function classeAge(c){
+    var t = new Date(c.envoye_le);
+    var min = (Date.now() - t.getTime()) / 60000;
+    if(min < AGE_FRAIS_MIN)  return 'age-frais';
+    if(min < AGE_SEANCE_MIN) return 'age-seance';
+    var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    return t < aujourdhui ? 'age-vieux' : 'age-long';
+  }
+  function quandCourt(iso){
+    var t = new Date(iso), min = Math.round((Date.now() - t.getTime()) / 60000);
+    if(min < 1)  return 'à l’instant';
+    if(min < 60) return 'il y a ' + min + ' min';
+    var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    var heure = t.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    if(t >= aujourdhui) return 'aujourd’hui ' + heure;
+    return t.toLocaleDateString('fr-FR', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' ' + heure;
+  }
+
+  /* En vrai : le vrai nom si la table des noms est chargée sur l'appareil
+     du professeur (jamais en base), le pseudonyme sinon. Ici, un nom inventé. */
+  function nomCopie(c){ return c.eleve || 'Élève de la démo'; }
+
+  /* repris de prof/index.html (tri de la file, 27/11/2026) */
+  var kTri = Demo.lire('tri', 'eleve');
+  $('#k-tri').value = kTri;
+  $('#k-tri').addEventListener('change', function(){
+    if(enTrainDeDecider() && !window.confirm('Ton message pour cette copie n’est pas envoyé. Changer l’ordre quand même ?')){
+      this.value = kTri; return;
+    }
+    kTri = this.value;
+    Demo.ecrire('tri', kTri);
+    rendreCorrection();
+  });
+  var rangQuestion = null;
+  function ordreQuestion(code){
+    if(!rangQuestion){
+      rangQuestion = {};
+      Object.keys(window.QUESTIONS_SNT || {}).forEach(function(k, i){ rangQuestion[k] = i; });
+    }
+    return code in rangQuestion ? rangQuestion[code] : Infinity;
+  }
+  var COLLATEUR = new Intl.Collator('fr', { sensitivity: 'base' });
+  function comparerDate(a, b){ return String(a.envoye_le).localeCompare(String(b.envoye_le)); }
+  function comparerNom(a, b){ return COLLATEUR.compare(nomCopie(a), nomCopie(b)); }
+  function comparerCopies(a, b){
+    if(kTri === 'date') return comparerDate(a, b) || comparerNom(a, b);
+    if(kTri === 'question'){
+      var qa = ordreQuestion(a.code_activite), qb = ordreQuestion(b.code_activite);
+      if(qa !== qb) return qa < qb ? -1 : 1;
+      if(a.code_activite !== b.code_activite) return String(a.code_activite).localeCompare(String(b.code_activite));
+      return comparerNom(a, b) || comparerDate(a, b);
+    }
+    return comparerNom(a, b) || comparerDate(a, b);
+  }
+
+  /* repris de prof/index.html (rendreCorrection, majSelecteurClasse — une seule classe ici) */
+  function rendreCorrection(){
+    var ouverte = file[rang] && file[rang].id;
+    file = toutes.slice().sort(comparerCopies);
+    var i = ouverte ? file.findIndex(function(c){ return c.id === ouverte; }) : -1;
+    rang = i >= 0 ? i : Math.min(rang, Math.max(0, file.length - 1));
+    majSelecteurClasse();
+    afficher();
+  }
+  function majSelecteurClasse(){
+    var sel = $('#k-classe');
+    sel.innerHTML = '';
+    var o = document.createElement('option');
+    o.value = 'demo'; o.textContent = '2nde démo (' + toutes.length + ')';
+    sel.appendChild(o);
+  }
+
+  /* repris de prof/index.html (repereCopie). nomSequence est réduit à la
+     SNT ; seancesDu n'est pas repris (il lit le plan des séances, que la
+     démo ne charge pas) : l'infobulle n'a donc pas le nom de la séance. */
+  function nomSequence(cle, court){
+    var m = /^snt-([tm])(\d+)$/.exec(String(cle || ''));
+    if(!m) return String(cle || '');
+    if(m[1] === 'm') return (court ? 'M' : 'Module M') + m[2];
+    return (court ? 'T' : 'Thème ') + m[2];
+  }
+  function repereCopie(c){
+    var q = (window.QUESTIONS_SNT || {})[c.code_activite];
+    if(!q || !q.sequence) return { court: c.code_activite, long: c.code_activite };
+    var transv = /^snt-m/.test(q.sequence);
+    var court = (transv ? 'Transv.' : nomSequence(q.sequence, true))
+      + (q.seance_num ? ' · S' + q.seance_num : '')
+      + (q.rang ? ' · Q' + q.rang : '')
+      + (q.bonus ? ' +' : '');
+    var lignes = [
+      (transv ? 'Transversal ' + nomSequence(q.sequence, true) : nomSequence(q.sequence))
+        + (q.seance_num ? ' — séance ' + q.seance_num : ''),
+      q.etape ? 'Étape ' + q.etape + (q.etape_titre ? ' « ' + q.etape_titre + ' »' : '') : '',
+      q.rang ? 'Question ' + q.rang + (q.sur ? ' sur ' + q.sur + ' dans la séance' : '') : '',
+      (q.titre ? q.titre + ' — ' : '') + (q.question || ''),
+      '(' + c.code_activite + ')'
+    ].filter(Boolean);
+    return { court: court, long: lignes.join('\n') };
+  }
+
+  /* repris de prof/index.html (rendreListe) */
+  function rendreListe(){
+    var ol = $('#k-liste');
+    ol.innerHTML = '';
+    var compteQ = {};
+    if(kTri === 'question') file.forEach(function(c){ compteQ[c.code_activite] = (compteQ[c.code_activite] || 0) + 1; });
+    file.forEach(function(c, i){
+      if(kTri === 'question' && (i === 0 || file[i - 1].code_activite !== c.code_activite)){
+        var g = document.createElement('li');
+        g.className = 'k-groupe';
+        var q = (window.QUESTIONS_SNT || {})[c.code_activite] || {};
+        var n = compteQ[c.code_activite];
+        g.textContent = repereCopie(c).court + ' — ' + n + (n > 1 ? ' copies' : ' copie');
+        if(q.titre){ var st = document.createElement('span'); st.textContent = ' · ' + q.titre; g.appendChild(st); }
+        g.title = repereCopie(c).long;
+        ol.appendChild(g);
+      }
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-current', i === rang ? 'true' : 'false');
+      if(neuves[c.id + '#' + c.version]) b.className = 'neuf';
+      var age = document.createElement('span'); age.className = 'k-age ' + classeAge(c);
+      var nom = document.createElement('span'); nom.className = 'k-nom'; nom.textContent = nomCopie(c);
+      var sous = document.createElement('span'); sous.className = 'k-sous';
+      var rep = repereCopie(c);
+      sous.textContent = rep.court + (c.version > 1 ? ' · réécr. ' + c.version : '')
+        + ' · ' + quandCourt(c.envoye_le);
+      b.appendChild(age); b.appendChild(nom); b.appendChild(sous);
+      b.title = nomCopie(c) + '\n' + rep.long;
+      b.addEventListener('click', function(){ ouvrir(i); if(estEtroit()) replierFile(true); });
+      b.addEventListener('keydown', function(ev){
+        var cible = ev.key === 'ArrowDown' ? i + 1 : ev.key === 'ArrowUp' ? i - 1 : null;
+        if(cible === null || cible < 0 || cible >= file.length) return;
+        ev.preventDefault();
+        ol.querySelectorAll('button')[cible].focus();
+      });
+      li.appendChild(b);
+      ol.appendChild(li);
+    });
+    neuves = {};
+    $('#k-compte').textContent = file.length + (file.length > 1 ? ' copies' : ' copie');
+    $('#k-classe-nom').textContent = '· 2nde démo';
+    var c = file[rang];
+    $('#btn-file').textContent = c
+      ? '☰ ' + nomCopie(c) + ' — copie ' + (rang + 1) + ' / ' + file.length + ' (changer)'
+      : '☰ File des copies';
+  }
+
+  /* repris de prof/index.html (colonne repliable sur écran étroit) */
+  var mqEtroit = window.matchMedia('(max-width:900px)');
+  function estEtroit(){ return mqEtroit.matches; }
+  function replierFile(oui){
+    $('#k-file').classList.toggle('replie', oui);
+    $('#btn-file').setAttribute('aria-expanded', oui ? 'false' : 'true');
+  }
+  replierFile(true);
+  $('#btn-file').addEventListener('click', function(){
+    replierFile(!$('#k-file').classList.contains('replie'));
+  });
+
+  /* repris de prof/index.html (ouvrir, remonterSurCopie, afficher) */
+  function ouvrir(i){
+    if(i === rang || i < 0 || i >= file.length) return;
+    if(enTrainDeDecider() && !window.confirm('Ton message pour cette copie n’est pas envoyé. Changer de copie quand même ?')) return;
+    rang = i;
+    afficher();
+    remonterSurCopie();
+  }
+  function remonterSurCopie(){
+    var el = $('#copie');
+    if(!el || el.style.display === 'none') return;
+    var haut = el.getBoundingClientRect().top - 20;
+    if(haut < 0) window.scrollBy({ top: haut, behavior: 'instant' });
+  }
+  function afficher(){
+    var c = file[rang];
+    $('#err-action').classList.remove('show');
+    if(!c){
+      $('#k-grille').style.display = 'none';
+      $('#copie').style.display = 'none';
+      $('#file-vide').style.display = '';
+      $('#file-vide-titre').textContent = 'Rien à corriger';
+      $('#file-vide-txt').textContent = 'Aucune copie en attente : tes élèves n’ont rien envoyé de nouveau.';
+      return;
+    }
+    $('#file-vide').style.display = 'none';
+    $('#k-grille').style.display = '';
+    $('#copie').style.display = '';
+    $('#jauge-file').textContent = (rang + 1) + ' / ' + file.length;
+    $('#btn-precedente').disabled = rang === 0;
+    $('#btn-suivante').disabled = rang >= file.length - 1;
+    rendreListe();
+
+    $('#c-qui').textContent = nomCopie(c);
+    var repC = repereCopie(c);
+    $('#c-meta').title = repC.long;
+    $('#c-meta').textContent = ' · ' + repC.court
+      + (c.version > 1 ? ' · réécriture n°' + c.version : '')
+      + ' · ' + new Date(c.envoye_le).toLocaleDateString('fr-FR',
+          { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+    var rep = (window.QUESTIONS_SNT || {})[c.code_activite];
+    var zq = $('#c-question');
+    zq.innerHTML = '';
+    if(rep){
+      var t = document.createElement('span'); t.className = 't';
+      t.textContent = rep.titre || c.code_activite;
+      var q = document.createElement('span');
+      q.textContent = rep.question || '';
+      zq.appendChild(t); zq.appendChild(q);
+      if(rep.min || rep.max){
+        var l = document.createElement('span');
+        l.className = 'tresmuet';
+        l.textContent = ' (' + (rep.min ? 'min ' + rep.min : '')
+                      + (rep.min && rep.max ? ' · ' : '')
+                      + (rep.max ? 'max ' + rep.max : '') + ' caractères)';
+        zq.appendChild(l);
+      }
+    } else {
+      zq.textContent = 'Énoncé introuvable pour ' + c.code_activite;
+    }
+    /* le texte de l'élève passe par textContent, jamais par innerHTML */
+    $('#c-texte').textContent = c.texte || '';
+    $('#c-mot').value = '';
+    chargerModeles(c.code_activite);
+  }
+
+  function erreurAction(e){
+    var z = $('#err-action');
+    z.textContent = (e && e.message) || 'Action impossible.';
+    z.classList.add('show');
+  }
+
+  /* repris de prof/index.html (retirerCourante, deciderAvec, agir) */
+  function retirerCourante(){
+    var c = file[rang];
+    file.splice(rang, 1);
+    toutes = toutes.filter(function(x){ return !c || x.id !== c.id; });
+    if(rang >= file.length) rang = Math.max(0, file.length - 1);
+    majSelecteurClasse();
+    afficher();
+    remonterSurCopie();
+  }
+  var enCours = false;
+  function deciderAvec(texte, decision){
+    if(enCours || !file[rang]) return;
+    var t = $('#c-mot');
+    t.value = t.value.trim() ? (t.value.trim() + ' ' + texte) : texte;
+    if(decision === 'valider') agir('valider_copie', 'validée');
+    else agir('signaler_copie', 'renvoyée à refaire');
+  }
+
+  /* À la place de ProfAPI.appeler('valider_copie' | 'signaler_copie') :
+     FauxBase pour la copie de l'élève de la démo (l'autre moitié de
+     l'écran la reçoit), la liste locale pour les élèves fictifs. */
+  function appeler(fonction, c, mot){
+    return new Promise(function(resolve, reject){
+      /* comme la base (010, signaler_copie) : un renvoi sans mot est refusé */
+      if(fonction === 'signaler_copie' && !mot){
+        reject(new Error('Une copie renvoyée doit dire pourquoi : écris un commentaire.')); return;
+      }
+      var statut = fonction === 'valider_copie' ? 'corrige' : 'signale';
+      if(c.demo){
+        if(statut === 'corrige') FauxBase.validerCopie(c.code_activite, mot);
+        else FauxBase.signalerCopie(c.code_activite, mot);
+        /* comme le déclencheur de 059 : un retour n'est gardé dans
+           l'historique que s'il porte un message */
+        Demo.ecrire('retours', FauxBase.retours().filter(function(r){ return r.commentaire && String(r.commentaire).trim(); }));
+        Demo.evenement(statut === 'corrige'
+          ? 'Copie validée : l’élève reçoit 📬, avec ton message sous sa réponse.'
+          : 'Copie renvoyée à refaire : l’élève reçoit 📬 « ✎ À reprendre » et peut réécrire.');
+      } else {
+        var l = Demo.lire('autres-copies', []);
+        l.forEach(function(x){ if(x.id === c.id) x.statut = statut; });
+        Demo.ecrire('autres-copies', l);
+      }
+      resolve();
+    });
+  }
+  function agir(fonction, libelle){
+    var c = file[rang];
+    if(!c || enCours) return;
+    enCours = true;
+    var mot = $('#c-mot').value.trim();
+    var boutons = ['#btn-valider','#btn-signaler','#btn-precedente','#btn-suivante'];
+    boutons.forEach(function(s){ $(s).disabled = true; });
+    appeler(fonction, c, mot || null)
+      .then(function(){
+        derniere = { id: c.id, demo: !!c.demo, quoi: libelle, code: c.code_activite };
+        $('#annuler-txt').textContent = nomCopie(c) + ' · ' + c.code_activite + ' — ' + libelle + '.';
+        $('#annuler-zone').style.display = 'flex';
+        retirerCourante();
+      })
+      .catch(erreurAction)
+      .then(function(){
+        enCours = false;
+        $('#btn-valider').disabled = false; $('#btn-signaler').disabled = false;
+        $('#btn-precedente').disabled = rang === 0;
+        $('#btn-suivante').disabled = rang >= file.length - 1;
+      });
+  }
+  $('#btn-valider').addEventListener('click', function(){ agir('valider_copie', 'validée'); });
+  $('#btn-signaler').addEventListener('click', function(){ agir('signaler_copie', 'renvoyée à refaire'); });
+  $('#btn-precedente').addEventListener('click', function(){ ouvrir(rang - 1); });
+  $('#btn-suivante').addEventListener('click', function(){ ouvrir(rang + 1); });
+
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    if(ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if(!file.length) return;
+    var el = document.activeElement;
+    if(el && /^(TEXTAREA|INPUT|SELECT)$/.test(el.tagName)) return;
+    ev.preventDefault();
+    ouvrir(rang + (ev.key === 'ArrowRight' ? 1 : -1));
+  });
+
+  /* Annuler : en vrai, rouvrir_copie (010) remet la copie en attente et
+     efface le mot du professeur. Le retour déjà inscrit dans l'historique
+     de l'élève (059) n'est pas retiré, ici non plus. */
+  $('#btn-annuler').addEventListener('click', function(){
+    if(!derniere) return;
+    if(derniere.demo){
+      var cs = Demo.lire('copies', {}), x = cs[derniere.code];
+      if(x){ x.statut = 'en_attente'; x.corrige_le = null; x.commentaire_prof = null; Demo.ecrire('copies', cs); }
+      Demo.evenement('Décision annulée : la copie revient dans la file ; chez l’élève, le retour disparaît au relevé suivant.');
+    } else {
+      var l = Demo.lire('autres-copies', []);
+      l.forEach(function(y){ if(y.id === derniere.id) y.statut = 'en_attente'; });
+      Demo.ecrire('autres-copies', l);
+    }
+    derniere = null;
+    $('#annuler-zone').style.display = 'none';
+    chargerFile();
+  });
+  $('#btn-recharger').addEventListener('click', function(){
+    $('#annuler-zone').style.display = 'none';
+    derniere = null;
+    chargerFile();
+  });
+
+  /* repris de prof/index.html (monterPhrases) */
+  (function monterPhrases(){
+    var z = $('#phrases');
+    PHRASES.forEach(function(p){
+      var b = document.createElement('button');
+      b.className = 'phrase';
+      b.type = 'button';
+      b.title = p.t;
+      b.setAttribute('aria-label', p.e + ' — envoie : ' + p.t);
+      b.appendChild(pastilleDecision(p.d, 'span'));
+      b.appendChild(document.createTextNode(p.e));
+      b.addEventListener('click', function(){ deciderAvec(p.t, p.d); });
+      z.appendChild(b);
+    });
+    var o = document.createElement('button');
+    o.className = 'phrase complement';
+    o.type = 'button';
+    o.title = ORTHOGRAPHE + ' (s’ajoute au message, n’envoie rien)';
+    o.setAttribute('aria-label', 'Ajouter au message : ' + ORTHOGRAPHE + ' N’envoie rien.');
+    o.innerHTML = '<span class="dec o">+</span>Orthographe';
+    o.addEventListener('click', function(){
+      var t = $('#c-mot'), v = t.value.trim();
+      if(v.indexOf(ORTHOGRAPHE) === -1) t.value = v ? (v + ' ' + ORTHOGRAPHE) : ORTHOGRAPHE;
+    });
+    z.appendChild(o);
+  })();
+
+  /* repris de prof/index.html (enTrainDeDecider) */
+  function enTrainDeDecider(){ return ($('#c-mot').value || '').trim().length > 0; }
+
+  /* ---------- la bibliothèque de réponses types ----------
+     repris de prof/index.html (chargerModeles, rendreBiblio, garderCollegue,
+     pastilleDecision, memoriser), avec la fausse base au lieu de ProfAPI. */
+  var modeles = [], collegues = [], voirCollegues = false;
+  function lireModeles(){ return Demo.lire('modeles', {}); }
+  function ecrireModeles(code, liste){ var m = lireModeles(); m[code] = liste; Demo.ecrire('modeles', m); }
+  function chargerModeles(code){
+    modeles = (lireModeles()[code] || []).slice().sort(function(a, b){ return (b.usages || 0) - (a.usages || 0); });
+    /* comme 027 : on ne repropose pas une phrase qu'on a déjà gardée */
+    var miens = modeles.map(function(m){ return m.texte; });
+    collegues = (COLLEGUES[code] || []).filter(function(m){ return miens.indexOf(m.texte) < 0; });
+    rendreBiblio();
+  }
+  function rendreBiblio(){
+    var z = $('#biblio');
+    z.innerHTML = '';
+    if(!modeles.length && !collegues.length) return;
+    var t = document.createElement('p');
+    t.className = 'biblio-titre';
+    t.textContent = modeles.length ? 'Mes réponses gardées pour cette question'
+                                   : 'Aucune réponse gardée pour cette question';
+    if(collegues.length){
+      var bc = document.createElement('button');
+      bc.type = 'button'; bc.className = 'btn-coll';
+      bc.setAttribute('aria-expanded', voirCollegues ? 'true' : 'false');
+      bc.title = voirCollegues ? 'Masquer les réponses des collègues'
+                               : 'Voir les réponses gardées par les collègues';
+      bc.textContent = '👥 ' + collegues.length;
+      bc.addEventListener('click', function(){ voirCollegues = !voirCollegues; rendreBiblio(); });
+      t.appendChild(bc);
+    }
+    z.appendChild(t);
+
+    modeles.forEach(function(m){
+      var d = document.createElement('div');
+      d.className = 'modele';
+      var p = pastilleDecision(m.decision, 'button');
+      p.title = 'Changer : ' + (m.decision === 'valider' ? 'renvoyer à refaire' : 'valider');
+      p.addEventListener('click', function(){
+        m.decision = m.decision === 'valider' ? 'refaire' : 'valider';
+        enregistrer(m);
+        rendreBiblio();
+      });
+      var b = document.createElement('button');
+      b.className = 'txt'; b.type = 'button';
+      b.textContent = m.texte;
+      b.title = m.decision === 'valider' ? 'Valider avec ce message' : 'Renvoyer à refaire avec ce message';
+      b.addEventListener('click', function(){
+        if(enCours) return;
+        m.usages = (m.usages || 0) + 1;   /* compteur d'usage (modele_utilise) */
+        enregistrer(m);
+        deciderAvec(m.texte, m.decision);
+      });
+      var c = document.createElement('span');
+      c.className = 'cpt';
+      c.textContent = m.usages ? ('×' + m.usages) : '';
+      var s = document.createElement('button');
+      s.className = 'sup'; s.type = 'button';
+      s.setAttribute('aria-label', 'Retirer ce modèle');
+      s.textContent = '×';
+      s.addEventListener('click', function(){
+        if(!window.confirm('Retirer ce modèle de ta bibliothèque ?')) return;
+        var cc = courant(); if(!cc) return;
+        ecrireModeles(cc.code_activite, (lireModeles()[cc.code_activite] || []).filter(function(x){ return x.id !== m.id; }));
+        chargerModeles(cc.code_activite);
+      });
+      d.appendChild(p); d.appendChild(b); d.appendChild(c); d.appendChild(s);
+      z.appendChild(d);
+    });
+
+    if(!voirCollegues || !collegues.length) return;
+    var tc = document.createElement('p');
+    tc.className = 'biblio-titre';
+    tc.style.marginTop = '10px';
+    tc.textContent = 'Gardées par les collègues — « Garder » la copie dans ta bibliothèque';
+    z.appendChild(tc);
+    collegues.forEach(function(m){
+      var d = document.createElement('div');
+      d.className = 'modele coll';
+      var p = pastilleDecision(m.decision, 'span');
+      var x = document.createElement('span');
+      x.className = 'txt';
+      x.textContent = m.texte;
+      var a = document.createElement('span');
+      a.className = 'cpt';
+      a.textContent = m.auteur;
+      var g = document.createElement('button');
+      g.type = 'button'; g.className = 'garder';
+      g.textContent = '+ Garder';
+      g.title = 'Ajouter à ta bibliothèque, avec sa décision';
+      g.addEventListener('click', function(){ garderCollegue(m, g); });
+      d.appendChild(p); d.appendChild(x); d.appendChild(a); d.appendChild(g);
+      z.appendChild(d);
+    });
+  }
+  function enregistrer(m){
+    var cc = courant(); if(!cc) return;
+    ecrireModeles(cc.code_activite, (lireModeles()[cc.code_activite] || []).map(function(x){ return x.id === m.id ? m : x; }));
+  }
+  function ajouterModele(code, texte, decision){
+    var l = lireModeles()[code] || [];
+    if(l.some(function(x){ return x.texte === texte; })){
+      erreurAction(new Error('C’est déjà enregistré : cette phrase est dans ta bibliothèque.'));
+      return false;
+    }
+    l.push({ id: 'm-' + Date.now().toString(36), texte: texte, decision: decision, usages: 0 });
+    ecrireModeles(code, l);
+    return true;
+  }
+  function garderCollegue(m, b){
+    var c = courant();
+    if(!c) return;
+    b.disabled = true;
+    if(ajouterModele(c.code_activite, m.texte, m.decision === 'valider' ? 'valider' : 'refaire'))
+      Demo.evenement('Réponse type d’un collègue gardée : elle rejoint ta bibliothèque pour cette question.');
+    chargerModeles(c.code_activite);
+  }
+  function pastilleDecision(decision, balise){
+    var p = document.createElement(balise);
+    if(balise === 'button') p.type = 'button';
+    p.className = 'dec ' + (decision === 'valider' ? 'v' : 'r');
+    p.textContent = decision === 'valider' ? '✓' : '↺';
+    p.setAttribute('aria-label', decision === 'valider' ? 'valide' : 'renvoie à refaire');
+    return p;
+  }
+  function courant(){ return file[rang]; }
+  function memoriser(decision){
+    var c = courant();
+    var t = ($('#c-mot').value || '').trim();
+    if(!c) return;
+    if(t.length < 3){ erreurAction(new Error('Écris d’abord le message à mémoriser.')); return; }
+    $('#err-action').classList.remove('show');
+    if(ajouterModele(c.code_activite, t, decision)) chargerModeles(c.code_activite);
+  }
+  $('#btn-memoriser-v').addEventListener('click', function(){ memoriser('valider'); });
+  $('#btn-memoriser-r').addEventListener('click', function(){ memoriser('refaire'); });
+
+  /* ---------- la file, lue dans la fausse base ----------
+     En vrai : reponses_libres où statut = 'en_attente', triées par date.
+     Ici : la copie de l'élève de la démo (FauxBase) + les copies fictives. */
+  function chargerFile(){
+    var l = [], miennes = FauxBase.copies();
+    Object.keys(miennes).forEach(function(code){
+      var c = miennes[code];
+      if(c.statut === 'en_attente') l.push({ id: 'eleve-demo/' + code, demo: true, code_activite: code,
+        texte: c.texte, version: c.version || 1, envoye_le: c.envoye_le, statut: c.statut });
+    });
+    Demo.lire('autres-copies', []).forEach(function(c){ if(c.statut === 'en_attente') l.push(c); });
+    var nouvelles = connues ? l.filter(function(c){ return !connues[c.id + '#' + c.version]; }) : [];
+    connues = {};
+    l.forEach(function(c){ connues[c.id + '#' + c.version] = true; });
+    nouvelles.forEach(function(c){ neuves[c.id + '#' + c.version] = true; });
+    toutes = l;
+    rendreCorrection();
+    if(nouvelles.length){
+      $('#etat-file').textContent = nouvelles.length + ' nouvelle(s) copie(s).';
+      setTimeout(function(){ $('#etat-file').textContent = ''; }, 6000);
+    }
+    return nouvelles;
+  }
+
+  /* La copie de l'élève arrive : en vrai, au rechargement automatique
+     (3 min) ou au bouton ; et jamais pendant qu'on écrit un message. */
+  Demo.ecouter('copies', function(v, distant){
+    if(!distant) return;
+    if(enTrainDeDecider()){
+      $('#etat-file').textContent = 'Une copie a peut-être changé : « Recharger la file » quand ton message est parti.';
+      return;
+    }
+    var n = chargerFile();
+    if(n.some(function(c){ return c.demo; }))
+      Demo.evenement('Une réponse rédigée vient d’arriver dans la file « À corriger ».');
+  });
+  setInterval(function(){ if(!document.hidden && file.length) rendreListe(); }, 60000);
+  chargerFile();
+})();
+</script>
+</body>
+</html>

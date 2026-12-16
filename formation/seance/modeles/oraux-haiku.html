@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oraux blancs de français : vie scolaire (fictif)</title>
+<style>
+:root{--bg:#f6f7fb;--fg:#1d2433;--card:#fff;--line:#d5dbe7;--accent:#1f5fa8;--ok:#1d7a3e;--warn:#8a5a00;--bad:#a12626;--soft:#e9effa}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:18px;line-height:1.4}
+header{background:#1d2433;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:20px;margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:52px;padding:0 18px;border-radius:12px;border:2px solid #fff;color:#fff;text-decoration:none;font-size:17px;font-weight:600}
+nav a[aria-current="page"]{background:#fff;color:#1d2433}
+.bandeau{background:#fff3cd;color:#4a3700;padding:8px 16px;font-size:15px;border-bottom:1px solid #e6d28a}
+main{padding:16px;max-width:1180px;margin:0 auto}
+.grille{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:900px){.grille.deux{grid-template-columns:1fr 1fr}}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:6px 0}
+.petit{font-size:15px;color:#4a5366}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:15px}
+button.btn{min-height:56px;min-width:56px;padding:0 16px;margin:4px 6px 4px 0;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-size:18px;font-weight:600;cursor:pointer;touch-action:manipulation;font-family:inherit}
+button.btn.secondaire{background:#fff;color:var(--accent)}
+button.btn.petit{min-height:48px;font-size:16px;padding:0 12px}
+button.btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+button.btn.gros{min-height:72px;font-size:22px;width:100%}
+button.btn:disabled{background:#eceff5;border-color:#c5ccd9;color:#6b7487;cursor:not-allowed}
+select,input[type=time]{min-height:56px;font-size:18px;border-radius:12px;border:2px solid var(--line);padding:0 12px;background:#fff;max-width:100%;font-family:inherit}
+select{width:100%;margin:8px 0 16px}
+label.ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.cand{background:#fff;border:1px solid var(--line);border-left:8px solid #9aa5b8;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.cand.oral{border-left-color:var(--accent);background:#eef5ff}
+.cand.prep{border-left-color:var(--warn)}
+.cand.pret{border-left-color:var(--ok)}
+.cand.attente{border-left-color:#5b6b86}
+.cand.termine{opacity:.6}
+.entete{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;font-size:16px;color:#4a5366}
+.retard-ok{color:var(--ok);font-weight:700}
+.retard-non{color:var(--bad);font-weight:700}
+.liste-couloir{font-size:22px}
+.liste-couloir li{margin:8px 0}
+.gros-texte{font-size:30px;font-weight:700;margin:6px 0}
+.grand{font-size:20px}
+.etiquette{font-weight:700}
+ul{padding-left:22px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Oraux blancs de français</h1>
+  <nav>
+    <a href="#eleve" data-vue="eleve">Élève</a>
+    <a href="#examinateur" data-vue="examinateur">Examinateur</a>
+    <a href="#couloir" data-vue="couloir">Couloir</a>
+  </nav>
+</header>
+<div class="bandeau">Outil de démonstration pour une journée d'oraux blancs. Toutes les personnes (élèves et examinateur) sont inventées. Rien ne quitte cet appareil : les trois vues se synchronisent dans ce navigateur.</div>
+<main id="vue"></main>
+
+<script>
+const KEY = 'oraux-blancs-haiku-v1';
+const CLE_ELEVE = 'oraux-blancs-haiku-eleve';
+const PREP = 30;   // minutes de préparation
+const ORAL = 20;   // minutes d'oral
+const NOMS = ["Inès Carrel","Tom Viremont","Léa Dorvan","Yanis Plessier","Manon Ruelle","Hugo Sablon","Clara Maurin","Théo Lahaye","Zoé Brunel","Adam Fontaine"];
+
+function defaut(){
+  return {
+    offset: 0,          // minutes ajoutées à l'heure réelle (réglage de l'examinateur)
+    debut: 8*60+30,     // premier passage prévu : 8h30
+    pas: 20,            // intervalle prévu entre deux passages
+    candidats: NOMS.map((nom,i)=>({id:i+1, nom, decalage:0, arrivee:null, sujet:null, prep:null, oralDebut:null, oralFin:null}))
+  };
+}
+function charger(){
+  try{ const x = JSON.parse(localStorage.getItem(KEY)); if(x && Array.isArray(x.candidats)) return x; }catch(e){}
+  return defaut();
+}
+function sauver(){
+  try{ localStorage.setItem(KEY, JSON.stringify(etat)); }catch(e){}
+}
+let etat = charger();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function reelle(){ const d = new Date(); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; }
+function maintenant(){ return reelle() + etat.offset; }
+function hm(m){ m = Math.floor(m); const h = Math.floor(m/60) % 24, mm = m % 60; return String(h).padStart(2,'0') + 'h' + String(mm).padStart(2,'0'); }
+function hhmm(m){ m = Math.floor(m); return String(Math.floor(m/60) % 24).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0'); }
+function compte(reste){ const s = Math.max(0, Math.ceil(reste*60)); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0'); }
+
+function fin(c){ return c.oralFin != null ? c.oralFin : (c.oralDebut != null ? c.oralDebut + ORAL : null); }
+function statut(c,t){
+  if(c.oralDebut != null) return t < fin(c) ? 'oral' : 'termine';
+  if(c.prep != null) return t < c.prep + PREP ? 'prep' : 'pret';
+  if(c.arrivee != null) return 'attente';
+  return 'absent';
+}
+function prevueDe(c){ return etat.debut + (c.id-1)*etat.pas + c.decalage; }
+function ordreCands(){
+  return etat.candidats.map(c => ({c, prevue: prevueDe(c)})).sort((a,b) => a.prevue - b.prevue || a.c.id - b.c.id);
+}
+
+// Recalcul des passages : un seul oral à la fois, préparation de 30 min avant l'oral.
+function calcul(t){
+  const res = {};
+  const ord = ordreCands();
+  let libre = t;
+  for(const {c, prevue} of ord){
+    if(c.oralDebut != null){
+      res[c.id] = {est: c.oralDebut, prevue, retard: c.oralDebut - prevue, fait: true};
+      libre = Math.max(libre, fin(c));
+    }
+  }
+  for(const {c, prevue} of ord){
+    if(c.oralDebut != null || c.arrivee == null) continue;
+    const pret = c.prep != null ? c.prep + PREP : t + PREP;
+    const est = Math.max(prevue, libre, pret);
+    res[c.id] = {est, prevue, retard: est - prevue, fait: false};
+    libre = est + ORAL;
+  }
+  return res;
+}
+
+function focusSaisie(){
+  const a = document.activeElement;
+  return a && (a.tagName === 'SELECT' || a.tagName === 'INPUT');
+}
+
+function render(force){
+  if(!force && focusSaisie()) return;
+  const t = maintenant();
+  const res = calcul(t);
+  let v = location.hash.replace('#','');
+  if(!['eleve','examinateur','couloir'].includes(v)) v = 'eleve';
+  document.querySelectorAll('nav a').forEach(a => {
+    if(a.dataset.vue === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  let html;
+  if(v === 'examinateur') html = vueExaminateur(t,res);
+  else if(v === 'couloir') html = vueCouloir(t,res);
+  else html = vueEleve(t,res);
+  $('#vue').innerHTML = html;
+}
+
+function btn(act, id, label, classes){
+  return `<button class="btn ${classes||''}" data-act="${act}" data-id="${id}">${label}</button>`;
+}
+
+/* ---------- Vue élève ---------- */
+function vueEleve(t,res){
+  const choix = localStorage.getItem(CLE_ELEVE) || '';
+  const c = etat.candidats.find(x => String(x.id) === choix);
+  let h = `<section class="carte grand">
+    <h2>Salle d'attente</h2>
+    <p>Choisis ton nom dans la liste. Les personnes sont fictives.</p>
+    <select data-act="choix" aria-label="Ton nom">
+      <option value="">— ton nom —</option>
+      ${etat.candidats.map(x => `<option value="${x.id}" ${String(x.id)===choix?'selected':''}>${esc(x.nom)}</option>`).join('')}
+    </select>`;
+  if(c){
+    const st = statut(c,t);
+    const r = res[c.id];
+    if(st === 'absent'){
+      h += `<p>Tu n'es pas encore signalé(e).</p>
+        <button class="btn gros" data-act="arrivee" data-id="${c.id}">Je suis arrivé(e)</button>`;
+    } else if(st === 'attente'){
+      const rang = etat.candidats.filter(x => x.arrivee != null && x.prep == null && x.oralDebut == null && x.arrivee < c.arrivee).length + 1;
+      h += `<p class="gros-texte">Signalé(e) à ${hm(c.arrivee)}</p>
+        <p>Tu es ${rang === 1 ? 'le premier' : 'le ' + rang + 'e'} dans la salle d'attente.</p>
+        <p>Ton passage est estimé vers <strong>${hm(r.est)}</strong> (prévu ${hm(r.prevue)}${r.retard > 0 ? ', décalage de +' + Math.round(r.retard) + ' min' : ''}).</p>
+        <p class="petit">Tu seras appelé(e) pour la préparation de ${PREP} minutes.</p>
+        ${btn('annuler', c.id, "Annuler mon arrivée (erreur de clic)", 'secondaire petit')}`;
+    } else if(st === 'prep'){
+      h += `<p class="gros-texte">Préparation en cours</p>
+        <p>Elle se termine à <strong>${hm(c.prep + PREP)}</strong>. Tu peux préparer ton passage. Ton oral suivra l'appel de l'examinateur.</p>`;
+    } else if(st === 'pret'){
+      h += `<p class="gros-texte">Préparation terminée</p>
+        <p>Attends l'appel de l'examinateur.</p>`;
+    } else if(st === 'oral'){
+      h += `<p class="gros-texte">Tu es à l'oral</p><p>Fin prévue à ${hm(fin(c))}.</p>`;
+    } else {
+      h += `<p class="gros-texte">Ton oral est terminé</p><p>Merci, bonne fin de journée.</p>`;
+    }
+  } else {
+    h += `<p>Choisis ton nom pour voir où tu en es.</p>`;
+  }
+  h += `</section>`;
+  return h;
+}
+
+/* ---------- Vue examinateur ---------- */
+function vueExaminateur(t,res){
+  const ord = ordreCands();
+  const oral = etat.candidats.find(c => statut(c,t) === 'oral');
+  const suivant = ord.find(({c}) => res[c.id] && !res[c.id].fait);
+  let h = `<div class="grille deux">
+    <section class="carte">
+      <h2>Tableau de l'examinateur</h2>
+      <p>Heure : <strong>${hm(t)}</strong> ${etat.offset ? '<span class="pill">heure réglée</span>' : ''}</p>
+      <p>Oral en cours : ${oral ? `<strong>${esc(oral.nom)}</strong>, reste ${compte(fin(oral)-t)}` : 'aucun'}</p>
+      <p>Passage suivant : ${suivant ? `<strong>${esc(suivant.c.nom)}</strong>, estimé ${hm(res[suivant.c.id].est)}` : 'aucun en attente'}</p>
+      <label class="ligne">Régler l'heure <input type="time" data-act="heure" value="${hhmm(t)}"></label>
+      <div>
+        <button class="btn secondaire petit" data-act="reelle" data-id="0">Heure réelle</button>
+        <button class="btn danger petit" data-act="raz" data-id="0">Remettre la journée à zéro</button>
+      </div>
+    </section>
+    <section class="carte">
+      <h2>Comment ça marche</h2>
+      <p class="petit">Donne le sujet, puis lance la préparation (${PREP} min). Quand la préparation est finie, lance l'oral (${ORAL} min). Un seul oral à la fois : pendant qu'un élève passe, un autre prépare.</p>
+      <p class="petit">Les horaires estimés se recalculent à chaque action. Pour décaler un passage, utilise les boutons « Décaler » : les suivants sont recalculés.</p>
+    </section>
+  </div>
+  <div>`;
+  for(const {c} of ord){
+    h += carteExaminateur(c,t,res,oral);
+  }
+  h += `</div>`;
+  return h;
+}
+
+function carteExaminateur(c,t,res,oralActif){
+  const st = statut(c,t);
+  const r = res[c.id];
+  const prevue = prevueDe(c);
+  const libelles = {
+    absent: "Pas encore arrivé(e)",
+    attente: "Arrivé(e) à " + (c.arrivee != null ? hm(c.arrivee) : '') + ", en attente de préparation",
+    prep: `En préparation, prêt(e) à ${hm(c.prep + PREP)}`,
+    pret: "Préparation terminée, prêt(e) pour l'oral",
+    oral: `À l'oral, fin à ${hm(fin(c))} (reste ${compte(fin(c)-t)})`,
+    termine: "Oral terminé"
+  };
+  let retardTxt = '';
+  if(r && st !== 'oral' && st !== 'termine'){
+    retardTxt = r.retard > 0 ? `<span class="retard-non">▲ +${Math.round(r.retard)} min</span>` : `<span class="retard-ok">● à l'heure</span>`;
+  } else if(r){
+    retardTxt = r.retard > 0 ? `<span class="retard-non">▲ passé avec +${Math.round(r.retard)} min</span>` : `<span class="retard-ok">● passé à l'heure</span>`;
+  }
+  const estTxt = r ? `estimé ${hm(r.est)}` : 'à caser à l\'arrivée';
+  const act = [];
+  if(c.arrivee != null && c.sujet == null && c.oralDebut == null) act.push(btn('sujet', c.id, 'Donner le sujet'));
+  if(c.sujet != null && c.arrivee != null && c.prep == null) act.push(btn('prep', c.id, `Lancer la préparation (${PREP} min)`));
+  if(st === 'pret') act.push(btn('oralgo', c.id, `Lancer l'oral (${ORAL} min)`, oralActif ? '' : '').replace('<button ', oralActif ? '<button disabled ' : '<button '));
+  if(st === 'oral') act.push(btn('finoral', c.id, "Fin de l'oral", 'secondaire'));
+  if(c.oralDebut == null){
+    act.push(btn('decal', c.id, '− 5 min', 'secondaire petit').replace('data-id', 'data-n="-5" data-id'));
+    act.push(btn('decal', c.id, '+ 5 min', 'secondaire petit').replace('data-id', 'data-n="5" data-id'));
+    act.push(btn('decal', c.id, '+ 10 min', 'secondaire petit').replace('data-id', 'data-n="10" data-id'));
+    if(c.decalage !== 0) act.push(btn('reset', c.id, "Heure prévue", 'secondaire petit'));
+  }
+  return `<article class="cand ${st}">
+    <div class="entete">
+      <span>Prévu ${hm(prevue)} · ${estTxt}</span>
+      <span>${retardTxt}</span>
+    </div>
+    <h3>${esc(c.nom)}${c.sujet != null ? ` <span class="pill">Sujet n° ${c.sujet}</span>` : ''}</h3>
+    <p class="etiquette">${libelles[st]}</p>
+    <div>${act.join('')}</div>
+  </article>`;
+}
+
+/* ---------- Vue couloir ---------- */
+function vueCouloir(t,res){
+  const ord = ordreCands();
+  const oral = etat.candidats.find(c => statut(c,t) === 'oral');
+  const preps = etat.candidats.filter(c => statut(c,t) === 'prep').sort((a,b) => a.prep - b.prep);
+  const attente = etat.candidats.filter(c => statut(c,t) === 'attente').sort((a,b) => a.arrivee - b.arrivee);
+  const suivants = ord.filter(({c}) => res[c.id] && !res[c.id].fait).slice(0,6);
+  let retardGlobal = '';
+  if(suivants.length){
+    const r0 = res[suivants[0].c.id];
+    const m = Math.round(r0.retard);
+    retardGlobal = m > 0 ? `<span class="retard-non">▲ Retard : +${m} min</span>` : `<span class="retard-ok">● À l'heure</span>`;
+  } else {
+    retardGlobal = `<span class="retard-ok">Tous les passages sont terminés</span>`;
+  }
+  let h = `<div class="grille deux">
+    <section class="carte">
+      <p class="petit">Il est</p>
+      <p class="gros-texte">${hm(t)}</p>
+      <p>${retardGlobal}</p>
+    </section>
+    <section class="carte">
+      <h3>À l'oral</h3>
+      ${oral ? `<p class="gros-texte">${esc(oral.nom)}</p><p>Reste <strong>${compte(fin(oral)-t)}</strong></p>` : '<p>Personne en ce moment.</p>'}
+    </section>
+  </div>
+  <div class="grille deux">
+    <section class="carte liste-couloir">
+      <h3>En préparation</h3>
+      ${preps.length ? `<ul>${preps.map(c => `<li>${esc(c.nom)}, prêt(e) à ${hm(c.prep+PREP)}</li>`).join('')}</ul>` : '<p>Personne en préparation.</p>'}
+    </section>
+    <section class="carte liste-couloir">
+      <h3>Dans la salle d'attente</h3>
+      ${attente.length ? `<ul>${attente.map(c => `<li>${esc(c.nom)}</li>`).join('')}</ul>` : '<p>Personne en attente.</p>'}
+    </section>
+  </div>
+  <section class="carte liste-couloir">
+    <h3>Prochains passages</h3>
+    ${suivants.length ? `<ul>${suivants.map(({c,prevue}) => {
+        const r = res[c.id];
+        const txt = r.retard > 0 ? `<span class="retard-non">estimé ${hm(r.est)}, +${Math.round(r.retard)} min</span>` : `<span class="retard-ok">estimé ${hm(r.est)}</span>`;
+        return `<li>${hm(prevue)} · ${esc(c.nom)} · ${txt}</li>`;
+      }).join('')}</ul>` : '<p>Plus de passage prévu.</p>'}
+    <p class="petit">Les horaires se recalculent quand un passage est décalé ou terminé.</p>
+  </section>`;
+  return h;
+}
+
+/* ---------- Actions ---------- */
+document.getElementById('vue').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if(!b || b.disabled) return;
+  const a = b.dataset.act;
+  const id = Number(b.dataset.id);
+  const c = id ? etat.candidats.find(x => x.id === id) : null;
+  const t = maintenant();
+  if(a === 'arrivee' && c && c.arrivee == null){
+    c.arrivee = t;
+  } else if(a === 'annuler' && c && statut(c,t) === 'attente'){
+    c.arrivee = null;
+  } else if(a === 'sujet' && c && c.sujet == null){
+    c.sujet = 1 + Math.floor(Math.random()*12);
+  } else if(a === 'prep' && c && c.sujet != null && c.arrivee != null && c.prep == null){
+    c.prep = t;
+  } else if(a === 'oralgo' && c && statut(c,t) === 'pret' && !etat.candidats.some(x => statut(x,t) === 'oral')){
+    c.oralDebut = t;
+  } else if(a === 'finoral' && c && statut(c,t) === 'oral'){
+    c.oralFin = t;
+  } else if(a === 'decal' && c && c.oralDebut == null){
+    c.decalage += Number(b.dataset.n);
+  } else if(a === 'reset' && c && c.oralDebut == null){
+    c.decalage = 0;
+  } else if(a === 'reelle'){
+    etat.offset = 0;
+  } else if(a === 'raz'){
+    if(!confirm('Remettre toute la journée à zéro ?')) return;
+    etat = defaut();
+  } else {
+    return;
+  }
+  sauver();
+  render(true);
+});
+
+document.getElementById('vue').addEventListener('change', e => {
+  const el = e.target;
+  if(el.dataset.act === 'heure'){
+    const [h,m] = el.value.split(':').map(Number);
+    if(!isNaN(h) && !isNaN(m)){
+      etat.offset = (h*60 + m) - reelle();
+      sauver();
+    }
+  } else if(el.dataset.act === 'choix'){
+    localStorage.setItem(CLE_ELEVE, el.value);
+  }
+  render(true);
+});
+
+window.addEventListener('hashchange', () => render(true));
+window.addEventListener('storage', e => {
+  if(e.key === KEY){ etat = charger(); }
+  render(false);
+});
+render(true);
+setInterval(() => render(false), 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* ============================================================
+ *  assets/idees.css — le formulaire d'idées (tablette) et son
+ *  panneau dans le conducteur. Préfixe s-idees-.
+ *  Charte : jetons --ch-* (formation.css), avec repli.
+ *  Tablette : iPad 1180×820 et 820×1180, cibles ≥ 44 px, champs en
+ *  16 px au moins (Safari ne zoome pas).
+ * ============================================================ */
+
+/* ---------- le bouton 💡 flottant ---------- */
+.s-idees-fab {
+  position: fixed; z-index: 60;
+  --monte: 0px; --pousse: 0px;
+  right: calc(max(16px, env(safe-area-inset-right)) + var(--pousse)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--monte));
+  width: 64px; height: 64px; min-height: 0; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ch-jaune, #FFCE44); color: var(--ch-marine, #2A3058);
+  border: 3px solid #fff; box-shadow: 0 6px 18px rgba(42, 48, 88, .28);
+  cursor: pointer; touch-action: manipulation;
+}
+.s-idees-fab[hidden] { display: none; }
+.s-idees-fab-ic { font-size: 30px; line-height: 1; }
+.s-idees-fab-t { display: none; font: 700 1.05rem 'Space Grotesk', 'Inter', sans-serif; white-space: nowrap; }
+/* de la balade à la fin : l'ampoule et son nom */
+.s-idees-fab-plein { width: auto; height: 52px; padding: 0 18px 0 12px; gap: 8px; border-radius: 999px; }
+.s-idees-fab-plein .s-idees-fab-ic { font-size: 24px; }
+.s-idees-fab-plein .s-idees-fab-t { display: inline; }
+/* le même geste, au milieu d'une étape (SeanceIdees.bouton) */
+.s-idees-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 60px; padding: .6rem 1.6rem; box-sizing: border-box;
+  border: 0; border-radius: 999px; background: var(--ch-jaune, #FFCE44); color: var(--ch-marine, #2A3058);
+  font: 700 1.25rem 'Space Grotesk', 'Inter', sans-serif; cursor: pointer; touch-action: manipulation;
+}
+.s-idees-bouton span { font-size: 1.6rem; line-height: 1; }
+.s-idees-bouton:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 3px; }
+html:not(.s-reduit) .s-idees-bouton:active { transform: scale(.98); }
+.s-idees-fab-n {
+  position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box;
+  border-radius: 999px; background: var(--ch-marine, #2A3058); color: #fff; border: 2px solid #fff;
+  font: 700 14px/22px 'Inter', sans-serif; text-align: center;
+}
+.s-idees-fab-n[hidden] { display: none; }
+.s-idees-fab:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 3px; }
+html:not(.s-reduit) .s-idees-fab { animation: s-idees-entree .5s cubic-bezier(.2, 1.4, .5, 1) both; }
+html:not(.s-reduit) .s-idees-fab:active { transform: scale(.94); }
+html.s-idees-ouvert .s-idees-fab { visibility: hidden; }
+/* la place manque : l'ampoule seule (assets/question.js, FormationFlottant) */
+.s-idees-fab-plein.s-idees-fab-court { width: 56px; height: 56px; padding: 0; border-radius: 50%; }
+.s-idees-fab-plein.s-idees-fab-court .s-idees-fab-t { display: none; }
+@keyframes s-idees-entree { from { transform: scale(0); } to { transform: none; } }
+
+/* ---------- la fenêtre ---------- */
+html.s-idees-ouvert, html.s-idees-ouvert body { overflow: hidden; }
+.s-idees-voile {
+  position: fixed; inset: 0; z-index: 80; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(42, 48, 88, .55); padding: max(16px, env(safe-area-inset-top)) 16px 16px; box-sizing: border-box;
+  display: flex; align-items: flex-start; justify-content: center;
+}
+.s-idees-voile[hidden] { display: none; }
+.s-idees-boite {
+  position: relative; width: 100%; max-width: 760px; margin: auto 0;
+  background: #fff; color: var(--ch-marine, #2A3058); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(20, 24, 50, .35);
+}
+html:not(.s-reduit) .s-idees-boite { animation: s-idees-monte .35s ease both; }
+@keyframes s-idees-monte { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.s-idees-tete {
+  display: flex; align-items: center; gap: 16px; padding: 20px 64px 18px 22px;
+  background: var(--ch-marine, #2A3058); color: #fff;
+}
+.s-idees-ampoule {
+  flex: none; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--ch-jaune, #FFCE44); font-size: 32px;
+}
+.s-idees-tete h2 { margin: 0; color: #fff; font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.7rem; line-height: 1.15; outline: none; }
+.s-idees-tete p { margin: .2rem 0 0; color: #dfe2ef; font-size: 1.05rem; }
+.s-idees-fermer {
+  position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .12); color: #fff; border: 0; font-size: 28px; line-height: 1; cursor: pointer;
+}
+.s-idees-form { padding: 14px 22px 20px; }
+.s-idees-form fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+.s-idees-form legend {
+  padding: 0; margin: 0 0 8px; font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 700; font-size: 1.1rem;
+  color: var(--ch-vert-fort, #037864);
+}
+.s-idees-vous { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.s-idees-vous label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .92rem; color: var(--ink-soft, #4a5070); }
+.s-idees-large { grid-column: 1 / -1; }
+.s-idees-form input:not([type="checkbox"]), .s-idees-form textarea {
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px;
+  border: 2px solid #d9dbe4; border-radius: 12px; background: #fff; color: var(--ch-marine, #2A3058);
+  font: 400 17px/1.35 'Inter', sans-serif;
+}
+.s-idees-form textarea { resize: vertical; min-height: 64px; }
+.s-idees-form input:focus, .s-idees-form textarea:focus { outline: none; border-color: var(--ch-vert, #038C75); box-shadow: 0 0 0 3px rgba(3, 140, 117, .2); }
+.s-idees-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: idee; }
+.s-idees-liste > li { display: flex; align-items: flex-start; gap: 8px; margin: 0; counter-increment: idee; }
+.s-idees-liste > li::before {
+  content: counter(idee); flex: none; width: 30px; height: 30px; margin-top: 9px; border-radius: 50%;
+  background: var(--ch-jaune, #FFCE44); color: var(--ch-marine, #2A3058); font: 700 15px/30px 'Space Grotesk', 'Inter', sans-serif; text-align: center;
+}
+.s-idees-idee { flex: 1; min-width: 0; }
+.s-idees-moins {
+  flex: none; width: 44px; height: 44px; min-height: 0; margin-top: 2px; padding: 0; border-radius: 50%;
+  border: 1px solid #d9dbe4; background: #fff; color: var(--ink-soft, #4a5070); font-size: 22px; cursor: pointer;
+}
+.s-idees-plus {
+  margin-top: 8px; min-height: 44px; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+  border: 2px dashed var(--ch-vert, #038C75); background: #fff; color: var(--ch-vert-fort, #037864); font: 600 1rem 'Inter', sans-serif;
+}
+.s-idees-plus[hidden] { display: none; }
+
+.s-idees-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.s-idees-case {
+  position: relative; margin: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; box-sizing: border-box;
+  border: 2px solid #d9dbe4; border-radius: 14px; background: #fff; cursor: pointer; font-weight: 600; font-size: .98rem; line-height: 1.2;
+}
+.s-idees-case input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.s-idees-case-ic { flex: none; font-size: 1.4rem; line-height: 1; }
+.s-idees-case:has(input:checked) { border-color: var(--ch-vert, #038C75); background: #e6f4f1; }
+.s-idees-case:has(input:checked)::after {
+  content: '✓'; margin-left: auto; flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ch-vert, #038C75); color: #fff; font: 700 15px/26px 'Inter', sans-serif; text-align: center;
+}
+.s-idees-case:has(input:focus-visible) { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 2px; }
+
+.s-idees-case-t small { display: block; font-weight: 500; font-size: .86rem; color: var(--ch-marine-doux, #565C7D); }
+.s-idees-fiche { margin-top: 8px; }
+.s-idees-fiche label { margin: 0; }
+.s-idees-fiche select { width: 100%; box-sizing: border-box; min-height: 50px; padding: 0 12px; border: 2px solid var(--ch-vert, #038C75); border-radius: 12px; background: #fff; color: inherit; font: 500 17px 'Inter', sans-serif; text-overflow: ellipsis; }
+.s-idees-biblio { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: 6px; color: var(--ch-vert-fort, #037864); font-weight: 600; }
+.s-idees-accord { margin: 0 0 12px; background: var(--ch-jaune-pale, #FFF5D6); border-color: var(--ch-jaune, #FFCE44); }
+.s-idees-accord::after { content: ''; margin-left: auto; flex: none; box-sizing: border-box; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--ch-marine, #2A3058); background: #fff; }
+.s-idees-accord:has(input:checked)::after { width: 28px; height: 28px; border-radius: 8px; border-color: var(--ch-vert, #038C75); font: 700 15px/24px 'Inter', sans-serif; }
+.s-idees-c-oui { color: var(--ch-vert-fort, #037864); font-weight: 600; }
+
+.s-idees-mention {
+  list-style: none; margin: 4px 0 14px; padding: 10px 12px; border-radius: 14px; background: var(--ch-gris, #EDEDED);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: .95rem; font-weight: 600;
+}
+.s-idees-mention li { margin: 0; display: flex; align-items: center; gap: 8px; }
+.s-idees-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.s-idees-actions button { min-height: 52px; padding: 8px 22px; border-radius: 999px; font: 700 1.08rem 'Space Grotesk', 'Inter', sans-serif; cursor: pointer; }
+.s-idees-tard { background: #fff; color: var(--ch-marine, #2A3058); border: 2px solid #d9dbe4; }
+.s-idees-envoyer { background: var(--ch-vert-fort, #037864); color: #fff; border: 2px solid var(--ch-vert-fort, #037864); }
+.s-idees-envoyer.s-idees-pulse { animation: s-idees-pulse .9s ease; }
+@keyframes s-idees-pulse { 0% { box-shadow: 0 0 0 0 rgba(3, 140, 117, .6); } 100% { box-shadow: 0 0 0 18px rgba(3, 140, 117, 0); } }
+.s-idees-statut { margin: 10px 0 0; min-height: 1.4em; text-align: right; font-weight: 600; color: var(--ink-soft, #4a5070); }
+.s-idees-statut.s-idees-ok { color: var(--ch-vert-fort, #037864); }
+.s-idees-effacer {
+  display: block; margin: 4px 0 0 auto; min-height: 44px; padding: 4px 8px; border: 0; background: transparent;
+  color: var(--ink-faint, #7a8099); font: 500 .9rem 'Inter', sans-serif; text-decoration: underline; cursor: pointer;
+}
+.s-idees-boite button:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 2px; }
+.s-idees-fermer:focus-visible { outline-color: var(--ch-jaune, #FFCE44); }
+
+@media (max-width: 860px) {
+  .s-idees-tete h2 { font-size: 1.5rem; }
+}
+@media (max-width: 560px) {
+  .s-idees-cases, .s-idees-mention, .s-idees-vous { grid-template-columns: 1fr; }
+}
+
+/* ---------- conducteur ---------- */
+.s-idees-cond h2 { flex-wrap: wrap; }
+.s-idees-c-n { margin: 0 0 .5rem; font-size: .95rem; }
+.s-idees-c-n b { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.3rem; color: var(--ch-marine, #2A3058); }
+.s-idees-c-details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+.s-idees-c-liste { margin: .3rem 0 .6rem; padding-left: 1.2rem; max-height: 360px; overflow-y: auto; font-size: .88rem; }
+.s-idees-c-liste > li + li { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line, #d9dbe4); }
+.s-idees-c-qui { margin: 0 0 .2rem; }
+.s-idees-c-liste ul { margin: 0; padding-left: 1rem; }
+.s-idees-c-inspi { margin: .2rem 0 0; color: var(--ink-soft, #4a5070); font-size: .82rem; }
+.s-idees-c-vide { list-style: none; color: var(--ink-faint, #7a8099); }
+.s-idees-c-export { width: 100%; }
+.s-idees-c-note { margin: .5rem 0 0; font-style: italic; font-size: .8rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-idees-fab, .s-idees-boite, .s-idees-envoyer.s-idees-pulse { animation: none !important; }
+}

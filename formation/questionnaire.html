@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2A3058">
+<title>Ce que vous m’avez dit — IA &amp; pédagogie</title>
+<meta name="description" content="Les réponses au questionnaire de novembre, en totaux, et ce que j’en ai fait.">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/emc.css">
+<link rel="stylesheet" href="assets/formation.css">
+<link rel="stylesheet" href="assets/ensemble.css">
+<link rel="stylesheet" href="assets/acces.css">
+<script src="assets/acces.js"></script>
+</head>
+<!-- Les totaux : seance/contenus/donnees-collegues.js, régénéré par
+     _outils/formation/forms-agreger.py (seuil de 5, aucun nom, aucun texte
+     libre). Ce que Loïc en a fait : DONC ci-dessous (proposition). -->
+<body class="f-page" data-page="questionnaire">
+<header id="f-entete"></header>
+<main class="f-contenu v-page">
+  <h1 class="f-titre">Ce que vous m’avez dit</h1>
+  <p class="f-chapo">J’ai construit la séance avec vos réponses. Les voici, et ce que j’en ai fait.</p>
+  <div id="v-hote"></div>
+  <p class="v-source" id="v-source"></p>
+</main>
+<footer id="f-pied"></footer>
+<script src="donnees/fiches.js"></script>
+<script src="seance/contenus/donnees-collegues.js"></script>
+<script src="donnees/exemples.js"></script>
+<script src="assets/formation.js"></script>
+<script>
+(function () {
+  'use strict';
+  var F = window.Formation, D = window.SEANCE_DONNEES_COLLEGUES;
+  var DONC = {
+    usage: 'Donc pas un cours pour débuter : une séance où l’on essaie.',
+    emotions: 'Donc je montre aussi ce qui rate, et ce que je refuse à l’IA.',
+    outils: 'Donc « Quelle IA pour quoi ? » : un besoin, un outil.',
+    taches: 'Donc la copie corrigée, la fiche adaptée, et mes outils de tous les jours.',
+    vigilance: 'Donc une question sur les détecteurs, et les règles avant de commencer.',
+    ateliers: 'Donc l’atelier : un document à vous, ou juste une idée.',
+    niveau: 'Donc de vrais exemples, tirés de mes classes.',
+    suite: 'Donc des rendez-vous le midi.'
+  };
+  function t(s) { return F.typo(F.esc(s)); }
+  function barres(q, max) {
+    return '<ul class="v-barres">' + q.modalites.map(function (m) { return '<li><span>' + t(m.libelle) + '</span><i style="--p:' + (m.n / max).toFixed(3) + '"></i><b>' + m.n + '</b></li>'; }).join('') + '</ul>';
+  }
+  function grand(l) { return Math.max.apply(null, l.map(function (m) { return m.n; })); }
+  document.getElementById('v-hote').innerHTML = D.questions.map(function (q) {
+    var corps;
+    if (q.type === 'chiffres') corps = '<ul class="v-tuiles">' + q.tuiles.map(function (x) { return '<li><b>' + t(x.valeur) + '</b>' + t(x.libelle) + '</li>'; }).join('') + '</ul>';
+    else if (q.type === 'duo') {
+      var m = Math.max(grand(q.gauche.modalites), grand(q.droite.modalites));
+      corps = '<div class="v-duo">' + [q.gauche, q.droite].map(function (c) { return '<div><h3>' + t(c.titre) + (c.note ? '<small>' + t(c.note) + '</small>' : '') + '</h3>' + barres(c, m) + '</div>'; }).join('') + '</div>';
+    } else corps = barres(q, grand(q.modalites));
+    return '<section class="v-question"><h2>' + t(q.phrase || q.intitule) + '</h2><p>' + t(q.intitule) + (q.type === 'multiple' ? ' Plusieurs choix possibles.' : '') + '</p>' + corps +
+      (DONC[q.id] ? '<p class="v-donc"><span aria-hidden="true">👉</span> ' + t(DONC[q.id]) + '</p>' : '') + '</section>';
+  }).join('');
+  document.getElementById('v-source').textContent = D.effectif + ' réponses, ' + D.periode + '. Des totaux seulement : une réponse donnée par moins de ' + D.seuil + ' personnes n’est pas montrée.';
+})();
+</script>
+</body>
+</html>

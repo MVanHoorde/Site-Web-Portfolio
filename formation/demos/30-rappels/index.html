@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="30-rappels" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Les rappels d'entrée de séance — vue prof</title>
+<!-- ============================================================
+     Démo 30, vue prof : prof/rappels.html, « ⟲ Questions de rappel ».
+     Repris de prof/rappels.html (styles, lireEtapes, audit, compter,
+     attenduHTML, essayer, stats, taux, barre, rendreStats), avec deux
+     changements :
+       · STATISTIQUES : au lieu de ProfAPI (classes, eleves_classes,
+         progression), une classe fictive « 2nde démo ». Les réponses des
+         élèves fictifs A à N sont inventées ici (tirage au hasard à graine
+         fixe : toujours les mêmes) ; celles de l'« Élève de la démo »
+         sont lues dans la fausse base, là où la vue élève (le vrai
+         rappels-es.js) les écrit : l'état de la séquence, champs
+         rappels/<id> et rappels/_series.
+       · AUDIT : les marques ✓ ✎ ✗ et les notes restent dans la mémoire de
+         la démo, pas dans localStorage : la démo est sur la même origine
+         que le site, elle écraserait les vraies marques de Loïc
+         (clé « rappels.audit »).
+     Chargés tels quels : assets/js/rappels-rendu.js et la banque
+     assets/js/rappels/snt-m1.js ; les étapes sont lues dans la vraie page
+     de la séquence, comme le fait la vraie page.
+     La vraie page s'ouvre sur l'onglet Audit ; la démo, sur Statistiques.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+/* repris de prof/rappels.html */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb; --ok:#12805c; --ok-wash:#e0f2ea; --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8; --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151d; --surface:#1a202b; --surface-2:#222a37;
+    --ink:#e8ecf3; --ink-soft:#b3bccb; --ink-faint:#7f8a9c; --line:#2f3847;
+    --link:#8ea6ff; --link-wash:#24305a; --ok:#4fc79b; --ok-wash:#173528; --err:#f07a6f; --err-wash:#3d1f1c;
+    --wait:#e6b84a; --wait-wash:#3a2f12;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+header h1{font-size:22px}
+header .retour{margin-left:auto;font-size:14px;color:var(--ink-soft)}
+.barre{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:14px}
+.barre label{font-size:14px;color:var(--ink-soft);display:flex;gap:8px;align-items:center}
+select,button,textarea{font:inherit;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+select,button{padding:8px 12px;min-height:44px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button.actif{background:var(--link);border-color:var(--link);color:#fff}
+.msg{font-size:14px;color:var(--ink-soft)} .msg.ko{color:var(--err)}
+.sep{flex:1}
+.compteurs{font-size:14px;color:var(--ink-soft)}
+.compteurs b{color:var(--ink)}
+h2.etape{font-size:16px;margin:20px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2.etape small{font:12px 'IBM Plex Mono',monospace;color:var(--ink-faint);font-weight:400}
+.q{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.q[data-marque="ok"]{border-left-color:var(--ok)} .q[data-marque="revoir"]{border-left-color:var(--wait)} .q[data-marque="retirer"]{border-left-color:var(--err);opacity:.75}
+.q .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:12px 'IBM Plex Mono',monospace;color:var(--ink-faint);margin-bottom:4px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.q .enonce{font-weight:600;margin:2px 0 8px}
+.q .expl{font-size:14px;color:var(--ink-soft);background:var(--surface-2);border-radius:8px;padding:7px 10px}
+.q .audit{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
+.q .audit button{min-height:40px;padding:5px 10px;font-size:14px}
+.q .audit button[aria-pressed="true"][data-m="ok"]{background:var(--ok-wash);border-color:var(--ok)}
+.q .audit button[aria-pressed="true"][data-m="revoir"]{background:var(--wait-wash);border-color:var(--wait)}
+.q .audit button[aria-pressed="true"][data-m="retirer"]{background:var(--err-wash);border-color:var(--err)}
+.q textarea{flex:1 1 280px;min-height:40px;padding:7px 10px;font-size:14px;resize:vertical}
+.q .essai{background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 8px}
+.q .rejouer{margin-left:auto;min-height:40px;padding:3px 10px;font-size:13px}
+.q details.corrige summary{cursor:pointer;font-size:13.5px;color:var(--ink-soft);margin:4px 0;min-height:32px;display:flex;align-items:center}
+.alerte{background:var(--err-wash);color:var(--err);border-radius:8px;padding:6px 10px;font-size:13.5px;margin:4px 0}
+/* statistiques */
+.tuiles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tuile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:140px}
+.tuile b{display:block;font:600 24px 'Space Grotesk','Inter',sans-serif}
+.tuile span{font-size:13px;color:var(--ink-soft)}
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;overflow-x:auto}
+.carte h3{font-size:15px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink-soft);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barre-taux{display:inline-block;height:8px;border-radius:4px;background:var(--line);width:90px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.barre-taux i{display:block;height:100%;background:var(--ok)}
+.barre-taux.bas i{background:var(--err)} .barre-taux.moyen i{background:var(--wait)}
+.vide{color:var(--ink-soft);padding:16px 4px}
+@media (max-width:620px){ .tuile{min-width:calc(50% - 5px)} }
+
+/* propre à la démo : ce qui est fictif, et la ligne de l'élève de la démo */
+.demo-note{margin:0 0 14px;padding:9px 12px;border:1px dashed #d9b46a;border-radius:10px;background:#fff7e6;color:#161f33;font-size:13.5px}
+tr.demo-moi td:first-child{font-weight:600}
+tr.neuf{animation:arrivee 1.4s ease-out}
+@keyframes arrivee{from{background:#ffe7a8}to{background:transparent}}
+@media (prefers-reduced-motion: reduce){ tr.neuf{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⟲ Questions de rappel</h1>
+    <span class="msg" id="etat"></span>
+    <span class="retour">2nde démo · données fictives</span>
+  </header>
+  <div class="barre">
+    <button type="button" data-onglet="audit">Audit</button>
+    <button type="button" data-onglet="stats" class="actif">Statistiques</button>
+    <label>Chapitre <select id="chapitre"></select></label>
+    <span class="sep"></span>
+    <span class="compteurs" id="compteurs"></span>
+  </div>
+  <p class="demo-note" id="demo-note"></p>
+  <section id="p-audit" hidden></section>
+  <section id="p-stats"></section>
+</div>
+<script src="../../../assets/js/rappels-rendu.js?v=2"></script>
+<script src="../../../assets/js/rappels/snt-m1.js?v=1"></script>
+<script>
+/* La banque est chargée telle quelle ; seul le chemin de ses images change :
+   rappels-rendu.js les cherche un niveau sous la racine (pages/, prof/), la
+   démo est trois niveaux dessous. */
+(function () {
+  var b = (window.RAPPELS || {})['snt-m1'] || [];
+  function adapter(s) { return s && !/^(https?:|\.\.\/|\/)/.test(s) ? '../../../' + s : s; }
+  b.forEach(function (q) {
+    if (q.image && q.image.src) q.image.src = adapter(q.image.src);
+    (q.cases || []).forEach(function (c) { if (c.img) c.img = adapter(c.img); });
+  });
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  if (Demo.redirection) return;
+  /* repris de prof/rappels.html, réduit au chapitre de la démo */
+  var CHAPITRES = [
+    {seq: 'snt-m1', nom: 'SNT · Représenter l\'information', page: '2nde-snt-m1-representer-information.html', espace: 'snt'}
+  ];
+  var $ = function(s){ return document.querySelector(s); };
+  var ch = CHAPITRES[0], etapesPage = [], onglet = 'stats';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function dire(t, ko){ var e = $('#etat'); e.textContent = t || ''; e.className = 'msg' + (ko ? ' ko' : ''); }
+  function banque(){ return (window.RAPPELS || {})[ch.seq] || []; }
+  /* En vrai : localStorage, clé « rappels.audit ». Ici, la mémoire de la démo. */
+  function lireAudit(){ return Demo.lire('audit', {}) || {}; }
+  function ecrireAudit(a){ Demo.ecrire('audit', a); }
+
+  var NOTES = {
+    stats: 'Démo&nbsp;: la classe «&nbsp;2nde démo&nbsp;» et les réponses des élèves fictifs A à N sont inventées (tirées au hasard, toujours les mêmes). Seules celles de l’<b>Élève de la démo</b> viennent de l’autre moitié de l’écran. En vrai, ce tableau se relit au bouton «&nbsp;Rafraîchir&nbsp;»&nbsp;; ici, il suit aussitôt.',
+    audit: 'Démo&nbsp;: chaque question de la vraie banque, jouable telle que l’élève la voit. En vrai, vos marques restent dans votre navigateur&nbsp;; ici, dans la mémoire de la démo.'
+  };
+  function note(){ $('#demo-note').innerHTML = NOTES[onglet]; }
+
+  CHAPITRES.forEach(function(c, i){ var o = document.createElement('option'); o.value = i; o.textContent = c.nom; $('#chapitre').appendChild(o); });
+  $('#chapitre').addEventListener('change', function(){ ch = CHAPITRES[+this.value]; charger(); });
+  document.querySelectorAll('[data-onglet]').forEach(function(b){
+    b.addEventListener('click', function(){
+      onglet = b.dataset.onglet;
+      document.querySelectorAll('[data-onglet]').forEach(function(x){ x.classList.toggle('actif', x === b); });
+      $('#p-audit').hidden = onglet !== 'audit'; $('#p-stats').hidden = onglet !== 'stats';
+      charger();
+    });
+  });
+
+  /* repris de prof/rappels.html (lireEtapes) : les étapes du chapitre, lues
+     dans la vraie page de la séquence : numéro, titre, ordre */
+  function lireEtapes(){
+    if(etapesPage.length) return Promise.resolve();
+    return fetch('../../../pages/' + ch.page, {cache: 'no-store'}).then(function(r){ return r.text(); }).then(function(h){
+      var d = new DOMParser().parseFromString(h, 'text/html');
+      etapesPage = Array.prototype.map.call(d.querySelectorAll('.step[data-gate][data-cle]'), function(s){
+        var k = s.querySelector('.step-kicker') || s.querySelector('.ix'), m = k && /(\d+\.\d+)/.exec(k.textContent), t = s.querySelector('.step-title') || s.querySelector('h4');
+        return {cle: s.getAttribute('data-cle'), num: m ? m[1] : '?', titre: t ? t.textContent.trim() : ''};
+      });
+    }).catch(function(){ etapesPage = []; });
+  }
+  function etapeDe(cle){ for(var i = 0; i < etapesPage.length; i++) if(etapesPage[i].cle === cle) return etapesPage[i]; return null; }
+
+  function charger(){
+    dire(''); note();
+    return lireEtapes().then(function(){ if(onglet === 'audit') audit(); else stats(); });
+  }
+
+  var R = window.RappelsRendu; R.poserCss();
+  var FORMES = {qcm: 'QCM', assoc: 'association', curseur: 'curseur', flash: 'réfléchis puis révèle'};
+  var parGroupe = {};
+  function questionDe(id){ var b = banque(); for(var i = 0; i < b.length; i++) if(b[i].id === id) return b[i]; return null; }
+  /* repris de prof/rappels.html (attenduHTML) */
+  function attenduHTML(q){
+    if(q.type === 'flash') return q.rep;
+    if(q.type === 'assoc') return q.cases.map(function(c){ return c.t + ' → ' + c.r; }).join(' · ');
+    if(q.type === 'curseur') return R.attendu(q);
+    return String.fromCharCode(65 + q.r) + '. ' + q.choix[q.r];
+  }
+  /* repris de prof/rappels.html (essayer) : la question jouable, rien n'est enregistré */
+  function essayer(bloc){
+    var q = questionDe(bloc.dataset.id), z = bloc.querySelector('[data-essai]');
+    if(!q || !z) return;
+    z.innerHTML = R.corps(q);
+    R.brancher(z, q, function(){}, '');
+  }
+
+  /* ======================= AUDIT (repris de prof/rappels.html) ======================= */
+  function audit(){
+    var b = banque(), a = lireAudit(), h = '';
+    parGroupe = {}; b.forEach(function(q){ if(q.groupe) parGroupe[q.groupe] = (parGroupe[q.groupe] || 0) + 1; });
+    if(!b.length){ $('#p-audit').innerHTML = '<p class="vide">Pas de banque pour ce chapitre.</p>'; return; }
+    var parEtape = {};
+    b.forEach(function(q){ (parEtape[q.etape] = parEtape[q.etape] || []).push(q); });
+    var ordre = etapesPage.map(function(e){ return e.cle; });
+    Object.keys(parEtape).forEach(function(k){ if(ordre.indexOf(k) < 0) ordre.push(k); });
+    ordre.forEach(function(k){
+      var qs = parEtape[k]; if(!qs) return;
+      var e = etapeDe(k);
+      h += '<h2 class="etape">' + (e ? 'Étape ' + esc(e.num) + ' — ' + esc(e.titre) : esc(k)) + ' <small>' + esc(k) + ' · ' + qs.length + ' question' + (qs.length > 1 ? 's' : '') + '</small></h2>';
+      if(!e) h += '<div class="alerte">Cette clé d\'étape n\'existe plus dans la page : ces questions ne seraient jamais posées.</div>';
+      qs.forEach(function(q){
+        var m = a[q.id] || {};
+        h += '<div class="q" data-id="' + esc(q.id) + '" data-marque="' + esc(m.m || '') + '">'
+          + '<div class="meta"><span>' + esc(q.id) + '</span><span class="pill">' + esc(FORMES[q.type] || 'QCM') + '</span>'
+          + '<span class="pill" title="= reprise du cours · ≈ reformulée">' + esc(q.forme || '') + '</span>'
+          + (q.groupe ? '<span class="pill" title="Variantes d\'une même question : une seule tombe par série">variantes · ' + esc(q.groupe) + ' (' + parGroupe[q.groupe] + ')</span>' : '')
+          + '<button type="button" class="rejouer" data-rejouer title="Remettre la question à zéro">↻ Rejouer</button></div>'
+          + '<div class="enonce">' + R.fmt(q.q) + '</div>'
+          + '<div class="essai" data-essai></div>'
+          + '<details class="corrige"><summary>Réponse attendue</summary><div class="expl"><b>' + R.fmt(attenduHTML(q)) + '</b>'
+          + (q.type === 'flash' ? '' : '<br>' + R.fmt(q.expl || '')) + '</div></details>'
+          + '<div class="audit">'
+          + '<button type="button" data-m="ok" aria-pressed="' + (m.m === 'ok') + '">✓ Garder</button>'
+          + '<button type="button" data-m="revoir" aria-pressed="' + (m.m === 'revoir') + '">✎ À revoir</button>'
+          + '<button type="button" data-m="retirer" aria-pressed="' + (m.m === 'retirer') + '">✗ Retirer</button>'
+          + '<textarea placeholder="Ta remarque (facultatif)" aria-label="Remarque sur ' + esc(q.id) + '">' + esc(m.note || '') + '</textarea>'
+          + '</div></div>';
+      });
+    });
+    h += '<div class="barre" style="margin-top:18px"><button type="button" id="copier" class="actif">📋 Copier mes remarques</button>'
+      + '<span class="msg">Tes marques restent dans ce navigateur. Colle le texte dans la conversation avec Claude.</span>'
+      + '<span class="sep"></span><button type="button" id="raz">Effacer mes marques de ce chapitre</button></div>'
+      + '<textarea id="export" readonly hidden aria-label="Mes remarques, en texte" style="width:100%;min-height:160px;padding:10px;font:13px \'IBM Plex Mono\',monospace"></textarea>';
+    $('#p-audit').innerHTML = h;
+    $('#p-audit').querySelectorAll('.q').forEach(function(bloc){ essayer(bloc); });
+    compter();
+  }
+  function compter(){
+    var b = banque(), a = lireAudit(), n = {ok: 0, revoir: 0, retirer: 0};
+    b.forEach(function(q){ var m = a[q.id] && a[q.id].m; if(n[m] != null) n[m]++; });
+    var reste = b.length - n.ok - n.revoir - n.retirer;
+    $('#compteurs').innerHTML = onglet !== 'audit' ? '' : '<b>' + b.length + '</b> questions · ✓ ' + n.ok + ' · ✎ ' + n.revoir + ' · ✗ ' + n.retirer + ' · <b>' + reste + '</b> à voir';
+  }
+  $('#p-audit').addEventListener('click', function(ev){
+    var bt = ev.target.closest('button'); if(!bt) return;
+    if(bt.hasAttribute('data-rejouer')){ essayer(bt.closest('.q')); return; }
+    if(bt.closest('[data-essai]')) return;
+    if(bt.id === 'copier'){
+      var a = lireAudit(), lignes = ['Audit des rappels — ' + ch.nom + ' (' + new Date().toLocaleDateString('fr-FR') + ')'];
+      banque().forEach(function(q){
+        var m = a[q.id]; if(!m || (!m.m && !m.note)) return;
+        lignes.push(q.id + ' ' + ({ok: '✓', revoir: '✎', retirer: '✗'}[m.m] || '·') + ' [' + (FORMES[q.type] || 'QCM') + '] ' + R.texte(q.q).slice(0, 70) + (m.note ? ' — ' + m.note.replace(/\s+/g, ' ') : ''));
+      });
+      var ex = $('#export'); ex.hidden = false; ex.value = lignes.join('\n'); ex.select();
+      var repli = function(){ dire('Le texte est sélectionné : copie-le avec Ctrl+C.'); };
+      try { navigator.clipboard.writeText(ex.value).then(function(){ dire('Copié dans le presse-papiers.'); }, repli); } catch(e){ repli(); }
+      return;
+    }
+    if(bt.id === 'raz'){
+      if(!confirm('Effacer toutes tes marques de ce chapitre ?')) return;
+      var a2 = lireAudit(); banque().forEach(function(q){ delete a2[q.id]; }); ecrireAudit(a2); audit(); return;
+    }
+    var bloc = bt.closest('.q'); if(!bloc || !bt.dataset.m) return;
+    var a3 = lireAudit(), id = bloc.dataset.id, m = a3[id] || {};
+    m.m = m.m === bt.dataset.m ? '' : bt.dataset.m; a3[id] = m; ecrireAudit(a3);
+    bloc.dataset.marque = m.m;
+    bloc.querySelectorAll('[data-m]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.m === m.m)); });
+    compter();
+  });
+  $('#p-audit').addEventListener('input', function(ev){
+    if(ev.target.tagName !== 'TEXTAREA' || ev.target.id === 'export') return;
+    var id = ev.target.closest('.q').dataset.id, a = lireAudit();
+    a[id] = a[id] || {}; a[id].note = ev.target.value; ecrireAudit(a);
+  });
+
+  /* ======================= LA CLASSE FICTIVE (propre à la démo) =======================
+     Remplace les trois lectures ProfAPI (classes, eleves_classes, progression).
+     Quatorze élèves fictifs, A à N : douze ont eu une à trois séries, deux
+     n'ont pas encore rouvert le chapitre. Une série suit le tirage réel en
+     plus simple (trois questions des étapes 2.1 et 2.2, une de 1.1 ou 1.4,
+     les manquées d'abord) ; la réussite de chaque question est un chiffre
+     inventé. Graine fixe : la même classe à chaque ouverture. */
+  var H = 3600 * 1000;
+  function graine(s){ var h = 2166136261; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function hasard(g){ var a = g >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var LETTRES = 'ABCDEFGHIJKLMN';
+  var classe = null;
+  function classeFictive(){
+    if(classe) return classe;
+    var b = banque(), reussite = {}, eleves = [], lignes = [];
+    b.forEach(function(q){ reussite[q.id] = 0.4 + 0.55 * hasard(graine(q.id))(); });
+    LETTRES.split('').forEach(function(L, i){
+      var id = 'fictif-' + L.toLowerCase(), r = hasard(graine(id));
+      eleves.push({id: id, pseudo: id});
+      if(i >= 12) return;
+      var champs = {}, series = [], nb = 1 + Math.floor(r() * 3);
+      function histo(q){ return champs['rappels/' + q.id] || []; }
+      function paquet(etapes, n){
+        var l = b.filter(function(q){ var h = histo(q); return etapes.indexOf(q.etape) >= 0 && (!h.length || h[h.length - 1] === '0'); });
+        var melange = function(x){ return x.map(function(q){ return [r(), q]; }).sort(function(u, v){ return u[0] - v[0]; }).map(function(p){ return p[1]; }); };
+        return melange(l.filter(function(q){ return histo(q).length; })).concat(melange(l.filter(function(q){ return !histo(q).length; }))).slice(0, n);
+      }
+      for(var s = 0; s < nb; s++){
+        var quand = new Date(Date.now() - (nb - s) * 50 * H - Math.floor(r() * 8) * H).toISOString();
+        var choix = paquet(['rep-s2-prefixes', 'rep-s2-1000-1024'], 3).concat(paquet(['rep-s1-deux-chiffres', 'rep-s1-octet-255'], 1));
+        var passe = r() < 0.12, posees = passe ? Math.floor(r() * 3) : choix.length, bonnes = 0;
+        choix.slice(0, posees).forEach(function(q){
+          var juste = r() < reussite[q.id];
+          champs['rappels/' + q.id] = histo(q).concat([juste ? '1' : '0']);
+          if(juste) bonnes++;
+        });
+        series.push(quand + '|' + bonnes + '|' + posees + '|' + (passe ? '1' : '0'));
+      }
+      champs['rappels/_series'] = series;
+      lignes.push({eleve_id: id, valeur: {champs: champs}});
+    });
+    eleves.push({id: 'eleve-demo', pseudo: 'eleve-demo'});
+    classe = {eleves: eleves, lignes: lignes};
+    return classe;
+  }
+  /* La ligne de l'élève de la démo : l'état de la séquence que le vrai
+     moteur (et rappels-es.js) écrit dans la fausse base. */
+  function ligneDemo(){
+    var p = (FauxBase.progression().cours || {})[ch.seq];
+    return p ? [{eleve_id: 'eleve-demo', valeur: p}] : [];
+  }
+  /* En vrai : ProfAPI.nomDe(pseudo), le nom réel si la table des noms est
+     chargée sur l'appareil du professeur (jamais en base). Ici, inventé. */
+  function nomDe(pseudo){
+    if(pseudo === 'eleve-demo') return 'Élève de la démo (à droite)';
+    var m = /^fictif-([a-z])$/.exec(pseudo || '');
+    return m ? 'Élève fictif ' + m[1].toUpperCase() : pseudo;
+  }
+
+  /* ======================= STATISTIQUES (repris de prof/rappels.html) ======================= */
+  var classeId = 'demo', vusDemo = -1;   /* -1 : premier affichage, rien n'est « nouveau » */
+  function stats(){
+    $('#compteurs').innerHTML = '';
+    var cl = [{id: 'demo', code: '2nde-demo', libelle: '2nde démo', espace: 'snt'}];
+    var c = classeFictive();
+    rendreStats(cl, c.eleves, c.lignes.concat(ligneDemo()));
+  }
+  function taux(b, n){ return n ? Math.round(100 * b / n) : null; }
+  function barre(t){
+    if(t == null) return '<span class="msg">—</span>';
+    return '<span class="barre-taux' + (t < 50 ? ' bas' : t < 75 ? ' moyen' : '') + '"><i style="width:' + t + '%"></i></span>' + t + '&nbsp;%';
+  }
+  function rendreStats(cl, eleves, lignes){
+    var dedans = {}; eleves.forEach(function(e){ dedans[e.id] = e; });
+    var b = banque(), parId = {}; b.forEach(function(q){ parId[q.id] = q; });
+    var Q = {}, E = {}, S = {}, tot = {n: 0, b: 0, premiers: 0, premiersB: 0, series: 0, passees: 0, eleves: 0};
+    lignes.forEach(function(l){
+      if(!dedans[l.eleve_id]) return;
+      var c = (l.valeur && l.valeur.champs) || {}, e = {series: 0, passees: 0, n: 0, b: 0, dernier: ''};
+      Object.keys(c).forEach(function(k){
+        if(k.indexOf('rappels/') !== 0) return;
+        var id = k.slice(8), v = c[k] || [];
+        if(id === '_series'){
+          v.forEach(function(s){ var p = String(s).split('|'); e.series++; if(p[3] === '1') e.passees++; if(p[0] > e.dernier) e.dernier = p[0]; });
+          return;
+        }
+        if(id.charAt(0) === '_' || !parId[id]) return;
+        var q = Q[id] = Q[id] || {n: 0, b: 0, eleves: 0, premiers: 0, premiersB: 0, faux: 0};
+        q.eleves++; q.premiers++; if(v[0] === '1') q.premiersB++;
+        if(v[v.length - 1] === '0') q.faux++;
+        v.forEach(function(x){ q.n++; e.n++; if(x === '1'){ q.b++; e.b++; } });
+      });
+      if(e.n || e.series){ E[l.eleve_id] = e; tot.eleves++; tot.series += e.series; tot.passees += e.passees; }
+    });
+    Object.keys(Q).forEach(function(id){
+      var q = Q[id], et = parId[id].etape;
+      tot.n += q.n; tot.b += q.b; tot.premiers += q.premiers; tot.premiersB += q.premiersB;
+      var s = S[et] = S[et] || {n: 0, b: 0, questions: 0};
+      s.n += q.n; s.b += q.b; s.questions++;
+    });
+
+    var sel = '<label>Classe <select id="classe">' + cl.map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === classeId ? ' selected' : '') + '>' + esc(c.libelle || c.code) + '</option>'; }).join('') + '</select></label>';
+    var h = '<div class="barre">' + sel + '<span class="msg">' + eleves.length + ' élèves dans la classe · relu à ' + new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) + '</span><span class="sep"></span><button type="button" id="relire">Rafraîchir</button></div>';
+    if(!tot.eleves){
+      $('#p-stats').innerHTML = h + '<p class="vide">Aucun rappel encore posé dans cette classe.</p>';
+      $('#relire').addEventListener('click', stats);
+      return;
+    }
+    h += '<div class="tuiles">'
+      + '<div class="tuile"><b>' + tot.eleves + '</b><span>élèves ont eu au moins un rappel</span></div>'
+      + '<div class="tuile"><b>' + tot.series + '</b><span>séries de rappel ouvertes</span></div>'
+      + '<div class="tuile"><b>' + tot.passees + '</b><span>passées ou arrêtées avant la fin</span></div>'
+      + '<div class="tuile"><b>' + tot.n + '</b><span>réponses données</span></div>'
+      + '<div class="tuile"><b>' + (taux(tot.b, tot.n) == null ? '—' : taux(tot.b, tot.n) + ' %') + '</b><span>de bonnes réponses</span></div>'
+      + '<div class="tuile"><b>' + (taux(tot.premiersB, tot.premiers) == null ? '—' : taux(tot.premiersB, tot.premiers) + ' %') + '</b><span>justes du premier coup</span></div>'
+      + '</div>';
+
+    /* par étape, dans l'ordre du cours */
+    h += '<div class="carte"><h3>Par étape</h3><table><tr><th>Étape</th><th class="n">Réponses</th><th>Réussite</th></tr>';
+    etapesPage.forEach(function(e){
+      var s = S[e.cle]; if(!s) return;
+      h += '<tr><td>' + esc(e.num) + ' · ' + esc(e.titre) + '</td><td class="n">' + s.n + '</td><td>' + barre(taux(s.b, s.n)) + '</td></tr>';
+    });
+    h += '</table></div>';
+
+    /* par question, les plus difficiles d'abord */
+    var ids = Object.keys(Q).sort(function(x, y){ return (taux(Q[x].premiersB, Q[x].premiers) - taux(Q[y].premiersB, Q[y].premiers)) || (Q[y].n - Q[x].n); });
+    h += '<div class="carte"><h3>Par question — les plus difficiles d\'abord</h3><table><tr><th>Question</th><th>Étape</th><th class="n">Élèves</th><th>Juste du 1<sup>er</sup> coup</th><th>Toutes réponses</th><th class="n">Encore à revoir</th></tr>';
+    ids.forEach(function(id){
+      var q = Q[id], b0 = parId[id], e = etapeDe(b0.etape), t = R.texte(b0.q);
+      h += '<tr><td><span class="msg">' + esc(id) + '</span> ' + esc(t.length > 110 ? t.slice(0, 108) + '…' : t) + '</td><td>' + esc(e ? e.num : '') + '</td><td class="n">' + q.eleves + '</td><td>' + barre(taux(q.premiersB, q.premiers)) + '</td><td>' + barre(taux(q.b, q.n)) + '</td><td class="n">' + q.faux + '</td></tr>';
+    });
+    h += '</table></div>';
+
+    /* par élève */
+    var ens = Object.keys(E).sort(function(x, y){ return (taux(E[x].b, E[x].n) || 0) - (taux(E[y].b, E[y].n) || 0); });
+    var nDemo = E['eleve-demo'] ? E['eleve-demo'].n + E['eleve-demo'].series : 0, neuf = vusDemo >= 0 && nDemo > vusDemo;
+    vusDemo = nDemo;
+    h += '<div class="carte"><h3>Par élève</h3><table><tr><th>Élève</th><th class="n">Séries</th><th class="n">Passées</th><th class="n">Réponses</th><th>Réussite</th><th>Dernier rappel</th></tr>';
+    ens.forEach(function(id){
+      var e = E[id], d = e.dernier ? new Date(e.dernier) : null;
+      h += '<tr' + (id === 'eleve-demo' ? ' class="demo-moi' + (neuf ? ' neuf' : '') + '"' : '') + '><td>' + esc(nomDe(dedans[id].pseudo)) + '</td><td class="n">' + e.series + '</td><td class="n">' + e.passees + '</td><td class="n">' + e.n + '</td><td>' + barre(taux(e.b, e.n)) + '</td><td>' + (d ? d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) : '—') + '</td></tr>';
+    });
+    h += '</table></div>';
+    $('#p-stats').innerHTML = h;
+    $('#relire').addEventListener('click', stats);
+  }
+
+  /* ======================= L'AUTRE MOITIÉ DE L'ÉCRAN (propre à la démo) ======================= */
+  function bilanDemo(){
+    var c = (ligneDemo()[0] || {valeur: {}}).valeur.champs || {}, n = 0, series = c['rappels/_series'] || [];
+    Object.keys(c).forEach(function(k){ if(/^rappels\/[^_]/.test(k)) n += (c[k] || []).length; });
+    return {reponses: n, series: series};
+  }
+  var avant = bilanDemo();
+  Demo.ecouter('progression', function(v, distant){
+    if(!distant) return;
+    var apres = bilanDemo(), dit = [];
+    var plus = apres.reponses - avant.reponses;
+    if(plus > 0) dit.push('Statistiques : ' + (plus > 1 ? plus + ' réponses de plus' : 'une réponse de plus') + ' de l’élève de la démo, comptée' + (plus > 1 ? 's' : '') + ' avec celles de la classe.');
+    if(apres.series.length > avant.series.length){
+      var p = String(apres.series[apres.series.length - 1]).split('|');
+      dit.push(p[3] === '1'
+        ? 'Série passée ou arrêtée : elle compte dans « passées ou arrêtées avant la fin ».'
+        : 'Série terminée : ' + p[1] + ' sur ' + p[2] + (p[1] === p[2] ? '. Tout y est : ces questions ne reviendront pas.' : '. Les questions manquées reviendront en priorité.'));
+    }
+    avant = apres;
+    dit.forEach(function(t){ Demo.evenement(t); });
+    if(onglet === 'stats') charger();
+  });
+
+  charger();
+})();
+</script>
+</body>
+</html>

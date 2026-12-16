@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La semaine en lignes : emploi du temps d’un lycée fictif</title>
+<style>
+:root{
+  color-scheme:light;
+  --encre:#16202e; --encre2:#465365;
+  --tableau:#dbe2ea; --fente:#c8d2dd; --papier:#f9fbfc; --trait:#b3bfcc;
+  --rouge:#b5161c; --rouge-clair:#f7d9d8;
+  --vert:#0a6844; --vert-clair:#cdeedd;
+  --rangee:96px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--tableau); color:var(--encre);
+  font:400 15px/1.35 "Avenir Next","Segoe UI",system-ui,sans-serif;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));
+}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+button:disabled{cursor:default}
+.page{max-width:1360px;margin:0 auto}
+
+/* En-tête */
+.tete{display:flex;align-items:center;gap:20px;margin-bottom:10px}
+.tete h1{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.1}
+.tete .fictif{font-size:12.5px;color:var(--encre2);margin-top:3px}
+.comptes{display:flex;gap:18px;margin-left:auto}
+.comptes div{display:flex;align-items:center;gap:7px}
+.comptes b{font-size:26px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.comptes span{font-size:12.5px;line-height:1.15;color:var(--encre2)}
+.comptes .alerte b,.comptes .alerte span{color:var(--rouge)}
+.outils{display:flex;gap:8px}
+.bouton{min-height:44px;padding:0 14px;border-radius:8px;background:var(--papier);font-weight:600;font-size:14px;white-space:nowrap}
+.bouton:disabled{background:transparent;color:#5f6c7c}
+
+/* Choix du point de vue */
+.regard{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.vues{display:flex;background:var(--fente);border-radius:10px;padding:3px;flex:none}
+.vues button{min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:15px}
+.vues button[aria-pressed=true]{background:var(--encre);color:#fff}
+.conseil{font-size:13.5px;color:var(--encre2);max-width:56ch}
+.vignettes{display:grid;gap:6px;margin-bottom:12px}
+.vignette{background:var(--papier);border-radius:8px;padding:7px 7px 6px;text-align:left;min-width:0}
+.vignette b{display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vignette svg{display:block;width:100%;height:34px;margin:4px 0}
+.vignette small{display:block;font-size:12px;line-height:1.2;color:var(--encre2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vignette small.mal{color:var(--rouge);font-weight:700}
+.vignette[aria-pressed=true]{box-shadow:0 0 0 3px var(--encre)}
+
+/* Plan de travail */
+.plan{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.titre{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.titre h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+.titre p{font-size:14px;color:var(--encre2)}
+.grille{
+  position:relative;display:grid;gap:4px;
+  grid-template-columns:46px repeat(2,minmax(0,1fr)) 4px repeat(2,minmax(0,1fr)) 22px repeat(2,minmax(0,1fr)) 4px repeat(2,minmax(0,1fr));
+  grid-template-rows:20px repeat(5,var(--rangee));
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.heure{font-size:12.5px;font-weight:600;color:var(--encre2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jour{display:flex;flex-direction:column;justify-content:center}
+.jour b{font-size:16px;line-height:1.15}
+.jour span{font-size:12.5px;color:var(--encre2);font-variant-numeric:tabular-nums}
+.repas{grid-column:7;grid-row:2/7;display:flex;align-items:center;justify-content:center;color:var(--encre2);font-size:12.5px;font-weight:600}
+.repas span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.ferme{grid-column:8/13;grid-row:4;display:flex;align-items:center;justify-content:center;color:var(--encre2);font-size:13px}
+.case{background:var(--fente);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:12px;line-height:1.2;color:var(--encre2);overflow:hidden;min-width:0}
+.case.indispo{background:repeating-linear-gradient(90deg,#c8d2dd 0 3px,#dbe2ea 3px 9px)}
+.case.indispo span{background:var(--tableau);padding:1px 4px;border-radius:3px}
+
+.carte,.trou,.place{position:absolute;left:0;right:0;border-radius:6px;overflow:hidden}
+.carte{
+  top:calc(100% * var(--l) / var(--n));height:calc(100% / var(--n) - (var(--n) - 1) * 1px);
+  text-align:left;padding:6px 7px;touch-action:none;cursor:grab;
+  box-shadow:0 1px 2px rgba(22,32,46,.28);
+  display:block;
+}
+.carte b,.carte i,.carte em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.carte b{font-size:14px;line-height:1.25;font-weight:700}
+.carte i,.carte em{font-size:12.5px;line-height:1.25}
+.carte .bande{position:absolute;left:0;right:0;bottom:0;background:var(--rouge);color:#fff;font-size:12px;font-weight:600;line-height:1;padding:4px 6px 5px;white-space:nowrap;overflow:hidden;pointer-events:none}
+.carte .corps{display:flex;flex-direction:column;justify-content:flex-start;height:100%;pointer-events:none}
+.carte.conflit{box-shadow:inset 0 0 0 3px var(--rouge)}
+.carte.demi{padding:4px 8px}
+.carte.demi em,.carte.demi .bande{display:none}
+.carte.demi b{font-size:13.5px;line-height:1.2}
+.carte.choisie{box-shadow:0 0 0 3px var(--encre);z-index:3}
+.carte.conflit.choisie{box-shadow:inset 0 0 0 3px var(--rouge),0 0 0 3px var(--encre)}
+.carte .num{position:absolute;top:5px;right:5px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--vert);color:#fff;font-size:13.5px;font-weight:700;flex:none}
+.carte.arrivee{animation:pose .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes pose{from{transform:scale(1.1)}to{transform:none}}
+
+.trou{top:0;height:100%;border:2px dashed var(--encre2);background:repeating-linear-gradient(135deg,rgba(22,32,46,.13) 0 2px,transparent 2px 8px),var(--tableau);font-size:13px;display:flex;align-items:center;justify-content:center}
+.trou span{background:var(--tableau);padding:3px 7px;border-radius:4px;font-weight:600;pointer-events:none}
+.trou.choisie{border:3px solid var(--encre)}
+.place{top:0;height:100%;background:var(--vert-clair);border:2px solid var(--vert);color:var(--vert);font-size:12.5px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:2}
+
+/* Pendant le glissement : la carte des possibles */
+.glisse .carte:not(.vol){opacity:.34}
+.glisse .trou,.glisse .place{display:none}
+.case.libre{background:var(--vert-clair);color:var(--vert);font-weight:700;box-shadow:inset 0 0 0 2px var(--vert)}
+.case.autre{background:var(--vert-clair);color:var(--vert);font-weight:600}
+.case.non{background:repeating-linear-gradient(135deg,rgba(181,22,28,.16) 0 3px,transparent 3px 9px),var(--rouge-clair);color:#7e0f14}
+.case.non span,.case.indispo.non span{background:none;padding:0}
+.case.origine{background:var(--tableau);box-shadow:inset 0 0 0 2px var(--trait);color:var(--encre2)}
+.case.vise{box-shadow:inset 0 0 0 4px var(--encre)}
+.vol{position:fixed;z-index:50;pointer-events:none;box-shadow:0 12px 26px rgba(22,32,46,.4)!important;cursor:grabbing}
+.bulle{position:fixed;z-index:51;left:0;top:0;pointer-events:none;background:var(--encre);color:#fff;font-size:14px;font-weight:600;line-height:1.25;padding:8px 12px;border-radius:8px;width:max-content;max-width:270px}
+.bulle.oui{background:var(--vert)}
+.bulle.non{background:var(--rouge)}
+
+/* Panneau */
+.panneau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.bloc{background:var(--papier);border-radius:10px;padding:13px 14px 14px}
+.bloc h3{font-size:16px;font-weight:700;line-height:1.25}
+.bloc p{font-size:14px;color:var(--encre2);margin-top:3px}
+.fiche{grid-column:1/-1;box-shadow:0 0 0 3px var(--encre)}
+.fiche header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.fiche .fermer{min-height:44px;min-width:44px;margin:-9px -8px -6px 0;padding:0 8px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fiche p.mal{color:var(--rouge);font-weight:600}
+.sous{font-size:14px;font-weight:700;margin:12px 0 6px}
+.choix{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.proposition{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;text-align:left;background:var(--vert-clair);border-radius:8px;padding:8px 10px}
+.proposition b{display:block;font-size:14.5px;line-height:1.25;color:#07412b}
+.proposition small{display:block;font-size:12.5px;line-height:1.25;color:#23553f}
+.salles{display:flex;flex-wrap:wrap;gap:6px}
+.salles button{min-height:44px;padding:0 12px;border-radius:8px;background:var(--tableau);font-size:14px;font-weight:600}
+.salles button[aria-pressed=true]{background:var(--encre);color:#fff;opacity:1}
+.salles button:disabled:not([aria-pressed=true]){background:none;color:#5f6c7c;text-decoration:line-through;font-weight:400}
+.liste li{padding:10px 0;border-top:1px solid #d5dde5}
+.liste li:first-child{border-top:0;padding-top:8px}
+.liste li:last-child{padding-bottom:0}
+.lien{display:block;width:100%;min-height:44px;text-align:left;font-size:14px;line-height:1.35}
+.lien b{display:block}
+.lien.mal b{color:var(--rouge)}
+.liste .proposition{margin-top:6px}
+.liste .note{font-size:14px;line-height:1.35;color:var(--encre)}
+.liste .note b{display:block}
+
+.message{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;visibility:hidden;background:var(--encre);color:#fff;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;max-width:min(560px,90vw);transition:opacity .18s,transform .18s,visibility .18s;z-index:60;pointer-events:none}
+.message.vu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@media (min-width:1000px){
+  :root{--rangee:88px}
+  .plan{grid-template-columns:minmax(0,1fr) 292px}
+  .panneau{grid-template-columns:minmax(0,1fr)}
+  .choix{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:999px){
+  .tete{gap:14px}
+  .comptes{gap:12px}
+  .bouton{padding:0 11px}
+}
+@media (max-width:760px){
+  .tete,.regard{flex-wrap:wrap}
+  .comptes{margin-left:0}
+  .vignettes{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .panneau,.choix{grid-template-columns:minmax(0,1fr)}
+  .cadre{overflow-x:auto}
+  .grille{min-width:720px}
+}
+@media (prefers-reduced-motion:reduce){
+  .carte.arrivee{animation:none}
+  .message{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="tete">
+    <div>
+      <h1>La semaine en lignes</h1>
+      <p class="fictif">Lycée fictif, personnes inventées</p>
+    </div>
+    <div class="comptes" id="comptes"></div>
+    <div class="outils">
+      <button class="bouton" id="annuler" type="button">Annuler</button>
+      <button class="bouton" id="depart" type="button">Tout remettre</button>
+    </div>
+  </header>
+
+  <div class="regard">
+    <div class="vues" id="vues" role="group" aria-label="Point de vue"></div>
+    <p class="conseil">Glissez un cours : les cases vertes l’accueillent sans conflit. Touchez un cours ou un trou pour obtenir des propositions.</p>
+  </div>
+  <div class="vignettes" id="vignettes"></div>
+
+  <div class="plan">
+    <main>
+      <div class="titre" id="titre"></div>
+      <div class="cadre"><div class="grille" id="grille"></div></div>
+    </main>
+    <aside class="panneau" id="panneau" aria-label="Conflits, trous et propositions"></aside>
+  </div>
+</div>
+<div class="message" id="message" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Le lycée inventé ---------- */
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+const JCOURT=['Lun.','Mar.','Mer.','Jeu.','Ven.'];
+const HEURES=['8 h','9 h','10 h 15','11 h 15','13 h 15','14 h 15','15 h 30','16 h 30'];
+const COL=[2,3,5,6,8,9,11,12];
+
+const CLASSES=[
+  {id:'2A',nom:'2de A',salle:'11'},
+  {id:'2B',nom:'2de B',salle:'12'},
+  {id:'1A',nom:'1re A',salle:'21'},
+  {id:'1B',nom:'1re B',salle:'22'},
+  {id:'TA',nom:'Tle A',salle:'11'}
+];
+/* Un enseignant par matière : la même clé désigne les deux. */
+const MAT={
+  F:{nom:'Français',abr:'Français',coul:'#ecb7d2',civ:'Mme',prof:'Lunevif',f:true,absent:[[4,4,7]]},
+  M:{nom:'Maths',abr:'Maths',coul:'#9dc4f2',civ:'M.',prof:'Tracefin',f:false,absent:[[0,0,1]]},
+  H:{nom:'Histoire-géo',abr:'Hist.-géo',coul:'#e2bd8b',civ:'Mme',prof:'Vieuxcap',f:true,absent:[]},
+  A:{nom:'Anglais',abr:'Anglais',coul:'#bfb6f2',civ:'M.',prof:'Brumelin',f:false,absent:[]},
+  S:{nom:'Espagnol',abr:'Espagnol',coul:'#f3d564',civ:'Mme',prof:'Soldoré',f:true,absent:[[1,4,7]]},
+  P:{nom:'Physique-chimie',abr:'Phys.-ch.',coul:'#8ad3de',civ:'M.',prof:'Voltabois',f:false,absent:[]},
+  V:{nom:'SVT',abr:'SVT',coul:'#c3d382',civ:'Mme',prof:'Pétalou',f:true,absent:[[0,4,7]]},
+  E:{nom:'EPS',abr:'EPS',coul:'#eef1f4',civ:'M.',prof:'Courvite',f:false,absent:[[1,4,7]]}
+};
+const SALLES={
+  '11':{nom:'Salle 11',ou:'en salle 11'},
+  '12':{nom:'Salle 12',ou:'en salle 12'},
+  '21':{nom:'Salle 21',ou:'en salle 21'},
+  '22':{nom:'Salle 22',ou:'en salle 22'},
+  LAB:{nom:'Labo',ou:'au labo'},
+  GYM:{nom:'Gymnase',ou:'au gymnase'}
+};
+const ORDRE_SALLES=['11','12','21','22','LAB','GYM'];
+const ORDINAIRES=['11','12','21','22'];
+
+/* classe, matière, jour, heure de début, durée, salle */
+const BRUT=[
+  /* Lundi */
+  ['2A','H',0,1,1,'11'],['2A','V',0,2,2,'LAB'],['2A','S',0,4,1,'11'],['2A','M',0,5,1,'11'],
+  ['2B','A',0,1,1,'12'],['2B','M',0,2,2,'12'],['2B','P',0,4,2,'LAB'],
+  ['1A','P',0,1,1,'LAB'],['1A','F',0,2,1,'21'],['1A','H',0,3,1,'21'],['1A','E',0,4,2,'GYM'],
+  ['1B','P',0,1,1,'22'],['1B','H',0,2,1,'22'],['1B','A',0,3,1,'22'],['1B','F',0,4,2,'22'],
+  ['TA','A',0,2,1,'11'],['TA','F',0,3,1,'11'],['TA','M',0,4,1,'12'],['TA','S',0,5,1,'12'],['TA','H',0,7,1,'21'],
+  /* Mardi */
+  ['2A','M',1,0,1,'11'],['2A','S',1,1,1,'11'],['2A','A',1,2,1,'11'],['2A','F',1,3,1,'11'],['2A','P',1,4,1,'LAB'],
+  ['2B','S',1,0,1,'12'],['2B','M',1,1,1,'12'],['2B','V',1,2,2,'LAB'],['2B','H',1,4,1,'12'],
+  ['1A','M',1,2,2,'21'],['1A','A',1,4,1,'12'],['1A','P',1,6,2,'LAB'],
+  ['1B','E',1,0,2,'GYM'],['1B','F',1,2,1,'22'],['1B','H',1,3,1,'22'],['1B','A',1,5,1,'22'],
+  ['TA','F',1,0,2,'22'],['TA','H',1,2,1,'12'],['TA','A',1,3,1,'12'],['TA','P',1,5,1,'LAB'],
+  /* Mercredi */
+  ['2A','H',2,0,1,'11'],['2A','A',2,1,1,'11'],['2A','F',2,2,2,'11'],
+  ['2B','A',2,0,1,'12'],['2B','F',2,1,1,'12'],['2B','M',2,2,1,'12'],['2B','S',2,3,1,'12'],
+  ['1A','V',2,0,2,'LAB'],['1A','S',2,2,1,'21'],['1A','M',2,3,1,'21'],
+  ['1B','M',2,0,2,'22'],['1B','P',2,2,2,'LAB'],
+  ['TA','F',2,0,1,'21'],['TA','H',2,1,1,'21'],['TA','E',2,2,2,'GYM'],
+  /* Jeudi */
+  ['2A','A',3,1,1,'11'],['2A','E',3,2,2,'GYM'],['2A','F',3,4,1,'11'],['2A','H',3,5,1,'11'],
+  ['2B','P',3,1,1,'LAB'],['2B','F',3,2,2,'12'],['2B','H',3,4,1,'12'],['2B','A',3,5,1,'12'],
+  ['1A','H',3,1,1,'21'],['1A','M',3,2,1,'21'],['1A','S',3,3,1,'21'],['1A','A',3,4,1,'21'],['1A','F',3,5,1,'21'],
+  ['1B','S',3,2,1,'22'],['1B','M',3,3,1,'22'],['1B','V',3,4,2,'LAB'],
+  ['TA','M',3,4,2,'22'],['TA','P',3,6,2,'LAB'],
+  /* Vendredi */
+  ['2A','M',4,0,2,'11'],['2A','P',4,2,2,'LAB'],
+  ['2B','F',4,0,1,'12'],['2B','H',4,1,1,'12'],['2B','E',4,4,2,'GYM'],
+  ['1A','H',4,0,1,'21'],['1A','A',4,1,1,'21'],['1A','F',4,2,2,'21'],
+  ['1B','A',4,0,1,'22'],['1B','F',4,1,1,'22'],['1B','M',4,2,1,'22'],['1B','S',4,3,1,'22'],['1B','H',4,4,1,'22'],
+  ['TA','V',4,0,2,'LAB'],['TA','S',4,2,1,'11'],['TA','M',4,3,1,'11'],['TA','A',4,3,1,'12']
+];
+const INITIAL=BRUT.map((b,i)=>({id:i,cl:b[0],m:b[1],j:b[2],h:b[3],d:b[4],s:b[5]}));
+const copie=L=>L.map(c=>Object.assign({},c));
+
+/* ---------- État ---------- */
+let cours=copie(INITIAL);
+let passe=[];
+let vue='classe';
+const choisi={classe:'1B',prof:'P',salle:'12'};
+let sel=null;            /* {type:'cours',id} ou {type:'trou',j,h,n} */
+let props=[];            /* propositions affichées pour la sélection */
+let solutions=[];        /* une solution par conflit */
+let arrive=null;         /* cours qui vient de bouger */
+
+/* ---------- Petits outils ---------- */
+const $=id=>document.getElementById(id);
+const classe=id=>CLASSES.find(c=>c.id===id).nom;
+const prof=m=>MAT[m].civ+' '+MAT[m].prof;
+const quand=(j,h)=>JOURS[j]+' '+HEURES[h];
+const quandMin=(j,h)=>quand(j,h).toLowerCase();
+const pl=(n,mot)=>n+' '+mot+(n>1?'s':'');
+const maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const porte=(c,v)=>v==='classe'?c.cl:v==='prof'?c.m:c.s;
+const parId=id=>cours.find(c=>c.id===id);
+const chevauche=(c,j,h,d)=>c.j===j&&c.h<h+d&&h<c.h+c.d;
+const fermeA=(j,h)=>j===2&&h>=4;
+
+function sallesPour(c){
+  if(c.m==='E')return['GYM'];
+  if(c.m==='V'||(c.m==='P'&&c.d===2))return['LAB'];
+  if(c.m==='P')return['LAB'].concat(ORDINAIRES);
+  return ORDINAIRES;
+}
+function absent(m,j,h,d){
+  return MAT[m].absent.some(a=>a[0]===j&&h<=a[2]&&h+d-1>=a[1]);
+}
+
+/* ---------- Trous : heures vides entre le premier et le dernier cours du jour ---------- */
+function trousDe(L,v,id){
+  const res=[];
+  for(let j=0;j<5;j++){
+    const occ=new Array(8).fill(false);
+    L.forEach(c=>{if(c.j===j&&porte(c,v)===id)for(let k=0;k<c.d;k++)occ[c.h+k]=true;});
+    const a=occ.indexOf(true),b=occ.lastIndexOf(true);
+    if(a<0)continue;
+    for(let h=a;h<=b;h++){
+      if(occ[h])continue;
+      const p=res[res.length-1];
+      if(p&&p.j===j&&p.h+p.n===h&&h!==4)p.n++;
+      else res.push({j:j,h:h,n:1});
+    }
+  }
+  return res;
+}
+const nbTrous=(L,v,id)=>trousDe(L,v,id).reduce((s,t)=>s+t.n,0);
+
+/* ---------- Conflits ---------- */
+function conflitsDe(L){
+  const res=[];
+  for(let i=0;i<L.length;i++){
+    const a=L[i];
+    if(absent(a.m,a.j,a.h,a.d))res.push({a:a,b:null,types:['absent']});
+    for(let k=i+1;k<L.length;k++){
+      const b=L[k];
+      if(!chevauche(b,a.j,a.h,a.d))continue;
+      const t=[];
+      if(a.cl===b.cl)t.push('classe');
+      if(a.m===b.m)t.push('prof');
+      if(a.s===b.s)t.push('salle');
+      if(t.length)res.push({a:a,b:b,types:t});
+    }
+  }
+  return res;
+}
+const BANDE={classe:'Deux cours',prof:'Prof occupé',salle:'Salle prise',absent:'Prof absent'};
+const BANDE_F={prof:'Prof occupée',absent:'Prof absente'};
+const bande=(type,m)=>(MAT[m].f&&BANDE_F[type])||BANDE[type];
+
+function direConflit(x){
+  const a=x.a,b=x.b;
+  return x.types.map(t=>{
+    if(t==='classe')return a.m===b.m
+      ?'La '+classe(a.cl)+' a deux fois '+MAT[a.m].nom+' en même temps.'
+      :'La '+classe(a.cl)+' a '+MAT[a.m].nom+' et '+MAT[b.m].nom+' en même temps.';
+    if(t==='prof'){
+      if(a.cl===b.cl)return'';
+      return prof(a.m)+' est attendu'+(MAT[a.m].f?'e':'')+' en '+classe(a.cl)+' et en '+classe(b.cl)+'.';
+    }
+    if(t==='salle')return'Deux cours '+SALLES[a.s].ou+' : '+MAT[a.m].nom+' ('+classe(a.cl)+') et '+MAT[b.m].nom+' ('+classe(b.cl)+').';
+    return prof(a.m)+' n’est pas disponible à ce moment ('+classe(a.cl)+').';
+  }).filter(Boolean).join(' ');
+}
+
+/* ---------- Que se passe-t-il si ce cours va là ? ---------- */
+function verdict(c,j,h,salleFixe){
+  if(h<0||h+c.d>8||fermeA(j,h)||(c.d===2&&h%2))return null;
+  const autres=cours.filter(x=>x.id!==c.id&&chevauche(x,j,h,c.d));
+  const causes=[];
+  autres.forEach(x=>{
+    if(x.cl===c.cl)causes.push({court:classe(c.cl)+' a '+MAT[x.m].abr,long:'la '+classe(c.cl)+' a déjà '+MAT[x.m].nom});
+  });
+  autres.forEach(x=>{
+    if(x.m===c.m&&x.cl!==c.cl)causes.push({court:MAT[c.m].prof+' est en '+classe(x.cl),long:prof(c.m)+' est en '+classe(x.cl)});
+  });
+  if(absent(c.m,j,h,c.d))causes.push({court:MAT[c.m].prof+' absent'+(MAT[c.m].f?'e':''),long:prof(c.m)+' n’est pas disponible'});
+  const prise=s=>autres.find(x=>x.s===s);
+  let s=c.s;
+  if(prise(s)){
+    if(salleFixe){
+      causes.push({court:'Salle prise',long:'déjà un cours '+SALLES[s].ou+' ('+classe(prise(s).cl)+')'});
+    }else{
+      const habituelle=CLASSES.find(k=>k.id===c.cl).salle;
+      const possibles=sallesPour(c).slice().sort((x,y)=>(y===habituelle)-(x===habituelle));
+      const libre=possibles.find(x=>!prise(x));
+      if(libre)s=libre;
+      else causes.push({court:'Aucune salle',long:'aucune salle adaptée n’est libre'});
+    }
+  }
+  return{ok:!causes.length,causes:causes,s:s,change:s!==c.s};
+}
+
+/* Effet d'un déplacement sur les trous de la classe et de l'enseignant */
+function effet(c,j,h,s){
+  const essai=cours.map(x=>x.id===c.id?Object.assign({},x,{j:j,h:h,s:s}):x);
+  const dC=nbTrous(essai,'classe',c.cl)-nbTrous(cours,'classe',c.cl);
+  const dP=nbTrous(essai,'prof',c.m)-nbTrous(cours,'prof',c.m);
+  const double=cours.some(x=>x.id!==c.id&&x.cl===c.cl&&x.m===c.m&&x.j===j);
+  let score=dC*3+dP*1.5+(double?2.5:0)+(j!==c.j?.6:0)+(s!==c.s?.4:0)+(h===7?1:h===6?.4:0)+(h===0?.2:0);
+  const dit=[];
+  const phrase=(n,qui)=>{if(n)dit.push((n<0?'supprime ':'ajoute ')+pl(Math.abs(n),'trou')+' '+qui);};
+  phrase(dC,'en '+classe(c.cl));
+  phrase(dP,'pour '+prof(c.m));
+  if(double)dit.push('deux fois la matière ce jour-là');
+  if(!dit.length)dit.push('aucun trou ajouté');
+  return{dC:dC,dP:dP,score:score,dit:maj(dit.join(', '))};
+}
+function propositions(c){
+  const res=[];
+  for(let j=0;j<5;j++)for(let h=0;h<8;h+=c.d){
+    const v=verdict(c,j,h,false);
+    if(!v||!v.ok)continue;
+    const ici=j===c.j&&h===c.h;
+    if(ici&&!v.change)continue;
+    const e=effet(c,j,h,v.s);
+    res.push({id:c.id,j:j,h:h,s:v.s,ici:ici,score:e.score-(ici?1.5:0),dit:ici?'Même heure, seule la salle change':e.dit});
+  }
+  return res.sort((a,b)=>a.score-b.score).slice(0,3);
+}
+function bouchons(t){
+  const res=[];
+  const id=choisi[vue];
+  cours.filter(c=>porte(c,vue)===id).forEach(c=>{
+    let mieux=null;
+    for(let h=t.h;h<t.h+t.n;h++){
+      const deb=c.d===2?h-h%2:h;
+      const v=verdict(c,t.j,deb,false);
+      if(!v||!v.ok||(c.j===t.j&&c.h===deb))continue;
+      const e=effet(c,t.j,deb,v.s);
+      if((vue==='classe'?e.dC:e.dP)>=0||e.dC+e.dP>=0)continue;
+      if(!mieux||e.score<mieux.score)mieux={id:c.id,j:t.j,h:deb,s:v.s,score:e.score,dit:e.dit};
+    }
+    if(mieux)res.push(mieux);
+  });
+  return res.sort((a,b)=>a.score-b.score).slice(0,3);
+}
+
+/* ---------- Agir ---------- */
+function deplacer(id,j,h,s){
+  passe.push(copie(cours));
+  const c=parId(id);
+  c.j=j;c.h=h;c.s=s;
+  arrive=id;
+}
+let minuterie;
+function dire(t){
+  const m=$('message');
+  m.textContent=t;m.classList.add('vu');
+  clearTimeout(minuterie);
+  minuterie=setTimeout(()=>m.classList.remove('vu'),3400);
+}
+const annonce=c=>MAT[c.m].nom+' '+classe(c.cl)+' : '+quandMin(c.j,c.h)+', '+SALLES[c.s].ou+'.';
+function appliquer(p){
+  deplacer(p.id,p.j,p.h,p.s);
+  sel=null;
+  rendre();
+  dire(annonce(parId(p.id)));
+}
+
+/* ---------- Affichage ---------- */
+function rendre(){
+  const actif=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.cle:null;
+  const conf=conflitsDe(cours);
+  if(sel&&sel.type==='trou'){
+    const t=sel;
+    if(vue==='salle'||!trousDe(cours,vue,choisi[vue]).some(x=>x.j===t.j&&x.h===t.h&&x.n===t.n))sel=null;
+  }
+  props=!sel?[]:sel.type==='cours'?propositions(parId(sel.id)):bouchons(sel);
+  rendreTete(conf);
+  rendreVignettes(conf);
+  rendreGrille(conf);
+  rendrePanneau(conf);
+  arrive=null;
+  if(actif){
+    const el=document.querySelector('[data-cle="'+actif+'"]');
+    if(el)el.focus({preventScroll:true});
+  }
+}
+
+function rendreTete(conf){
+  const tc=CLASSES.reduce((s,c)=>s+nbTrous(cours,'classe',c.id),0);
+  const tp=Object.keys(MAT).reduce((s,m)=>s+nbTrous(cours,'prof',m),0);
+  $('comptes').innerHTML=
+    '<div class="'+(conf.length?'alerte':'')+'"><b>'+conf.length+'</b><span>conflit'+(conf.length>1?'s':'')+'</span></div>'+
+    '<div><b>'+tc+'</b><span>trou'+(tc>1?'s':'')+'<br>d’élèves</span></div>'+
+    '<div><b>'+tp+'</b><span>trou'+(tp>1?'s':'')+'<br>d’enseignants</span></div>';
+  $('annuler').disabled=!passe.length;
+  $('depart').disabled=!changements().length;
+  $('vues').innerHTML=[['classe','Classes'],['prof','Enseignants'],['salle','Salles']].map(v=>
+    '<button type="button" data-vue="'+v[0]+'" data-cle="v-'+v[0]+'" aria-pressed="'+(vue===v[0])+'">'+v[1]+'</button>').join('');
+}
+
+function entites(){
+  if(vue==='classe')return CLASSES.map(c=>({id:c.id,nom:c.nom}));
+  if(vue==='prof')return Object.keys(MAT).map(m=>({id:m,nom:MAT[m].prof}));
+  return ORDRE_SALLES.map(s=>({id:s,nom:SALLES[s].nom}));
+}
+const heuresDe=(v,id)=>cours.filter(c=>porte(c,v)===id).reduce((s,c)=>s+c.d,0);
+const conflitsPour=(conf,v,id)=>conf.filter(x=>porte(x.a,v)===id||(x.b&&porte(x.b,v)===id));
+
+function rendreVignettes(conf){
+  const E=entites();
+  const zone=$('vignettes');
+  zone.style.gridTemplateColumns='repeat('+E.length+',minmax(0,1fr))';
+  const mal=new Set();
+  conf.forEach(x=>{mal.add(x.a.id);if(x.b)mal.add(x.b.id);});
+  zone.innerHTML=E.map(e=>{
+    const x=h=>h*10+(h>=4?4:0);
+    let r='';
+    for(let j=0;j<5;j++)for(let h=0;h<8;h++)if(!fermeA(j,h))r+='<rect x="'+x(h)+'" y="'+j*7+'" width="9.2" height="6" fill="#dbe2ea"/>';
+    cours.filter(c=>porte(c,vue)===e.id).forEach(c=>{
+      const fond=mal.has(c.id)?'#b5161c':(c.m==='E'?'#a9b4c1':MAT[c.m].coul);
+      r+='<rect x="'+x(c.h)+'" y="'+c.j*7+'" width="'+(c.d*10-.8)+'" height="6" fill="'+fond+'"/>';
+    });
+    const t=vue==='salle'?[]:trousDe(cours,vue,e.id);
+    t.forEach(k=>{r+='<rect x="'+(x(k.h)+.6)+'" y="'+(k.j*7+.6)+'" width="'+(k.n*10-2)+'" height="4.8" fill="none" stroke="#16202e" stroke-width="1.2"/>';});
+    const nt=t.reduce((s,k)=>s+k.n,0),nc=conflitsPour(conf,vue,e.id).length;
+    const etat=nc?pl(nc,'conflit'):vue==='salle'?heuresDe('salle',e.id)+' h sur 36':nt?pl(nt,'trou'):'Sans trou';
+    return'<button type="button" class="vignette" data-ent="'+e.id+'" data-cle="e-'+e.id+'" aria-pressed="'+(choisi[vue]===e.id)+'">'+
+      '<b>'+e.nom+'</b><svg viewBox="0 0 83.4 34" preserveAspectRatio="none" aria-hidden="true">'+r+'</svg>'+
+      '<small class="'+(nc?'mal':'')+'">'+etat+'</small></button>';
+  }).join('');
+}
+
+/* Répartit en étages les cours qui se chevauchent */
+function etages(L){
+  const pos={};
+  for(let j=0;j<5;j++){
+    const J=L.filter(c=>c.j===j).sort((a,b)=>a.h-b.h||a.id-b.id);
+    let groupe=[],fin=-1;
+    const clore=()=>{const n=groupe.reduce((m,c)=>Math.max(m,pos[c.id].l+1),1);groupe.forEach(c=>{pos[c.id].n=n;});groupe=[];};
+    J.forEach(c=>{
+      if(c.h>=fin){clore();fin=-1;}
+      let l=0;
+      while(groupe.some(x=>pos[x.id].l===l&&chevauche(x,c.j,c.h,c.d)))l++;
+      pos[c.id]={l:l,n:1};
+      groupe.push(c);
+      fin=Math.max(fin,c.h+c.d);
+    });
+    clore();
+  }
+  return pos;
+}
+
+const zoneGrille=(j,h,n)=>'grid-row:'+(j+2)+';grid-column:'+COL[h]+'/'+(COL[h+n-1]+1)+';';
+
+function rendreGrille(conf){
+  const id=choisi[vue];
+  const L=cours.filter(c=>porte(c,vue)===id);
+  const nc=conflitsPour(conf,vue,id).length;
+  const T=vue==='salle'?[]:trousDe(cours,vue,id);
+  const nt=T.reduce((s,t)=>s+t.n,0);
+  const nom=vue==='classe'?classe(id):vue==='prof'?prof(id):SALLES[id].nom;
+  const h=heuresDe(vue,id);
+  $('titre').innerHTML='<h2>'+nom+'</h2><p>'+
+    (vue==='prof'?MAT[id].nom+', ':'')+(vue==='salle'?'occupée'.slice(0,id==='LAB'||id==='GYM'?6:7)+' '+h+' h sur 36':h+' h de cours')+
+    (vue==='salle'?'':', '+(nt?pl(nt,'trou'):'aucun trou'))+(nc?', '+pl(nc,'conflit'):'')+'</p>';
+
+  let o='';
+  HEURES.forEach((t,i)=>{o+='<div class="heure" style="grid-row:1;grid-column:'+COL[i]+'">'+t+'</div>';});
+  for(let j=0;j<5;j++){
+    const hj=L.filter(c=>c.j===j).reduce((s,c)=>s+c.d,0);
+    o+='<div class="jour" style="grid-row:'+(j+2)+';grid-column:1"><b>'+JCOURT[j]+'</b><span>'+hj+' h</span></div>';
+    for(let k=0;k<8;k++){
+      if(fermeA(j,k))continue;
+      const ind=vue==='prof'&&absent(id,j,k,1);
+      o+='<div class="case'+(ind?' indispo':'')+'" data-j="'+j+'" data-h="'+k+'" style="'+zoneGrille(j,k,1)+'"><span>'+(ind?'Absent'+(MAT[id].f?'e':''):'')+'</span></div>';
+    }
+  }
+  o+='<div class="repas"><span>Repas</span></div><div class="ferme">Pas de cours le mercredi après-midi</div>';
+
+  T.forEach(t=>{
+    const pris=sel&&sel.type==='trou'&&sel.j===t.j&&sel.h===t.h;
+    o+='<button type="button" class="trou'+(pris?' choisie':'')+'" data-trou="'+t.j+','+t.h+','+t.n+'" data-cle="t-'+t.j+'-'+t.h+'" aria-label="Trou de '+t.n+' heure'+(t.n>1?'s':'')+', '+quandMin(t.j,t.h)+'" style="'+zoneGrille(t.j,t.h,t.n)+'"><span>Trou'+(t.n>1?' de '+t.n+' h':'')+'</span></button>';
+  });
+
+  const pos=etages(L);
+  const bouche={};
+  if(sel&&sel.type==='trou')props.forEach((p,i)=>{bouche[p.id]=i+1;});
+  L.forEach(c=>{
+    const types=[];
+    conf.forEach(x=>{if(x.a.id===c.id||(x.b&&x.b.id===c.id))x.types.forEach(t=>{if(types.indexOf(t)<0)types.push(t);});});
+    const M=MAT[c.m],mat=c.d===2?M.nom:M.abr;
+    const lignes=vue==='classe'?[mat,M.prof,SALLES[c.s].nom]:vue==='prof'?[classe(c.cl),SALLES[c.s].nom,mat]:[classe(c.cl),mat,M.prof];
+    const p=pos[c.id];
+    const cls=['carte'];
+    if(types.length)cls.push('conflit');
+    if(p.n>1)cls.push('demi');
+    if(sel&&sel.type==='cours'&&sel.id===c.id)cls.push('choisie');
+    if(arrive===c.id)cls.push('arrivee');
+    const etiquette=M.nom+', '+classe(c.cl)+', '+prof(c.m)+', '+SALLES[c.s].nom+', '+quandMin(c.j,c.h)+', '+pl(c.d,'heure')+(types.length?', en conflit':'');
+    o+='<button type="button" class="'+cls.join(' ')+'" data-id="'+c.id+'" data-cle="c-'+c.id+'" aria-label="'+etiquette+'" style="'+zoneGrille(c.j,c.h,c.d)+'--n:'+p.n+';--l:'+p.l+';background-color:'+M.coul+'">'+
+      '<span class="corps"><b>'+lignes[0]+'</b><i>'+lignes[1]+'</i><em>'+lignes[2]+'</em></span>'+
+      (types.length?'<span class="bande">'+bande(types[0],c.m)+'</span>':'')+
+      (bouche[c.id]?'<span class="num">'+bouche[c.id]+'</span>':'')+'</button>';
+  });
+
+  if(sel&&sel.type==='cours'){
+    const c=parId(sel.id);
+    if(vue==='salle'||porte(c,vue)===id)props.forEach((p,i)=>{
+      if(p.ici||(vue==='salle'&&p.s!==id))return;
+      o+='<button type="button" class="place" data-prop="'+i+'" data-cle="g-'+i+'" aria-label="Proposition '+(i+1)+' : '+quandMin(p.j,p.h)+', '+SALLES[p.s].nom+'" style="'+zoneGrille(p.j,p.h,c.d)+'"><span class="num">'+(i+1)+'</span><span>'+SALLES[p.s].nom+'</span></button>';
+    });
+  }
+  $('grille').innerHTML=o;
+}
+
+function boutonProposition(attr,num,titre,detail){
+  return'<button type="button" class="proposition" '+attr+'>'+(num?'<span class="num">'+num+'</span>':'')+'<span><b>'+titre+'</b><small>'+detail+'</small></span></button>';
+}
+
+function changements(){
+  return cours.filter(c=>{const d=INITIAL[c.id];return d.j!==c.j||d.h!==c.h||d.s!==c.s;});
+}
+
+function rendrePanneau(conf){
+  let o='';
+  /* La sélection */
+  if(sel&&sel.type==='cours'){
+    const c=parId(sel.id);
+    const miens=conf.filter(x=>x.a.id===c.id||(x.b&&x.b.id===c.id));
+    o+='<section class="bloc fiche"><header><div><h3>'+MAT[c.m].nom+', '+classe(c.cl)+'</h3><p>'+prof(c.m)+', '+quandMin(c.j,c.h)+', '+c.d+' h, '+SALLES[c.s].ou+'</p></div>'+
+      '<button type="button" class="fermer" data-fermer data-cle="fermer">Fermer</button></header>';
+    miens.forEach(x=>{o+='<p class="mal">'+direConflit(x)+'</p>';});
+    o+='<div class="sous">'+(miens.length?'Créneaux libres proposés':'Autres places possibles')+'</div>';
+    o+=props.length?'<div class="choix">'+props.map((p,i)=>boutonProposition('data-prop="'+i+'" data-cle="p-'+i+'"',i+1,
+      p.ici?'Passer '+SALLES[p.s].ou:quand(p.j,p.h)+', '+SALLES[p.s].ou,p.dit)).join('')+'</div>'
+      :'<p>Aucun créneau de la semaine ne convient à la fois à la classe, à l’enseignant et à une salle.</p>';
+    const S=sallesPour(c);
+    if(S.length>1){
+      o+='<div class="sous">Salle à cette heure-là</div><div class="salles">'+S.map(s=>{
+        const prise=cours.some(x=>x.id!==c.id&&x.s===s&&chevauche(x,c.j,c.h,c.d));
+        return'<button type="button" data-salle="'+s+'" data-cle="s-'+s+'" aria-pressed="'+(c.s===s)+'"'+(prise||c.s===s?' disabled':'')+'>'+SALLES[s].nom+'</button>';
+      }).join('')+'</div>';
+    }
+    o+='</section>';
+  }else if(sel){
+    o+='<section class="bloc fiche"><header><div><h3>Trou de '+sel.n+' h, '+quandMin(sel.j,sel.h)+'</h3><p>'+(vue==='classe'?classe(choisi.classe):prof(choisi.prof))+'</p></div>'+
+      '<button type="button" class="fermer" data-fermer data-cle="fermer">Fermer</button></header><div class="sous">Cours qui peuvent le combler</div>';
+    o+=props.length?'<div class="choix">'+props.map((p,i)=>{
+      const c=parId(p.id);
+      return boutonProposition('data-prop="'+i+'" data-cle="p-'+i+'"',i+1,
+        MAT[c.m].nom+(vue==='prof'?' '+classe(c.cl):'')+', '+quandMin(c.j,c.h),'Vient '+quandMin(p.j,p.h)+', '+SALLES[p.s].ou+'. '+p.dit+'.');
+    }).join('')+'</div>'
+      :'<p>Aucun cours ne peut venir ici sans créer un conflit ou un autre trou.</p>';
+    o+='</section>';
+  }
+
+  /* Les conflits de tout le lycée */
+  solutions=[];
+  o+='<section class="bloc"><h3>'+(conf.length?pl(conf.length,'conflit')+' à régler':'Aucun conflit')+'</h3>';
+  if(!conf.length)o+='<p>Classes, enseignants et salles : chaque cours a sa place.</p>';
+  else{
+    o+='<ul class="liste">'+conf.map((x,i)=>{
+      const P=[x.a,x.b].filter(Boolean).map(c=>propositions(c)[0]).filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+      solutions[i]={x:x,p:P};
+      let l='<li><button type="button" class="lien mal" data-conflit="'+i+'" data-cle="x-'+i+'"><b>'+quand(x.b?Math.max(x.a.j,x.b.j):x.a.j,x.b?Math.max(x.a.h,x.b.h):x.a.h)+'</b>'+direConflit(x)+'</button>';
+      if(P){
+        const c=parId(P.id);
+        l+=boutonProposition('data-solution="'+i+'" data-cle="r-'+i+'"','',
+          P.ici?MAT[c.m].nom+' '+classe(c.cl)+' '+SALLES[P.s].ou:'Placer '+MAT[c.m].nom+' '+classe(c.cl)+' '+quandMin(P.j,P.h),
+          P.ici?P.dit:maj(SALLES[P.s].ou)+'. '+P.dit+'.');
+      }else l+='<p>Pas de créneau libre : il faut d’abord déplacer un autre cours.</p>';
+      return l+'</li>';
+    }).join('')+'</ul>';
+  }
+  o+='</section>';
+
+  /* Les trous de la classe ou de l'enseignant affiché */
+  if(vue!=='salle'){
+    const T=trousDe(cours,vue,choisi[vue]);
+    const qui=vue==='classe'?classe(choisi.classe):prof(choisi.prof);
+    o+='<section class="bloc"><h3>'+(T.length?'Trous, '+qui:'Aucun trou, '+qui)+'</h3>';
+    o+=T.length?'<ul class="liste">'+T.map(t=>
+      '<li><button type="button" class="lien" data-trou="'+t.j+','+t.h+','+t.n+'" data-cle="lt-'+t.j+'-'+t.h+'"><b>'+quand(t.j,t.h)+', '+t.n+' h</b>Chercher un cours pour le combler</button></li>').join('')+'</ul>'
+      :'<p>Les cours se suivent chaque jour, hors repas.</p>';
+    o+='</section>';
+  }
+
+  /* Ce qu'il faudra annoncer */
+  const C=changements();
+  if(C.length){
+    o+='<section class="bloc"><h3>'+pl(C.length,'changement')+' à annoncer</h3><ul class="liste">'+C.map(c=>{
+      const d=INITIAL[c.id];
+      const memeHeure=d.j===c.j&&d.h===c.h;
+      return'<li class="note"><b>'+MAT[c.m].nom+', '+classe(c.cl)+'</b>'+
+        (memeHeure?quand(c.j,c.h)+', désormais '+SALLES[c.s].ou:'De '+quandMin(d.j,d.h)+' à '+quandMin(c.j,c.h)+', '+SALLES[c.s].ou)+
+        '. Prévenir la classe et '+prof(c.m)+'.</li>';
+    }).join('')+'</ul></section>';
+  }
+  $('panneau').innerHTML=o;
+}
+
+/* ---------- Toucher ---------- */
+let vientDeGlisser=false;
+document.addEventListener('click',e=>{
+  if(vientDeGlisser)return;
+  const b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(b.id==='annuler'){
+    cours=passe.pop();sel=null;rendre();dire('Dernier déplacement annulé.');
+  }else if(b.id==='depart'){
+    passe.push(copie(cours));cours=copie(INITIAL);sel=null;rendre();dire('Emploi du temps de départ rétabli.');
+  }else if(d.vue){
+    vue=d.vue;
+    if(sel&&sel.type==='cours')choisi[vue]=porte(parId(sel.id),vue);
+    else sel=null;
+    rendre();
+  }else if(d.ent){
+    choisi[vue]=d.ent;sel=null;rendre();
+  }else if(d.id){
+    const id=+d.id;
+    sel=sel&&sel.type==='cours'&&sel.id===id?null:{type:'cours',id:id};
+    rendre();
+  }else if(d.trou){
+    const t=d.trou.split(',').map(Number);
+    const meme=sel&&sel.type==='trou'&&sel.j===t[0]&&sel.h===t[1];
+    sel=meme?null:{type:'trou',j:t[0],h:t[1],n:t[2]};
+    rendre();montrerGrille();
+  }else if(d.prop){
+    appliquer(props[+d.prop]);
+  }else if(d.salle){
+    const c=parId(sel.id);
+    deplacer(c.id,c.j,c.h,d.salle);
+    if(vue==='salle')choisi.salle=d.salle;
+    rendre();dire(annonce(parId(c.id)));
+  }else if(d.solution){
+    appliquer(solutions[+d.solution].p);
+  }else if(d.conflit){
+    const s=solutions[+d.conflit],t=s.x.types[0];
+    vue=t==='absent'?'prof':t;
+    choisi[vue]=porte(s.x.a,vue);
+    sel={type:'cours',id:s.p?s.p.id:s.x.a.id};
+    rendre();montrerGrille();
+  }else if('fermer' in d){
+    sel=null;rendre();
+  }
+});
+function montrerGrille(){
+  const r=$('titre').getBoundingClientRect();
+  if(r.top<0)window.scrollTo({top:window.scrollY+r.top-12,behavior:'auto'});
+}
+
+/* ---------- Glisser ---------- */
+let prise=null,vol=null;
+const grille=$('grille');
+grille.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.carte');
+  if(!el||prise||(e.pointerType==='mouse'&&e.button!==0))return;
+  prise={el:el,id:+el.dataset.id,x:e.clientX,y:e.clientY,pid:e.pointerId};
+});
+grille.addEventListener('contextmenu',e=>e.preventDefault());
+
+function commencer(){
+  const c=parId(prise.id),r=prise.el.getBoundingClientRect();
+  const clone=prise.el.cloneNode(true);
+  clone.className='carte vol'+(prise.el.classList.contains('demi')?' demi':'');
+  clone.removeAttribute('data-id');clone.removeAttribute('data-cle');
+  clone.setAttribute('aria-hidden','true');
+  const b=clone.querySelector('.bande');if(b)b.remove();
+  clone.style.left='0';clone.style.top='0';clone.style.right='auto';
+  clone.style.width=r.width+'px';clone.style.height=r.height+'px';
+  document.body.appendChild(clone);
+  const bulle=document.createElement('div');
+  bulle.className='bulle';
+  document.body.appendChild(bulle);
+  vol={c:c,clone:clone,bulle:bulle,l:r.width,dx:prise.x-r.left,dy:prise.y-r.top,cases:[],cible:null};
+  document.body.classList.add('glisse');
+  grille.querySelectorAll('.case').forEach(n=>{
+    const j=+n.dataset.j,h=+n.dataset.h,deb=c.d===2?h-h%2:h;
+    const v=verdict(c,j,deb,vue==='salle');
+    const mot=n.firstElementChild;
+    const origine=c.j===j&&c.h===deb;
+    if(origine){n.classList.add('origine');mot.textContent=h===deb?'Départ':'';}
+    else if(v.ok&&!v.change){n.classList.add('libre');mot.textContent=h===deb?'Libre':'';}
+    else if(v.ok){n.classList.add('autre');mot.textContent=h===deb?'Libre, '+SALLES[v.s].nom.toLowerCase():'';}
+    else{n.classList.add('non');mot.textContent=h===deb?v.causes[0].court:'';}
+    vol.cases.push({n:n,j:j,h:h,deb:deb,v:v,origine:origine});
+  });
+}
+function viser(x,y){
+  const px=x-vol.dx+vol.l/2;
+  let mieux=null,dist=40;
+  vol.cases.forEach(k=>{
+    const r=k.n.getBoundingClientRect();
+    const d=Math.hypot(Math.max(r.left-px,0,px-r.right),Math.max(r.top-y,0,y-r.bottom));
+    if(d<dist){dist=d;mieux=k;}
+  });
+  return mieux;
+}
+function suivre(x,y){
+  vol.clone.style.transform='translate('+(x-vol.dx)+'px,'+(y-vol.dy-12)+'px) rotate(-1.2deg)';
+  const k=viser(x,y);
+  if(k!==vol.cible){
+    vol.cible=k;
+    vol.cases.forEach(q=>q.n.classList.toggle('vise',!!k&&q.j===k.j&&q.deb===k.deb));
+    const b=vol.bulle;
+    if(!k){b.className='bulle';b.textContent='Lâcher ici ne change rien';}
+    else if(k.origine){b.className='bulle';b.textContent=quand(k.j,k.deb)+' : place actuelle';}
+    else if(k.v.ok){b.className='bulle oui';b.textContent=quand(k.j,k.deb)+' : libre, '+SALLES[k.v.s].ou;}
+    else{b.className='bulle non';b.textContent=quand(k.j,k.deb)+' : '+k.v.causes.map(q=>q.long).join(', ');}
+  }
+  const bw=vol.bulle.offsetWidth,bh=vol.bulle.offsetHeight;
+  const bx=Math.min(Math.max(8,x-bw/2),document.documentElement.clientWidth-bw-8);
+  let by=y-vol.dy-12-bh-10;
+  if(by<8)by=y+70;
+  vol.bulle.style.transform='translate('+bx+'px,'+by+'px)';
+}
+function ranger(){
+  if(vol){vol.clone.remove();vol.bulle.remove();}
+  document.body.classList.remove('glisse');
+  vol=null;prise=null;
+  vientDeGlisser=true;
+  setTimeout(()=>{vientDeGlisser=false;},60);
+}
+window.addEventListener('pointermove',e=>{
+  if(!prise||e.pointerId!==prise.pid)return;
+  if(!vol){
+    if(Math.hypot(e.clientX-prise.x,e.clientY-prise.y)<7)return;
+    commencer();
+  }
+  e.preventDefault();
+  suivre(e.clientX,e.clientY);
+},{passive:false});
+window.addEventListener('pointerup',e=>{
+  if(!prise||e.pointerId!==prise.pid)return;
+  if(!vol){prise=null;return;}
+  const k=vol.cible,id=vol.c.id;
+  ranger();
+  if(k&&!k.origine){
+    deplacer(id,k.j,k.deb,k.v.s);
+    sel=k.v.ok?null:{type:'cours',id:id};
+    rendre();
+    dire(k.v.ok?annonce(parId(id)):'Conflit : '+k.v.causes[0].long+'. Des créneaux libres sont proposés.');
+  }else rendre();
+});
+window.addEventListener('pointercancel',e=>{
+  if(!prise||e.pointerId!==prise.pid)return;
+  if(vol){ranger();rendre();}else prise=null;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(vol){ranger();rendre();}
+  else if(sel){sel=null;rendre();}
+});
+
+rendre();
+})();
+</script>
+</body>
+</html>

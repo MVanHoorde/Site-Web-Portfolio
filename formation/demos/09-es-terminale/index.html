@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="09-es-terminale" data-vues="eleve,prof">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · ES terminale, l'énergie électrique</title>
+<!-- ============================================================
+     Démo 09 : enseignement scientifique de terminale, thème 2,
+     chapitre 1 « Deux siècles d'énergie électrique ».
+
+     Extrait de la vraie page
+       pages/term-es-t2-c1-deux-siecles-energie-electrique.html
+     séance 2, étapes 2.3 et 2.4, recopiées telles quelles (seuls les
+     chemins des images changent), servies par le VRAI moteur des
+     séquences (assets/js/sequence-snt.js?v=68). Le moteur numérote
+     les étapes par leur rang : dans l'extrait, elles s'affichent
+     « étape 2.1 » et « étape 2.2 » (les mots du glossaire suivent).
+     Assemblé par un script à partir de la vraie page : les blocs
+     repris n'y sont pas retouchés.
+
+     Deux vues, une seule page :
+       · élève : ce que voient les terminales. Les cadres de travail
+         (.chantier, .proposition) sont masqués par la règle locale de
+         la vraie page (décision du 24/09/2026).
+       · prof  : la même page en mode enseignant. Comme
+         activerEnseignant() dans le moteur : body.teacher, la case
+         #teacherMode cochée, minuterie de 30 minutes. Différences,
+         dites dans la fiche : aucun code n'est demandé ; les étapes
+         sont toutes ouvertes par data-etapes="ouvertes" posé avant le
+         moteur (en vrai : toutRevel(true), interne au moteur).
+
+     Pas de .ens-zone (le vrai bouton demande un code) : le bouton
+     « 🔒 mode enseignant » est une copie branchée sur la démo.
+     Vue élève : faux-progression.js tient lieu de base (rien ne part
+     sur le réseau). Vue prof : aucune session élève, comme en vrai :
+     le mode enseignant montre la page, pas le travail d'un élève.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<script>
+  /* Vue prof : pas d'élève connecté. Le mode enseignant d'une page de
+     cours ne montre pas le travail d'un élève (il arrive au tableau de
+     bord) : la vue prof tourne donc sans base, et ne voit pas ce que la
+     vue élève a fait. */
+  if (window.Demo && Demo.vue === 'prof') window.Progression = undefined;
+</script>
+<style>
+/* ===== repris de pages/term-es-t2-c1-deux-siecles-energie-electrique.html (styles locaux) ===== */
+  /* ---------- Cadre « proposition » — ce qui n'est pas dans la source ---------- */
+  .proposition{border:2px dashed var(--hist);border-radius:12px;
+    background:var(--hist-wash);padding:12px 15px;margin:14px 0;
+    font-size:13.5px;line-height:1.55;color:var(--ink)}
+  .proposition .pl{font-family:"IBM Plex Mono",monospace;font-size:11px;
+    letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+    color:var(--hist);display:flex;gap:7px;align-items:center;
+    margin-bottom:5px;flex-wrap:wrap}
+  .proposition p{margin:5px 0}
+  .proposition ul{margin:5px 0 0;padding-left:18px}
+
+  /* ---------- Les cadres de travail ne sont pas pour les élèves (24/09/2026) -------
+     « chantier » et « proposition » s'adressent à l'enseignant : ils disent ce qui
+     reste à trancher, et ce qui ne vient pas du cours source. L'élève n'a rien à y
+     lire. Ils sont masqués, jamais supprimés, et reviennent entiers d'un clic sur
+     « mode enseignant » (le moteur pose alors body.teacher).
+     Cette règle vient APRÈS sequence-snt.css, qui définit .chantier : à spécificité
+     égale, c'est la dernière déclarée qui gagne. */
+  .chantier,.proposition{display:none}
+  body.teacher .chantier,body.teacher .proposition{display:block}
+
+  /* ---------- Mise en évidence (conventions ES, décision du 12/09/2026) ----------
+     <b> structure · <b class="cle"> mot à restituer en évaluation (rouge,
+     jamais celui des verdicts) · .plustard def définition au survol. */
+  :root{--cle:#b3122b; --cle-wash:#fceaed; --activity-line:#e0b075;
+    --cond:#2f7d4f; --cond-wash:#e6f3ea; --semi:#c26a12; --semi-wash:#fdf0e0;
+    --isol:#5b6478; --isol-wash:#eceef3; --meca:#2445c7; --elec:#c98b12; --diss:#b3122b}
+  .cle{color:var(--cle);font-weight:600}
+  .retain .cle{color:var(--cle)}
+
+  /* ---------- Paragraphe de cours ---------- */
+  .cours{font-size:15px;line-height:1.65;margin:6px 0 12px}
+  .cours.intro{font-size:16px}
+  .sous-titre{font-family:"Space Grotesk","Inter",system-ui,sans-serif;font-size:16.5px;
+    font-weight:600;margin:20px 0 6px;color:var(--ink)}
+
+  /* ---------- Cadre d'activité : l'orange est la couleur de « tu agis » ---------- */
+  .card.activite{border-left:4px solid var(--activity)}
+  .card.activite .step-kicker{color:var(--activity)}
+  .badge.act{background:var(--activity-wash);color:var(--activity);border:1px solid var(--activity-line)}
+  .activite{border:1.5px solid var(--activity);background:var(--activity-wash);
+    border-radius:14px;padding:13px 15px 15px;margin:18px 0}
+  .activite > .al{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.09em;
+    text-transform:uppercase;font-weight:700;color:var(--activity);display:flex;align-items:center;
+    gap:8px;margin-bottom:9px}
+  .activite > .al::after{content:"";flex:1;height:1px;background:var(--activity-line)}
+  .activite .field{background:var(--surface)}
+  .activite > :first-child{margin-top:0}
+  .activite .consigne-act{font-size:14.5px;line-height:1.55;margin:0 0 10px}
+
+  /* ---------- Transition en tête d'étape ---------- */
+  .transi{font-size:14px;line-height:1.55;color:var(--ink-soft);font-style:italic;
+    border-left:2px solid var(--line);padding:1px 0 1px 12px;margin:6px 0 14px}
+  .transi b{font-style:normal;color:var(--ink);font-weight:600}
+
+  /* ---------- « À retenir » : titre, puis blocs aérés ---------- */
+  .a-retenir{margin:22px 0 8px}
+  .a-retenir .retain p{margin:0 0 9px}
+  .a-retenir .retain p:last-child{margin-bottom:0}
+  .a-retenir .retain .ar-t{font-family:"Space Grotesk","Inter",system-ui,sans-serif;font-weight:600;
+    font-size:15px;display:block;margin:12px 0 3px;color:var(--ink)}
+  .a-retenir .retain .ar-t:first-child{margin-top:0}
+
+  /* ---------- Formules : grandes, centrées, fractions sur deux niveaux ---------- */
+  .formule{text-align:center;font-family:"Spectral",Georgia,serif;font-style:italic;font-size:26px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:18px 14px;margin:14px 0;color:var(--ink);overflow-x:auto;line-height:1.5}
+  .formule.moyenne{font-size:21px}
+  .formule sub,.formule sup{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:.5em}
+  .formule .u{font-size:12.5px;color:var(--ink-faint);display:block;margin-top:8px;font-style:normal;
+    font-family:"IBM Plex Sans",'Inter',system-ui,sans-serif}
+  .formule .etape{display:block;margin:4px 0}
+  .retain .formule{margin:10px 0;background:var(--surface)}
+  .frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .25em;white-space:nowrap}
+  .frac .haut{display:block;border-bottom:1.5px solid currentColor;padding:0 .3em .1em}
+  .frac .bas{display:block;padding:.1em .3em 0}
+  .em-meca{color:var(--meca)} .em-elec{color:var(--elec)} .em-diss{color:var(--diss)}
+
+  /* ---------- Exercice à relier : les zones sont dans le texte, pas sur une image ---------- */
+  .relier .rl-ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:7px 0;background:var(--surface)}
+  .relier .rl-ligne .rl-txt{flex:1;min-width:200px;font-size:14px;line-height:1.5}
+  .relier .etiq-zone{position:static;min-width:170px;min-height:38px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;background:var(--surface-2);cursor:pointer}
+  .relier .etiq-zone .ez-n{position:static}
+  .relier .etiq.posee{font-size:13px;padding:5px 9px}
+  @media (max-width:620px){ .formule{font-size:21px} }
+/* ===== fin de la reprise ===== */
+
+/* ---------- propre à la démo ---------- */
+.demo-ens{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.demo-ens .ens-btn{min-height:40px;padding:6px 14px;font-size:12px}
+.demo-ens .ens-actif .stop{min-height:40px;padding:6px 14px}
+.demo-ens button:focus-visible,.step-suivant button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.demo-ens-note{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;color:var(--ink-soft);max-width:60ch}
+.demo-piste{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px;line-height:1.5}
+.demo-piste b{font-weight:600}
+/* Le retour « ← Thèmes » de la barre mène au hub du niveau, hors de la
+   démo : masqué plutôt que laissé vers une page absente. */
+#prog4 .p4-retour{display:none}
+@media (max-width:620px){
+  .masthead .lede{font-size:15px}
+  .doc-table{display:block;overflow-x:auto}
+}
+</style>
+</head><body data-seances="ouvertes" data-origine-glossaire="ES Term · Deux siècles d'énergie électrique" data-sequence="est-t2-c1" data-reponses="personnelles">
+<script>
+  /* Vue prof : toutes les étapes ouvertes d'emblée, comme le fait le
+     mode enseignant (toutRevel(true) dans le moteur). À poser AVANT le
+     moteur, qui lit l'attribut à son démarrage. */
+  if (window.Demo && Demo.vue === 'prof') document.body.setAttribute('data-etapes', 'ouvertes');
+</script>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Enseignement scientifique · Terminale · Thème 2 — Le futur des énergies</div>
+    <h1 class="title">Deux siècles d'énergie électrique <span class="tag">chapitre 1</span></h1>
+    <p class="lede">Éteins l'électricité et tu retournes en 1880 : bougie, cheval, vapeur. Derrière 95 % de celle que nous consommons, une seule machine — un aimant qui tourne dans une bobine. Le reste, pour l'essentiel, c'est une plaque de silicium qui transforme la lumière en courant.</p>
+    <div class="meta-row">
+      <span class="m"><b>Extrait</b> : deux étapes de la séance 2 (la 2.3 et la 2.4 du chapitre)</span>
+      <span class="m">Le chapitre entier : <b>2 séances</b> + le bilan, <b>16 étapes</b></span>
+    </div>
+    <div class="demo-ens">
+      <button class="ens-btn" type="button" id="demo-ens-btn" title="Réservé à l'enseignant">🔒 mode enseignant</button>
+      <span class="ens-actif">🔓 Mode enseignant actif — toutes les séances sont ouvertes.
+        <span class="chrono">30:00</span>
+        <button class="stop ens-btn" type="button" id="demo-ens-stop">couper</button></span>
+    </div>
+    <p class="demo-ens-note" id="demo-ens-note" role="status" hidden></p>
+  </div>
+</header>
+<nav class="seances">
+  <div class="wrap">
+    <a href="#s2"><span class="n">S2</span>Les panneaux photovoltaïques</a>
+    <span class="spacer"></span>
+    <input type="checkbox" id="teacherMode" hidden>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="legend">
+    <span class="dot"><span class="pip"></span>À faire</span>
+    <span class="dot"><span class="pip doing"></span>En cours</span>
+    <span class="dot"><span class="pip done"></span>Validé — tu peux aider un camarade</span>
+  </div>
+
+  <p class="demo-piste" data-seulement="eleve">🔎 <b>Pour la démo :</b> vous êtes un élève de terminale. Reliez les trois photons à leur sort, puis <b>Vérifier</b>. Écrivez une réponse si vous voulez : la page se floute pendant l'écriture. Puis passez à la <b>vue prof</b>.</p>
+  <p class="demo-piste" data-seulement="prof">🔎 <b>Pour la démo :</b> la même page, en mode enseignant. Les cadres <b>hachurés</b> (décision attendue) et <b>violets en pointillé</b> (proposition) sont invisibles pour l'élève : ce qui reste à trancher, et ce qui ne vient pas du cours d'origine. Trois dans cet extrait ; vingt-sept dans les deux chapitres. Touchez <b>couper</b> pour revoir la page de l'élève.</p>
+
+  <!-- CHANTIER -->
+  <aside class="chantier decision">
+    <div class="cl">📌 Décision attendue — page refondue sur audit le 12/09/2026, rien n'est validé</div>
+    L'audit dicté a été appliqué en un seul lot. Les cadres violets signalent ce qui ne vient
+    pas du cours source&nbsp;; les questions ouvertes n'ont <b>pas de correction en ligne</b>, elles
+    se corrigent en classe. Relevé complet et points à vérifier en priorité&nbsp;:
+    <code>_suivi/es-term-verification.md</code>. <b>La progression est enregistrée en base</b>
+    depuis le 13/09/2026 (<code>est-t2-c1</code>)&nbsp;: l'élève retrouve son travail d'une séance
+    à l'autre, et ses réponses arrivent dans le tableau de bord.
+  </aside>
+  <!-- /CHANTIER -->
+
+  <!-- ===================== SÉANCE 2 (extrait) ===================== -->
+  <section class="seance" id="s2" data-seance="2">
+    <div class="seance-head">
+      <h2><span class="s-num">S2</span>Les panneaux photovoltaïques</h2>
+      <span class="seance-time">≈ 1 h 30</span>
+    </div>
+    <p class="seance-goal">Le seul moyen important de produire de l'électricité sans rien faire tourner. Pourquoi ça marche, et pourquoi le rendement reste limité.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+      <!-- 2.3 — l'électron-volt et les deux pertes -->
+      <div class="step" data-step data-gate data-cle="est-t2c1-gap">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.3 <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">Pourquoi le rendement reste limité</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> manier l'<b>électron-volt</b> et savoir ce que devient un photon selon son énergie.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="transi">Une cellule absorbe des photons et en tire de l'électricité. Mais tous les photons ne se valent pas&nbsp;: selon leur énergie, ils donnent <b>tout</b>, <b>une partie</b>, ou <b>rien</b>.</p>
+
+            <h4 class="sous-titre">Une unité à la taille de l'électron</h4>
+            <p class="cours">L'énergie du gap, et celle des photons qui permettent de le franchir, sont minuscules en joules. On les exprime dans une unité adaptée, l'<b class="cle">électron-volt</b> (eV)&nbsp;:</p>
+            <div class="formule">1 eV = 1,60 × 10<sup style="font-size:.55em">−19</sup> J
+              <span class="u">le gap du silicium vaut 1,1 eV</span>
+            </div>
+
+            <h4 class="sous-titre">Trop, juste assez, pas assez</h4>
+            <p class="cours">Lorsqu'un semi-conducteur absorbe un photon d'énergie <b>supérieure</b> à son gap, seule l'énergie du gap est convertie en électricité&nbsp;: l'<b>excédent</b> est transformé en <b>chaleur</b>. Par exemple, un panneau au silicium (gap 1,1 eV) qui absorbe un photon de <b>3 eV</b>&nbsp;:</p>
+            <div class="formule moyenne">
+              <span class="etape"><span class="em-elec">1,1 eV</span> → converti en énergie électrique</span>
+              <span class="etape"><span class="em-diss">3 − 1,1 = 1,9 eV</span> → perdu en chaleur</span>
+            </div>
+            <p class="cours">Et les photons d'énergie <b>inférieure</b> au gap ne sont <b>pas absorbés du tout</b>&nbsp;: ils traversent la cellule sans rien produire.</p>
+            <p class="cours">Deux pertes, donc, dans les deux sens&nbsp;: <b>trop d'énergie</b>, le surplus part en chaleur&nbsp;; <b>pas assez</b>, le photon ne donne rien. C'est ce qui explique le faible rendement des panneaux solaires au silicium — <b>moins de 20 %</b>.</p>
+
+            <div class="a-retenir">
+              <div class="retain">
+                <p>Les énergies du gap et des photons s'expriment en <b class="cle">électron-volt</b>&nbsp;: <b>1 eV = 1,60 × 10⁻¹⁹ J</b>.</p>
+                <p>Un photon d'énergie <b>supérieure</b> au gap est absorbé&nbsp;: l'énergie du gap est convertie en électricité, l'<b>excédent part en chaleur</b>. Un photon d'énergie <b>inférieure</b> au gap n'est <b>pas absorbé</b>.</p>
+                <p>Ces deux pertes expliquent le <b>faible rendement</b> des panneaux au silicium (moins de 20 %).</p>
+              </div>
+            </div>
+
+            <div class="activite">
+              <div class="al">◈ Activité — Le sort de trois photons</div>
+              <p class="consigne-act">Une cellule au silicium (<b>gap 1,1 eV</b>) reçoit trois photons&nbsp;: un de <b>2,5 eV</b> (lumière verte), un de <b>1,1 eV</b> et un de <b>0,8 eV</b> (infrarouge).</p>
+
+              <div class="field">
+                <span class="field-type">À relier</span>
+                <div class="field-q">1 · Relie chaque photon à ce qui lui arrive. Touche un photon, puis la case de sa phrase.</div>
+                <div class="etiq-jeu relier" data-etiquettes>
+                  <div class="rl-ligne"><span class="rl-txt">Il n'est <b>pas absorbé</b>&nbsp;: il ne se produit rien.</span><button type="button" class="etiq-zone" data-zone="p08" aria-label="Il n'est pas absorbé"><span class="ez-n">1</span></button></div>
+                  <div class="rl-ligne"><span class="rl-txt">Il est absorbé, une partie de son énergie est convertie en électricité et <b>le reste part en chaleur</b>.</span><button type="button" class="etiq-zone" data-zone="p25" aria-label="Absorbé, une partie perdue en chaleur"><span class="ez-n">2</span></button></div>
+                  <div class="rl-ligne"><span class="rl-txt">Il est absorbé et <b>rien n'est perdu</b> en chaleur.</span><button type="button" class="etiq-zone" data-zone="p11" aria-label="Absorbé, rien n'est perdu en chaleur"><span class="ez-n">3</span></button></div>
+                  <div class="etiq-bac" data-etiq-bac>
+                    <button type="button" class="etiq" data-etiq="p11">Photon de 1,1 eV</button>
+                    <button type="button" class="etiq" data-etiq="p25">Photon de 2,5 eV</button>
+                    <button type="button" class="etiq" data-etiq="p08">Photon de 0,8 eV</button>
+                  </div>
+                  <div style="margin-top:12px"><button class="btn ghost" type="button" data-etiq-verifier>Vérifier</button></div>
+                  <div class="verdict"></div>
+                </div>
+              </div>
+
+              <div class="field" data-focus
+                   data-focus-titre="Le photon de 2,5 eV"
+                   data-focus-question="La cellule au silicium (gap 1,1 eV) absorbe un photon de 2,5 eV. Comment son énergie se répartit-elle ? Donne l'énergie convertie en électricité et l'énergie perdue en chaleur, en justifiant."
+                   data-focus-max="600" data-focus-min="20" data-focus-code="ELEC-2ph1">
+                <span class="field-type"><button type="button" class="plustard def" data-plustard aria-label="Ce que fait ce champ">Réponse rédigée<span class="bulle">La page se floute pendant que tu écris. La correction se fait en classe.</span></button></span>
+                <div class="field-q">2 · Le photon de <b>2,5 eV</b>&nbsp;: comment son énergie se répartit-elle&nbsp;? Justifie.</div>
+                <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
+                <div class="gtexte" data-focus-echo></div>
+                <div class="verdict"></div>
+              </div>
+
+              <div class="field" data-focus
+                   data-focus-titre="Le photon de 1,1 eV"
+                   data-focus-question="Pourquoi le photon de 1,1 eV ne perd-il rien en chaleur ? En quoi est-ce un cas idéal ?"
+                   data-focus-max="500" data-focus-min="20" data-focus-code="ELEC-2ph2">
+                <span class="field-type"><button type="button" class="plustard def" data-plustard aria-label="Ce que fait ce champ">Réponse rédigée<span class="bulle">La page se floute pendant que tu écris. La correction se fait en classe.</span></button></span>
+                <div class="field-q">3 · Le photon de <b>1,1 eV</b>&nbsp;: pourquoi ne perd-il rien en chaleur&nbsp;? En quoi est-ce un cas idéal&nbsp;?</div>
+                <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
+                <div class="gtexte" data-focus-echo></div>
+                <div class="verdict"></div>
+              </div>
+
+              <div class="field" data-focus
+                   data-focus-titre="Le photon de 0,8 eV"
+                   data-focus-question="Que devient l'énergie du photon de 0,8 eV ? Pourquoi la cellule ne peut-elle rien en tirer ?"
+                   data-focus-max="500" data-focus-min="20" data-focus-code="ELEC-2ph3">
+                <span class="field-type"><button type="button" class="plustard def" data-plustard aria-label="Ce que fait ce champ">Réponse rédigée<span class="bulle">La page se floute pendant que tu écris. La correction se fait en classe.</span></button></span>
+                <div class="field-q">4 · Le photon de <b>0,8 eV</b>&nbsp;: pourquoi la cellule ne peut-elle rien en tirer&nbsp;?</div>
+                <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
+                <div class="gtexte" data-focus-echo></div>
+                <div class="verdict"></div>
+              </div>
+              <p style="font-size:13px;color:var(--ink-soft);margin:10px 0 0">✅ Pas de correction ici&nbsp;: on la fait <b>ensemble, en classe</b>.</p>
+            </div>
+
+            <div class="proposition">
+              <div class="pl">⬖ Proposition — Activité ajoutée</div>
+              Les trois photons sont inventés pour cette page&nbsp;: la source ne traite que le photon de 3 eV.
+              Ils couvrent les trois situations possibles (trop, juste assez, pas assez). L'exercice à relier
+              se corrige tout seul&nbsp;; les trois questions ouvertes se corrigent en classe.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.4 — choisir un semi-conducteur -->
+      <div class="step" data-step data-gate data-cle="est-t2c1-ex3">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card activite">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.4 <span class="badge act">◈ activité</span> <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">Le meilleur absorbeur est-il le meilleur choix&nbsp;?</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> comparer des spectres d'absorption au spectre solaire, puis discuter du choix d'un matériau en tenant compte de son gap et de son coût.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="transi">Tu sais ce qu'un gap fait à un photon. Voici trois semi-conducteurs réellement utilisés en électronique&nbsp;: lequel mettre sur un toit&nbsp;? La réponse n'est pas celle qu'on attend.</p>
+
+            <div class="activite">
+              <div class="al">◈ Document 1 — Trois spectres d'absorption</div>
+              <figure class="ill" style="margin:4px 0">
+                <span class="loupe">⤢ agrandir</span>
+                <img src="../../../assets/img/es/term-es-t2-c1/t2c1-spectres-absorption-ge-si-gaas.png" alt="Courbes d'absorption de l'arséniure de gallium, du germanium et du silicium en fonction de la longueur d'onde, de 200 à 2000 nm ; le germanium absorbe jusqu'à 1850 nm environ, le silicium jusqu'à 1100 nm, l'arséniure de gallium jusqu'à 900 nm" loading="lazy">
+                <figcaption>Spectres d'absorption de l'arséniure de gallium (GaAs), du germanium (Ge) et du silicium (Si). La bande colorée en haut repère le domaine du visible.</figcaption>
+              </figure>
+            </div>
+
+            <div class="activite">
+              <div class="al">◈ Document 2 — Trois matériaux en chiffres</div>
+              <table class="doc-table" style="margin:4px 0">
+                <tr><th>Matériau</th><th>Gap</th><th>Abondance dans la croûte terrestre</th><th>Ce qu'on en fait en photovoltaïque</th></tr>
+                <tr><td><b>Silicium</b> (Si)</td><td>1,1 eV</td><td>≈ 28 % — le 2<sup>e</sup> élément après l'oxygène</td><td>plus de 90 % des panneaux vendus&nbsp;; bon rendement, <b>bas coût</b></td></tr>
+                <tr><td><b>Arséniure de gallium</b> (GaAs)</td><td>1,4 eV</td><td>gallium ≈ 19 ppm, arsenic ≈ 2 ppm</td><td><b>meilleur rendement</b>, mais très cher&nbsp;: réservé au spatial</td></tr>
+                <tr><td><b>Germanium</b> (Ge)</td><td>0,7 eV</td><td>≈ 1,5 ppm — rare</td><td>rendement <b>peu compétitif</b> seul, cher&nbsp;; sert de support aux cellules spatiales</td></tr>
+              </table>
+              <p style="font-size:12.5px;color:var(--ink-faint);margin:6px 0 0">1 ppm = une partie par million, soit 0,0001 %.</p>
+            </div>
+
+            <div class="activite">
+              <div class="al">◈ Les questions</div>
+
+              <div class="field" data-focus
+                   data-focus-titre="Le meilleur absorbeur du visible"
+                   data-focus-question="Document 1 : sur le domaine du visible (bande colorée), lequel des trois semi-conducteurs absorbe le plus, en moyenne ? Justifie par une lecture du graphique."
+                   data-focus-max="500" data-focus-min="20" data-focus-code="ELEC-2ex3a">
+                <span class="field-type"><button type="button" class="plustard def" data-plustard aria-label="Ce que fait ce champ">Réponse rédigée<span class="bulle">La page se floute pendant que tu écris. La correction se fait en classe.</span></button></span>
+                <div class="field-q">1 · Sur le domaine du <b>visible</b>, lequel des trois semi-conducteurs absorbe le plus&nbsp;? Justifie par une lecture du document 1.</div>
+                <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
+                <div class="gtexte" data-focus-echo></div>
+                <div class="verdict"></div>
+              </div>
+
+              <div class="field" data-focus
+                   data-focus-titre="Le gap et la chaleur"
+                   data-focus-question="Un photon de lumière visible de 2 eV est absorbé successivement par chacun des trois matériaux (document 2). Pour chacun, quelle énergie part en chaleur ? Lequel en perd le plus ?"
+                   data-focus-max="700" data-focus-min="30" data-focus-code="ELEC-2ex3b">
+                <span class="field-type"><button type="button" class="plustard def" data-plustard aria-label="Ce que fait ce champ">Réponse rédigée<span class="bulle">La page se floute pendant que tu écris. La correction se fait en classe.</span></button></span>
+                <div class="field-q">2 · Un photon visible de <b>2 eV</b> est absorbé par chacun des trois matériaux. Quelle énergie part en chaleur dans chaque cas&nbsp;? Lequel en perd le plus&nbsp;?</div>
+                <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
+                <div class="gtexte" data-focus-echo></div>
+                <div class="verdict"></div>
+              </div>
+
+              <div class="field" data-focus
+                   data-focus-titre="Quel matériau sur un toit ?"
+                   data-focus-question="Tu dois équiper le toit d'une maison. En t'appuyant sur les deux documents et sur tes réponses précédentes, quel semi-conducteur choisis-tu ? Argumente : absorption, pertes en chaleur, coût et disponibilité."
+                   data-focus-max="900" data-focus-min="40" data-focus-code="ELEC-2ex3c">
+                <span class="field-type"><button type="button" class="plustard def" data-plustard aria-label="Ce que fait ce champ">Réponse rédigée<span class="bulle">La page se floute pendant que tu écris. La correction se fait en classe.</span></button></span>
+                <div class="field-q">3 · Tu dois équiper le <b>toit d'une maison</b>. Quel semi-conducteur choisis-tu&nbsp;? Argumente&nbsp;: absorption, pertes en chaleur, coût, disponibilité.</div>
+                <div class="gaction"><button class="btn" data-focus-ouvrir>✍️ Répondre</button></div>
+                <div class="gtexte" data-focus-echo></div>
+                <div class="verdict"></div>
+              </div>
+              <p style="font-size:13px;color:var(--ink-soft);margin:10px 0 0">✅ Pas de correction ici&nbsp;: on la fait <b>ensemble, en classe</b>.</p>
+            </div>
+
+            <div class="proposition">
+              <div class="pl">⬖ Proposition — Activité retravaillée (ancien « exercice 3 »)</div>
+              La question 1 est celle de la source. Les questions 2 et 3 et le <b>document 2</b> sont ajoutés
+              pour que l'élève <b>découvre</b> la nuance de la correction (le germanium absorbe le mieux mais
+              n'est pas compétitif) au lieu de la lire&nbsp;: son petit gap lui fait perdre en chaleur plus
+              d'énergie par photon visible — c'est l'étape 2.3 remobilisée. Valeurs à vérifier&nbsp;: gaps usuels
+              à 300 K (0,67 / 1,12 / 1,42 eV, arrondis)&nbsp;; abondances Wikipédia et BRGM (Ge 1,5 ppm, Si 27,7 %)&nbsp;;
+              «&nbsp;plus de 90 % des panneaux&nbsp;» (part de marché du silicium cristallin, ordre de grandeur).
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div><!-- /lockable -->
+  </section>
+</div>
+
+<!-- repris de la vraie page : #dico-source, réduit aux mots des étapes 2.3 et 2.4,
+     renumérotées 2.1 et 2.2 comme le moteur les numérote dans l'extrait -->
+
+<script type="application/json" id="dico-source">
+[
+ {"mot": "Électron-volt (eV)", "origine": "ES Term · Deux siècles d'énergie électrique", "etape": "2.1", "def": "Unité d'énergie adaptée à l'échelle de l'électron. 1 eV = 1,60 × 10⁻¹⁹ J."},
+ {"mot": "Spectre solaire", "origine": "ES Term · Deux siècles d'énergie électrique", "etape": "2.2", "def": "La répartition de l'énergie de la lumière du Soleil selon la longueur d'onde. On le compare au spectre d'absorption d'un matériau pour juger s'il peut faire un bon capteur photovoltaïque."}
+]
+</script>
+<script src="../../../assets/js/sequence-snt.js?v=68"></script>
+
+<script>
+/* repris de pages/term-es-t2-c1-deux-siecles-energie-electrique.html */
+/* ---------- Exercices à relier : le verdict du moteur parle d'une photo ----------
+   Le composant d'étiquettes a été écrit pour une façade arrière d'ordinateur
+   (SNT) : son message de réussite et son aide citent la photo. Ici les zones
+   sont des phrases. On réécrit le verdict APRÈS le moteur : celui-ci pose ses
+   écouteurs au DOMContentLoaded, donc APRÈS ce script — d'où le setTimeout,
+   qui laisse passer son écriture avant la nôtre. */
+(function(){
+  document.querySelectorAll('.relier[data-etiquettes] [data-etiq-verifier]').forEach(function(b){
+    b.addEventListener('click', function(){ setTimeout(function(){
+      var v = b.closest('[data-etiquettes]').querySelector('.verdict');
+      if(!v) return;
+      if(/façade arrière/.test(v.textContent)) v.innerHTML = '✅ Tout est bien relié.';
+      else v.innerHTML = v.innerHTML
+        .replace("puis l’endroit qui lui correspond sur la photo", "puis la case de la phrase qui lui correspond")
+        .replace("puis touche le bon endroit", "puis touche la bonne case");
+    }, 0); });
+  });
+})();
+</script>
+
+<script>
+/* ---------- Le mode enseignant de la démo ----------
+   repris de assets/js/sequence-snt.js (activerEnseignant, couperEnseignant,
+   initEnseignant) : même classe sur <body>, même case #teacherMode, même
+   minuterie de 30 minutes. Sans le code : en vrai, le bouton demande un
+   code enseignant, vérifié par son empreinte. */
+(function(){
+  'use strict';
+  var bt = document.getElementById('demo-ens-btn');
+  var stop = document.getElementById('demo-ens-stop');
+  var note = document.getElementById('demo-ens-note');
+  var aff = document.querySelector('.demo-ens .ens-actif .chrono');
+  var minuteur = null;
+  function dire(t){ note.textContent = t; note.hidden = !t; }
+  function activerEnseignant(minutes){
+    document.body.classList.add('teacher');
+    var cb = document.getElementById('teacherMode');
+    if(cb && !cb.checked){ cb.checked = true; cb.dispatchEvent(new Event('change')); }
+    var reste = minutes * 60;
+    clearInterval(minuteur);
+    minuteur = setInterval(function(){
+      reste--;
+      if(aff) aff.textContent = Math.floor(reste / 60) + ':' + ('0' + (reste % 60)).slice(-2);
+      if(reste <= 0) couperEnseignant();
+    }, 1000);
+    if(aff) aff.textContent = minutes + ':00';
+  }
+  function couperEnseignant(){
+    clearInterval(minuteur);
+    document.body.classList.toggle('teacher', false);
+    var cb = document.getElementById('teacherMode');
+    if(cb && cb.checked){ cb.checked = false; cb.dispatchEvent(new Event('change')); }
+  }
+  function nbCadres(){
+    return Array.prototype.filter.call(document.querySelectorAll('.chantier,.proposition'), function(c){
+      return c.offsetParent !== null;
+    }).length;
+  }
+
+  if(Demo.vue !== 'prof'){
+    /* Vue élève : le bouton est là, comme sur la vraie page, mais il
+       demanderait un code. */
+    bt.addEventListener('click', function(){
+      dire('En vrai, la page demande ici un code enseignant ; le mode reste actif 30 minutes, puis se coupe. Dans la démo, passez à la vue prof.');
+    });
+    document.addEventListener('etape-validee', function(){
+      Demo.evenement('Étape validée : en vrai, la progression part en base et les réponses rédigées arrivent au tableau de bord.');
+    });
+    return;
+  }
+
+  /* Vue prof */
+  bt.addEventListener('click', function(){
+    if(document.body.classList.contains('teacher')){ couperEnseignant(); annoncer(false); return; }
+    activerEnseignant(30);
+    dire('En vrai, un code enseignant est demandé ici.');
+    annoncer(true);
+  });
+  stop.addEventListener('click', function(){ couperEnseignant(); annoncer(false); });
+  function annoncer(on){
+    if(on) Demo.evenement('Mode enseignant : ' + nbCadres() + ' cadres de travail apparaissent dans la page (27 dans les deux chapitres).');
+    else { dire(''); Demo.evenement('Mode enseignant coupé : la page redevient celle de l’élève, sans aucun cadre.'); }
+  }
+  /* Le moteur pose ses écouteurs (dont celui de #teacherMode) à son
+     démarrage : on passe après lui. */
+  function demarrer(){ setTimeout(function(){ activerEnseignant(30); annoncer(true); }, 0); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+  else demarrer();
+})();
+</script>
+</body>
+</html>

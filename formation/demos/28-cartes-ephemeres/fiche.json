@@ -1,0 +1,193 @@
+{
+  "id": "28",
+  "dossier": "28-cartes-ephemeres",
+  "titre": "Des comptes pour une séance, à supprimer après",
+  "accroche": "Une carte par élève et par séance : un identifiant, un code à quatre chiffres, un QR code. Les noms restent sur une feuille papier ; les comptes, eux, se suppriment d’un bouton, à condition d’y penser.",
+  "portes": [
+    "suivre"
+  ],
+  "poles": [
+    "vie-scolaire",
+    "2nde",
+    "equipes"
+  ],
+  "demo": {
+    "type": "aucune",
+    "vues": [],
+    "consigne": "Générer des cartes crée de vrais comptes : voici plutôt la planche et la feuille de correspondance, avec des cartes fictives.",
+    "simule": "Les deux images sont la vraie page de la planche (prof/emc-cartes.html), capturée le 13/12/2026 sans session ni base : dix cartes fictives (identifiants en « x- », codes tirés au hasard) lui ont été fournies à la place de la base, et aucune requête n’est partie. Le pied de la feuille de correspondance, qui porte les noms des deux enseignants, a été masqué. Les QR codes mènent à la vraie page d’entrée, où ces cartes n’existent pas.",
+    "code": [
+      {
+        "source": "supabase/functions/emc-cartes/cartes.ts",
+        "quoi": "créer les cartes : un identifiant (une lettre, un nom d’animal, deux chiffres), un code tiré par le générateur cryptographique, le compte et son mot de passe dérivé ; 40 au plus par appel, par paquets de 5 ; un compte mal inscrit est aussitôt supprimé",
+        "comment": "fonction sur le serveur (Edge), écrite le 08/11/2026 avec 10 tests sur un faux réseau"
+      },
+      {
+        "source": "prof/emc-cartes.html",
+        "quoi": "la planche de 10 cartes avec QR code, puis la feuille de correspondance, identifiants déjà écrits",
+        "comment": "compte enseignant requis"
+      },
+      {
+        "source": "assets/js/prof-emc-outils.js",
+        "quoi": "les panneaux « Cartes » et « Clôture » : générer, réimprimer, clôturer, remettre à zéro, compter puis supprimer les comptes (deux confirmations)",
+        "comment": "à lire"
+      },
+      {
+        "source": "bdd/schema/031-emc.sql",
+        "quoi": "emc_supprimer_comptes : compte, puis supprime les comptes dont toutes les classes sont des classes d’EMC, avec leur travail ; emc_cloturer",
+        "comment": "§9"
+      },
+      {
+        "source": "bdd/schema/034-emc-six-seances.sql",
+        "quoi": "emc_cartes (lisible des seuls enseignants de la séance), emc_cartes_autoriser (la base décide qui peut créer des cartes), emc_reinitialiser (remise à zéro, cartes gardées)",
+        "comment": "§2 et §3"
+      }
+    ],
+    "images": [
+      {
+        "chemin": "formation/demos/28-cartes-ephemeres/captures/planche-cartes-fictives.webp",
+        "alt": "Une planche A4 de dix cartes à découper. Chaque carte porte en tête « EMC seconde · Groupe fictif · séance de démonstration », un identifiant (x-castor-03, x-colibri-77…), un code à quatre chiffres en gros caractères, un QR code, et en pied : « Scanne le QR code, ou tape l’identifiant et le code… Carte personnelle, pour cette séance seulement : garde-la jusqu’à la fin. »",
+        "legende": "La planche, avec dix cartes fictives : un identifiant, un code, un QR code qui connecte directement."
+      },
+      {
+        "chemin": "formation/demos/28-cartes-ephemeres/captures/feuille-correspondance-fictive.webp",
+        "alt": "La feuille « Qui est qui » : la consigne « Trouve l’identifiant de ta carte dans la liste et écris à côté ton nom, ton prénom et ta classe. Ton code, lui, ne s’écrit nulle part. Cette feuille reste aux professeurs : elle ne va pas en ligne. », puis dix lignes où seuls les identifiants sont écrits ; les colonnes Nom, Prénom et Classe sont vides.",
+        "legende": "La feuille de correspondance : les noms s’écrivent à la main, et ne vont jamais en ligne."
+      }
+    ]
+  },
+  "enBref": "Pour les journées d’EMC, chaque élève entrait par une carte de séance, même s’il avait déjà un compte sur le site : un identifiant lisible (une lettre, un nom d’animal, deux chiffres), un code à quatre chiffres, ou un QR code qui connecte directement. L’enseignant génère les cartes depuis son tableau de bord, jusqu’à 40 d’un coup, et imprime des planches A4 de 10 cartes, puis la feuille de correspondance, où chaque élève écrit son nom à côté de son identifiant : les noms ne vont jamais en ligne. Après la séance, un bouton compte, puis supprime les comptes créés pour elle, avec tout leur travail. Rien ne se supprime tout seul.",
+  "identite": {
+    "temps": "Quelques heures au plus, le 08/11",
+    "pourQui": "Séances ponctuelles d’EMC, groupes mélangés de seconde",
+    "outil": "Claude Code"
+  },
+  "tuiles": [
+    {
+      "valeur": "10",
+      "libelle": "cartes par planche A4"
+    },
+    {
+      "valeur": "40",
+      "libelle": "cartes au plus par génération"
+    },
+    {
+      "valeur": "211",
+      "libelle": "comptes encore là un mois après"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Six séances, les 12 et 13/11, toutes avec ces cartes.",
+      "L’élève scanne le QR code ou tape son identifiant : il est dans sa séance.",
+      "Identifiants et noms se relient sur papier ; la feuille reste aux enseignants.",
+      "Après une répétition, une remise à zéro garde les cartes imprimées valables."
+    ],
+    "rate": [
+      "La suppression n’est pas automatique : un bouton, séance par séance.",
+      "Le 13/12, encore 211 comptes d’élèves dans l’espace d’EMC.",
+      "Or le code à quatre chiffres n’était accepté que pour des comptes de deux jours.",
+      "Le 15/11, une faille corrigée : un observateur aurait pu créer des cartes."
+    ],
+    "cout": [
+      "La carte est née le 08/11, le même jour que le jeu de rôle.",
+      "Imprimer et découper les planches, prévoir quelques cartes d’avance.",
+      "Faire circuler la feuille de correspondance à chaque séance.",
+      "Un réglage à faire moi-même dans la base, pour la limite de connexions."
+    ],
+    "apport": [
+      "Une séance ponctuelle sans faire créer de compte aux élèves.",
+      "Aucun nom d’élève en base.",
+      "Sans risque de déconnecter un élève de son compte habituel.",
+      "La même mécanique pourrait servir à un atelier, une journée banalisée."
+    ],
+    "pourVous": [
+      "Pour un outil en ligne utilisé une fois : des identifiants neutres.",
+      "Un mot, deux chiffres, distribués sur papier.",
+      "Gardez la seule feuille qui relie identifiants et noms.",
+      "Notez dans votre déroulé quand supprimer ces comptes : c’est l’étape qu’on oublie."
+    ]
+  },
+  "retour": {
+    "verdict": "peaufiner",
+    "pourquoi": "Pour des séances ponctuelles, avec des groupes mélangés, je ne voulais ni faire créer un compte à chaque élève, ni mettre un seul nom réel en base. Le premier plan, le 07/11, faisait créer un vrai compte avec un code de classe. Le lendemain, il a été remplacé par une carte pour chacun, y compris pour ceux qui ont déjà un compte : je craignais que la page d’EMC ne se connecte d’elle-même au compte habituel d’un élève sur sa tablette. Elle a donc sa propre session.",
+    "marche": "Les six séances des 12 et 13/11 se sont faites avec ces cartes. L’élève scanne le QR code, ou tape son identifiant et ses quatre chiffres, et il est dans sa séance ; s’il se reconnecte, il retrouve sa table. La correspondance entre identifiant et nom se fait sur papier, et la feuille reste aux enseignants. Après une répétition, une remise à zéro efface le travail mais garde les cartes valables : celles qui sont imprimées servent le jour J.",
+    "rate": "Trois obstacles ont été relevés dans le plan, avant de construire : un code à quatre chiffres ne peut pas servir de mot de passe sur le site (d’où un mot de passe dérivé du code) ; la limite de 30 connexions par tranche de 5 minutes depuis une même adresse aurait bloqué la salle entière, qui sort sur internet par une seule adresse (j’ai relevé cette limite) ; et un navigateur ne peut pas créer 35 comptes d’affilée (d’où une fonction sur le serveur). Le 15/11, en ouvrant le tableau de bord à la direction en lecture seule, une faille est apparue : la vérification faite avant de créer des cartes aurait laissé passer un compte d’observateur ; elle a été corrigée. Surtout, la suppression n’est pas automatique : c’est un bouton, à presser séance par séance, après les exports. Le 15/11, les comptes étaient encore là, ce qui a permis le bilan ; le 13/12, le comptage en base trouvait encore 211 comptes d’élèves dans l’espace d’EMC. Or le code à quatre chiffres n’avait été accepté que pour des comptes de deux jours.",
+    "cout": "La carte de séance est née le 08/11, dans la même journée que le jeu de rôle et la restitution : elle ne se compte pas à part dans l’historique. À côté, le papier : imprimer et découper les planches, faire circuler la feuille de correspondance à chaque séance, prévoir quelques cartes d’avance. Et un réglage à faire moi-même dans la console de la base, pour la limite de connexions.",
+    "apport": "Une séance ponctuelle sans création de compte par les élèves, sans nom en base, et sans risque de déconnecter un élève de son compte habituel. La même mécanique pourrait servir à toute séance avec des élèves qui n’ont pas de compte : un atelier, une journée banalisée, une intervention de la vie scolaire.",
+    "pourVous": "L’idée vaut sans site : pour un outil en ligne utilisé une seule fois, préparez des identifiants neutres (un mot, deux chiffres), distribuez-les sur papier, et gardez la seule feuille qui relie identifiants et noms. Et inscrivez dans votre déroulé le moment où vous supprimez ces comptes : c’est l’étape qu’on oublie."
+  },
+  "chiffres": [
+    {
+      "valeur": "40",
+      "libelle": "cartes au plus par génération, créées par paquets de 5 sur le serveur"
+    },
+    {
+      "valeur": "10",
+      "libelle": "cartes par planche A4, chacune avec son QR code ; la feuille de correspondance compte 20 lignes par page"
+    },
+    {
+      "valeur": "10 000",
+      "libelle": "combinaisons pour un code à quatre chiffres : accepté le 08/11 parce que les comptes ne devaient durer que deux jours, sans rien de sensible en base"
+    },
+    {
+      "valeur": "211",
+      "libelle": "comptes d’élèves encore rattachés à l’espace d’EMC au comptage du 13/12/2026, un mois après les séances"
+    }
+  ],
+  "temps": {
+    "estimation": "Quelques heures au plus, prises dans la journée du 08/11 (commits de 15 h 37 et 17 h 02), au milieu du reste de l’EMC.",
+    "versions": 3,
+    "jours": 2,
+    "debut": "08/11/2026",
+    "fin": "15/11/2026",
+    "fourchetteGit": [
+      0,
+      5
+    ],
+    "note": "Les mêmes commits portent le Labyrinthe (fiche 26), le jeu de rôle et la restitution (fiche 27) : la fourchette Git est un ordre de grandeur. L’impression, le découpage et la distribution des cartes, la circulation des feuilles de correspondance ne sont pas dans Git."
+  },
+  "traces": [
+    {
+      "date": "07/11/2026",
+      "texte": "Premier plan : pas de mode invité, chaque élève sans compte en crée un avec le code de la séance ; aucun nom en base, la correspondance identifiant et nom passe par une feuille papier qui circule."
+    },
+    {
+      "date": "08/11/2026",
+      "texte": "Une carte de séance pour chacun, même pour qui a déjà un compte. Trois pièges relevés dans le plan avant de construire : le code à quatre chiffres trop court pour la règle des mots de passe, la limite de connexions par adresse, la création en série impossible depuis un navigateur."
+    },
+    {
+      "date": "08/11/2026",
+      "texte": "Fonction de création des cartes sur le serveur, planche à imprimer, panneaux « Cartes » et « Clôture » communs aux pilotages ; limite de connexions relevée dans la console de la base."
+    },
+    {
+      "date": "12/11/2026",
+      "texte": "Les 12 et 13/11, six séances d’EMC, toutes avec des cartes."
+    },
+    {
+      "date": "15/11/2026",
+      "texte": "Le bilan des deux jours se fait sur les productions encore en base : les comptes n’ont pas été supprimés. Le même jour, l’ouverture à la direction en lecture seule révèle que la garde des cartes aurait laissé passer un observateur ; corrigé."
+    },
+    {
+      "date": "13/12/2026",
+      "texte": "Comptage en base : 211 comptes d’élèves dans l’espace d’EMC."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "La planche de cartes (compte enseignant requis)",
+      "chemin": "prof/emc-cartes.html"
+    },
+    {
+      "texte": "La fiche 27 : le jeu de rôle et la restitution",
+      "chemin": "formation/fiche.html?f=27"
+    },
+    {
+      "texte": "La fiche 26 : le Labyrinthe de Nina",
+      "chemin": "formation/fiche.html?f=26"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}

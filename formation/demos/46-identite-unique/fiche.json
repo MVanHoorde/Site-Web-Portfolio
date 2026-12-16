@@ -1,0 +1,160 @@
+{
+  "id": "46",
+  "dossier": "46-identite-unique",
+  "titre": "Une seule identité élève pour plusieurs outils",
+  "accroche": "Un identifiant sans nom, une seule connexion, et plusieurs outils derrière : la participation, le parcours Python, et la Boîte à cartes quand le pont sera installé. Aucun nom en clair sur le serveur de Résonance.",
+  "portes": [
+    "coulisses"
+  ],
+  "poles": [
+    "tle"
+  ],
+  "demo": {
+    "type": "aucune",
+    "vues": [],
+    "consigne": "Tout se passe derrière la connexion des élèves. Pour voir le principe, ouvrez la Boîte à cartes (lien plus bas) : elle propose « Me connecter avec Résonance ».",
+    "simule": "Pas d’image : les écrans concernés sont soit des écrans de connexion, soit des pages d’élèves connectés, avec leurs données. Le récit s’appuie sur le code et sur les deux fichiers d’état des projets.",
+    "code": [
+      {
+        "source": "Site-Web-Portfolio/supabase/functions/pont-resonance/pont.ts",
+        "quoi": "le pont vers la Boîte à cartes : vérification de la session auprès de Résonance, de serveur à serveur ; règle des terminales ; compte sans nom (<uuid>@resonance.local, mot de passe jeté, identifiant PC-… dans app_metadata) ; ticket de connexion à usage unique ; refus d’un compte préparé par un tiers",
+        "comment": "écrit et éprouvé le 19/10/2026 ; les deux fichiers d’état notent la fonction « à déployer »"
+      },
+      {
+        "source": "Tutorat/index.html",
+        "quoi": "ouvrirLeitner : la carte « Boîte à cartes » des Outils envoie le jeton de session à la fonction, puis ouvre Leitner avec le ticket ; #vers-leitner pour l’entrée par Leitner"
+      },
+      {
+        "source": "Appli_Leitner/README.md",
+        "quoi": "« Le pont Résonance » : les trois étapes, lireTicketPont et Nuage.ouvrirPont côté Leitner, le compte venu du pont qui n’est inscrit dans aucune classe"
+      },
+      {
+        "source": "Tutorat/participation.js",
+        "quoi": "les pages A01 ouvertes dans un cadre de Résonance ; la séance et le relevé chiffrés de bout en bout (ECDH P-256, AES-GCM), clé privée dans l’appareil"
+      },
+      {
+        "source": "CLAUDE.md du dossier commun aux quatre dépôts",
+        "quoi": "les deux projets Supabase ; les deux ponts et leur ordre de publication"
+      }
+    ],
+    "images": []
+  },
+  "enBref": "Mes élèves de terminale se connectent à Résonance avec un identifiant du type PC-XXXXX, qui ne porte pas leur nom ; la correspondance entre noms et identifiants reste sur l’appareil de l’enseignant. Avec cette seule connexion, ils retrouvent la participation orale (A01) et le parcours Python. Un pont, écrit le 19/10/2026 mais pas encore en service, doit leur ouvrir aussi la Boîte à cartes, qui vit sur une autre base, sans second compte.",
+  "identite": {
+    "temps": "1 à 18 heures, quatre jours en octobre",
+    "pourQui": "Mes élèves de terminale, sur plusieurs outils",
+    "outil": "Claude Code"
+  },
+  "tuiles": [
+    {
+      "valeur": "2",
+      "libelle": "bases séparées exprès"
+    },
+    {
+      "valeur": "14",
+      "libelle": "cas d’essai du pont, hors ligne"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Le compte Résonance ne porte qu’un identifiant, pas de nom.",
+      "Le lien entre noms et identifiants ne se fait que sur mon appareil.",
+      "Les exercices de Python réussis se retrouvent cochés sur n’importe quel appareil.",
+      "Le pont, éprouvé hors ligne, fait vérifier la session et crée un compte sans nom."
+    ],
+    "rate": [
+      "Le pont vers la Boîte à cartes n’est pas encore en service.",
+      "Reste à l’installer, à ma charge, puis à l’essayer avec de vrais comptes.",
+      "Les élèves venus par le pont ne seront dans aucune classe."
+    ],
+    "cout": [
+      "7 enregistrements sur 4 jours, du 04/10 au 19/10 : 1 à 18 heures.",
+      "Trois outils, deux bases : l’ordre de publication compte."
+    ],
+    "apport": [
+      "Pour les élèves : une seule connexion pour la participation et Python.",
+      "Aucun nom en clair sur le serveur de Résonance.",
+      "Les noms ne circulent en ligne que chiffrés, le temps d’une séance."
+    ],
+    "pourVous": [
+      "Avant d’ajouter un outil : combien de comptes les élèves devront-ils retenir ?",
+      "Et où leurs noms seront-ils stockés ?",
+      "Préférez les outils qui marchent avec des identifiants sans nom.",
+      "Gardez vous-même, hors ligne, le tableau qui relie noms et identifiants."
+    ]
+  },
+  "retour": {
+    "verdict": "peaufiner",
+    "pourquoi": "Mes terminales passent par plusieurs outils : Résonance pour le tutorat, la participation et Python, et la Boîte à cartes pour réviser. Je ne voulais ni un compte de plus par outil, ni leurs noms stockés en ligne. Pour la Boîte à cartes, un code de classe aurait fait un second mot de passe : j’ai préféré un pont sur le modèle « Se connecter avec Google ».",
+    "marche": "Le compte Résonance ne porte qu’un identifiant ; le lien entre noms et identifiants ne se fait que sur mon appareil, à partir du fichier de correspondance que j’y charge. A01 s’ouvre dans Résonance : la séance, avec la liste des noms, part chiffrée vers les tablettes des deux observateurs, et le relevé me revient chiffré ; le serveur ne voit que des boîtes fermées, effacées à la fermeture de la séance. Le parcours Python utilise la même connexion : les exercices réussis se retrouvent cochés sur n’importe quel appareil. Le pont vers la Boîte à cartes ne croit pas l’élève sur parole : il fait vérifier sa session par Résonance, n’accepte que les terminales, crée un compte sans nom et rend un ticket qui ne sert qu’une fois. Il a été éprouvé hors ligne : 14 cas sur un faux réseau, un essai de bout en bout sur un vrai serveur de connexion monté sur l’ordinateur, 13 contrôles dans le navigateur.",
+    "rate": "Le pont vers la Boîte à cartes n’est pas en service : d’après les deux fichiers d’état, il reste à installer la fonction sur le serveur, ce qui est à ma charge, puis à faire les essais avec de vrais comptes. Les pages qui l’appellent sont pourtant déjà publiées, dans Résonance comme dans la Boîte à cartes. Une fois en service, les élèves venus par le pont ne seront inscrits dans aucune classe : je ne les verrai pas dans le suivi de la Boîte à cartes, et Résonance ne voit pas leurs révisions.",
+    "cout": "L’historique compte 7 enregistrements sur 4 jours, du 04/10 au 19/10/2026 : la Boîte à cartes passe aux comptes en ligne, sur la base du site du cours, le 04/10 ; A01 entre dans Résonance le 11/10 ; le pont lui-même est enregistré le 19/10 à 11 h 09, dans les trois dépôts à la fois. Ce travail touche trois dépôts et deux bases, et l’ordre de publication compte : la fonction, puis la Boîte à cartes, puis Résonance. Il reste une étape à ma charge, l’installation de la fonction, que je n’ai pas encore faite.",
+    "apport": "Pour les élèves : une seule connexion pour A01 et pour Python, avec le même identifiant. Pour moi : aucun nom en clair sur le serveur de Résonance, ni dans les comptes que le pont créera ; les noms ne circulent en ligne que chiffrés, le temps d’une séance de participation.",
+    "pourVous": "Avant d’ajouter un outil numérique pour une classe, posez deux questions : combien de comptes les élèves devront-ils retenir, et où leurs noms seront-ils stockés ? Préférez les outils qui fonctionnent avec des identifiants sans nom, et gardez vous-même, hors ligne, le tableau qui relie les noms aux identifiants."
+  },
+  "chiffres": [
+    {
+      "valeur": "2",
+      "libelle": "bases séparées exprès : celle du site du cours et de la Boîte à cartes, celle de Résonance ; le pont fait le lien entre les deux"
+    },
+    {
+      "valeur": "14",
+      "libelle": "cas de test de la fonction du pont, sur un faux réseau, avant tout déploiement"
+    }
+  ],
+  "temps": {
+    "estimation": "D’après l’historique Git : 1 à 18 heures, sur quatre jours entre le 04/10 et le 19/10/2026. Le pont vers la Boîte à cartes est enregistré le 19/10 à 11 h 09. Son installation sur le serveur, à faire, n’est pas comptée.",
+    "versions": 7,
+    "jours": 4,
+    "debut": "04/10/2026",
+    "fin": "19/10/2026",
+    "fourchetteGit": [
+      1,
+      18
+    ],
+    "note": "Les sept enregistrements comptés : dans la Boîte à cartes, deux le 04/10 (comptes en ligne) et un le 19/10 (entrée par Résonance) ; dans Résonance, trois qui touchent la participation (le 11/10, puis les signalements et les périodes le 17/10) ; dans le site du cours, la fonction du pont (19/10). La carte des Outils de Résonance, enregistrée le 19/10, n’y est pas. Les séances du 17/10 portaient sur d’autres sujets : le bas de la fourchette compte la part des fichiers touchés, le haut la durée entière des séances."
+  },
+  "traces": [
+    {
+      "date": "19/09/2026",
+      "texte": "Premier lancement réel du générateur d’identifiants de Résonance : des identifiants du type PC-XXXXX, des coupons, et une correspondance entre noms et identifiants qui reste chez l’enseignant."
+    },
+    {
+      "date": "04/10/2026",
+      "texte": "La Boîte à cartes s’installe sur la base du site du cours, avec les mêmes comptes que lui : une autre base que celle de Résonance."
+    },
+    {
+      "date": "11/10/2026",
+      "texte": "A01 s’ouvre dans Résonance : séances et relevés transmis chiffrés de bout en bout, sans QR code."
+    },
+    {
+      "date": "17/10/2026",
+      "texte": "Le parcours Python est relié à Résonance : même connexion, réussites enregistrées sous l’identifiant."
+    },
+    {
+      "date": "19/10/2026",
+      "texte": "À 11 h 09, dans les trois dépôts : la fonction du pont, l’entrée « Me connecter avec Résonance » de la Boîte à cartes, et sa carte dans les Outils de Résonance. Éprouvé hors ligne ; l’installation de la fonction reste à faire."
+    },
+    {
+      "date": "14/12/2026",
+      "texte": "Les deux fichiers d’état notent toujours la fonction du pont « à déployer »."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "La Boîte à cartes (sans compte, elle propose « Me connecter avec Résonance »)",
+      "url": "https://mvanhoorde.github.io/Leitner/"
+    },
+    {
+      "texte": "Le code du pont (fonction pont-resonance)",
+      "url": "https://github.com/MVanHoorde/Site-Web-Portfolio/blob/main/supabase/functions/pont-resonance/pont.ts"
+    },
+    {
+      "texte": "Le code de la Boîte à cartes (README, section « Le pont Résonance »)",
+      "url": "https://github.com/MVanHoorde/Leitner"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}

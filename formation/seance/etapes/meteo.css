@@ -1,0 +1,358 @@
+/* ============================================================
+ *  etapes/meteo.css — « La météo de la salle » (l'amphi)
+ *  Préfixe s-meteo-. Charte de l'établissement : jetons --ch-*
+ *  (formation.css), toujours avec un repli.
+ *  Projection : unité --m-u, posée par le module d'après la taille de
+ *  son panneau (pleine largeur ou moitié gauche de l'écran partagé),
+ *  repli --s-u (1 % du cadre 16:9) ; tablette en rem.
+ * ============================================================ */
+
+/* ---------- projection : les deux panneaux ---------- */
+.s-meteo-proj { position: absolute; inset: 0; color: #fff; overflow: hidden; }
+.s-meteo-pan { position: absolute; top: 0; bottom: 0; left: 0; right: 0; transition: opacity .6s ease; }
+.s-meteo-proj[data-ecran="partage"] .s-meteo-pan { right: 50%; }
+.s-meteo-proj[data-ecran="nuage"] .s-meteo-pan { opacity: 0; pointer-events: none; }
+.s-meteo-nuage {
+  position: absolute; top: 0; bottom: 0; left: 50%; right: 0;
+  opacity: 0; transform: translateX(30%); pointer-events: none;
+  transition: opacity .7s ease, transform .9s cubic-bezier(.22, .8, .24, 1);
+}
+.s-meteo-proj[data-ecran="partage"] .s-meteo-nuage,
+.s-meteo-proj[data-ecran="nuage"] .s-meteo-nuage { opacity: 1; transform: none; pointer-events: auto; }
+.s-meteo-proj[data-ecran="nuage"] .s-meteo-nuage { left: 0; }
+.s-meteo-proj[data-ecran="partage"] .s-meteo-nuage::before {
+  content: ""; position: absolute; left: 0; top: 6%; bottom: 6%; width: 0;
+  border-left: 1px solid rgba(255, 255, 255, .16);
+}
+.s-meteo-nuage > * { position: absolute; inset: 0; }
+
+.s-meteo-scene { position: absolute; inset: 0 0 calc(var(--s-u, 1vw) * .5) 0; }
+.s-meteo-bloc, .s-meteo-zone, .s-meteo-estrade, .s-meteo-ailleurs, .s-meteo-halo, .s-meteo-pluie,
+.s-meteo-leg, .s-meteo-p { position: absolute; left: 0; top: 0; }
+
+.s-meteo-compte {
+  position: absolute; left: 2.5%; top: 0; margin: 0;
+  font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.35); color: #c9cde3;
+  line-height: calc(var(--m-u, var(--s-u, 1vw)) * 3.4); font-variant-numeric: tabular-nums;
+  transition: opacity .6s ease;
+}
+.s-meteo-compte b { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.6em; color: #fff; margin-right: .15em; }
+
+/* ---------- la carte : l'amphi vu de haut ---------- */
+.s-meteo-carte, .s-meteo-icones, .s-meteo-amas, .s-meteo-fond { position: absolute; inset: 0; }
+.s-meteo-carte { transition: opacity .7s ease; }
+.s-meteo-bloc {
+  transform-origin: 0 0; box-sizing: border-box;
+  border-radius: calc(var(--m-u, var(--s-u, 1vw)) * .5);
+  background-color: rgba(255, 255, 255, .035);
+  /* une place = un point ; un niveau = un filet en bas de rangée */
+  background-image:
+    radial-gradient(circle at 50% 58%, rgba(255, 255, 255, .17) 0 13%, rgba(255, 255, 255, 0) 16%),
+    linear-gradient(to top, rgba(255, 255, 255, .1) 0 2px, rgba(255, 255, 255, 0) 2px);
+  background-position: left bottom, left bottom;
+  transition: transform 1.1s cubic-bezier(.22, .8, .24, 1), width 1.1s cubic-bezier(.22, .8, .24, 1), height 1.1s cubic-bezier(.22, .8, .24, 1);
+}
+.s-meteo-zone {
+  transform-origin: 0 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  border-radius: calc(var(--m-u, var(--s-u, 1vw)) * .6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+  transition: background .9s ease, transform 1.1s cubic-bezier(.22, .8, .24, 1), width 1.1s cubic-bezier(.22, .8, .24, 1), height 1.1s cubic-bezier(.22, .8, .24, 1);
+}
+.s-meteo-zone-e { opacity: .2; line-height: 1; filter: saturate(.85); transition: opacity .6s ease; }
+.s-meteo-zone-arrivee { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .4); }
+
+/* la scène et l'écran, en bas ; le liseré aux quatre couleurs de la charte */
+.s-meteo-estrade {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  border-radius: calc(var(--m-u, var(--s-u, 1vw)) * .5);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07));
+  overflow: hidden;
+  transition: transform 1.1s cubic-bezier(.22, .8, .24, 1), width 1.1s cubic-bezier(.22, .8, .24, 1), height 1.1s cubic-bezier(.22, .8, .24, 1), opacity .6s ease;
+}
+.s-meteo-estrade::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18%;
+  background: var(--ch-lisere, linear-gradient(90deg, #038C75 0 25%, #FFCE44 25% 50%, #F5A590 50% 75%, #D2555E 75% 100%));
+}
+.s-meteo-estrade span {
+  font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .35em; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.15); color: #fff; padding-top: 6%;
+}
+
+/* les Furtifs : ceux qui n'ont pas dit leur place */
+.s-meteo-ailleurs {
+  box-sizing: border-box;
+  border-radius: calc(var(--m-u, var(--s-u, 1vw)) * .8);
+  border: calc(var(--m-u, var(--s-u, 1vw)) * .13) dashed rgba(255, 255, 255, .24);
+  transition: transform 1.1s cubic-bezier(.22, .8, .24, 1), width 1.1s cubic-bezier(.22, .8, .24, 1), height 1.1s cubic-bezier(.22, .8, .24, 1), opacity .6s ease;
+}
+.s-meteo-ailleurs-titre {
+  position: absolute; left: 8%; right: 8%; top: calc(var(--m-u, var(--s-u, 1vw)) * .8);
+  font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600;
+  font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.7); line-height: 1.15; color: #fff; text-align: center;
+}
+.s-meteo-ailleurs-bande .s-meteo-ailleurs-titre { left: 2%; right: auto; width: 20%; top: 50%; transform: translateY(-50%); text-align: left; }
+.s-meteo-ailleurs-vide { opacity: .4; }
+
+/* ---------- les participants : un émoji par personne, posé par transform ---------- */
+.s-meteo-icones { pointer-events: none; transition: opacity .6s ease; }
+.s-meteo-p {
+  width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;
+  transform-origin: 50% 50%; will-change: transform;
+  transition: transform 1.15s cubic-bezier(.22, .8, .24, 1), opacity .5s ease;
+}
+.s-meteo-p-f { display: flex; align-items: center; justify-content: center; }
+.s-meteo-p-i { font-size: 52px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.s-meteo-p-vide .s-meteo-p-i {
+  width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
+  border: 6px solid rgba(255, 255, 255, .75); filter: none;
+  animation: s-meteo-attend 1.6s ease-in-out infinite;
+}
+.s-meteo-sans-trans { transition: none !important; }
+.s-meteo-cache { opacity: 0; }
+.s-meteo-pop { animation: s-meteo-pop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes s-meteo-pop { 0% { transform: scale(0); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes s-meteo-attend { 0%, 100% { transform: scale(.8); opacity: .55; } 50% { transform: scale(1); opacity: 1; } }
+
+/* mélanger : chacun dérive doucement, à son rythme (variables posées par le module) */
+.s-meteo-proj[data-vue="melanger"] .s-meteo-p-f {
+  animation-name: s-meteo-derive; animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes s-meteo-derive {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(var(--fx, 20px), calc(var(--fy, 16px) * -.7)) rotate(var(--fr, 6deg)); }
+  50% { transform: translate(calc(var(--fx, 20px) * .3), var(--fy, 16px)) rotate(0deg); }
+  75% { transform: translate(calc(var(--fx, 20px) * -.8), calc(var(--fy, 16px) * .2)) rotate(calc(var(--fr, 6deg) * -1)); }
+}
+.s-meteo-fond { opacity: 0; transition: opacity 1.2s ease, background 1.2s ease; pointer-events: none; }
+
+/* ---------- regrouper : les tas ---------- */
+.s-meteo-amas { pointer-events: none; transition: opacity .7s ease; }
+.s-meteo-halo { border-radius: 50%; opacity: .75; transition: opacity .6s ease; }
+.s-meteo-halo[data-meteo="soleil"]     { background: radial-gradient(closest-side, rgba(255, 206, 68, .5), rgba(255, 206, 68, 0)); }
+.s-meteo-halo[data-meteo="eclaircies"] { background: radial-gradient(closest-side, rgba(245, 165, 144, .34), rgba(255, 206, 68, .12) 65%, rgba(255, 206, 68, 0)); }
+.s-meteo-halo[data-meteo="nuageux"]    { background: radial-gradient(closest-side, rgba(237, 237, 237, .22), rgba(237, 237, 237, 0)); }
+.s-meteo-halo[data-meteo="averses"]    { background: radial-gradient(closest-side, rgba(3, 140, 117, .36), rgba(3, 140, 117, 0)); }
+.s-meteo-halo[data-meteo="orage"]      { background: radial-gradient(closest-side, rgba(210, 85, 94, .34), rgba(210, 85, 94, 0)); }
+.s-meteo-proj[data-vue="regrouper"] .s-meteo-halo[data-meteo="soleil"] { animation: s-meteo-rayonne 3.2s ease-in-out infinite; }
+@keyframes s-meteo-rayonne { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+
+.s-meteo-pluie { overflow: hidden; opacity: .5; transition: opacity .6s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
+.s-meteo-pluie i {
+  position: absolute; top: -14%; width: calc(var(--m-u, var(--s-u, 1vw)) * .16); height: 12%;
+  border-radius: 99px; background: linear-gradient(180deg, rgba(190, 230, 222, 0), rgba(190, 230, 222, .9));
+  animation: s-meteo-goutte 1.2s linear infinite;
+}
+@keyframes s-meteo-goutte { from { transform: translateY(0); } to { transform: translateY(1000%); } }
+.s-meteo-eteint { opacity: 0 !important; }
+
+.s-meteo-leg {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+  column-gap: .35em; text-align: center; transition: opacity .6s ease;
+}
+.s-meteo-leg-nb { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 3.1); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.s-meteo-leg-pc { font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.6); color: var(--ch-jaune, #FFCE44); font-variant-numeric: tabular-nums; }
+.s-meteo-leg-nom { flex-basis: 100%; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.45); color: #d4d7ea; }
+.s-meteo-leg-dont { flex-basis: 100%; min-height: 1.3em; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.25); color: #d4d7ea; }
+.s-meteo-leg-zero { opacity: .4; }
+
+/* ---------- le bulletin : un bandeau de journal télévisé ---------- */
+.s-meteo-bulletin {
+  position: absolute; left: 6%; right: 6%; bottom: 4%;
+  padding: calc(var(--m-u, var(--s-u, 1vw)) * 1.5) calc(var(--m-u, var(--s-u, 1vw)) * 2.3);
+  background: var(--ch-marine, #2A3058);
+  border-left: calc(var(--m-u, var(--s-u, 1vw)) * .7) solid var(--ch-jaune, #FFCE44);
+  border-radius: calc(var(--m-u, var(--s-u, 1vw)) * .8);
+  box-shadow: 0 calc(var(--m-u, var(--s-u, 1vw)) * .8) calc(var(--m-u, var(--s-u, 1vw)) * 3) rgba(0, 0, 0, .45),
+              inset 0 0 0 1px rgba(255, 255, 255, .08);
+  opacity: 0; transform: translateY(calc(var(--m-u, var(--s-u, 1vw)) * 2)); pointer-events: none;
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22, .8, .24, 1);
+}
+.s-meteo-bul-tete { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: 0 0 .3em; }
+.s-meteo-bul-tag {
+  margin: 0; font-family: 'IBM Plex Mono', 'Space Grotesk', monospace; text-transform: uppercase;
+  letter-spacing: .12em; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.15); color: var(--ch-saumon, #F5A590); font-weight: 600;
+}
+/* le logo, comme le logo d'une chaîne : homothétique, jamais incliné, de l'air autour */
+.s-meteo-bul-logo { display: block; flex: none; height: calc(var(--m-u, var(--s-u, 1vw)) * 2.6); width: auto; margin: calc(var(--m-u, var(--s-u, 1vw)) * .2) 0; }
+.s-meteo-bul-titre {
+  margin: 0; font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 700;
+  font-size: calc(var(--m-u, var(--s-u, 1vw)) * 3.4); line-height: 1.08; color: #fff;
+}
+.s-meteo-bul-tendance { margin: .45em 0 0; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 2.05); font-weight: 600; color: var(--ch-jaune, #FFCE44); }
+.s-meteo-bul-e { font-size: 1.2em; }
+.s-meteo-bul-phrases { list-style: none; margin: .55em 0 0; padding: 0; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 1.65); line-height: 1.3; color: #e4e6f2; }
+.s-meteo-bul-phrases li + li { margin-top: .2em; }
+
+.s-meteo-attente {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); margin: 0;
+  padding: .5em 1.2em; border-radius: 999px; background: rgba(42, 48, 88, .88);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+  font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: calc(var(--m-u, var(--s-u, 1vw)) * 2.2); white-space: nowrap;
+}
+.s-meteo-attente[hidden] { display: none; }
+
+/* ---------- les quatre vues ---------- */
+.s-meteo-proj:not([data-vue="regrouper"]) .s-meteo-amas { opacity: 0; }
+.s-meteo-proj[data-vue="regrouper"] .s-meteo-carte { opacity: .05; }
+.s-meteo-proj[data-vue="regrouper"] .s-meteo-ailleurs,
+.s-meteo-proj[data-vue="regrouper"] .s-meteo-estrade { opacity: 0; }
+.s-meteo-proj[data-vue="regrouper"] .s-meteo-compte { opacity: 0; }
+.s-meteo-proj[data-vue="melanger"] .s-meteo-carte { opacity: 0; }
+.s-meteo-proj[data-vue="melanger"] .s-meteo-fond { opacity: 1; }
+.s-meteo-proj[data-vue="bulletin"] .s-meteo-carte { opacity: .5; }
+.s-meteo-proj[data-vue="bulletin"] .s-meteo-icones { opacity: .55; }
+.s-meteo-proj[data-vue="bulletin"] .s-meteo-bulletin { opacity: 1; transform: none; }
+
+/* ---------- tablette ---------- */
+.s-meteo-tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: .8rem;
+  width: 100%; max-width: 1040px; margin: 0 auto;
+}
+.s-meteo-tab[data-ecran="place"] { justify-content: center; }
+.s-meteo-q {
+  margin: .1rem 0 0; text-align: center; color: var(--ch-marine, #2A3058);
+  font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15;
+}
+.s-meteo-sousq { margin: -.4rem 0 0; color: var(--ch-marine-doux, #565C7D); font-size: 1.05rem; }
+
+.s-meteo-amphi-cadre { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.s-meteo-haut {
+  margin: 0; display: inline-flex; align-items: center; gap: .4rem;
+  padding: .2rem .9rem; border-radius: 999px;
+  background: var(--ch-marine-pale, #E7E9F2); color: var(--ch-marine, #2A3058);
+  font-weight: 700; font-size: .95rem; letter-spacing: .02em;
+}
+.s-meteo-haut-fl { font-size: 1.15em; line-height: 1; }
+.s-meteo-amphi {
+  position: relative; aspect-ratio: var(--s-meteo-ratio, 1.9);
+  width: min(100%, calc((100vh - 360px) * var(--s-meteo-ratio, 1.9)));
+  width: min(100%, calc((100dvh - 360px) * var(--s-meteo-ratio, 1.9)));
+}
+.s-meteo-tbloc { position: absolute; display: grid; gap: 4px; box-sizing: border-box; }
+.s-meteo-zone-btn {
+  min-width: 0; min-height: 0; width: 100%; height: 100%; padding: 0; margin: 0;
+  border: 2px solid #cdd1e1; border-radius: 9px; background-color: #fff;
+  background-image: radial-gradient(circle, rgba(42, 48, 88, .2) 0 2.5px, rgba(42, 48, 88, 0) 3.2px);
+  background-size: calc(100% / var(--sx, 3)) calc(100% / var(--sy, 2));
+  background-position: 0 0;
+  font-size: 1.45rem; line-height: 1; cursor: pointer; color: #fff;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.s-meteo-zone-btn:hover { border-color: var(--ch-vert, #038C75); }
+.s-meteo-zone-btn[aria-pressed="true"] {
+  background-color: var(--ch-vert, #038C75); border-color: var(--ch-vert-fort, #037864);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .35) 0 2.5px, rgba(255, 255, 255, 0) 3.2px);
+  transform: scale(1.06); position: relative; z-index: 1;
+}
+.s-meteo-tbloc-nom {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+  text-align: center; font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ch-marine-doux, #565C7D);
+}
+.s-meteo-testrade {
+  position: absolute; box-sizing: border-box; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: var(--ch-marine, #2A3058);
+}
+.s-meteo-testrade::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+  background: var(--ch-lisere, linear-gradient(90deg, #038C75 0 25%, #FFCE44 25% 50%, #F5A590 50% 75%, #D2555E 75% 100%));
+}
+.s-meteo-testrade span { color: #fff; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: .85rem; padding-top: 3px; }
+.s-meteo-amphi-note { margin: 0; color: var(--ch-marine-doux, #565C7D); font-size: .9rem; }
+
+.s-meteo-secret {
+  min-height: 50px; padding: .6rem 1.5rem; border-radius: 999px; cursor: pointer;
+  background: transparent; border: 2px dashed #9da2bd; color: var(--ch-marine, #2A3058);
+  font: inherit; font-weight: 600; font-size: 1.05rem;
+}
+.s-meteo-secret[aria-pressed="true"] { border-style: solid; border-color: var(--ch-marine, #2A3058); background: var(--ch-marine-pale, #E7E9F2); }
+
+.s-meteo-maplace { margin: 0; display: flex; align-items: center; gap: .6rem; color: var(--ch-marine-doux, #565C7D); font-size: 1rem; font-weight: 600; }
+.s-meteo-lien {
+  min-height: 44px; padding: 0 .9rem; border-radius: 999px; cursor: pointer;
+  background: transparent; border: 1px solid #cdd1e1; color: var(--ch-vert-fort, #037864); font: inherit; font-weight: 600;
+}
+.s-meteo-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; }
+.s-meteo-choix-btn {
+  --acc: var(--ch-marine, #2A3058); --acc-pale: var(--ch-marine-pale, #E7E9F2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+  min-height: clamp(130px, 24vh, 210px); padding: .8rem .5rem; margin: 0; cursor: pointer;
+  background: #fff; border: 3px solid #d9dbe4; border-radius: 18px; font: inherit; color: inherit;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+/* une couleur de la charte par météo ; l'arc-en-ciel prend le liseré */
+.s-meteo-choix-btn[data-meteo="soleil"]     { --acc: var(--ch-jaune, #FFCE44);  --acc-pale: var(--ch-jaune-pale, #FFF5D6); }
+.s-meteo-choix-btn[data-meteo="eclaircies"] { --acc: var(--ch-saumon, #F5A590); --acc-pale: var(--ch-saumon-pale, #FDEEE9); }
+.s-meteo-choix-btn[data-meteo="nuageux"]    { --acc: #9da2bd;                     --acc-pale: var(--ch-marine-pale, #E7E9F2); }
+.s-meteo-choix-btn[data-meteo="averses"]    { --acc: var(--ch-vert, #038C75);   --acc-pale: var(--ch-vert-pale, #E3F2EF); }
+.s-meteo-choix-btn[data-meteo="orage"]      { --acc: var(--ch-rouge, #D2555E);  --acc-pale: var(--ch-rouge-pale, #FAE7E8); }
+.s-meteo-choix-btn:hover { border-color: var(--acc); }
+.s-meteo-choix-btn[aria-pressed="true"] {
+  border-color: var(--acc); background: var(--acc-pale);
+  box-shadow: 0 0 0 5px var(--acc-pale); transform: scale(1.03);
+}
+.s-meteo-choix-btn[data-meteo="arcenciel"][aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(#fff, #fff) padding-box,
+              var(--ch-lisere, linear-gradient(90deg, #038C75 0 25%, #FFCE44 25% 50%, #F5A590 50% 75%, #D2555E 75% 100%)) border-box;
+  box-shadow: 0 0 0 5px var(--ch-jaune-pale, #FFF5D6);
+}
+.s-meteo-choix-e { font-size: clamp(3.2rem, 7vw, 4.6rem); line-height: 1.1; }
+.s-meteo-choix-nom { font-weight: 700; font-size: 1.25rem; color: var(--ch-marine, #2A3058); }
+.s-meteo-choix-sous { font-size: .95rem; color: var(--ch-marine-doux, #565C7D); }
+.s-meteo-merci { margin: 0; min-height: 1.6em; font-size: 1.2rem; font-weight: 600; color: var(--ch-vert-fort, #037864); }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .s-meteo-choix { grid-template-columns: repeat(2, 1fr); }
+  .s-meteo-choix-btn { min-height: clamp(130px, 19vh, 230px); }
+}
+.s-meteo-tab button:focus-visible, .s-meteo-cond button:focus-visible {
+  outline: 3px solid var(--ch-vert, #038C75); outline-offset: 3px;
+}
+
+/* ---------- conducteur ---------- */
+.s-meteo-cond { display: flex; flex-direction: column; gap: .6rem; }
+.s-meteo-cond-rang { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.s-meteo-cond-etiq { width: 3.4rem; flex: none; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft, #4a566e); }
+.s-meteo-cond-modes { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.s-meteo-cond-btn {
+  min-height: 44px; padding: .3rem .7rem; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  background: var(--surface, #fff); border: 2px solid var(--line, #d3dae7); color: var(--ink, #161f33);
+  font: inherit; font-size: .94em; font-weight: 600;
+}
+.s-meteo-cond-btn[aria-pressed="true"] { background: var(--ch-marine, #2A3058); border-color: var(--ch-marine, #2A3058); color: #fff; }
+/* choisi, mais l'autre panneau occupe tout l'écran */
+.s-meteo-cond-btn.s-meteo-cond-hors { background: var(--surface, #fff); color: var(--ink, #161f33); border-style: dashed; }
+.s-meteo-cond-btn.s-meteo-cond-effectif { border-color: var(--ch-vert, #038C75); box-shadow: inset 0 0 0 1px var(--ch-vert, #038C75); }
+.s-meteo-cond-btn kbd {
+  font-family: 'IBM Plex Mono', monospace; font-size: .8em; padding: 0 .35em; border-radius: 4px;
+  border: 1px solid currentColor; opacity: .7;
+}
+.s-meteo-cond-compte { display: flex; flex-wrap: wrap; gap: .3rem .9rem; list-style: none; margin: 0; padding: 0; font-size: 1.15rem; }
+.s-meteo-cond-compte li { display: inline-flex; align-items: center; gap: .25em; font-variant-numeric: tabular-nums; }
+.s-meteo-cond-lieux { margin: 0; color: var(--ink-soft, #4a566e); font-size: .9rem; }
+.s-meteo-cond-suite { margin: 0; font-weight: 600; color: var(--ch-vert-fort, #037864); }
+.s-meteo-cond-deux { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: flex-start; }
+.s-meteo-cond-col { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
+.s-meteo-cond-nuage { flex: 2 1 420px; min-width: 0; padding: .7rem .9rem; border: 1px solid var(--line, #d3dae7); border-radius: 10px; background: var(--surface, #fff); }
+.s-meteo-cond-apercu {
+  display: flex; flex-direction: column; gap: .15rem; padding: .55rem .8rem; font-size: .92rem;
+  background: var(--surface, #fff); border: 1px solid var(--line, #d3dae7);
+  border-left: 4px solid var(--ch-jaune, #FFCE44); border-radius: 8px;
+}
+.s-meteo-cond-note { margin: 0; font-size: .82rem; color: var(--ink-soft, #4a566e); }
+
+/* la vue conducteur projetée (touche V) : la page la grossit déjà */
+.s-vuec .s-meteo-cond { font-size: 15px; }
+
+/* ---------- mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .s-meteo-proj *, .s-meteo-tab * { transition: none !important; animation: none !important; }
+  .s-meteo-pluie { display: none; }
+}
+.s-meteo-calme *, html.s-reduit .s-meteo-proj *, html.s-reduit .s-meteo-tab * { transition: none !important; animation: none !important; }
+.s-meteo-calme .s-meteo-pluie, html.s-reduit .s-meteo-pluie { display: none; }

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visite de la Rome antique : itinéraire d'un marchand</title>
+<style>
+  :root { --ink:#2b2118; --paper:#f7f1e6; --card:#fffdf8; --accent:#8a3b12; --gold:#c9a227; --line:#d9ccb4; --ok:#2f6b3a; --bad:#9b2c2c; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; font-size:18px; line-height:1.5; }
+  header { padding:14px 20px 6px; }
+  h1 { font-size:1.6em; margin:0 0 4px; color:var(--accent); }
+  .sous { margin:0; font-style:italic; color:#5a4a3a; }
+  main { display:flex; flex-wrap:wrap; gap:18px; padding:12px 20px 40px; align-items:flex-start; }
+  .carte { flex:1 1 520px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
+  .carte svg { width:100%; height:auto; display:block; touch-action:manipulation; }
+  .panneau { flex:1 1 300px; max-width:520px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; min-height:300px; }
+  .panneau h2 { margin:0 0 6px; font-size:1.35em; color:var(--accent); }
+  .panneau dl { margin:10px 0 0; }
+  .panneau dt { font-weight:bold; margin-top:8px; }
+  .panneau dd { margin:2px 0 0 0; }
+  .anecdote { background:#f3ead6; border-left:4px solid var(--gold); padding:8px 12px; margin-top:12px; border-radius:6px; }
+  .fictif { font-size:0.85em; color:#6b5b4b; font-style:italic; margin-top:10px; }
+  .ville { cursor:pointer; }
+  .ville circle.pt { fill:var(--accent); stroke:#fff; stroke-width:3; }
+  .ville.actif circle.pt { fill:var(--gold); stroke:var(--ink); stroke-width:3; }
+  .ville.fait circle.pt { fill:var(--ok); }
+  .ville text { font-family: system-ui, sans-serif; font-size:17px; fill:var(--ink); paint-order:stroke; stroke:#f7f1e6; stroke-width:4px; stroke-linejoin:round; }
+  .ville:focus { outline:none; }
+  .ville:focus circle.pt { stroke:var(--gold); stroke-width:5; }
+  .voie { fill:none; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+  .voie-texte { font-family: system-ui, sans-serif; font-size:14px; font-style:italic; }
+  .btn { display:inline-block; min-height:48px; min-width:48px; padding:10px 16px; margin:6px 6px 6px 0; border:2px solid var(--accent); background:#fff; color:var(--accent); border-radius:10px; font:inherit; font-family: system-ui, sans-serif; font-size:17px; cursor:pointer; touch-action:manipulation; }
+  .btn.plein { background:var(--accent); color:#fff; }
+  .btn:disabled { opacity:0.4; cursor:default; }
+  .itineraire { flex:1 1 100%; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+  .itineraire h2 { margin:0 0 6px; font-size:1.3em; color:var(--accent); }
+  .etapes { font-family: system-ui, sans-serif; font-size:16px; margin:8px 0; padding-left:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px; }
+  .etapes li { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .etapes li.ok { background:#e3f0e4; border-color:var(--ok); }
+  .etapes li.cur { border-color:var(--gold); border-width:2px; }
+  .question { margin-top:12px; padding:12px; border:1px dashed var(--accent); border-radius:10px; }
+  .question p { margin:0 0 8px; font-weight:bold; }
+  .choix { display:flex; flex-direction:column; gap:6px; }
+  .choix .btn { margin:0; text-align:left; width:100%; }
+  .retour { margin-top:8px; font-family: system-ui, sans-serif; font-size:16px; min-height:1.5em; }
+  .retour.ok { color:var(--ok); }
+  .retour.bad { color:var(--bad); }
+  .legende { font-family: system-ui, sans-serif; font-size:14px; color:#5a4a3a; margin:8px 2px 0; }
+  .fin { font-weight:bold; color:var(--ok); }
+  @media (max-width: 700px) { main { padding:8px 10px 30px; } .panneau { max-width:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Visite de la Rome antique</h1>
+  <p class="sous">Une carte schématique de l'Italie romaine : touche une ville, puis accomplis l'itinéraire de Lucius, marchand fictif.</p>
+</header>
+
+<main>
+  <section class="carte" aria-label="Carte schématique de l'Italie romaine">
+    <svg id="carte" viewBox="0 0 640 620" role="group" aria-label="Carte de l'Italie, villes cliquables">
+      <!-- Péninsule schématique (forme approximative, sans valeur géographique précise) -->
+      <path d="M 200 40 L 250 50 L 300 100 L 340 165 L 352 250 L 368 310 L 390 370 L 440 405 L 520 418 L 585 438 L 602 462 L 552 478 L 500 466 L 448 478 L 412 498 L 384 520 L 374 566 L 352 590 L 348 548 L 326 508 L 296 474 L 282 432 L 246 404 L 204 344 L 170 282 L 158 204 L 172 122 Z"
+            fill="#eadcc0" stroke="#8a7458" stroke-width="2"/>
+      <!-- Mer Adriatique et mer Tyrrhénienne : texte discret -->
+      <text x="400" y="230" font-family="system-ui, sans-serif" font-size="15" fill="#7a6a58" font-style="italic" transform="rotate(-8 400 230)">Mer Adriatique</text>
+      <text x="90" y="330" font-family="system-ui, sans-serif" font-size="15" fill="#7a6a58" font-style="italic" transform="rotate(-70 90 330)">Mer Tyrrhénienne</text>
+
+      <!-- Voies romaines -->
+      <polyline id="v-appia" class="voie" stroke="#8a3b12" points="240,340 300,410 380,425 460,440 520,448 555,455"/>
+      <polyline id="v-flaminia" class="voie" stroke="#2f6b3a" points="240,340 262,290 290,240 330,180"/>
+      <polyline id="v-ostie" class="voie" stroke="#4a5d8a" points="240,340 222,358"/>
+      <path id="v-ravenne" class="voie" stroke="#6b4a8a" stroke-dasharray="10 7" d="M 330 180 Q 322 150 300 130"/>
+
+      <text class="voie-texte" x="300" y="318" fill="#8a3b12">Via Appia</text>
+      <text class="voie-texte" x="262" y="262" fill="#2f6b3a">Via Flaminia</text>
+      <text class="voie-texte" x="108" y="402" fill="#4a5d8a">Via Ostiensis</text>
+      <text class="voie-texte" x="306" y="160" fill="#6b4a8a">route côtière</text>
+
+      <!-- Villes -->
+      <g class="ville" id="ville-ravenne" data-id="ravenne" tabindex="0" role="button" aria-label="Ravenne">
+        <circle class="pt" cx="300" cy="130" r="11"/><text x="256" y="112">Ravenne</text>
+      </g>
+      <g class="ville" id="ville-rimini" data-id="rimini" tabindex="0" role="button" aria-label="Rimini, ancienne Ariminum">
+        <circle class="pt" cx="330" cy="180" r="11"/><text x="344" y="186">Rimini</text>
+      </g>
+      <g class="ville" id="ville-rome" data-id="rome" tabindex="0" role="button" aria-label="Rome">
+        <circle class="pt" cx="240" cy="340" r="14"/><text x="196" y="330">Rome</text>
+      </g>
+      <g class="ville" id="ville-ostie" data-id="ostie" tabindex="0" role="button" aria-label="Ostie">
+        <circle class="pt" cx="222" cy="358" r="11"/><text x="130" y="378">Ostie</text>
+      </g>
+      <g class="ville" id="ville-capoue" data-id="capoue" tabindex="0" role="button" aria-label="Capoue">
+        <circle class="pt" cx="300" cy="410" r="11"/><text x="312" y="404">Capoue</text>
+      </g>
+      <g class="ville" id="ville-pompei" data-id="pompei" tabindex="0" role="button" aria-label="Pompéi">
+        <circle class="pt" cx="282" cy="432" r="11"/><text x="230" y="458">Pompéi</text>
+      </g>
+      <g class="ville" id="ville-brindes" data-id="brindes" tabindex="0" role="button" aria-label="Brindes, aujourd'hui Brindisi">
+        <circle class="pt" cx="555" cy="455" r="11"/><text x="492" y="440">Brindes</text>
+      </g>
+    </svg>
+    <p class="legende">Les traits colorés sont les voies romaines. Le trait pointillé est une route côtière, simplifiée. Carte schématique : les distances et les formes ne sont pas à l'échelle.</p>
+  </section>
+
+  <section class="panneau" id="panneau" aria-live="polite">
+    <h2>Touche une ville</h2>
+    <p>Chaque ville a un rôle, une date et une anecdote que tu peux vérifier dans un manuel ou sur une source sérieuse.</p>
+  </section>
+
+  <section class="itineraire" aria-label="Itinéraire du marchand">
+    <h2>Itinéraire de Lucius, marchand fictif</h2>
+    <p class="sous">Lucius part de Rome avec des amphores vides. Il doit vendre, acheter et embarquer, étape par étape. Réponds à la question de chaque étape pour avancer.</p>
+    <ol class="etapes" id="etapes"></ol>
+    <div id="zone-etape"></div>
+    <div>
+      <button class="btn" id="recommencer" type="button">Recommencer l'itinéraire</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var VILLES = {
+    rome: {
+      nom: "Rome", role: "Capitale de la République puis de l'Empire, centre politique et religieux, au bord du Tibre.",
+      date: "Fondation traditionnelle en 753 av. J.-C. (date légendaire, non prouvée).",
+      anecdote: "La Via Appia, construite à partir de 312 av. J.-C. sous le censeur Appius Claudius Caecus, part de Rome vers le sud. Elle est considérée comme la première grande voie romaine.",
+      voies: "Via Appia, Via Flaminia, Via Ostiensis."
+    },
+    ostie: {
+      nom: "Ostie", role: "Port de Rome, à l'embouchure du Tibre : les bateaux y déchargeaient blé, huile et marchandises avant de remonter le fleuve.",
+      date: "Ville déjà active au IVe siècle av. J.-C. ; le grand port est aménagé surtout sous Claude (milieu du Ier siècle apr. J.-C.), puis agrandi sous Trajan.",
+      anecdote: "Le port de Claude avait la forme d'un hexagone, et Trajan y ajouta un bassin hexagonal plus petit : les ruines sont visibles aujourd'hui à Ostie Antica.",
+      voies: "Via Ostiensis, qui relie Rome à la mer en une vingtaine de kilomètres."
+    },
+    capoue: {
+      nom: "Capoue", role: "Grande ville de Campanie, l'une des plus riches d'Italie, située sur la Via Appia.",
+      date: "En 216 av. J.-C., après la défaite romaine de Cannes, Hannibal y passe l'hiver.",
+      anecdote: "Les auteurs anciens racontent que l'armée carthaginoise se laissa séduire par les plaisirs de Capoue : Tite-Live rapporte que ce séjour aurait affaibli les troupes d'Hannibal.",
+      voies: "Via Appia, qui traverse la ville vers le sud-est."
+    },
+    pompei: {
+      nom: "Pompéi", role: "Ville de Campanie au pied du Vésuve, avec forum, temples, thermes et un grand amphithéâtre.",
+      date: "Ensevelie par l'éruption du Vésuve en 79 apr. J.-C.",
+      anecdote: "En 59 apr. J.-C., une rixe éclate dans l'amphithéâtre entre Pompéiens et habitants de Nuceria. Tacite la raconte dans ses Annales, et l'on en a conservé des traces dans les textes.",
+      voies: "Relié à la Via Appia par une route courte vers Capoue."
+    },
+    brindes: {
+      nom: "Brindes", role: "Port au bout de la Via Appia, face à la mer Adriatique et à la Grèce : c'est le point de départ vers l'Orient.",
+      date: "La Via Appia y arrive au IIIe siècle av. J.-C., après son prolongement vers le sud-est.",
+      anecdote: "En 19 av. J.-C., le poète Virgile meurt à Brindes au retour de Grèce, selon la biographie transmise par Suétone.",
+      voies: "Fin de la Via Appia ; départ des bateaux vers la Grèce."
+    },
+    ravenne: {
+      nom: "Ravenne", role: "Ville du nord-est, au bord de l'Adriatique, avec un grand port militaire appelé Classis.",
+      date: "Vers 402 apr. J.-C., l'empereur Honorius installe sa cour à Ravenne, qui devient capitale de l'Empire romain d'Occident.",
+      anecdote: "Le port de Classis abritait la flotte romaine de l'Adriatique. La ville a aujourd'hui des mosaïques byzantines, plus tardives, que l'on peut visiter.",
+      voies: "Route côtière vers Rimini, et voies maritimes de l'Adriatique."
+    },
+    rimini: {
+      nom: "Rimini", role: "Ancienne Ariminum, ville du nord de l'Italie : la Via Flaminia et la route du nord partent d'ici.",
+      date: "Via Flaminia achevée vers 220 av. J.-C. ; en janvier 49 av. J.-C., César franchit le Rubicon, tout près d'Ariminum.",
+      anecdote: "C'est en franchissant le Rubicon avec ses troupes que César entre en guerre civile contre le Sénat : la phrase « le sort en est jeté » lui est attribuée par Suétone.",
+      voies: "Via Flaminia vers Rome ; route côtière vers Ravenne."
+    }
+  };
+
+  var ETAPES = [
+    { ville: "rome", texte: "Lucius part de Rome. Il charge ses amphores sur la Via Appia, direction le sud.",
+      question: "Quel fleuve traverse Rome ?",
+      choix: ["Le Rhône", "Le Tibre", "Le Pô"], bonne: 1,
+      explication: "Le Tibre traverse Rome. Il rejoint la mer à Ostie." },
+    { ville: "capoue", texte: "Lucius s'arrête à Capoue, sur la Via Appia, pour vendre une partie de son huile.",
+      question: "Pourquoi Hannibal passe-t-il l'hiver à Capoue en 216 av. J.-C. ?",
+      choix: ["Il y fonde Rome", "Il y prend des quartiers d'hiver après Cannes", "Il y reçoit l'empereur"], bonne: 1,
+      explication: "Après la victoire de Cannes, Hannibal hiverne à Capoue. Tite-Live raconte que ce séjour affaiblit ses troupes." },
+    { ville: "pompei", texte: "Lucius achète du vin et du garum à Pompéi, ville au pied du Vésuve.",
+      question: "Quand Pompéi est-elle ensevelie par le Vésuve ?",
+      choix: ["En 79 apr. J.-C.", "En 753 av. J.-C.", "En 402 apr. J.-C."], bonne: 0,
+      explication: "L'éruption de 79 apr. J.-C. ensevelit Pompéi. La date de 402 correspond à l'installation de la cour impériale à Ravenne." },
+    { ville: "brindes", texte: "Lucius atteint Brindes, au bout de la Via Appia. Ses bateaux partent pour la Grèce.",
+      question: "Quelle voie romaine mène de Rome jusqu'à Brindes ?",
+      choix: ["La Via Flaminia", "La Via Appia", "La Via Ostiensis"], bonne: 1,
+      explication: "La Via Appia relie Rome à Brindes. La Via Flaminia va vers le nord, la Via Ostiensis vers Ostie." },
+    { ville: "ravenne", texte: "Lucius remonte l'Adriatique par la mer et débarque à Ravenne, près du port de Classis.",
+      question: "Quelle ville devient capitale de l'Empire d'Occident vers 402 ?",
+      choix: ["Ravenne", "Brindes", "Ostie"], bonne: 0,
+      explication: "Honorius installe sa cour à Ravenne vers 402 apr. J.-C." },
+    { ville: "rimini", texte: "Lucius reprend la route du nord et s'arrête à Rimini, ancienne Ariminum, pour rentrer à Rome par la Via Flaminia.",
+      question: "Quel fleuve César franchit-il près d'Ariminum en 49 av. J.-C. ?",
+      choix: ["Le Rubicon", "Le Tibre", "Le Rhône"], bonne: 0,
+      explication: "César franchit le Rubicon en 49 av. J.-C., ce qui le met en guerre civile contre le Sénat." }
+  ];
+
+  var panneau = document.getElementById("panneau");
+  var zone = document.getElementById("zone-etape");
+  var liste = document.getElementById("etapes");
+  var etape = 0;
+  var visitees = {};
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  function afficherVille(id) {
+    var v = VILLES[id];
+    if (!v) return;
+    panneau.innerHTML =
+      "<h2>" + esc(v.nom) + "</h2>" +
+      "<dl>" +
+      "<dt>Rôle</dt><dd>" + esc(v.role) + "</dd>" +
+      "<dt>Date</dt><dd>" + esc(v.date) + "</dd>" +
+      "<dt>Voies</dt><dd>" + esc(v.voies) + "</dd>" +
+      "</dl>" +
+      "<div class=\"anecdote\"><strong>Anecdote à vérifier :</strong> " + esc(v.anecdote) + "</div>" +
+      "<p class=\"fictif\">Le personnage de Lucius est fictif. Les faits ci-dessus sont des repères historiques.</p>";
+    var noeuds = document.querySelectorAll(".ville");
+    for (var i = 0; i < noeuds.length; i++) {
+      noeuds[i].classList.toggle("actif", noeuds[i].getAttribute("data-id") === id);
+    }
+  }
+
+  function marquerVisites() {
+    var noeuds = document.querySelectorAll(".ville");
+    for (var i = 0; i < noeuds.length; i++) {
+      var id = noeuds[i].getAttribute("data-id");
+      noeuds[i].classList.toggle("fait", !!visitees[id]);
+    }
+  }
+
+  var noeuds = document.querySelectorAll(".ville");
+  for (var i = 0; i < noeuds.length; i++) {
+    (function (g) {
+      function ouvrir() { afficherVille(g.getAttribute("data-id")); }
+      g.addEventListener("click", ouvrir);
+      g.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); }
+      });
+    })(noeuds[i]);
+  }
+
+  function dessinerListe() {
+    var html = "";
+    for (var i = 0; i < ETAPES.length; i++) {
+      var cls = i < etape ? "ok" : (i === etape ? "cur" : "");
+      html += "<li class=\"" + cls + "\">" + (i + 1) + ". " + esc(VILLES[ETAPES[i].ville].nom) + "</li>";
+    }
+    liste.innerHTML = html;
+  }
+
+  function dessinerEtape() {
+    dessinerListe();
+    if (etape >= ETAPES.length) {
+      zone.innerHTML = "<p class=\"fin\">Itinéraire terminé : Lucius est revenu à Rome avec sa cargaison. Tu peux recommencer.</p>";
+      marquerVisites();
+      return;
+    }
+    var e = ETAPES[etape];
+    var html = "<div class=\"question\"><p>Étape " + (etape + 1) + " : " + esc(e.texte) + "</p>" +
+      "<p>" + esc(e.question) + "</p><div class=\"choix\">";
+    for (var k = 0; k < e.choix.length; k++) {
+      html += "<button class=\"btn\" type=\"button\" data-k=\"" + k + "\">" + esc(e.choix[k]) + "</button>";
+    }
+    html += "</div><div class=\"retour\" id=\"retour\" aria-live=\"polite\"></div></div>";
+    zone.innerHTML = html;
+    var boutons = zone.querySelectorAll(".choix .btn");
+    for (var b = 0; b < boutons.length; b++) {
+      boutons[b].addEventListener("click", repondre);
+    }
+    afficherVille(e.ville);
+  }
+
+  function repondre(ev) {
+    var e = ETAPES[etape];
+    var k = parseInt(ev.currentTarget.getAttribute("data-k"), 10);
+    var retour = document.getElementById("retour");
+    var boutons = zone.querySelectorAll(".choix .btn");
+    for (var b = 0; b < boutons.length; b++) { boutons[b].disabled = true; }
+    if (k === e.bonne) {
+      retour.className = "retour ok";
+      retour.textContent = "Bonne réponse. " + e.explication;
+      visitees[e.ville] = true;
+      etape++;
+      marquerVisites();
+      var suivant = document.createElement("button");
+      suivant.className = "btn plein";
+      suivant.type = "button";
+      suivant.textContent = etape < ETAPES.length ? "Étape suivante" : "Terminer l'itinéraire";
+      suivant.addEventListener("click", dessinerEtape);
+      retour.appendChild(document.createElement("br"));
+      retour.appendChild(suivant);
+    } else {
+      retour.className = "retour bad";
+      retour.textContent = "Pas tout à fait. " + e.explication + " Essaie une autre réponse.";
+      var reessayer = document.createElement("button");
+      reessayer.className = "btn";
+      reessayer.type = "button";
+      reessayer.textContent = "Réessayer";
+      reessayer.addEventListener("click", dessinerEtape);
+      retour.appendChild(document.createElement("br"));
+      retour.appendChild(reessayer);
+    }
+  }
+
+  document.getElementById("recommencer").addEventListener("click", function () {
+    etape = 0;
+    visitees = {};
+    marquerVisites();
+    panneau.innerHTML = "<h2>Touche une ville</h2><p>Chaque ville a un rôle, une date et une anecdote que tu peux vérifier dans un manuel ou sur une source sérieuse.</p>";
+    dessinerEtape();
+  });
+
+  dessinerEtape();
+})();
+</script>
+</body>
+</html>

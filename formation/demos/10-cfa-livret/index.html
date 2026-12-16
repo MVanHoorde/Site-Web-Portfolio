@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="10-cfa-livret" data-vues="eleve">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · Livret CFA — les dix-sept outils</title>
+<!-- ============================================================
+     Démo 10, l'index du livret CFA : le compteur « N outils sur 17
+     travaillés », l'encart des carrés et la liste des dix-sept outils.
+     Recopié de cfa/index.html (en-tête, compteur, encart, liste) ;
+     la feuille de style et le script sont les VRAIS, chargés par
+     chemin relatif :
+       ../../../assets/css/cfa-commun.css?v=8
+       ../../../assets/js/cfa-livret.js?v=3   (voir stockage-demo.js)
+     Différences avec le vrai :
+       · seul l'outil 4 est ouvert (outil-04.html) ; les seize autres
+         titres sont ceux du livret, mais sans lien ;
+       · pas de progression.js, donc pas de compte : le livret tourne
+         dans son régime « sans compte » ;
+       · ce régime écrit d'ordinaire dans le localStorage de l'appareil.
+         stockage-demo.js le détourne vers la mémoire de la démo, pour
+         que rien n'atterrisse dans le vrai livret de la tablette ;
+       · le logo de l'établissement et le nom de l'enseignant sont
+         retirés de l'en-tête et du pied de page.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/cfa-commun.css?v=8">
+<link rel="stylesheet" href="../../assets/demo.css">
+<link rel="stylesheet" href="demo-cfa.css">
+<script src="../../assets/demo.js"></script>
+<script src="stockage-demo.js"></script>
+<style>
+  /* ============================================================
+     repris de cfa/index.html (bloc <style> propre à l'index) :
+     l'en-tête, le compteur, la liste des outils.
+     ============================================================ */
+  .entete-livret {
+    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .entete-livret .titres { flex: 1 1 20rem; min-width: 0; }
+
+  /* Le compteur. Il dit ce qui a été PARCOURU, jamais ce qui a été
+     réussi — un élève ne peut pas y échouer. C'est ce qui le rend
+     utilisable avec ce public, là où une note découragerait. */
+  .compteur-bloc {
+    border: 1px solid var(--filet-fonce); background: var(--papier);
+    padding: 1.1rem 1.3rem; margin: 1.5rem 0 2rem;
+  }
+  .compteur-chiffre {
+    display: flex; align-items: baseline; gap: .5rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .compteur-nombre {
+    font-family: 'EB Garamond', Garamond, Georgia, serif;
+    font-size: 2.4rem; line-height: 1; color: var(--h-alpha);
+  }
+  .compteur-texte { font-size: .82rem; color: var(--encre-douce); }
+  /* Jauge : un simple filet plein, sans arrondi ni dégradé. */
+  .jauge { height: 6px; background: var(--grille); margin-top: .8rem; }
+  .jauge-fait { height: 100%; width: 0%; background: var(--h-alpha); transition: width .25s; }
+  .compteur-bloc .note-compteur {
+    font-family: 'IBM Plex Mono', monospace; font-size: .68rem;
+    color: var(--sepia); margin: .7rem 0 0;
+  }
+
+  h2.bloc { margin-top: 2.6rem; }
+  h2.bloc .etiquette-bloc {
+    display: block; font-family: 'IBM Plex Mono', monospace; font-size: .68rem;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--sepia);
+    font-weight: 400; margin-bottom: .2rem;
+  }
+
+  .outil {
+    display: grid; grid-template-columns: 3.2rem 1fr auto; gap: 1rem;
+    align-items: baseline; padding: .75rem .9rem;
+    border-bottom: 1px dashed var(--filet);
+  }
+  .outil:last-child { border-bottom: none; }
+  .outil:hover { background: var(--papier); }
+  .outil .num {
+    font-family: 'IBM Plex Mono', monospace; font-size: .78rem;
+    color: var(--sepia); letter-spacing: .08em;
+  }
+  .outil .titre a {
+    color: var(--encre); text-decoration: none;
+    border-bottom: 1px solid var(--h-alpha); padding-bottom: 1px;
+  }
+  .outil .titre a:hover { color: var(--h-alpha); }
+  .outil .titre a:focus-visible { outline: 2px solid var(--h-alpha); outline-offset: 3px; }
+  .outil .poids { font-size: .72rem; }
+  .outil .poids .carres i { width: .6rem; height: .6rem; }
+
+  /* Une fiche déjà travaillée. Marquée par un signe ET par la couleur :
+     jamais par la couleur seule. */
+  .outil.fait .num::before {
+    content: "✓ "; color: var(--h-alpha); font-weight: 600;
+  }
+  .outil.fait .titre a { color: var(--sepia); }
+
+  @media (max-width: 700px) {
+    .outil { grid-template-columns: 3rem 1fr; }
+    .outil .poids { grid-column: 2; margin-top: .2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cote" aria-hidden="true"><span class="cote-ligne"><i></i><i></i><i></i></span></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">Livret CFA <span>·</span> Remise à niveau</div>
+    <span class="retour hors-demo" title="Pas dans la démo">Accueil du site</span>
+  </div>
+</nav>
+
+<div class="page">
+<article class="lecture">
+
+  <div class="entete-livret">
+    <div class="titres">
+      <p class="fil-ariane">Espace CFA · <span class="niveau">BTS MMCM &amp; bac pro MVTR</span></p>
+      <h1>Dix-sept outils pour reprendre pied</h1>
+    </div>
+  </div>
+
+  <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> seul l'outil&nbsp;4, <a href="outil-04.html">«&nbsp;Pourcentages&nbsp;»</a>, est ouvert.
+    Travaillez-le comme vous voulez, cochez «&nbsp;J'ai travaillé cette fiche&nbsp;» en bas de la fiche, puis revenez ici&nbsp;:
+    regardez le compteur.</p>
+
+  <p>Ce livret rassemble les gestes mathématiques qui reviennent le plus souvent
+  dans les deux diplômes. Chaque fiche tient en un recto-verso, s'attaque sans
+  préparation, et commence par un palier où personne ne peut échouer.</p>
+
+  <p>Chacune se travaille en trois temps : <strong>guidé</strong>, où le calcul est déjà
+  commencé et où les indications sont nombreuses ; <strong>en autonomie</strong>, où
+  l'énoncé est nu ; puis <strong>en situation</strong>, qui a la forme d'un vrai sujet —
+  une mise en situation, un extrait de documentation dont une partie ne sert pas,
+  et <strong>aucune indication</strong>. C'est voulu : le guidage diminue à mesure
+  qu'on avance, pour qu'à la fin il n'en reste plus.</p>
+
+  <p>Chacun avance jusqu'où il tient, fiche par fiche. Il n'y a rien à annoncer à
+  personne.</p>
+
+  <!-- Le compteur. Sans compte, il se calcule sur les clés posées dans le
+       navigateur de l'élève (ici : la mémoire de la démo) ; connecté, il
+       vient de la base. Dans les deux cas il ne dit QUE ce qui a été
+       parcouru, jamais ce qui a été réussi. -->
+  <div class="compteur-bloc" id="compteur">
+    <p class="compteur-chiffre">
+      <span class="compteur-nombre">0</span>
+      <span class="compteur-texte">outil sur 17 travaillé</span>
+    </p>
+    <div class="jauge" aria-hidden="true"><div class="jauge-fait"></div></div>
+    <p class="note-compteur" data-mention-donnees>Sans compte, ce décompte reste
+    sur cet appareil et ne part nulle part.</p>
+  </div>
+
+  <div class="encart definition">
+    <div class="etq">Ce que veulent dire les carrés</div>
+    <p>Les carrés noirs devant chaque fiche disent à quelle fréquence l'outil est
+    tombé sur les <strong>dix dernières sessions de l'épreuve E4 du BTS</strong>.
+    Trois carrés : présent à chaque fois. Un seul : rare.</p>
+    <p>Une fiche à un seul carré n'est pas une fiche inutile. C'est souvent celle
+    qui en débloque deux autres — chacune le dit quand c'est le cas.</p>
+  </div>
+
+
+  <h2 class="bloc"><span class="etiquette-bloc">Fiche d'ouverture</span>Avant tout le reste</h2>
+
+  <div class="outil" data-outil="00">
+    <span class="num">00</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Rédiger un calcul qui rapporte des points</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+
+
+  <h2 class="bloc"><span class="etiquette-bloc">Bloc A</span>Nombres, unités, grandeurs</h2>
+
+  <div class="outil" data-outil="01">
+    <span class="num">01</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Conversions d'unités et puissances de dix</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil" data-outil="02">
+    <span class="num">02</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Les unités de pression</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil" data-outil="03">
+    <span class="num">03</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Vitesses et fréquences de rotation</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil ouvert-demo" data-outil="04">
+    <span class="num">04</span>
+    <span class="titre"><a href="outil-04.html">Pourcentages</a> <span class="ici-demo">← ouvert dans la démo</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil" data-outil="05">
+    <span class="num">05</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Proportionnalité, produit en croix et échelles</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil" data-outil="06">
+    <span class="num">06</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Ordres de grandeur, arrondis, «&nbsp;montrer que ≈&nbsp;»</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+
+
+  <h2 class="bloc"><span class="etiquette-bloc">Bloc B</span>Calcul littéral</h2>
+
+  <div class="outil" data-outil="07">
+    <span class="num">07</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Isoler une inconnue dans une formule</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil" data-outil="08">
+    <span class="num">08</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Enchaîner plusieurs formules</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+
+
+  <h2 class="bloc"><span class="etiquette-bloc">Bloc C</span>Géométrie</h2>
+
+  <div class="outil" data-outil="09">
+    <span class="num">09</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Aires et volumes utiles</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i class="plein"></i></span></span>
+  </div>
+  <div class="outil" data-outil="10">
+    <span class="num">10</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Pythagore et distances</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i></i><i></i></span></span>
+  </div>
+  <div class="outil" data-outil="11">
+    <span class="num">11</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Trigonométrie dans le triangle rectangle</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i></i></span></span>
+  </div>
+  <div class="outil" data-outil="12">
+    <span class="num">12</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Angles, pentes et inclinaisons</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i></i></span></span>
+  </div>
+  <div class="outil" data-outil="13">
+    <span class="num">13</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Arc de cercle, tours et radians</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i></i></span></span>
+  </div>
+
+
+  <h2 class="bloc"><span class="etiquette-bloc">Bloc D</span>Vecteurs</h2>
+
+  <div class="outil" data-outil="14">
+    <span class="num">14</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Lire un vecteur</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i class="plein"></i><i></i></span></span>
+  </div>
+  <div class="outil" data-outil="15">
+    <span class="num">15</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Additionner des vecteurs</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i></i><i></i></span></span>
+  </div>
+  <div class="outil" data-outil="16">
+    <span class="num">16</span>
+    <span class="titre"><span class="hors-demo" title="Pas dans la démo">Projeter une force sur deux axes</span></span>
+    <span class="poids"><span class="carres" aria-hidden="true"><i class="plein"></i><i></i><i></i></span></span>
+  </div>
+
+
+  <div class="encart exemple" style="margin-top:2.6rem;">
+    <div class="etq">Un mot sur les copies</div>
+    <p>Un calcul posé proprement et faux rapporte une part importante des points.
+    Une bonne réponse jetée sans détail en perd une part équivalente.
+    La seule copie qui ne rapporte rien est la copie vide.</p>
+    <p>C'est tout l'objet de la fiche d'ouverture, et c'est vrai pour les seize autres.</p>
+  </div>
+
+</article>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    Livret transversal de remise à niveau · CFA · <i>démo, données fictives</i>
+  </div>
+</footer>
+
+<script>
+  /* Démo : une phrase pour la fiche quand le compteur a bougé depuis
+     la dernière visite de cet index. Le compte est relu dans la même
+     mémoire que celle du vrai script (clés cfa-o00 … cfa-o16). */
+  (function () {
+    'use strict';
+    var n = DemoStockage.fichesCochees().length;
+    var avant = Demo.lire('compte-annonce', 0);
+    if (n !== avant) {
+      Demo.ecrire('compte-annonce', n);
+      Demo.evenement(n === 0
+        ? 'Le compteur revient à 0 sur 17.'
+        : 'Le compteur affiche ' + n + ' sur 17 : ce qui a été parcouru, jamais ce qui a été réussi.');
+    }
+  })();
+</script>
+<script>DemoStockage.charger('../../../assets/js/cfa-livret.js?v=3');</script>
+</body>
+</html>

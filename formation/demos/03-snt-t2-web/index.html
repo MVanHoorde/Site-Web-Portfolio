@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="03-snt-t2-web" data-vues="eleve">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · SNT « Le Web » : truquer une page, le piège à clic</title>
+<!-- ============================================================
+     Démo 03, vue élève. Trois étapes de la vraie séquence SNT
+     « Le Web » (pages/2nde-snt-t2-le-web.html), recopiées telles
+     quelles :
+       · 2.4 « Inspecter — et truquer — une vraie page » (séance 2) ;
+       · 4.4 « Le piège à clic (clickbait) » et 4.5 « Les bons
+         réflexes » (séance 4 ; 4.5 garde la suite du vrai fil : sans
+         elle, « Séance terminée » recouvrirait l'explication du piège).
+     Servies par le VRAI moteur des séquences (assets/js/sequence-snt.js) :
+     mélange des menus, « Vérifier », « ↺ Refaire », piège à clic, QCM
+     plein écran, garde de fin d'étape, bouton 🐞 : tout est le sien.
+     À la place de progression.js (Supabase), faux-progression.js :
+     rien ne part sur le réseau.
+     Écarts avec la vraie page, et seulement ceux-là :
+       · le lien vers Wikipédia (WEB·4) ne s'ouvre pas : site tiers ;
+       · les autres étapes sont absentes, et la séance 2 ne verrouille
+         pas la 4 (data-non-bloquante) ; en vrai, la séance 4 attend
+         que les trois premières soient validées ;
+       · pas de fiche PDF de séance (data-fiche="non") ;
+       · le moteur numérote les étapes d'après leur rang dans la page :
+         elles s'affichent 2.1, 4.1 et 4.2 (2.4, 4.4 et 4.5 en vrai) ;
+       · « ← Thèmes », dans la barre du moteur, ne quitte pas la démo ;
+       · les encadrés « Pour la démo » sont ajoutés pour la salle.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+  /* Propre à la démo : les encadrés pour la salle (même teinte que la démo 33). */
+  .demo-piste { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f1d9a6; font-size: 14px; line-height: 1.5; }
+  .demo-piste.apres { margin: 14px 0 0; }
+  .res-item[aria-disabled="true"] { cursor: default; }
+</style>
+</head><body data-sequence="snt-t2" data-fiche="non">
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">SNT · Thème 2 · Seconde</div>
+    <h1 class="title">Le&nbsp;Web <span class="tag">&lt;/&gt;</span></h1>
+    <p class="lede">Comment des milliards de pages, reliées par des liens, s'affichent en un clic dans ton navigateur — et comment y trouver une information fiable, à l'heure où l'IA s'en mêle.</p>
+    <div class="meta-row">
+      <span class="m"><b>Extrait</b> : 3 étapes sur 24</span>
+      <span class="m">La séquence entière : <b>5 créneaux</b>, ≈ 7 h 30</span>
+    </div>
+  </div>
+</header>
+
+<nav class="seances">
+  <div class="wrap">
+    <a href="#s2"><span class="n">S2</span>HTML &amp; CSS</a>
+    <a href="#s4"><span class="n">S4</span>Sécurité &amp; vie privée</a>
+    <span class="spacer"></span>
+    <input type="checkbox" id="teacherMode" hidden>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="legend">
+    <span class="dot"><span class="pip"></span>À faire</span>
+    <span class="dot"><span class="pip doing"></span>En cours</span>
+    <span class="dot"><span class="pip wait"></span>En attente de correction</span>
+    <span class="dot"><span class="pip done"></span>Validé — tu peux aider un camarade</span>
+  </div>
+
+  <!-- ===================== SÉANCE 2 (extrait) ===================== -->
+  <!-- repris de pages/2nde-snt-t2-le-web.html (tête de la séance 2, sans son bandeau de verrou) -->
+  <section class="seance" id="s2" data-seance="2" data-non-bloquante>
+    <div class="seance-head">
+      <h2><span class="s-num">S2</span>Les langages du Web : HTML &amp; CSS</h2>
+      <span class="seance-time">≈ 2 h</span>
+    </div>
+    <p class="seance-goal">Comprendre qu'une page est écrite en HTML (structure) et mise en forme en CSS (style), écrire soi-même du code, inspecter une vraie page — et en tirer un réflexe d'esprit critique.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+<!-- repris de pages/2nde-snt-t2-le-web.html (étape 2.4) : seul le lien vers Wikipédia est désactivé -->
+      <!-- 2.4 inspecter -->
+      <div class="step" data-step data-gate data-cle="t2-inspecter-page">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.4 <span class="badge gate">à valider</span><span class="niv" style="margin-left:8px">★ <b>à savoir faire</b></span></div>
+            <h3 class="step-title">Inspecter — et truquer — une vraie page</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> ouvrir le code d'un site public, le modifier chez toi, et comprendre pourquoi ça ne change rien pour les autres.</span></div>
+          </div>
+          <div class="card-body">
+
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> le lien vers Wikipédia ne s'ouvre pas ici. Sur un ordinateur, l'inspecteur marche sur cette page même&nbsp;: clic droit sur le titre de l'étape → <b>Inspecter</b>, puis changez son texte. Sur iPad, Safari n'a pas d'inspecteur (le cours le dit aux élèves dès la première séquence)&nbsp;: passez directement aux menus, plus bas.</p>
+
+
+            <div class="block-label">L'outil est déjà dans ton navigateur</div>
+            <p style="font-size:14.5px;margin:4px 0 10px">Clic droit sur n'importe quel élément d'une page → <b>Inspecter</b> (ou <em>Examiner l'élément</em>). Une fenêtre s'ouvre&nbsp;: c'est le code de la page, en direct. Tu peux le modifier.</p>
+            <div class="res">
+              <div class="res-item" aria-disabled="true">
+                <span class="res-code">WEB·4</span>
+                <span class="res-main"><span class="r-title">La page Wikipédia d'Arthur Rimbaud — notre terrain d'expérience</span><span class="r-type">Site public · aucune modification n'est enregistrée</span></span>
+                <span class="res-time">~25 min</span>
+              </div>
+            </div>
+
+            <div class="warn-note">⚠️ <b>À lire avant de commencer.</b> Tout ce que tu vas modifier ne l'est que dans l'affichage de ton navigateur, sur ton écran. Rien n'est envoyé, rien n'est enregistré, personne d'autre ne le voit — et tout disparaît dès que tu rafraîchis la page. Tu ne modifies pas Wikipédia&nbsp;: tu modifies <b>ta copie</b> de Wikipédia.</div>
+
+            <table class="doc-table">
+              <tr><td><b>1</b></td><td>Trouve la phrase qui mentionne le poète <b>Paul Verlaine</b>. Clic droit sur son nom → <b>Inspecter</b>. Repère la balise qui fabrique le lien&nbsp;: <code>&lt;a href=&quot;/wiki/Paul_Verlaine&quot;&gt;</code>. Change l'adresse pour qu'elle pointe vers <code>/wiki/Charles_Baudelaire</code>. <b>Capture</b> avec la souris posée sur le lien — l'adresse s'affiche en bas.</td></tr>
+              <tr><td><b>2</b></td><td>Inspecte le grand titre <b>Arthur Rimbaud</b>. Remplace <code>&lt;h1&gt;</code> par <code>&lt;h2&gt;</code>, puis <code>&lt;h3&gt;</code>, puis <code>&lt;h4&gt;</code>. Que se passe-t-il&nbsp;?</td></tr>
+              <tr><td><b>3</b></td><td>Inspecte <b>Arthur Rimbaud</b> en gras au début du premier paragraphe. Dans quelle balise est-il&nbsp;? Remplace-la par <code>&lt;em&gt;</code>. Quel effet&nbsp;?</td></tr>
+              <tr><td><b>4</b></td><td>Dans l'inspecteur, déplie la balise <code>&lt;head&gt;</code> et remplace <em>Arthur Rimbaud</em> par <em>Thomas Pesquet</em> dans la balise <code>&lt;title&gt;</code>. Regarde <b>l'onglet du navigateur</b>, tout en haut.</td></tr>
+              <tr><td><b>5</b></td><td>Inspecte le portrait de Rimbaud. Quelle balise contient l'image&nbsp;? Repère l'adresse écrite après <code>src=</code>. Remplace-la par celle du portrait de <b>Thomas Pesquet</b> (clic droit sur son portrait, « copier le lien de l'image »). <b>Capture</b> de la page truquée.</td></tr>
+            </table>
+
+            <p class="demo-piste">🔀 <b>Pour la démo&nbsp;:</b> dans le fichier, la bonne réponse est écrite en premier dans chacun de ces cinq menus. C'est le moteur qui mélange les choix à l'affichage, depuis le 04/10/2026&nbsp;: avant, la bonne réponse arrivait en tête dans 23 menus sur 27 de la séquence.</p>
+            <div class="block-label">Ce que tu as observé</div>
+            <div class="field">
+              <span class="field-type">Menus déroulants</span>
+              <div class="field-q">Réponds d'après tes manipulations.</div>
+              <div class="label-selects" data-diagram>
+                <label>Quelle balise fabrique un lien hypertexte&nbsp;?
+                  <select data-correct="a"><option value="">—</option><option value="a">&lt;a&gt;, avec l'adresse dans href</option><option value="link">&lt;link&gt;</option><option value="href">&lt;href&gt;</option></select></label>
+                <label>En passant de <code>&lt;h1&gt;</code> à <code>&lt;h4&gt;</code>, le titre…
+                  <select data-correct="petit"><option value="">—</option><option value="petit">…devient plus petit : la balise dit l'importance, le CSS en déduit la taille</option><option value="rien">…ne change pas</option><option value="disparait">…disparaît complètement</option></select></label>
+                <label>La balise <code>&lt;b&gt;</code> met en gras. Que fait <code>&lt;em&gt;</code>&nbsp;?
+                  <select data-correct="ital"><option value="">—</option><option value="ital">Elle met en italique</option><option value="soul">Elle souligne</option><option value="barre">Elle barre le texte</option></select></label>
+                <label>Où s'affiche le contenu de la balise <code>&lt;title&gt;</code>&nbsp;?
+                  <select data-correct="onglet"><option value="">—</option><option value="onglet">Dans l'onglet du navigateur, pas dans la page</option><option value="haut">En haut de la page, en gros</option><option value="nulle">Nulle part</option></select></label>
+                <label>Quelle balise affiche une image, et où est son adresse&nbsp;?
+                  <select data-correct="img"><option value="">—</option><option value="img">&lt;img&gt;, adresse dans src</option><option value="image">&lt;image&gt;, adresse dans href</option><option value="photo">&lt;photo&gt;</option></select></label>
+              </div>
+              <div style="margin-top:12px"><button class="btn ghost" data-check-diagram>Vérifier</button></div>
+              <div class="verdict"></div>
+              <div class="reveal" data-reveal>
+                <div class="rl">🧠 Le vrai enseignement de cette manip</div>
+                Tu viens de fabriquer, en trente secondes, une <b>fausse page Wikipédia</b> parfaitement crédible sur ton écran. N'importe qui peut en faire autant, puis la photographier et faire circuler la capture.
+                <br><br>D'où le réflexe à garder pour la vie&nbsp;: <b>une capture d'écran ne prouve rien.</b> Ce qui compte, c'est de retourner à la source — l'adresse réelle, dans la barre du navigateur. On y revient en séance 3, quand on parlera de fiabilité.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div><!-- /lockable -->
+  </section>
+
+  <!-- ===================== SÉANCE 4 (extrait) ===================== -->
+  <!-- repris de pages/2nde-snt-t2-le-web.html (tête de la séance 4, sans son bandeau de verrou) -->
+  <section class="seance" id="s4" data-seance="4">
+    <div class="seance-head">
+      <h2><span class="s-num">S4</span>Sécurité &amp; vie privée</h2>
+      <span class="seance-time">≈ 2 h</span>
+    </div>
+    <p class="seance-goal">Comprendre les traces qu'on laisse en naviguant, repérer les pièges (clickbait, arnaques) et adopter les bons réflexes — sans paranoïa, avec méthode.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+<!-- repris de pages/2nde-snt-t2-le-web.html (étapes 4.4 et 4.5) -->
+      <!-- 4.4 PIÈGE À CLIC (manip fun) -->
+      <div class="step" data-step data-gate data-cle="t2-clickbait">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 4.4 <span class="badge gate">à valider</span> <span class="badge" style="background:var(--activity-wash);color:var(--activity)">manip</span></div>
+            <h3 class="step-title">Le piège à clic (clickbait)</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> vivre, sans risque, ce qui rend un « appât au clic » efficace — pour mieux y résister ensuite.</span></div>
+          </div>
+          <div class="card-body">
+
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> faites comme un élève de seconde, cliquez. Puis faites le QCM, plus bas&nbsp;: c'est lui qui valide l'étape.</p>
+
+            <div class="block-label">Expérience — ose cliquer</div>
+            <div class="trap-zone">
+              <p style="margin:0 0 12px;font-weight:600;color:var(--err)">🎁 +10 POINTS BONUS offerts à toute la classe ! Clique vite, l'offre expire dans 10 secondes !!!</p>
+              <button class="trap-btn" data-trap>RÉCLAMER MON POINT BONUS 🎁</button>
+              <div class="trap-reveal" data-trap-reveal>
+                <p style="margin:0 0 10px"><b>💥 Et voilà, tu as cliqué !</b> Rassure-toi : ce bouton n'a fait que changer les couleurs de la page. Rien n'a été installé, rien n'a été envoyé, on n'a rien pris de toi. Mais avoue : tu avais très envie de ce point bonus…</p>
+                <p style="margin:0 0 10px"><b>Ce qui t'a fait cliquer :</b> l'urgence (« vite, 10 secondes ! »), la récompense (« un point bonus ! »), l'exagération (« !!! »). Ce sont exactement les ressorts d'un vrai piège.</p>
+                <p style="margin:0 0 10px"><b>Concrètement, pour toi, un vrai piège pourrait :</b> installer un programme espion, voler le mot de passe de ton compte Insta ou Snap, publier à ta place, vider le forfait de tes parents, ou récupérer tes photos.</p>
+                <p style="margin:0"><b>Et plus tard, adulte :</b> les mêmes techniques servent à vider un compte en banque (faux mail de la banque), piéger une entreprise (fausse facture, « arnaque au président »), ou bloquer tout un hôpital contre une rançon. <b>La règle, à tout âge :</b> plus c'est urgent et trop beau, plus on ralentit et on vérifie.</p>
+              </div>
+            </div>
+            <div class="block-label">À retenir</div>
+            <div class="retain">
+              <ul>
+                <li>Le <dfn>clickbait</dfn> joue sur tes émotions : urgence, curiosité, peur, appât du gain.</li>
+                <li>Reconnaître ces ressorts, c'est déjà se protéger.</li>
+                <li>Un lien peut afficher un texte rassurant tout en menant ailleurs : <b>vérifie toujours où il pointe</b> avant de cliquer.</li>
+              </ul>
+            </div>
+            <div class="block-label">Vérifie ta compréhension</div>
+            <div class="qcmbox" data-code="WEB-Q4c">
+              <script type="application/json" class="qcm-data">
+[
+ {
+  "q": "Quel signal doit le plus te rendre méfiant ?",
+  "o": [
+   "Un article avec des photos.",
+   "Un site en <code>https</code> avec un cadenas.",
+   "Une offre « gratuite », « urgente », « trop belle pour être vraie »."
+  ],
+  "r": 2,
+  "c": ""
+ }
+]
+              </script>
+            </div>
+            <p class="demo-piste apres">📏 <b>Pour la démo, après le QCM&nbsp;:</b> la bonne réponse était-elle la plus longue des trois&nbsp;? Au 14/12/2026, le contrôle automatique du site relève ce travers sur 23 questions de la séquence, celle-ci comprise.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.5 se protéger -->
+      <div class="step" data-step data-gate data-cle="t2-bons-reflexes">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 4.5 <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">Les bons réflexes</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> retenir quelques gestes simples : HTTPS, mots de passe, sauvegardes, navigation privée.</span></div>
+          </div>
+          <div class="card-body">
+            <div class="block-label">À retenir</div>
+            <div class="retain">
+              <ul>
+                <li>Vérifier le cadenas HTTPS avant de saisir des infos.</li>
+                <li>Utiliser des mots de passe différents et longs.</li>
+                <li>Faire des sauvegardes de ce qui compte (une donnée perdue sans copie est perdue pour de bon).</li>
+                <li>La navigation privée n'enregistre rien en local, mais <b>ne te rend pas invisible</b> pour autant.</li>
+              </ul>
+            </div>
+            <div class="block-label">Réponds avec tes mots</div>
+            <div class="perso">
+              <div class="field-q" style="font-weight:400">Donne un réflexe de sécurité que tu comptes vraiment appliquer, et explique pourquoi il te paraît utile.</div>
+              <textarea placeholder="Réponds librement — ça servira à lancer la discussion en classe." aria-label="Réponse personnelle"></textarea>
+              <div style="margin-top:8px"><button class="btn ghost" data-share>Partager avec la classe</button></div>
+              <div class="note-free" data-share-note></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div><!-- /lockable -->
+  </section>
+</div>
+
+<script>
+  /* L'élève fictif de la démo. */
+  FauxBase.profil({ eleveId: 'eleve-demo', pseudo: 'eleve-demo', classe: '2nde démo' });
+</script>
+<script src="../../../assets/js/sequence-snt.js?v=68"></script>
+<script>
+/* Propre à la démo : raconter à la fiche ce qui vient de se passer
+   (une ligne sous le cadre). Le moteur, lui, n'est pas touché. */
+(function(){
+  'use strict';
+  var dit = {};
+  function une(cle, texte){ if(dit[cle]) return; dit[cle] = true; Demo.evenement(texte); }
+  document.addEventListener('click', function(e){
+    /* « ← Thèmes » (barre construite par le moteur) mène, en vrai, à la page
+       des thèmes SNT : hors de la démo, il ne s'ouvre pas. */
+    var retour = e.target.closest ? e.target.closest('.p4-retour') : null;
+    if(retour){
+      e.preventDefault();
+      Demo.evenement('« ← Thèmes » ramène, en vrai, à la page des huit thèmes SNT. Pas dans la démo.');
+      return;
+    }
+    if(e.target.closest && e.target.closest('[data-trap]'))
+      une('piege', 'L’élève a cliqué : la page change de couleurs un peu plus de trois secondes, rien n’a quitté l’appareil, et l’explication s’ouvre sous le bouton.');
+  });
+  /* 'etape-validee' n'arrive ici que si la garde de fin d'étape du moteur
+     l'a laissé passer (elle l'arrête en capture quand il manque un exercice). */
+  document.addEventListener('etape-validee', function(e){
+    var st = e.target && e.target.closest ? e.target.closest('[data-step]') : null;
+    if(!st) return;
+    setTimeout(function(){
+      if(!st.classList.contains('is-done')) return;
+      var cle = st.getAttribute('data-cle');
+      if(cle === 't2-inspecter-page') une(cle, '« Inspecter — et truquer » validée\u00a0: les cinq menus sont justes. Ici, l’extrait de séance s’arrête là, d’où la fenêtre « Séance terminée ».');
+      else if(cle === 't2-clickbait') une(cle, '« Le piège à clic » validé\u00a0: le clic, puis le QCM. « Étape suivante » ouvre « Les bons réflexes ».');
+      else if(cle === 't2-bons-reflexes') une(cle, '« Les bons réflexes » validés\u00a0: en vrai aussi, la réponse reste sur l’appareil («\u00a0Gardé pour cette séance\u00a0»)\u00a0: cette séquence ne l’envoie pas encore au professeur.');
+    }, 0);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+/* ============================================================
+ *  formation.css — les pages de la formation « IA et pédagogie »
+ *  Chargée après emc.css (partagée avec les pages EMC des élèves :
+ *  ne jamais la modifier) ; ici, la charte graphique de
+ *  l'établissement (en vigueur depuis le 01/09/2025) : marine d'accompagnement, quatre couleurs
+ *  de marque, logos dans assets/img/. Polices : Space Grotesk
+ *  (titres) et Inter (texte), auto-hébergées (celles de la charte
+ *  sont sous licence).
+ *  Cible : iPad en paysage et en portrait, et vidéoprojecteur.
+ *  Les composants propres à une page vivent ici, préfixés f-.
+ * ============================================================ */
+
+/* ---------- 1. Les jetons de la charte ----------
+   Définis pour tout le monde (hub ET séance) ; chacun s'en sert avec
+   un repli : var(--ch-vert, #038C75).
+   Saumon et jaune ne portent jamais de texte blanc : en aplat, avec un
+   texte marine. Les teintes « fortes » sont les couleurs de marque
+   assombries juste assez pour porter du texte blanc ou s'écrire sur
+   blanc et sur le gris de fond (contrastes mesurés, WCAG 2). */
+:root {
+  --ch-marine: #2A3058;      /* accompagnement : fond foncé, texte (12,6:1 sous blanc) */
+  --ch-vert: #038C75;        /* collège */
+  --ch-saumon: #F5A590;      /* lycée */
+  --ch-jaune: #FFCE44;       /* academy : le doré des coups de cœur */
+  --ch-rouge: #D2555E;       /* campus */
+  --ch-gris: #EDEDED;        /* accompagnement clair */
+
+  --ch-vert-fort: #037864;   /* 5,4:1 sous blanc · 4,6:1 sur le gris */
+  --ch-rouge-fort: #BE3B45;  /* 5,4:1 · 4,6:1 */
+  --ch-saumon-fort: #A9502F; /* 5,4:1 · 4,6:1 */
+  --ch-jaune-fort: #6E5400;  /* texte doré : 6,6:1 sur jaune pâle */
+  --ch-marine-doux: #565C7D; /* texte secondaire : 6,5:1 sous blanc, 5,6:1 sur le gris */
+
+  --ch-vert-pale: #E3F2EF;
+  --ch-saumon-pale: #FDEEE9;
+  --ch-jaune-pale: #FFF5D6;
+  --ch-rouge-pale: #FAE7E8;
+  --ch-marine-pale: #E7E9F2;
+
+  /* le liseré aux quatre couleurs, dans l'ordre des pétales du logo */
+  --ch-lisere: linear-gradient(90deg, var(--ch-vert) 0 25%, var(--ch-jaune) 25% 50%, var(--ch-saumon) 50% 75%, var(--ch-rouge) 75% 100%);
+
+  /* ---------- 2. Une couleur par porte du hub ----------
+     Toutes tirées de la charte ; chacune porte du texte blanc (pastilles,
+     porte ouverte) et s'écrit sur blanc (nom de la porte) : contraste
+     mesuré sous texte blanc, toujours ≥ 4,5:1. */
+  --p-enseigner: #2A3058;    /* marine                       12,6:1 */
+  --p-experimenter: #175E67; /* canard : marine × vert         7,4:1 */
+  --p-animer: #A9502F;       /* saumon fort (terre cuite)      5,4:1 */
+  --p-ludifier: #7E425B;     /* prune : marine × rouge         7,5:1 */
+  --p-adapter: #037864;      /* vert fort                      5,4:1 */
+  --p-accompagner: #2F5E96;  /* bleu : marine éclairci         6,6:1 */
+  --p-corriger: #BE3B45;     /* rouge fort                     5,4:1 */
+  --p-suivre: #876400;       /* jaune fort (ocre)              5,5:1 */
+  --p-cocreer: #5A4A9C;      /* indigo : marine éclairci       7,3:1 */
+  --p-coulisses: #585D78;    /* ardoise : marine grisé         6,5:1 */
+}
+
+/* ---------- 3. Le hub passe à la charte ----------
+   Les variables d'emc.css sont redéfinies dans la portée des pages de la
+   formation (body.f-page) : la séance (body.s-page) et les pages EMC des
+   élèves gardent les leurs. Les rôles restent ceux d'emc.css :
+   --orange = l'accent chaud qui porte du texte blanc (cœurs, favoris),
+   --cyan = l'accent froid (focus, consignes). */
+body.f-page {
+  --bg: var(--ch-gris);
+  --surface: #fff;
+  --surface-2: #F6F6F8;
+  --ink: var(--ch-marine);
+  --ink-soft: var(--ch-marine-doux);
+  --ink-faint: #6B7090;        /* 4,8:1 sous blanc (était 2,9:1) */
+  --line: #D9DBE4;
+  --marine: var(--ch-marine);
+  --marine-nuit: var(--ch-marine);
+  --orange: var(--ch-rouge-fort);
+  --orange-fonce: var(--ch-rouge-fort);
+  --cyan: var(--ch-vert);
+  --cyan-wash: var(--ch-vert-pale);
+  --ok: var(--ch-vert-fort);   --ok-wash: var(--ch-vert-pale);
+  --err: var(--ch-rouge-fort); --err-wash: var(--ch-rouge-pale);
+  --wait: #876400;             --wait-wash: #FBF1DC;
+  --link: var(--ch-vert-fort);
+  --ombre: 0 2px 10px rgba(42, 48, 88, .08);
+}
+
+body.f-page { min-height: 100vh; display: flex; flex-direction: column; }
+.f-contenu { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 1rem 1rem 2rem; }
+
+/* --- barre du haut ---
+   L'hôte (#f-entete) est collant lui-même : la barre, seule dans son
+   parent, ne pourrait pas coller. Fond marine de la charte, logo court
+   « couleurs sur fond foncé », liseré aux quatre couleurs dessous. */
+#f-entete { position: sticky; top: 0; z-index: 40; }
+.f-barre {
+  display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
+  padding: .5rem 1rem; background: var(--ch-marine); color: #fff;
+  position: sticky; top: 0; z-index: 40;
+  border-bottom: 4px solid transparent; border-image: var(--ch-lisere) 1;
+}
+.f-marque { color: #fff; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 1.05rem; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; gap: .8rem; border-radius: 6px; }
+/* le logo : homothétique (hauteur seule fixée), jamais incliné ; sa zone
+   de protection = la marge autour et le filet qui le sépare du titre */
+.f-logo { display: block; height: 38px; width: auto; flex: none; margin: 3px 0; }
+.f-marque-texte { display: inline-flex; align-items: center; padding-left: .8rem; border-left: 1px solid rgba(255, 255, 255, .28); min-height: 30px; }
+/* cibles tactiles d'au moins 44 px (iPad) */
+.f-nav a, .f-favoris-lien { min-height: 44px; display: inline-flex; align-items: center; }
+.f-favoris-lien { min-width: 44px; justify-content: center; }
+.f-barre :focus-visible { outline-color: var(--ch-jaune); }
+.f-marque-ia { background: var(--ch-jaune); color: var(--ch-marine); border-radius: 6px; padding: .05em .35em; margin-right: .25em; }
+.f-nav { display: flex; gap: .3rem; flex-wrap: wrap; flex: 1; }
+.f-nav a { color: #E1E4F0; text-decoration: none; padding: .4rem .75rem; border-radius: 999px; font-weight: 600; font-size: .95rem; }
+.f-nav a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.f-nav a[aria-current="page"] { background: #fff; color: var(--ch-marine); }
+.f-favoris-lien { color: #fff; text-decoration: none; font-weight: 700; padding: .35rem .7rem; border-radius: 999px; background: var(--ch-rouge-fort); }
+.f-favoris-lien.vide { background: rgba(255, 255, 255, .12); }
+.f-audit-tag { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; background: var(--ch-jaune); color: var(--ch-marine); padding: .2rem .5rem; border-radius: 6px; font-weight: 700; }
+
+/* --- pied : le logo complet, sur fond clair --- */
+.f-pied { padding: 1.2rem 1rem 1.6rem; text-align: center; color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--line); background: var(--surface); }
+.f-pied p { margin: .25rem auto; max-width: 760px; }
+.f-pied-logo { display: block; height: 52px; width: auto; margin: .2rem auto 1rem; }
+.f-tresmuet { color: var(--ink-faint); font-size: .85rem; }
+
+/* --- titres de page --- */
+.f-surtitre { font-family: 'IBM Plex Mono', 'Space Grotesk', monospace; text-transform: uppercase; letter-spacing: .09em; font-size: .8rem; color: var(--ch-vert-fort, #037864); font-weight: 600; margin: .6rem 0 .3rem; }
+.f-titre { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin: 0 0 .4rem; color: var(--ink); }
+.f-chapo { font-size: 1.08rem; color: var(--ink-soft); max-width: 760px; margin: 0 0 1rem; }
+
+/* --- cartes, pastilles --- */
+.f-carte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.1rem; box-shadow: var(--ombre); }
+.f-pastille { display: inline-flex; align-items: center; gap: .3em; padding: .12em .6em; border-radius: 999px; font-size: .82rem; font-weight: 600; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); white-space: nowrap; }
+.f-pastille[data-porte] { color: #fff; border-color: transparent; background: var(--ink-soft); }
+.f-pastille[data-porte="enseigner"] { background: var(--p-enseigner); }
+.f-pastille[data-porte="experimenter"] { background: var(--p-experimenter); }
+.f-pastille[data-porte="animer"] { background: var(--p-animer); }
+.f-pastille[data-porte="ludifier"] { background: var(--p-ludifier); }
+.f-pastille[data-porte="adapter"] { background: var(--p-adapter); }
+.f-pastille[data-porte="accompagner"] { background: var(--p-accompagner); }
+.f-pastille[data-porte="corriger"] { background: var(--p-corriger); }
+.f-pastille[data-porte="suivre"] { background: var(--p-suivre); }
+.f-pastille[data-porte="cocreer"] { background: var(--p-cocreer); }
+.f-pastille[data-porte="coulisses"] { background: var(--p-coulisses); }
+
+/* --- chiffres --- */
+.f-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
+.f-chiffre { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .8rem .9rem; }
+.f-chiffre b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; line-height: 1.1; color: var(--marine); }
+.f-chiffre span { color: var(--ink-soft); font-size: .9rem; }
+.f-chiffre small { display: block; color: var(--orange-fonce); font-weight: 600; font-size: .8rem; }
+.f-chiffre .f-source { display: block; margin-top: .35rem; color: var(--ink-faint); font-size: .78rem; }
+
+/* --- utilitaires communs --- */
+/* l'attribut hidden l'emporte toujours sur un display posé par une classe */
+.f-page [hidden] { display: none !important; }
+.f-cache { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* un champ vide, montré en mode audit seulement */
+.f-a-rediger { display: inline-block; border: 1px dashed #c89400; background: #fff8e6; color: #6b4a00; font-size: .85rem; font-style: italic; border-radius: 6px; padding: .1rem .5rem; margin: .2rem 0; }
+.f-statut { text-transform: lowercase; }
+.f-statut[data-statut="brouillon"] { background: var(--wait-wash); color: var(--wait); border-color: transparent; }
+.f-statut[data-statut="relu"] { background: var(--cyan-wash); color: var(--ch-vert-fort); border-color: transparent; }
+.f-statut[data-statut="valide"] { background: var(--ok-wash); color: var(--ok); border-color: transparent; }
+
+/* --- bouton « ça me parle » --- */
+.f-coeur { border-radius: 999px; }
+.f-coeur[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+/* --- mode audit : visible pour Loïc seulement --- */
+.f-audit-encart { border: 2px dashed #c89400; background: #fff8e6; border-radius: var(--r); padding: .8rem 1rem; }
+.f-audit-notes { margin: 1.5rem 0; }
+.f-audit-notes h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
+.f-audit-notes ul { margin: 0; padding-left: 1.2rem; }
+.f-audit-notes li { margin: .3rem 0; }
+
+/* iPad portrait : la pastille « IA » reste, la suite du titre laisse la
+   place aux six parties, sur une seule ligne */
+@media (max-width: 1100px) {
+  .f-barre { gap: .6rem; padding: .45rem .8rem; }
+  .f-logo { height: 34px; }
+  .f-marque { gap: .6rem; }
+  .f-marque-texte { padding-left: .6rem; }
+  .f-marque-suite { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .f-barre { flex-wrap: nowrap; }
+  .f-nav { flex-wrap: nowrap; gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .f-nav::-webkit-scrollbar { display: none; }
+  .f-nav a { padding: .4rem .42rem; font-size: .9rem; white-space: nowrap; }
+  .f-favoris-lien { padding: .35rem .5rem; }
+}
+/* téléphone (les QR codes affichés s'ouvrent là) : les parties passent
+   dessous, sur une ligne qui défile du doigt */
+@media (max-width: 640px) {
+  .f-barre { flex-wrap: wrap; }
+  .f-nav { order: 3; flex-basis: 100%; }
+  .f-nav a { flex: none; }
+  .f-marque { flex: 1; }
+}
+@media print { .f-barre, .f-pied { display: none; } }
+
+/* l'objectif du jour, sur l'accueil */
+.f-objectif { margin: 0 0 1.8rem; padding: 1.3rem 1.5rem calc(1.4rem + 6px); border-radius: 20px; color: #fff; background: var(--ch-lisere) left bottom / 100% 6px no-repeat var(--ch-marine); }
+.f-objectif-sur { margin: 0; color: var(--ch-jaune); font-weight: 700; font-size: 1.05rem; }
+.f-objectif-phrase { margin: .2rem 0 1rem; font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; text-wrap: balance; }
+.f-objectif ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .6rem; }
+.f-objectif li { display: flex; align-items: center; gap: .7rem; margin: 0; padding: .7rem .9rem; border-radius: 12px; background: rgba(255, 255, 255, .1); line-height: 1.3; }
+.f-objectif li span { font-size: 1.6rem; line-height: 1; flex: none; }
+/* une entrée mise en avant dans « Faites votre chemin » */
+.h-temps-carte.f-en-vue { border-color: var(--ch-jaune); box-shadow: 0 0 0 3px var(--ch-jaune); }
+
+/* le renvoi vers le questionnaire, en bas de la balade et des coulisses */
+.h-aussi { margin: 1.6rem 0 0; }
+.h-aussi a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: 16px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.h-aussi a:hover { border-color: var(--marine); }
+.h-aussi a > span:first-child { font-size: 1.8rem; }
+.h-aussi b { display: block; text-decoration: underline; }
+
+/* ?relecture=1 : les fiches sont en travaux (donnees/exemples.js) */
+.f-travaux { margin: 0; padding: .7rem 1.2rem; text-align: center; font-weight: 600; background: var(--ch-jaune, #FFCE44); color: var(--ch-marine, #2A3058); }

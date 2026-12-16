@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="04-snt-m1-binaire" data-vues="eleve">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · SNT, le binaire à manipuler</title>
+<!-- ============================================================
+     Démo 04 : les quatre manipulations du module SNT
+     pages/2nde-snt-m1-representer-information.html, sorties de leurs
+     étapes et rangées dans des onglets :
+       1.2  le tableau des poids (8 bits cliquables)
+       1.3  la méthode A pas à pas (soustraction descendante, journal)
+       1.3  la potence des divisions successives
+       2.3  le nuancier RVB
+     Le code des outils est celui de la page, copié à l'identique :
+       m1-outils.css  ← le <style> de <head> de la page
+       m1-outils.js   ← le script inline de fin de page
+     Ces outils ne dépendent PAS du moteur des séquences (ils n'enregistrent
+     rien et ne valident rien, dit la page) : le moteur n'est donc pas
+     chargé. Ses variables et ses boutons viennent de sequence-snt.css,
+     chargé tel quel.
+     Le balisage et les textes autour des outils sont ceux de la page,
+     raccourcis. Les seuls ajouts sont marqués « propre à la démo » :
+     les onglets, les encadrés « Pour la démo », les phrases racontées
+     sous le cadre (Demo.evenement) et des cibles tactiles portées à 40 px.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="m1-outils.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<style>
+  /* ---------- propre à la démo ---------- */
+  /* L'en-tête resserré : la démo doit montrer l'outil dès le premier écran. */
+  header.masthead.demo-tete{padding:18px 0 14px}
+  .demo-tete h1.title{font-size:clamp(28px,4.4vw,40px)}
+  .demo-tete h1.title .tag{display:block;margin-top:6px}
+  .demo-tete .meta-row{margin-top:10px}
+
+  /* Les onglets : dans la page, ces outils sont répartis sur neuf étapes. */
+  .demo-onglets{background:rgba(233,237,244,.92);border-bottom:1px solid var(--line)}
+  .demo-onglets .wrap{display:flex;flex-wrap:wrap;gap:6px;padding:9px 20px}
+  .demo-onglets button{font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink-soft);background:transparent;
+    border:1px solid transparent;border-radius:9px;padding:8px 13px;min-height:44px;cursor:pointer;
+    display:flex;align-items:center;gap:7px;text-align:left}
+  .demo-onglets button .n{font-family:"IBM Plex Mono";color:var(--link)}
+  .demo-onglets button:hover{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .demo-onglets button[aria-selected="true"]{background:var(--surface);border-color:var(--link);color:var(--ink);font-weight:600}
+  .demo-onglets button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  main.wrap{padding-top:16px;padding-bottom:30px}
+  .demo-panneau[hidden]{display:none}
+
+  .demo-piste{margin:4px 0 12px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px;line-height:1.5}
+  .demo-pied{margin:16px 2px 0}
+
+  /* Cibles tactiles portées à 40 px, règle de la formation sur iPad.
+     Dans la page, les petits boutons (.btn.sm) font 38 px, les champs
+     « Essayer avec ce nombre » 31 px et les curseurs 26 px. */
+  .btn{min-height:40px}
+  .btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  .souscr-essai input,.potence-essai input{min-height:40px}
+  .rvb-l input[type="range"]{height:40px}
+</style>
+</head>
+<!-- prog-reduit : sans le moteur, pas de sommaire latéral. La classe est celle
+     que pose le moteur quand le sommaire est replié : .wrap se recentre. -->
+<body class="prog-reduit">
+
+<header class="masthead demo-tete">
+  <div class="wrap">
+    <div class="eyebrow">SNT · Module transversal · Seconde</div>
+    <h1 class="title">Représenter l'information <span class="tag">binaire · octet · ordres de grandeur</span></h1>
+    <div class="meta-row">
+      <span class="m"><b>Extrait</b>&nbsp;: les quatre manipulations du module, sorties de leurs étapes</span>
+    </div>
+  </div>
+</header>
+
+<nav class="demo-onglets" aria-label="Les quatre manipulations">
+  <div class="wrap" role="tablist">
+    <button type="button" role="tab" id="o-poids" aria-controls="poids" aria-selected="true"><span class="n">1.2</span>Lire&nbsp;: le tableau des poids</button>
+    <button type="button" role="tab" id="o-methode-a" aria-controls="methode-a" aria-selected="false" tabindex="-1"><span class="n">1.3</span>Écrire&nbsp;: la méthode A</button>
+    <button type="button" role="tab" id="o-potence" aria-controls="potence" aria-selected="false" tabindex="-1"><span class="n">1.3</span>Écrire&nbsp;: la potence</button>
+    <button type="button" role="tab" id="o-couleurs" aria-controls="couleurs" aria-selected="false" tabindex="-1"><span class="n">2.3</span>Et les couleurs&nbsp;?</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ===================== 1.2 — le tableau des poids ===================== -->
+  <section class="card demo-panneau" id="poids" role="tabpanel" aria-labelledby="o-poids" tabindex="0">
+    <div class="card-top">
+      <div class="step-kicker">ÉTAPE 1.2</div>
+      <h2 class="step-title">Lire un nombre binaire</h2>
+      <div class="objective"><span>🎯</span><span><b>Objectif —</b> convertir un nombre binaire en décimal à l'aide du tableau des poids.</span></div>
+    </div>
+    <div class="card-body">
+
+      <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> partez de «&nbsp;Tout à zéro&nbsp;» et allumez les bits qui font 77. Puis «&nbsp;Tout à un&nbsp;»&nbsp;: jusqu'où va un octet&nbsp;?</p>
+
+      <div class="block-label">Le tableau des poids d'un octet (8 bits) — clique sur les bits<span class="niv" style="margin-left:8px">○ <b>support</b></span></div>
+      <div class="poids-outil" data-poids="10011011">
+        <p class="poids-aide">Chaque case est un bit&nbsp;: clique dessus (ou <kbd>Tab</kbd> puis <kbd>Entrée</kbd>) pour la faire passer de 0 à 1. Le total se met à jour tout seul.</p>
+        <div class="poids-svg"></div>
+        <div class="poids-actions">
+          <button class="btn ghost sm" type="button" data-poids-set="10011011">Remettre 10011011</button>
+          <button class="btn ghost sm" type="button" data-poids-set="00000000">Tout à zéro</button>
+          <button class="btn ghost sm" type="button" data-poids-set="11111111">Tout à un</button>
+        </div>
+      </div>
+      <p style="font-size:14.5px;margin:10px 0 4px">Sous chaque case, le tableau rappelle la puissance de 2 du rang, et au-dessus sa valeur. L'exemple affiché au départ, <span class="nb">10011011<sub>2</sub></span>, vaut <span class="nb">155<sub>10</sub></span>&nbsp;: 128&nbsp;+&nbsp;16&nbsp;+&nbsp;8&nbsp;+&nbsp;2&nbsp;+&nbsp;1. Retiens-le&nbsp;: tu le reverras dans le thème Internet, où les quatre nombres d'une adresse IP se lisent exactement comme ça.</p>
+
+      <div class="block-label">La méthode, sans le tableau<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
+      <p style="font-size:14.5px;margin:4px 0 10px">Le jour de l'évaluation, tu n'auras pas le tableau interactif&nbsp;: tu auras une feuille. Voici le geste à savoir refaire. <b>On part de la droite avec <span class="nb">2<sup>0</sup></span> = 1, puis on avance de puissance en puissance jusqu'au chiffre le plus à gauche.</b></p>
+      <p class="doc-note" style="margin:0 0 4px">Si tu as besoin du tableau pour <i>trouver</i> la réponse, tu n'es pas encore prêt pour l'évaluation. Il sert à contrôler, pas à résoudre.</p>
+
+    </div>
+  </section>
+
+  <!-- ===================== 1.3 — méthode A pas à pas ===================== -->
+  <section class="card demo-panneau" id="methode-a" role="tabpanel" aria-labelledby="o-methode-a" tabindex="0" hidden>
+    <div class="card-top">
+      <div class="step-kicker">ÉTAPE 1.3</div>
+      <h2 class="step-title">Écrire un nombre en binaire</h2>
+      <div class="objective"><span>🎯</span><span><b>Objectif —</b> convertir un nombre décimal en binaire, par l'une des deux méthodes — après les avoir essayées toutes les deux.</span></div>
+    </div>
+    <div class="card-body">
+
+      <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> cliquez «&nbsp;▸ Étape suivante&nbsp;» et lisez chaque ligne du journal à voix haute, comme le demande la page. Puis essayez un autre nombre, et même 5000.</p>
+
+      <div class="block-label">Méthode A — la soustraction descendante<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
+      <p style="font-size:14.5px;margin:4px 0 10px">On reprend les poids 128, 64, 32, 16, 8, 4, 2, 1 et on les passe en revue de gauche à droite. À chaque poids, une seule question&nbsp;: <i>est-ce qu'il tient dans ce qui me reste&nbsp;?</i> Si oui, on écrit 1 et on le soustrait&nbsp;; si non, on écrit 0 et on passe au suivant.</p>
+      <p style="font-size:14.5px;margin:10px 0 8px">Le même trajet, pas à pas&nbsp;: à chaque clic, on passe au poids suivant et on dit à voix haute la question qu'on se pose. Change le nombre pour en essayer un autre.</p>
+      <div class="souscr-outil" data-souscr="77">
+        <div class="souscr-barre">
+          <button class="btn ghost sm" type="button" data-sous-suivant>▸ Étape suivante</button>
+          <button class="btn ghost sm" type="button" data-sous-tout>Tout afficher</button>
+          <button class="btn ghost sm" type="button" data-sous-reset>↺ Recommencer</button>
+          <span class="souscr-compte" aria-live="polite"></span>
+        </div>
+        <div class="souscr-svg"></div>
+        <ol class="souscr-journal" aria-live="polite"></ol>
+        <div class="souscr-essai">
+          <button class="btn ghost sm" type="button" data-sous-go>Essayer avec ce nombre</button>
+          <input id="sous-n" type="number" min="1" max="4095" step="1" value="77" inputmode="numeric"
+                 aria-label="nombre à convertir, entre 1 et 4095"
+                 aria-describedby="sous-n-borne">
+          <span class="essai-borne" id="sous-n-borne">de 1 à 4095</span>
+          <span class="essai-erreur" role="status" aria-live="polite" hidden></span>
+        </div>
+      </div>
+      <p class="doc-note">L'outil commence directement au <b>plus grand poids utile</b> — pour 77, c'est 64 et non 128&nbsp;: commencer plus haut n'écrirait que des zéros inutiles devant le nombre.<br><br>Avantage de la méthode&nbsp;: rapide, faisable de tête, et elle réutilise les poids que tu connais déjà. Inconvénient&nbsp;: il faut garder le reste en tête à chaque ligne.</p>
+
+    </div>
+  </section>
+
+  <!-- ===================== 1.3 — la potence ===================== -->
+  <section class="card demo-panneau" id="potence" role="tabpanel" aria-labelledby="o-potence" tabindex="0" hidden>
+    <div class="card-top">
+      <div class="step-kicker">ÉTAPE 1.3</div>
+      <h2 class="step-title">Écrire un nombre en binaire</h2>
+      <div class="objective"><span>🎯</span><span><b>Objectif —</b> convertir un nombre décimal en binaire, par l'une des deux méthodes — après les avoir essayées toutes les deux.</span></div>
+    </div>
+    <div class="card-body">
+
+      <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> déroulez la potence division après division, sur le même 77 que la méthode A. Puis essayez 434&nbsp;: c'est l'un des deux exemples de la correction manuscrite du professeur qui a servi de modèle au dessin.</p>
+
+      <div class="block-label">Méthode B — les divisions successives, «&nbsp;en potence&nbsp;»<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
+      <p style="font-size:14.5px;margin:4px 0 10px">On divise le nombre par 2, encore et encore, jusqu'à tomber sur un quotient nul. À chaque division, on garde le <b>reste</b> — forcément 0 ou 1. Puis on <b>remonte</b> les restes, du dernier au premier&nbsp;: c'est l'écriture binaire.</p>
+      <p style="font-size:14.5px;margin:10px 0 8px">Voici le même calcul posé à la main, division après division. Clique pour dérouler.</p>
+      <div class="potence-outil" data-potence="77">
+        <div class="potence-barre">
+          <button class="btn ghost sm" type="button" data-pot-suivant>▸ Étape suivante</button>
+          <button class="btn ghost sm" type="button" data-pot-tout>Tout afficher</button>
+          <button class="btn ghost sm" type="button" data-pot-reset>↺ Recommencer</button>
+          <span class="potence-compte" aria-live="polite"></span>
+        </div>
+        <div class="potence-svg"></div>
+        <div class="potence-essai">
+          <button class="btn ghost sm" type="button" data-pot-go>Essayer avec ce nombre</button>
+          <input id="pot-n" type="number" min="1" max="4095" step="1" value="77" inputmode="numeric"
+                 aria-label="nombre à convertir, entre 1 et 4095"
+                 aria-describedby="pot-n-borne">
+          <span class="essai-borne" id="pot-n-borne">de 1 à 4095</span>
+          <span class="essai-erreur" role="status" aria-live="polite" hidden></span>
+        </div>
+      </div>
+      <p class="doc-note">Avantage&nbsp;: aucune retenue à garder en tête, on ne fait que diviser par 2. Inconvénient&nbsp;: il faut penser à lire les restes de bas en haut — c'est l'erreur classique.</p>
+
+    </div>
+  </section>
+
+  <!-- ===================== 2.3 — le nuancier RVB ===================== -->
+  <section class="card demo-panneau" id="couleurs" role="tabpanel" aria-labelledby="o-couleurs" tabindex="0" hidden>
+    <div class="card-top">
+      <div class="step-kicker">ÉTAPE 2.3 <span class="badge">ouverture</span></div>
+      <h2 class="step-title">Ouverture — et les couleurs&nbsp;?</h2>
+      <div class="objective"><span>🎯</span><span><b>Objectif —</b> juste semer une idée&nbsp;: un pixel, ce sont trois nombres. On y reviendra en détail avec la photographie numérique.</span></div>
+    </div>
+    <div class="card-body">
+
+      <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> bougez un curseur et regardez son octet changer sous la bande. Puis «&nbsp;255 · 255 · 0&nbsp;»&nbsp;: quelle couleur attendiez-vous&nbsp;?</p>
+
+      <p class="doc-note" style="margin-top:0">⏱️ <b>Quelques minutes, pas plus.</b> Rien ici n'est à savoir pour l'évaluation&nbsp;: cette étape sème une idée que tu retrouveras en fin d'année.</p>
+
+      <div class="block-label">Le nuancier — bouge les trois curseurs<span class="niv" style="margin-left:8px">○ <b>support</b></span></div>
+      <div class="rvb-outil">
+        <div class="rvb-svg"></div>
+        <div class="rvb-curseurs">
+          <label class="rvb-l" data-canal="r"><span class="rvb-nom">Rouge</span>
+            <input type="range" min="0" max="255" value="90" step="1" aria-label="dose de rouge, de 0 à 255">
+            <output class="rvb-val">90</output></label>
+          <label class="rvb-l" data-canal="v"><span class="rvb-nom">Vert</span>
+            <input type="range" min="0" max="255" value="160" step="1" aria-label="dose de vert, de 0 à 255">
+            <output class="rvb-val">160</output></label>
+          <label class="rvb-l" data-canal="b"><span class="rvb-nom">Bleu</span>
+            <input type="range" min="0" max="255" value="220" step="1" aria-label="dose de bleu, de 0 à 255">
+            <output class="rvb-val">220</output></label>
+        </div>
+        <div class="rvb-actions">
+          <button class="btn ghost sm" type="button" data-rvb="255,0,0">Rouge pur</button>
+          <button class="btn ghost sm" type="button" data-rvb="0,0,0">Tout à 0</button>
+          <button class="btn ghost sm" type="button" data-rvb="255,255,255">Tout à 255</button>
+          <button class="btn ghost sm" type="button" data-rvb="255,255,0">255 · 255 · 0</button>
+        </div>
+        <p class="doc-note" style="margin-bottom:0">Essaie&nbsp;: les trois à 0, puis les trois à 255. Puis rouge et vert à fond, bleu à zéro — la couleur obtenue surprend souvent.<br><br>Sous chaque bande, la dose est écrite en binaire, sur exactement huit chiffres&nbsp;: c'est un <b>octet</b>, celui de la séance 1. Regarde-les bouger quand tu déplaces les curseurs — et vérifie&nbsp;: à 255, les huit chiffres passent tous à 1&nbsp;; à 0, tous à 0. La ligne du bas montre les <b>trois octets à la suite</b>, tels que la machine les range pour ce seul pixel.</p>
+      </div>
+
+      <div class="point-cle">Un pixel se code donc sur <b>3 octets</b>. Une photo de 12 millions de pixels pèserait, sans compression, 12 000 000 × 3 = 36 millions d'octets, soit 36 Mo. C'est bien plus que ce que pèsent tes photos&nbsp;: c'est que les images sont <b>compressées</b>. On y reviendra en détail avec la photographie numérique.</div>
+
+    </div>
+  </section>
+
+  <p class="doc-note demo-pied">Dans la vraie page, ces quatre outils sont pris dans un module de neuf étapes&nbsp;: un cours, des exercices à faire sur feuille, des cases à compléter (presque toutes avec deux indices), des QCM. La démo ne garde que les manipulations.</p>
+
+</main>
+
+<script>
+/* ---------- propre à la démo : les onglets ----------
+   Posés AVANT les outils : comme dans la page, où l'étape est encore
+   masquée quand l'outil se dessine, ce sont les ResizeObserver du vrai
+   code qui redessinent chaque outil à sa largeur quand on l'ouvre. */
+(function(){
+  'use strict';
+  var onglets = [].slice.call(document.querySelectorAll('[role="tab"]'));
+  function panneau(o){ return document.getElementById(o.getAttribute('aria-controls')); }
+  function ouvrir(id, focus){
+    onglets.forEach(function(o){
+      var actif = o.getAttribute('aria-controls') === id;
+      o.setAttribute('aria-selected', actif ? 'true' : 'false');
+      o.tabIndex = actif ? 0 : -1;
+      panneau(o).hidden = !actif;
+      if (actif && focus) o.focus();
+    });
+    Demo.ecrire('onglet', id);
+  }
+  onglets.forEach(function(o, i){
+    o.addEventListener('click', function(){ ouvrir(o.getAttribute('aria-controls')); });
+    o.addEventListener('keydown', function(e){
+      var j = null, n = onglets.length;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j === null) return;
+      e.preventDefault();
+      ouvrir(onglets[j].getAttribute('aria-controls'), true);
+    });
+  });
+  function valide(id){
+    return onglets.some(function(o){ return o.getAttribute('aria-controls') === id; });
+  }
+  var depart = (location.hash || '').slice(1);
+  if (!valide(depart)) depart = Demo.lire('onglet', 'poids');
+  if (!valide(depart)) depart = 'poids';
+  ouvrir(depart);
+})();
+</script>
+
+<!-- Le vrai code des quatre outils, copié de la page. -->
+<script src="m1-outils.js"></script>
+
+<script>
+/* ---------- propre à la démo : ce qui se raconte sous le cadre ----------
+   Le vrai code n'est pas touché : on observe seulement ce qu'il affiche
+   (total du tableau, compteurs « terminé », message de borne). */
+(function(){
+  'use strict';
+  var dit = {};
+  function une(cle, texte){ if (dit[cle]) return; dit[cle] = true; Demo.evenement(texte); }
+  function observer(noeud, fn, attributs){
+    if (!noeud) return;
+    new MutationObserver(fn).observe(noeud, { childList: true, subtree: true, characterData: true, attributes: !!attributs, attributeFilter: attributs || undefined });
+  }
+
+  /* 1.2 — le tableau des poids */
+  var hotePoids = document.querySelector('#poids .poids-svg');
+  observer(hotePoids, function(){
+    var t = hotePoids.querySelector('.poids-total');
+    var m = t && /^([01]{8})\s+=\s+(\d+)$/.exec(t.textContent.trim());
+    if (!m) return;
+    if (m[2] === '77') une('p77', 'Tableau des poids : 01001101 = 64 + 8 + 4 + 1 = 77, le nombre que les deux méthodes de l’étape 1.3 vont retrouver.');
+    if (m[2] === '255') une('p255', 'Huit bits à 1 : 255. Un octet offre 256 combinaisons, mais sa plus grande valeur est 255, puisqu’on part de 0 : c’est le « piège du 255 » de l’étape 1.4.');
+  });
+
+  /* 1.3 — les deux méthodes, et le même résultat */
+  /* Les nombres convertis par chaque méthode : { A: { 77: '1001101' }, B: {…} } */
+  var faits = Demo.lire('conversions', { A: {}, B: {} });
+  function fini(methode, nombre, bits){
+    faits[methode][nombre] = bits;
+    Demo.ecrire('conversions', faits);
+    var autre = faits[methode === 'A' ? 'B' : 'A'];
+    if (methode === 'A') une('A' + nombre, 'Méthode A : ' + nombre + ' s’écrit ' + bits + ' en binaire, un poids après l’autre.');
+    else une('B' + nombre, 'Potence : ' + nombre + ' s’écrit ' + bits + ' en binaire, en remontant les restes du dernier au premier.');
+    if (autre[nombre] === bits) une('meme' + nombre, 'Même nombre, deux chemins, même résultat : ' + nombre + ' = ' + bits + '. C’est pour cela que les deux outils démarrent sur 77.');
+  }
+  function suivreMethode(selHote, selCompte, methode, motif){
+    var hote = document.querySelector(selHote);
+    if (!hote) return;
+    var compte = hote.querySelector(selCompte);
+    observer(compte, function(){
+      if (!/^terminé/.test(compte.textContent)) return;
+      var svg = hote.querySelector('svg');
+      var m = svg && motif.exec(svg.getAttribute('aria-label') || '');
+      if (m) fini(methode, +m[1], m[2]);
+    });
+  }
+  suivreMethode('#methode-a .souscr-outil', '.souscr-compte', 'A', /^(\d+) converti.*donnent ([01]+)$/);
+  suivreMethode('#potence .potence-outil', '.potence-compte', 'B', /^(\d+) converti.*donnent ([01]+)$/);
+
+  /* La borne de 1 à 4095, dite en clair depuis l'audit du 23/08/2026 */
+  [].forEach.call(document.querySelectorAll('.essai-erreur'), function(zone){
+    observer(zone, function(){
+      if (!zone.hidden) une('borne', 'Hors des bornes, l’outil le dit en clair (de 1 à 4095). Avant l’audit du 23/08, il refusait sans un mot : on pouvait croire à une panne.');
+    }, ['hidden']);
+  });
+
+  /* 2.3 — le nuancier */
+  var nuancier = document.querySelector('#couleurs .rvb-outil');
+  if (nuancier) {
+    nuancier.addEventListener('input', function(){
+      une('rvb', 'Chaque curseur est un octet : sa valeur, de 0 à 255, s’écrit sur huit chiffres binaires sous sa bande.');
+    });
+    var jaune = nuancier.querySelector('[data-rvb="255,255,0"]');
+    if (jaune) jaune.addEventListener('click', function(){
+      une('jaune', '255 · 255 · 0 : rouge et vert à fond, bleu à zéro, et l’écran affiche du jaune. En mémoire : 11111111 11111111 00000000.');
+    });
+  }
+})();
+</script>
+</body>
+</html>

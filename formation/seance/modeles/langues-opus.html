@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiens la conversation : oral d'anglais et d'espagnol, niveau B1</title>
+<style>
+:root{
+  --ink:#18213a; --soft:#4d5873; --line:#cfd6e2; --ground:#eef2f7; --card:#ffffff;
+  --c:#23518f; --c-deep:#173a69; --c-pale:#dfe9f6;
+  --ok:#17683f; --ok-pale:#e0f2e7; --warn:#8a4b00; --warn-pale:#fdeed6;
+  --ui:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --say:Charter,"Iowan Old Style",Georgia,serif;
+}
+[data-scene="marche"]{--c:#1d6b4b;--c-deep:#124a33;--c-pale:#dcefe4}
+[data-scene="travail"]{--c:#9c401c;--c-deep:#6f2b10;--c-pale:#f9e5da}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 18px/1.5 var(--ui);min-height:100vh}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+#app{max-width:1180px;margin:0 auto;padding:22px 26px 40px}
+.say{font-family:var(--say)}
+
+/* Boutons */
+.b{min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid var(--c);background:#fff;color:var(--c-deep);font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.b:active{transform:translateY(1px)}
+.b.main{background:var(--c);color:#fff}
+.b.main:active{background:var(--c-deep)}
+.b.small{min-height:46px;padding:8px 14px;font-size:16px;border-color:var(--line);color:var(--ink)}
+.b.link{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
+.b svg{width:22px;height:22px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* Accueil */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;margin-bottom:24px}
+.top h1{font-size:40px;font-weight:700;letter-spacing:-.015em}
+.top p{color:var(--soft);max-width:34em;margin-top:8px}
+.langs{display:flex;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px;gap:4px}
+.langs button{min-height:52px;min-width:124px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:19px}
+.langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.scene{display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--card);border-bottom:6px solid var(--c)}
+.scene svg{display:block;width:100%;height:auto}
+.scene span.t{display:block;padding:16px 18px 18px}
+.scene strong{display:block;font-size:22px;line-height:1.2;color:var(--c-deep)}
+.scene em{display:block;font-style:normal;color:var(--soft);font-size:17px;line-height:1.4;margin-top:6px}
+.scene small{display:block;margin-top:10px;font-size:16px;font-weight:600}
+.notes{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px 34px;font-size:16px;color:var(--soft);line-height:1.5}
+.notes strong{color:var(--ink)}
+
+/* Préparation */
+.brief{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px;align-items:start;background:var(--card);border-radius:20px;padding:26px}
+.brief .pic svg{display:block;width:100%;height:auto;border-radius:14px}
+.brief h1{font-size:32px;color:var(--c-deep)}
+.brief .lead{margin:8px 0 18px}
+.cap{font-size:15px;color:var(--soft);margin-top:8px}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;margin:14px 0 18px;cursor:pointer}
+.check input{width:26px;height:26px;accent-color:var(--c);flex:none}
+.warn{background:var(--warn-pale);border-radius:12px;padding:12px 16px;font-size:16px;margin:12px 0}
+
+/* Fiche de rôle */
+.role{background:var(--c-pale);border-radius:14px;padding:16px 18px}
+.role h2{font-size:18px;color:var(--c-deep);margin-bottom:8px}
+.role dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:17px;line-height:1.4}
+.role dt{color:var(--c-deep);font-weight:600}
+
+/* Scène */
+.bar{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.bar h1{font-size:21px;flex:1}
+.steps{display:flex;gap:6px}
+.steps i{width:30px;height:8px;border-radius:4px;background:#c3ccda}
+.steps i.done{background:var(--c)}
+.steps i.now{background:var(--c);opacity:.5}
+.count{font-size:16px;color:var(--soft);white-space:nowrap}
+.stage{display:grid;grid-template-columns:350px minmax(0,1fr);gap:24px;align-items:start}
+.left{position:sticky;top:16px;display:grid;gap:14px}
+.left .pic svg{display:block;width:100%;height:auto;border-radius:16px}
+.bubble{position:relative;background:var(--card);border-radius:18px;padding:20px 22px;min-height:146px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.bubble::before{content:"";position:absolute;left:-15px;top:74px;border:8px solid transparent;border-right-color:var(--card)}
+.bubble .line{font-size:25px;line-height:1.38}
+.bubble .masked{font-size:19px;color:var(--soft)}
+.bubble .fr{font-size:17px;color:var(--soft);margin-top:8px}
+.panel{margin-top:16px;background:var(--card);border-radius:18px;padding:20px 22px;border-top:6px solid var(--c);outline:none}
+.panel h2{font-size:23px}
+.panel h3{font-size:17px;margin-bottom:4px}
+.ideas{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 18px;font-size:17px}
+.ideas li{display:flex;align-items:center;gap:8px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
+.got .dot{background:var(--ok);border-color:var(--ok)}
+.got .dot::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(43deg)}
+.got{color:var(--ok);font-weight:600}
+.miss{color:var(--warn);font-weight:600}
+.miss .dot{border-color:var(--warn);border-style:dashed}
+.talkbtn{min-height:68px;font-size:20px;padding-inline:28px;border-radius:34px}
+.help{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.chunks{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chunks button{border:0;background:var(--c-pale);border-radius:10px;min-height:46px;padding:8px 14px;font-family:var(--say);font-size:18px;text-align:left}
+.choices{display:grid;gap:10px;margin:14px 0}
+.choices button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;min-height:60px;padding:12px 16px;font-family:var(--say);font-size:20px;line-height:1.35}
+.choices button:active{border-color:var(--c);background:var(--c-pale)}
+.mic{display:flex;gap:20px;align-items:center;margin:12px 0 18px}
+.pulse{width:58px;height:58px;border-radius:50%;background:#c22a2a;flex:none;animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.82);opacity:.7}}
+.heard{font-family:var(--say);font-size:21px;line-height:1.4;min-height:1.4em;overflow-wrap:anywhere}
+.fb{display:grid;gap:14px;margin:12px 0 18px}
+.fb .you{background:var(--ground);border-radius:12px;padding:12px 16px}
+.fb .you b,.fb .model b.k{display:block;font:600 16px/1.4 var(--ui);color:var(--soft)}
+.fb .tips{display:grid;gap:8px}
+.fb .tips li{padding-left:28px;position:relative}
+.fb .tips li::before{content:"";position:absolute;left:4px;top:.52em;width:11px;height:11px;border-radius:50%;background:var(--ok)}
+.fb .tips li.fix::before{background:var(--warn);border-radius:2px}
+.fb .tips li.up::before{background:var(--c);transform:rotate(45deg);border-radius:2px}
+.tips b{font-family:var(--say);font-size:1.06em}
+.fb .model{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--ok-pale);border-radius:12px;padding:12px 16px}
+.model .say{font-size:20px;line-height:1.4}
+.echo{font-family:var(--say);font-size:21px}
+.echo u{text-decoration-color:var(--warn);text-decoration-thickness:3px;text-underline-offset:5px;color:var(--warn)}
+.ticks{display:grid;gap:10px;margin:12px 0 18px}
+.ticks button{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px}
+.ticks button[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-pale)}
+audio{width:100%;max-width:480px;display:block;margin:10px 0}
+
+/* Bilan */
+.bilan h1{font-size:34px;color:var(--c-deep)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.facts li{background:var(--card);border-radius:16px;padding:16px 18px;line-height:1.35}
+.facts strong{display:block;font-size:34px;line-height:1.15;color:var(--c-deep);font-variant-numeric:tabular-nums}
+.facts small{display:block;font-size:16px;color:var(--soft);margin-top:4px}
+.box{background:var(--card);border-radius:16px;padding:18px 20px;margin-top:16px}
+.box h2{font-size:21px;margin-bottom:10px}
+.replay{display:grid;gap:0}
+.replay li{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.replay li:first-child{border-top:0}
+.replay .q{color:var(--soft);font-size:17px}
+.replay .m{font-size:20px;line-height:1.4}
+.replay .y{font-size:16px;color:var(--soft);margin-top:4px}
+
+/* Personnage */
+.mouth{transform-box:fill-box;transform-origin:center;opacity:0}
+.talk .mouth{opacity:1;animation:mouth .34s ease-in-out infinite alternate}
+.talk .smile{opacity:0}
+@keyframes mouth{from{transform:scaleY(.3)}to{transform:scaleY(1.25)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+
+@media (max-width:999px){
+  .top h1{font-size:35px}
+  .scenes{gap:14px}
+  .scene strong{font-size:20px}
+  .stage{grid-template-columns:minmax(0,1fr);gap:18px}
+  .left{position:static;grid-template-columns:290px minmax(0,1fr);align-items:stretch}
+  .left .cap{margin-bottom:0}
+  .bubble::before{left:120px;top:-15px;border-color:transparent;border-bottom-color:var(--card)}
+}
+@media (max-width:719px){
+  .scenes,.brief,.facts,.notes,.left{grid-template-columns:minmax(0,1fr)}
+  #app{padding:16px}
+  .bar{flex-wrap:wrap}
+  .bubble::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* 1. Les six scènes                                                   */
+/*    {mot} = information qui change d'une partie à l'autre            */
+/*    [clé?a|b] = réplique qui dépend de ce que l'élève a choisi       */
+/*    idées : [ce qu'il faut dire, mots reconnus, relance, traduction] */
+/*    (les mots reconnus s'écrivent sans accent)                       */
+/*    choix : miss = numéro de l'idée oubliée                          */
+/* ------------------------------------------------------------------ */
+
+var LANGS = {
+  en:{nom:"English", fr:"anglais", voix:"anglaise", code:"en-GB"},
+  es:{nom:"Español", fr:"espagnol", voix:"espagnole", code:"es-ES"}
+};
+var TITRES = {gare:"À la gare", marche:"Au marché", travail:"Un entretien pour un petit travail"};
+var ORDRE = ["gare","marche","travail"];
+
+var S = {en:{}, es:{}};
+
+S.en.gare = {
+  qui:"Colin", metier:"agent au guichet", genre:"m",
+  resume:"Ton train est annulé. Trouve une solution et un billet dans ton budget.",
+  vars:[
+    {dest:"Brighton", destre:"brighton", back:"Sunday", backfr:"dimanche", backre:"sunday", p1:"52", p2:"34"},
+    {dest:"Oxford", destre:"oxford", back:"Monday", backfr:"lundi", backre:"monday", p1:"56", p2:"37"}
+  ],
+  mem:{bus:true},
+  role:[["Où","À Londres, au guichet"],["Trajet","{dest}, départ cet après-midi, retour {backfr}"],["Contrainte","Arriver avant 19 h : une amie t'attend"],["Budget","40 livres au plus"]],
+  tours:[
+    {say:"Good afternoon! How can I help you?", fr:"Bonjour ! Que puis-je faire pour vous ?",
+     but:"Demande ton billet : où, quand tu pars, quand tu reviens.",
+     idees:[
+      ["la destination","{destre}","Of course. Where would you like to go?","Bien sûr. Où souhaitez-vous aller ?"],
+      ["le départ cet après-midi","this afternoon|today|now |afternoon|as soon as","No problem. And when would you like to leave?","Pas de problème. Et quand souhaitez-vous partir ?"],
+      ["le retour","return|back|round trip|{backre}","Do you need a single or a return?","Un aller simple ou un aller-retour ?"]],
+     aide:["I'd like a return ticket to…","I'm leaving…","I'm coming back on…"],
+     choix:[
+      {q:"ok",t:"Hello. I'd like a return ticket to {dest}, please. I'm leaving this afternoon and coming back on {back}.",fb:"Tout y est, et *I'd like… please* est le ton qu'on attend à un guichet."},
+      {q:"mid",miss:2,t:"I want a ticket to {dest} this afternoon.",fb:"On te comprend, mais *I want* sonne comme un ordre : dis *I'd like*. Et Colin ne sait pas si tu reviens."},
+      {q:"mid",t:"Hello. I would like go to {dest} this afternoon and return the {back}.",fb:"L'idée passe. Deux corrections : *I would like to go*, et *on {back}* pour un jour."}],
+     plus:"Annonce ton projet en deux temps : *I'm leaving…* puis *I'm coming back…* : le présent en -ing suffit pour un projet déjà décidé."},
+    {say:"I'm afraid the five o'clock train has been cancelled because of a signal problem. There's a later one at half past six, or a coach that leaves in twenty minutes. Which would you prefer?",
+     fr:"Je suis désolé, le train de 17 h est annulé à cause d'un problème de signalisation. Il y en a un autre à 18 h 30, ou un car qui part dans vingt minutes. Que préférez-vous ?",
+     but:"Choisis une solution et explique pourquoi.",
+     mem:{bus:["coach|bus|twenty minutes|20 minutes","train|later one|half past six|6 30"]},
+     idees:[
+      ["ton choix","coach|bus|train|later one|half past six|6 30|first one|second one","Which one would you like then, the coach or the later train?","Lequel voulez-vous, alors : le car ou le train suivant ?"],
+      ["ta raison","because|since |as |so |need|have to|friend|waiting|before|too late|hurry|faster|earlier|comfortable","All right. Are you in a hurry?","D'accord. Vous êtes pressé ?"]],
+     aide:["I'd rather take…","because I have to be there before…","someone is waiting for me"],
+     choix:[
+      {q:"ok",t:"I'd rather take the coach, because a friend is waiting for me and I have to be there before seven.",fb:"Un choix, une raison, une contrainte : c'est une vraie réponse de niveau B1."},
+      {q:"mid",miss:1,t:"I'd prefer the later train, please.",fb:"La phrase est juste, mais relis ta fiche : en partant à 18 h 30, tu n'arriveras pas avant 19 h. Et il manque ta raison."},
+      {q:"no",miss:0,t:"Yes, please.",fb:"Colin propose deux solutions : *yes* ne lui dit pas laquelle. Nomme celle que tu choisis."}],
+     plus:"*I'd rather* est suivi du verbe seul : *I'd rather take*, sans *to*."},
+    {say:"[bus?The coach, then. It gets in at about six.|The later train, then. It gets in after seven, just so you know.] That'll be {p1} pounds for the return. How would you like to pay?",
+     fr:"[bus?Le car, alors. Il arrive vers 18 h.|Le train suivant, alors. Il arrive après 19 h, je vous préviens.] Cela fera {p1} livres aller-retour. Comment souhaitez-vous payer ?",
+     but:"C'est plus que ton budget. Dis-le, et demande s'il y a moins cher.",
+     idees:[
+      ["c'est trop cher","expensive|too much|budget|only have|only got|afford|forty|40|a lot ","Is there a problem with the price?","Le prix vous pose un problème ?"],
+      ["une autre solution","cheaper|cheap|discount|reduc|less |student|young|another|other |offer","I see. So what are you looking for?","Je vois. Alors, que cherchez-vous ?"]],
+     aide:["That's a bit too expensive for me.","I can only spend…","Is there anything cheaper?"],
+     choix:[
+      {q:"ok",t:"That's a bit too expensive for me. Is there a cheaper ticket for students?",fb:"*A bit too expensive* dit le problème sans brusquer, et ta question ouvre une solution."},
+      {q:"mid",miss:1,t:"It's too expensive!",fb:"C'est clair, mais un peu sec, et la conversation s'arrête là. Ajoute une question pour avancer."},
+      {q:"no",miss:0,t:"I'll pay by card, please.",fb:"La phrase est correcte, mais le prix dépasse tes 40 livres. Regarde ta fiche."}],
+     plus:"Pour comparer un adjectif court, ajoute -er : *cheaper*, jamais « more cheap »."},
+    {say:"Well, there's a young person's ticket at {p2} pounds, but I need to see some ID, and you can't change the time of your return. Is that all right for you?",
+     fr:"Eh bien, il y a un billet jeune à {p2} livres, mais je dois voir une pièce d'identité, et l'heure du retour ne peut pas être changée. Cela vous convient ?",
+     but:"Donne ta réponse, puis pose une question sur le retour.",
+     idees:[
+      ["ta réponse","yes|yeah|fine|ok|perfect|great|all right|sure|no |take it","So, would you like that ticket?","Alors, voulez-vous ce billet ?"],
+      ["une question sur le retour","what happens|what if|if i |which|what time|when |can i|could i|is it|is there|does it|do i|miss|refund","Good. Any questions about the return journey?","Bien. Des questions sur le retour ?"]],
+     aide:["That's fine with me.","What happens if…?","What time does it leave?"],
+     choix:[
+      {q:"ok",t:"Yes, that's fine. Here's my passport. What happens if I miss my return journey?",fb:"Tu acceptes et tu vérifies la condition : c'est ce qu'on fait dans la vraie vie."},
+      {q:"mid",miss:1,t:"Yes, it's OK.",fb:"Réponse comprise. Mais la condition sur le retour mérite une question avant de payer."},
+      {q:"mid",t:"Yes, it's fine. What happens if I will miss my return journey?",fb:"L'idée passe. Après *if*, on met le présent : *if I miss*."}],
+     plus:"Retiens la structure : *What happens if* + présent. Elle sert partout (retard, perte, annulation)."},
+    {say:"Remember: if you miss it, you'll have to buy a new ticket. Here you are. Is there anything else?",
+     fr:"N'oubliez pas : si vous le manquez, il faudra racheter un billet. Voilà. Autre chose ?",
+     but:"Demande d'où part ton [bus?car|train], puis remercie.",
+     idees:[
+      ["le lieu de départ","where|which platform|what platform|which stop|platform|leave from|leaves from|how do i get|find","Do you know where it leaves from?","Savez-vous d'où il part ?"],
+      ["un remerciement","thank|thanks|cheers|grateful","Is everything clear?","Tout est clair ?"]],
+     aide:["Could you tell me where…?","Thank you for your help."],
+     choix:[
+      {q:"ok",t:"Could you tell me where it leaves from, please? Thank you for your help.",fb:"Question indirecte bien construite, et tu prends congé poliment."},
+      {q:"mid",t:"Could you tell me where does it leave from? Thank you.",fb:"On te comprend. Après *Could you tell me where*, l'ordre redevient normal : *it leaves from*, sans *does*."},
+      {q:"no",miss:0,t:"No, nothing. Goodbye.",fb:"Tu ne sais pas encore d'où tu pars ! Et *No, that's all, thank you* serait plus poli."}],
+     plus:"*Could you tell me…* suivi de l'ordre normal (sujet puis verbe) rend n'importe quelle question plus polie."}
+  ],
+  fin:"[bus?It leaves from stop C, just outside the main entrance.|It leaves from platform nine, on your left.] Have a lovely trip!",
+  finfr:"[bus?Il part de l'arrêt C, juste devant l'entrée principale.|Il part du quai 9, sur votre gauche.] Bon voyage !"
+};
+
+S.en.marche = {
+  qui:"Priya", metier:"marchande de primeurs", genre:"f",
+  resume:"Un invité allergique, pas assez de monnaie : fais tes courses quand même.",
+  vars:[
+    {veg:"tomatoes", vegre:"tomato", vegfr:"tomates", n:"six", nfr:"six", nre:"six|6", p:"nine pounds fifty", pfr:"9,50 livres"},
+    {veg:"carrots", vegre:"carrot", vegfr:"carottes", n:"four", nfr:"quatre", nre:"four|4", p:"eight pounds twenty", pfr:"8,20 livres"}
+  ],
+  mem:{cake:false},
+  role:[["Où","Au marché d'une petite ville anglaise"],["À acheter","Un kilo de {vegfr}, pour {nfr} personnes"],["Attention","Un ami invité est allergique aux noix"],["En poche","5 livres en liquide et ta carte"]],
+  tours:[
+    {say:"Good morning! Everything's fresh today. What can I get you?", fr:"Bonjour ! Tout est frais aujourd'hui. Qu'est-ce que je vous sers ?",
+     but:"Demande tes {vegfr} et précise la quantité.",
+     idees:[
+      ["les {vegfr}","{vegre}","Sure. What would you like exactly?","Bien sûr. Que voulez-vous exactement ?"],
+      ["la quantité","kilo|pound|half|{nre}|people|a few|dozen|1 |one |[0-9]","How many do you need?","Il vous en faut combien ?"]],
+     aide:["Could I have…, please?","a kilo of…","I'm cooking for…"],
+     choix:[
+      {q:"ok",t:"Good morning. Could I have a kilo of {veg}, please? I'm cooking for {n} people.",fb:"Demande polie, quantité précise, et un détail qui lance la conversation."},
+      {q:"mid",miss:1,t:"Hello, I'd like some {veg}, please.",fb:"Très correct. Mais *some* ne dit pas combien : Priya va devoir te le demander."},
+      {q:"mid",t:"Give me one kilo {veg}.",fb:"On te comprend, mais il manque *of* (*a kilo of {veg}*) et surtout *please* : en anglais, son absence s'entend."}],
+     plus:"*Could I have…* est la formule la plus utile pour acheter quoi que ce soit."},
+    {say:"Here you go. They're from our own farm. I've also got a home-made cake today, with walnuts and honey. Would you like some for your guests?",
+     fr:"Voilà. Ils viennent de notre ferme. J'ai aussi un gâteau maison aujourd'hui, aux noix et au miel. En voulez-vous pour vos invités ?",
+     but:"Explique le problème de ton ami et demande autre chose.",
+     idees:[
+      ["l'allergie","allerg|can't eat|cannot eat|can't have|nuts|walnut","Oh, don't you like walnuts?","Oh, vous n'aimez pas les noix ?"],
+      ["une autre possibilité","without|something|anything|another|other|instead|different|do you have|have you got","Oh dear, I understand. So what are you looking for?","Mince, je comprends. Alors, que cherchez-vous ?"]],
+     aide:["It looks delicious, but…","… is allergic to…","Do you have anything without…?"],
+     choix:[
+      {q:"ok",t:"It looks delicious, but one of my friends is allergic to nuts. Do you have anything without nuts?",fb:"Un mot aimable, une explication, une question : le refus passe très bien."},
+      {q:"mid",miss:0,t:"No, thank you.",fb:"C'est poli, mais Priya ne sait pas pourquoi. Explique l'allergie : elle peut t'aider."},
+      {q:"mid",t:"My friend is allergic at nuts. Have you something without?",fb:"Le message passe. On dit *allergic to*, et *Do you have anything without nuts?*"}],
+     plus:"Avant de refuser, glisse un compliment : *It looks delicious, but…*"},
+    {say:"Good thing you told me! The lemon cake has no nuts in it, but it's made in the same kitchen, so I can't promise anything. What do you want to do?",
+     fr:"Heureusement que vous me l'avez dit ! Le gâteau au citron ne contient pas de noix, mais il est fait dans la même cuisine, donc je ne peux rien garantir. Que décidez-vous ?",
+     but:"Prends une décision et justifie-la.",
+     mem:{cake:["yes|ok |take (?:it|one|two|the (?:lemon )?cake)","not |won't|don't|no |fruit|instead|risk"]},
+     idees:[
+      ["ta décision","take|won't|rather|buy|not |no |yes|prefer|fruit|instead|choose|leave it","So, shall I put one in your bag or not?","Alors, je vous en mets un dans le sac ou pas ?"],
+      ["ta raison","because|risk|safe|danger|since |so |don't want|sure|careful|in case|ill |sick|might|could","Fair enough. Why's that?","Très bien. Et pourquoi ?"]],
+     aide:["I'd rather not…","because he could…","I'll take… instead."],
+     choix:[
+      {q:"ok",t:"I'd rather not take the risk, because he could get really ill. I'll buy some fruit instead.",fb:"Décision nette, raison claire, solution de remplacement : rien à redemander."},
+      {q:"mid",miss:1,t:"No, I don't take it.",fb:"Pour une décision prise sur le moment : *I won't take it*. Et dis pourquoi."},
+      {q:"no",miss:1,t:"OK, I take two.",fb:"On dit *I'll take two*. Surtout, réécoute : même cuisine, donc traces de noix possibles. Est-ce prudent ?"}],
+     plus:"Décision prise à l'instant : *I'll…* (*I'll buy some fruit*). Pas de présent simple ici."},
+    {say:"[cake?All right, it's in the bag.|Very sensible.] That's {p} altogether. Oh, and I'm sorry, my card machine isn't working today.",
+     fr:"[cake?Très bien, c'est dans le sac.|C'est plus prudent.] Cela fait {pfr} en tout. Ah, et désolée, mon terminal de carte ne marche pas aujourd'hui.",
+     but:"Explique ton problème d'argent et propose une solution.",
+     idees:[
+      ["le problème","cash|coin|only have|only got|don't have|haven't|five pounds|5|not enough|enough","Can you pay in cash?","Pouvez-vous payer en liquide ?"],
+      ["une solution","could|can i|can you|come back|cash machine|atm |bank|keep|is there|where|how about|i'll ","Hmm. So what can we do?","Hum. Alors, que peut-on faire ?"]],
+     aide:["I only have… in cash.","Could you keep my bag while…?","a cash machine"],
+     choix:[
+      {q:"ok",t:"I'm sorry, I only have five pounds in cash. Could you keep my bag while I go to a cash machine?",fb:"Tu expliques et tu proposes : Priya n'a plus qu'à dire oui."},
+      {q:"mid",miss:1,t:"I'm sorry, I don't have enough cash.",fb:"Le problème est bien dit. À toi de proposer une solution, ne laisse pas Priya la chercher."},
+      {q:"no",miss:0,t:"No problem, I'll pay by card.",fb:"Phrase correcte, mais réécoute la fin : *my card machine isn't working*."}],
+     plus:"Relie tes deux actions avec *while* : *Could you keep my bag while I go…*"},
+    {say:"Of course, I'll keep it here for you. There's a cash machine next to the post office. Do you know where that is?",
+     fr:"Bien sûr, je vous le garde ici. Il y a un distributeur à côté de la poste. Vous savez où c'est ?",
+     but:"Demande le chemin et dis quand tu reviens.",
+     idees:[
+      ["le chemin","how (?:do|can) i|how to get|where|direction|the way|tell me|show me|is it far","It's not far. Are you from around here?","Ce n'est pas loin. Vous êtes du coin ?"],
+      ["ton retour","back|minute|soon|later|hour|before","And when will you be back? I close at one.","Et vous revenez quand ? Je ferme à 13 h."]],
+     aide:["I'm not from here.","Could you tell me how to get there?","I'll be back in…"],
+     choix:[
+      {q:"ok",t:"No, I'm not from here. Could you tell me how to get there? I'll be back in ten minutes.",fb:"Le chemin est demandé poliment, et *I'll be back* est exactement l'expression juste."},
+      {q:"mid",miss:1,t:"No, sorry. Where is it, please?",fb:"Bonne question. Rassure aussi Priya : elle garde ton sac, dis-lui quand tu reviens."},
+      {q:"mid",miss:0,t:"No, I don't know. I come back in ten minutes.",fb:"Une promesse se dit avec *I'll* : *I'll come back*. Et tu n'as pas demandé le chemin."}],
+     plus:"*In ten minutes* veut dire « dans dix minutes ». *For ten minutes* voudrait dire « pendant »."}
+  ],
+  fin:"Go straight on, turn left at the church, and you'll see it on the corner. See you in a bit!",
+  finfr:"Allez tout droit, tournez à gauche à l'église, et vous le verrez au coin. À tout à l'heure !"
+};
+
+S.en.travail = {
+  qui:"Harriet", metier:"gérante d'un café", genre:"f",
+  resume:"Un café de bord de mer recrute pour l'été. Présente-toi et convaincs.",
+  vars:[
+    {exp:"I helped at my sports club's snack bar", expre:"club|bar |snack", expfr:"aide à la buvette de ton club de sport", skill:"how to serve customers quickly", from:"the fifth of July", fromfr:"5 juillet", day:"Tuesdays", dayfr:"mardi", dayre:"tuesday", dayone:"Tuesday"},
+    {exp:"I looked after my neighbours' children", expre:"children|kids|neighbour|babys", expfr:"garde des enfants de tes voisins", skill:"how to stay calm and organised", from:"the tenth of July", fromfr:"10 juillet", day:"Thursdays", dayfr:"jeudi", dayre:"thursday", dayone:"Thursday"}
+  ],
+  mem:{},
+  role:[["Le travail","Service en salle, en juillet"],["Toi","17 ans, au lycée (invente le reste)"],["Expérience","L'an dernier : {expfr}"],["Libre","À partir du {fromfr}, sauf le {dayfr} (entraînement)"]],
+  tours:[
+    {say:"Hello, come in, have a seat. So, tell me a little about yourself.", fr:"Bonjour, entrez, asseyez-vous. Alors, parlez-moi un peu de vous.",
+     but:"Présente-toi, puis dis ce que tu aimes faire.",
+     idees:[
+      ["qui tu es","i'm |i am|my name|years old|seventeen|17|student|live |school","And are you still at school?","Et vous êtes encore au lycée ?"],
+      ["ce que tu aimes ou sais faire","like|enjoy|love|interested|good at|friendly|organi|hard|patient|sociable|play|keen|passion","And what do you enjoy doing?","Et qu'aimez-vous faire ?"]],
+     aide:["I'm seventeen and I'm still at school.","I really enjoy + -ing","I'm quite good at + -ing"],
+     choix:[
+      {q:"ok",t:"Hello, nice to meet you. I'm seventeen, I'm still at school, and I really enjoy working in a team.",fb:"Salutation, présentation, et un goût qui sert pour ce travail : bien choisi."},
+      {q:"mid",t:"I have seventeen years and I like the contact with people.",fb:"On te comprend. L'âge se dit avec *be* : *I'm seventeen*. Et plutôt : *I enjoy meeting people*."},
+      {q:"mid",miss:1,t:"Hello. I'm seventeen and I'm a student.",fb:"Juste, mais Harriet ne sait encore rien de ta personnalité. Ajoute ce que tu aimes faire."}],
+     plus:"Choisis un goût utile pour le poste : *I enjoy meeting new people* parle plus à Harriet qu'un jeu vidéo."},
+    {say:"Lovely. Have you ever worked before?", fr:"Très bien. Avez-vous déjà travaillé ?",
+     but:"Raconte ton expérience et dis ce que tu as appris.",
+     idees:[
+      ["ton expérience","{expre}|worked|helped|last |job|experience|looked after","Any small jobs, or helping people out?","Des petits boulots, des coups de main ?"],
+      ["ce que tu as appris","learn|taught|how to|improve|now i |became|better at","And what did you learn from it?","Et qu'en avez-vous retiré ?"]],
+     aide:["Last year, I helped…","I learnt how to…","It taught me to…"],
+     choix:[
+      {q:"ok",t:"Yes, I have. {exp} last year, and I learnt {skill}.",fb:"Prétérit avec *last year*, et une compétence concrète : c'est convaincant."},
+      {q:"mid",t:"Yes. I have done a small job last year and I have learnt a lot.",fb:"Avec *last year*, l'action est finie et datée : prétérit, *I did a small job last year and I learnt a lot*. Dis aussi lequel !"},
+      {q:"no",miss:0,t:"No, never.",fb:"Regarde ta fiche : rendre service compte comme une expérience. Ne te dévalue pas."}],
+     plus:"*Have you ever…?* interroge sur ta vie entière ; dès que tu dates (*last year*), passe au prétérit."},
+    {say:"Good. Now imagine: it's a busy Saturday, and a customer says his soup is cold. He's quite angry. What would you do?",
+     fr:"Bien. Maintenant imaginez : c'est samedi, il y a du monde, et un client dit que sa soupe est froide. Il est assez en colère. Que feriez-vous ?",
+     but:"Dis comment tu calmes le client, puis ce que tu fais.",
+     idees:[
+      ["calmer le client","sorry|apolog|calm|polite|listen|smile|excuse","And what would you say to him first?","Et que lui diriez-vous d'abord ?"],
+      ["agir","bring|change|another|new |heat|warm|hot |kitchen|manager|offer|replace|ask you|give him","OK, and what would you do about the soup?","D'accord, et pour la soupe ?"]],
+     aide:["First, I'd apologise…","Then I'd…","I'd offer him…"],
+     choix:[
+      {q:"ok",t:"First, I'd apologise and stay calm. Then I'd take the soup back to the kitchen and bring him a hot one.",fb:"Deux étapes bien ordonnées avec *First* et *Then*, et *would* partout : parfait pour une situation imaginée."},
+      {q:"mid",miss:1,t:"I will say sorry to him.",fb:"Bon réflexe. Mais Harriet demande *What would you do?* : réponds avec *I would*. Et que devient la soupe ?"},
+      {q:"no",miss:0,t:"I would tell him that it's not my fault.",fb:"Grammaire juste, mais le client reste fâché et la soupe froide. Pense à ce qu'Harriet espère entendre."}],
+     plus:"La question est en *would*, ta réponse aussi : *I'd apologise, I'd bring…*"},
+    {say:"I see, thank you. We're open every day, evenings included. When could you start, and are there any days when you can't work?",
+     fr:"Je vois, merci. Nous sommes ouverts tous les jours, le soir aussi. Quand pourriez-vous commencer, et y a-t-il des jours où vous ne pouvez pas travailler ?",
+     but:"Donne ta date de début et ton jour impossible.",
+     idees:[
+      ["la date de début","july|start|from |available from","Sure. And when could you start?","D'accord. Et quand pourriez-vous commencer ?"],
+      ["le jour impossible","{dayre}|can't|cannot|except|but |any day|every day","And are there any days when you can't come?","Et y a-t-il des jours où vous ne pouvez pas venir ?"]],
+     aide:["I could start on…","I'm available every day except…","because I have training"],
+     choix:[
+      {q:"ok",t:"I could start on {from}. I'm available every day except {day}, because I have training in the evening.",fb:"Les deux questions ont leur réponse, et ta contrainte est expliquée."},
+      {q:"mid",miss:1,t:"I could start on {from}.",fb:"Juste. Mais Harriet a posé deux questions : as-tu entendu la seconde ?"},
+      {q:"mid",t:"I can start {from}, but I can't work the {dayone}.",fb:"On te comprend. Il faut *on* devant une date ou un jour : *on {from}*, *on {day}*."}],
+     plus:"Quand on te pose deux questions, réponds dans l'ordre : c'est clair, et tu n'en oublies aucune."},
+    {say:"That works for us. Now, do you have any questions for me?", fr:"Cela nous convient. Maintenant, avez-vous des questions à me poser ?",
+     but:"Pose une question utile, puis remercie.",
+     idees:[
+      ["une question","how|what|when|where|who |is there|will i|do i|would i|can i|could","Nothing at all? The hours, the pay, the uniform?","Rien du tout ? Les horaires, le salaire, la tenue ?"],
+      ["un remerciement","thank|thanks|look forward|looking forward|appreciate","Good question. I'll send you all the details by email. All right?","Bonne question. Je vous envoie tous les détails par mail. D'accord ?"]],
+     aide:["How many hours a week…?","Would I have to wear…?","Thank you for your time."],
+     choix:[
+      {q:"ok",t:"Yes, I do. How many hours a week would I work? And thank you for your time.",fb:"Une question concrète et un remerciement : tu laisses une bonne dernière impression."},
+      {q:"mid",miss:1,t:"Yes. How much I will be paid?",fb:"Question légitime. L'auxiliaire passe devant le sujet : *How much will I be paid?* Et n'oublie pas de remercier."},
+      {q:"no",miss:0,t:"No, it's OK.",fb:"À un entretien, une question montre que le poste t'intéresse. Prépares-en toujours une."}],
+     plus:"Garde une question prête pour tous tes entretiens : elle te servira aussi en français."}
+  ],
+  fin:"It's about twenty hours a week, lunch is free, and I'll explain the pay by email. I'll phone you on Monday. It was really nice meeting you!",
+  finfr:"C'est environ vingt heures par semaine, le déjeuner est offert, et je vous expliquerai le salaire par mail. Je vous appelle lundi. J'ai été ravie de vous rencontrer !"
+};
+
+S.es.gare = {
+  qui:"Rosario", metier:"agente au guichet", genre:"f", usted:true,
+  resume:S.en.gare.resume,
+  vars:[
+    {dest:"Toledo", destre:"toledo", back:"domingo", backfr:"dimanche", backre:"domingo", p1:"28", p2:"17"},
+    {dest:"Segovia", destre:"segovia", back:"lunes", backfr:"lundi", backre:"lunes", p1:"31", p2:"19"}
+  ],
+  mem:{bus:true},
+  role:[["Où","À Madrid, au guichet"],["Trajet","{dest}, départ cet après-midi, retour {backfr}"],["Contrainte","Arriver avant 19 h : une amie t'attend"],["Budget","20 euros au plus"]],
+  tours:[
+    {say:"¡Buenas tardes! ¿En qué puedo ayudarle?", fr:"Bonjour ! En quoi puis-je vous aider ?",
+     but:"Demande ton billet : où, quand tu pars, quand tu reviens.",
+     idees:[
+      ["la destination","{destre}","Muy bien. ¿Adónde quiere ir?","Très bien. Où voulez-vous aller ?"],
+      ["le départ cet après-midi","esta tarde|hoy|ahora|por la tarde|cuanto antes","De acuerdo. ¿Para cuándo lo quiere?","D'accord. Pour quand le voulez-vous ?"],
+      ["le retour","vuelta|vuelvo|volver|regres|{backre}","¿Solo ida, o ida y vuelta?","Aller simple, ou aller-retour ?"]],
+     aide:["Quería un billete de ida y vuelta a…","Salgo esta tarde.","Vuelvo el…"],
+     choix:[
+      {q:"ok",t:"Buenas tardes. Quería un billete de ida y vuelta a {dest}, por favor. Salgo esta tarde y vuelvo el {back}.",fb:"Tout y est, et *Quería… por favor* est la formule naturelle au guichet."},
+      {q:"mid",miss:2,t:"Quiero un billete para {dest} esta tarde.",fb:"On te comprend. *Quería* est plus doux que *quiero*, et Rosario ne sait pas si tu reviens."},
+      {q:"mid",t:"Buenas tardes. Voy viajar a {dest} esta tarde y vuelvo en {back}.",fb:"L'idée passe. Deux corrections : *voy a viajar*, et *el {back}* pour un jour."}],
+     plus:"Pour un jour précis, l'article suffit : *el {back}*. Pas de préposition."},
+    {say:"Lo siento, el tren de las cinco está cancelado por una avería. Hay otro a las seis y media, o un autobús que sale dentro de veinte minutos. ¿Qué prefiere?",
+     fr:"Je suis désolée, le train de 17 h est annulé à cause d'une panne. Il y en a un autre à 18 h 30, ou un car qui part dans vingt minutes. Que préférez-vous ?",
+     but:"Choisis une solution et explique pourquoi.",
+     mem:{bus:["autobus|bus |autocar|veinte minutos|20 minutos","tren|seis y media|6 30"]},
+     idees:[
+      ["ton choix","autobus|bus |autocar|tren|seis y media|6 30|primer|segund","Entonces, ¿el autobús o el tren de las seis y media?","Alors, le car ou le train de 18 h 30 ?"],
+      ["ta raison","porque|ya que|como |tengo que|necesito|amig|espera|antes|tarde|prisa|rapido|comodo|asi ","Vale. ¿Tiene prisa?","D'accord. Vous êtes pressé ?"]],
+     aide:["Prefiero…","porque tengo que llegar antes de…","me espera una amiga"],
+     choix:[
+      {q:"ok",t:"Prefiero el autobús, porque una amiga me espera y tengo que llegar antes de las siete.",fb:"Un choix, une raison, une contrainte : c'est une vraie réponse de niveau B1."},
+      {q:"mid",miss:1,t:"Prefiero el tren de las seis y media.",fb:"La phrase est juste, mais relis ta fiche : en partant à 18 h 30, tu n'arriveras pas avant 19 h. Et il manque ta raison."},
+      {q:"no",miss:0,t:"Sí, por favor.",fb:"Rosario propose deux solutions : *sí* ne lui dit pas laquelle. Nomme celle que tu choisis."}],
+     plus:"*Tengo que* + infinitif exprime l'obligation : *tengo que llegar*, *tengo que salir*."},
+    {say:"[bus?El autobús, entonces. Llega sobre las seis.|El tren, entonces. Le aviso: llega después de las siete.] Son {p1} euros, ida y vuelta. ¿Cómo quiere pagar?",
+     fr:"[bus?Le car, alors. Il arrive vers 18 h.|Le train, alors. Je vous préviens : il arrive après 19 h.] Cela fait {p1} euros, aller-retour. Comment voulez-vous payer ?",
+     but:"C'est plus que ton budget. Dis-le, et demande s'il y a moins cher.",
+     idees:[
+      ["c'est trop cher","caro|cara|demasiado|mucho|presupuesto|solo tengo|veinte|20|no puedo","¿Hay algún problema con el precio?","Le prix vous pose un problème ?"],
+      ["une autre solution","barat|descuento|oferta|joven|estudiante|otro|otra|menos|tarifa|economic","Entiendo. Entonces, ¿qué busca?","Je comprends. Alors, que cherchez-vous ?"]],
+     aide:["Es un poco caro para mí.","Solo tengo… euros.","¿Hay algo más barato?"],
+     choix:[
+      {q:"ok",t:"Es un poco caro para mí. ¿Hay algún billete más barato para jóvenes?",fb:"*Un poco caro para mí* dit le problème sans brusquer, et ta question ouvre une solution."},
+      {q:"mid",miss:1,t:"¡Es demasiado caro!",fb:"C'est clair, mais un peu sec, et la conversation s'arrête là. Ajoute une question pour avancer."},
+      {q:"no",miss:0,t:"Con tarjeta, por favor.",fb:"La réponse est correcte, mais le prix dépasse tes 20 euros. Regarde ta fiche."}],
+     plus:"Devant un nom masculin singulier, *alguno* devient *algún* : *algún billete*."},
+    {say:"Tengo una tarifa joven de {p2} euros, pero necesito ver su carné, y no se puede cambiar la hora de la vuelta. ¿Le parece bien?",
+     fr:"J'ai un tarif jeune à {p2} euros, mais je dois voir votre carte d'identité, et l'heure du retour ne peut pas être changée. Cela vous convient ?",
+     but:"Donne ta réponse, puis pose une question sur le retour.",
+     idees:[
+      ["ta réponse","si |vale|bien|perfecto|de acuerdo|claro|no |me lo llevo","Entonces, ¿quiere este billete?","Alors, voulez-vous ce billet ?"],
+      ["une question sur le retour","que pasa|y si |a que hora|cuando|puedo|se puede|pierdo|hay |cual|desde donde","Muy bien. ¿Tiene alguna pregunta sobre la vuelta?","Très bien. Avez-vous une question sur le retour ?"]],
+     aide:["Me parece bien.","¿Qué pasa si…?","¿A qué hora sale?"],
+     choix:[
+      {q:"ok",t:"Sí, me parece bien. Aquí tiene mi carné. ¿Qué pasa si pierdo el viaje de vuelta?",fb:"Tu acceptes et tu vérifies la condition : c'est ce qu'on fait dans la vraie vie."},
+      {q:"mid",miss:1,t:"Sí, vale.",fb:"Réponse comprise. Mais la condition sur le retour mérite une question avant de payer."},
+      {q:"mid",t:"Sí, me parece bien. ¿Qué pasa si perderé el viaje de vuelta?",fb:"L'idée passe. Après *si*, jamais de futur : *si pierdo*."}],
+     plus:"Retiens la structure : *¿Qué pasa si* + présent. Elle sert partout (retard, perte, annulation)."},
+    {say:"Recuerde: si lo pierde, tendrá que comprar otro billete. Aquí tiene. ¿Algo más?",
+     fr:"N'oubliez pas : si vous le manquez, il faudra racheter un billet. Voilà. Autre chose ?",
+     but:"Demande d'où part ton [bus?car|train], puis remercie.",
+     idees:[
+      ["le lieu de départ","donde|que via|que anden|que darsena|via |anden|parada","¿Sabe de dónde sale?","Savez-vous d'où il part ?"],
+      ["un remerciement","gracias|agradezco|muy amable","¿Está todo claro?","Tout est clair ?"]],
+     aide:["¿Me puede decir de dónde sale?","Muchas gracias por su ayuda."],
+     choix:[
+      {q:"ok",t:"Sí. ¿Me puede decir de dónde sale, por favor? Muchas gracias por su ayuda.",fb:"*De dónde* pour l'origine, le vouvoiement tenu jusqu'au bout : très bien."},
+      {q:"mid",t:"¿Puedes decirme de dónde sale? Gracias.",fb:"Question bien construite, mais Rosario te vouvoie : réponds avec *usted*, *¿Puede decirme…?*"},
+      {q:"no",miss:0,t:"No, nada más. Adiós.",fb:"Tu ne sais pas encore d'où tu pars ! Et un *gracias* serait bienvenu."}],
+     plus:"Garde le même registre que ton interlocuteur : s'il dit *usted*, dis *puede*, *su*, *tiene*."}
+  ],
+  fin:"[bus?Sale de la dársena siete, a la derecha de la entrada.|Sale de la vía cuatro, al fondo a la derecha.] ¡Buen viaje!",
+  finfr:"[bus?Il part du quai de bus numéro 7, à droite de l'entrée.|Il part de la voie 4, au fond à droite.] Bon voyage !"
+};
+
+S.es.marche = {
+  qui:"Eusebio", metier:"marchand de primeurs", genre:"m",
+  resume:"Une invitée allergique, des fruits abîmés : fais tes courses sans te laisser faire.",
+  vars:[
+    {veg:"melocotones", vegre:"melocoton", vegfr:"pêches", n:"seis", nfr:"six", nre:"seis|6", p:"doce", pfr:"12", day:"sábado", dayre:"sabado", dayfr:"samedi"},
+    {veg:"tomates", vegre:"tomate", vegfr:"tomates", n:"cuatro", nfr:"quatre", nre:"cuatro|4", p:"catorce", pfr:"14", day:"domingo", dayre:"domingo", dayfr:"dimanche"}
+  ],
+  mem:{tarta:false},
+  role:[["Où","Au marché d'une ville espagnole"],["À acheter","Un kilo de {vegfr}, pour {nfr} personnes"],["Attention","Une amie invitée est allergique au lait"],["Surprise","Garde l'œil sur le contenu du sac"]],
+  tours:[
+    {say:"¡Hola, buenos días! Hoy está todo muy fresco. ¿Qué te pongo?", fr:"Bonjour ! Tout est très frais aujourd'hui. Qu'est-ce que je te sers ?",
+     but:"Demande tes {vegfr} et précise la quantité.",
+     idees:[
+      ["les {vegfr}","{vegre}","Claro. ¿Qué necesitas?","Bien sûr. De quoi as-tu besoin ?"],
+      ["la quantité","kilo|medio|{nre}|personas|docena|un par|[0-9]","¿Cuántos quieres?","Combien en veux-tu ?"]],
+     aide:["¿Me pones…, por favor?","un kilo de…","Somos… para comer."],
+     choix:[
+      {q:"ok",t:"Buenos días. ¿Me pones un kilo de {veg}, por favor? Somos {n} para comer.",fb:"*¿Me pones…?* est exactement ce qu'on dit au marché. Quantité claire, détail sympathique."},
+      {q:"mid",miss:1,t:"Hola, quería {veg}, por favor.",fb:"Très correct. Mais tu ne dis pas combien : Eusebio va devoir te le demander."},
+      {q:"mid",t:"Dame un kilo {veg}.",fb:"On te comprend, mais il manque *de* (*un kilo de {veg}*) et un *por favor* adoucirait la demande."}],
+     plus:"Au marché, *poner* veut dire « servir » : *¿Me pones un kilo?*"},
+    {say:"Aquí tienes. También tengo un queso de cabra buenísimo, hecho en casa. ¿Quieres un poco para tus invitados?",
+     fr:"Voilà. J'ai aussi un fromage de chèvre délicieux, fait maison. Tu en veux un peu pour tes invités ?",
+     but:"Explique le problème de ton amie et demande autre chose.",
+     idees:[
+      ["l'allergie","alergi|leche|lactosa|no puede|intoleran","¿No te gusta el queso?","Tu n'aimes pas le fromage ?"],
+      ["une autre possibilité","sin |otra cosa|otro|algo|diferente|tienes|hay ","Vaya, lo entiendo. Entonces, ¿qué buscas?","Mince, je comprends. Alors, que cherches-tu ?"]],
+     aide:["Tiene muy buena pinta, pero…","… es alérgica a…","¿Tienes algo sin…?"],
+     choix:[
+      {q:"ok",t:"Tiene muy buena pinta, pero una amiga es alérgica a la leche. ¿Tienes algo sin leche?",fb:"Un mot aimable, une explication, une question : le refus passe très bien."},
+      {q:"mid",miss:0,t:"No, gracias.",fb:"C'est poli, mais Eusebio ne sait pas pourquoi. Explique l'allergie : il peut t'aider."},
+      {q:"mid",t:"Mi amiga está alérgica a la leche. ¿Tienes otra cosa?",fb:"Le message passe. Une allergie est durable : *es alérgica*, avec *ser*."}],
+     plus:"*Tiene muy buena pinta* (« ça a l'air très bon ») : un compliment avant de refuser, et tout va mieux."},
+    {say:"Has hecho bien en decírmelo. Mira, tengo aceitunas, que no llevan leche, y una tarta de almendras, pero no sé si lleva mantequilla. ¿Qué prefieres?",
+     fr:"Tu as bien fait de me le dire. Regarde, j'ai des olives, qui ne contiennent pas de lait, et une tarte aux amandes, mais je ne sais pas si elle contient du beurre. Que préfères-tu ?",
+     but:"Choisis et justifie ton choix.",
+     mem:{tarta:["tarta","aceituna|oliva"]},
+     idees:[
+      ["ton choix","aceituna|oliva|tarta|ningun|nada","Entonces, ¿las aceitunas o la tarta?","Alors, les olives ou la tarte ?"],
+      ["ta raison","porque|ya que|asi |riesgo|segur|peligr|para |por si|no quiero|mantequilla","Muy bien. ¿Y por qué?","Très bien. Et pourquoi ?"]],
+     aide:["Prefiero…","porque así no hay riesgo","No quiero que…"],
+     choix:[
+      {q:"ok",t:"Prefiero las aceitunas, porque así no hay ningún riesgo para mi amiga.",fb:"Choix net, raison claire : tu as bien entendu le doute sur le beurre."},
+      {q:"mid",t:"Las aceitunas, porque me gusta mucho las aceitunas.",fb:"On te comprend. Avec un pluriel : *me gustan mucho*. Et la vraie raison, c'est l'allergie !"},
+      {q:"no",miss:1,t:"Me llevo la tarta, gracias.",fb:"*Me llevo* est très naturel. Mais réécoute : *no sé si lleva mantequilla*. Est-ce prudent pour ton amie ?"}],
+     plus:"*Así* (« comme ça ») relie joliment un choix et sa conséquence : *porque así no hay riesgo*."},
+    {say:"[tarta?Te pongo la tarta, entonces.|Te pongo las aceitunas.] Son {p} euros en total. Aquí está tu bolsa.",
+     fr:"[tarta?Je te mets la tarte, alors.|Je te mets les olives.] Cela fait {pfr} euros en tout. Voici ton sac.",
+     but:"Dans le sac, deux {vegfr} sont abîmées. Signale-le et demande quelque chose.",
+     idees:[
+      ["le problème","bland|mal |malo|estropead|golpe|pasad|problema|podrid|no estan bien|no esta bien|madur|feo","¿Está todo bien?","Tout va bien ?"],
+      ["ta demande","cambi|otros|otras|descuento|rebaj|barat|menos|puedes|podrias|quitar","Uy, tienes razón. ¿Qué hacemos, entonces?","Oh, tu as raison. Qu'est-ce qu'on fait, alors ?"]],
+     aide:["Perdona, dos… están estropeados.","¿Me los puedes cambiar?","¿Me haces un descuento?"],
+     choix:[
+      {q:"ok",t:"Perdona, dos {veg} están estropeados. ¿Me los puedes cambiar, por favor?",fb:"*Perdona* ouvre la réclamation en douceur, et ta demande est précise."},
+      {q:"mid",miss:1,t:"Perdona, estos {veg} son malos.",fb:"Pour un état, *estar* : *están malos* ou *están estropeados*. Et dis ce que tu veux : un échange, une remise ?"},
+      {q:"no",miss:0,t:"Aquí tienes. ¡Gracias!",fb:"Poli, mais tu paies deux fruits abîmés. Regarde la consigne et ose le dire."}],
+     plus:"Place les deux pronoms ensemble : *¿Me los puedes cambiar?* ou *¿Puedes cambiármelos?*"},
+    {say:"Claro que sí, perdona. Toma, y te regalo un poco de perejil. ¿Vas a volver el {day} que viene?",
+     fr:"Bien sûr, excuse-moi. Tiens, et je t'offre un peu de persil. Tu reviens {dayfr} prochain ?",
+     but:"Remercie, puis dis si tu reviendras et pourquoi.",
+     idees:[
+      ["un remerciement","gracias|muy amable|agradezco","¿Está bien así?","Ça va comme ça ?"],
+      ["ton projet","volver|vuelv|voy |vendre|vengo|semana|{dayre}|quizas|depende|no puedo|seguro","¿Y vienes el {day} que viene?","Et tu viens {dayfr} prochain ?"]],
+     aide:["Muchas gracias, muy amable.","Voy a volver el…","porque todo está muy fresco"],
+     choix:[
+      {q:"ok",t:"Muchas gracias, muy amable. Sí, voy a volver el {day} que viene, porque todo está muy fresco.",fb:"Remerciement, projet, raison : tu repars avec un commerçant conquis."},
+      {q:"mid",miss:1,t:"Sí, gracias.",fb:"C'est gentil, mais très court. Dis quand et pourquoi tu reviendras."},
+      {q:"mid",t:"Gracias. Voy volver el {day}, porque está bueno.",fb:"On te comprend. Il manque *a* : *voy a volver*."}],
+     plus:"*Ir a* + infinitif pour un projet : *voy a volver, vamos a comer*. Le *a* est obligatoire."}
+  ],
+  fin:"¡Estupendo! Aquí estaré. ¡Que aproveche, y hasta pronto!",
+  finfr:"Super ! Je serai là. Bon appétit, et à bientôt !"
+};
+
+S.es.travail = {
+  qui:"Marisa", metier:"gérante d'un glacier", genre:"f", usted:true,
+  resume:"Un glacier de bord de mer recrute pour l'été. Présente-toi et convaincs.",
+  vars:[
+    {exp:"ayudé en el bar de mi club de deporte", expre:"club|bar |deporte", expfr:"aide à la buvette de ton club de sport", skill:"a atender a los clientes", from:"el cinco de julio", fromfr:"5 juillet", day:"los martes", dayfr:"mardi", dayre:"martes"},
+    {exp:"cuidé a los hijos de mis vecinos", expre:"hijos|ninos|vecin|cuid", expfr:"garde des enfants de tes voisins", skill:"a ser paciente", from:"el diez de julio", fromfr:"10 juillet", day:"los jueves", dayfr:"jeudi", dayre:"jueves"}
+  ],
+  mem:{},
+  role:[["Le travail","Vendre des glaces, en juillet"],["Toi","17 ans, au lycée (invente le reste)"],["Expérience","L'an dernier : {expfr}"],["Libre","À partir du {fromfr}, sauf le {dayfr} (entraînement)"]],
+  tours:[
+    {say:"Hola, pasa y siéntate, por favor. A ver, háblame un poco de ti.", fr:"Bonjour, entre et assieds-toi, je t'en prie. Alors, parle-moi un peu de toi.",
+     but:"Présente-toi, puis dis ce que tu aimes faire.",
+     idees:[
+      ["qui tu es","tengo|me llamo|soy |anos|diecisiete|17|instituto|estudi|vivo","¿Y estudias todavía?","Et tu es encore au lycée ?"],
+      ["ce que tu aimes ou sais faire","gusta|encanta|interesa|aficion|simpatic|seri|trabajador|paciente|sociable|puntual|juego","¿Y qué te gusta hacer?","Et qu'aimes-tu faire ?"]],
+     aide:["Tengo diecisiete años.","Todavía estoy en el instituto.","Me gusta mucho…"],
+     choix:[
+      {q:"ok",t:"Hola, mucho gusto. Tengo diecisiete años, todavía estoy en el instituto y me gusta mucho trabajar en equipo.",fb:"Salutation, présentation, et un goût qui sert pour ce travail : bien choisi."},
+      {q:"mid",t:"Soy diecisiete años y me gusta el contacto con la gente.",fb:"On te comprend. L'âge se dit avec *tener* : *tengo diecisiete años*."},
+      {q:"mid",miss:1,t:"Hola. Tengo diecisiete años y soy estudiante.",fb:"Juste, mais Marisa ne sait encore rien de ta personnalité. Ajoute ce que tu aimes faire."}],
+     plus:"*Todavía* (« encore ») et *ya* (« déjà ») donnent tout de suite de l'aisance à une présentation."},
+    {say:"Muy bien. ¿Has trabajado alguna vez?", fr:"Très bien. As-tu déjà travaillé ?",
+     but:"Raconte ton expérience et dis ce que tu as appris.",
+     idees:[
+      ["ton expérience","{expre}|trabaje|ayude|ano pasado|experiencia|verano","¿Has ayudado alguna vez a alguien, aunque no fuera un trabajo?","As-tu déjà aidé quelqu'un, même si ce n'était pas un travail ?"],
+      ["ce que tu as appris","aprend|enseno|mejor|ahora se|desde entonces","¿Y qué aprendiste?","Et qu'as-tu appris ?"]],
+     aide:["El año pasado ayudé…","Aprendí a…","Fue una buena experiencia."],
+     choix:[
+      {q:"ok",t:"Sí. El año pasado {exp}, y aprendí {skill}.",fb:"Passé simple avec *el año pasado*, et une compétence concrète : c'est convaincant."},
+      {q:"mid",t:"Sí, he trabajado el año pasado y he aprendido mucho.",fb:"Avec *el año pasado*, l'action est finie et datée : *trabajé* et *aprendí*. Dis aussi où !"},
+      {q:"no",miss:0,t:"No, nunca.",fb:"Regarde ta fiche : rendre service compte comme une expérience. Ne te dévalue pas."}],
+     plus:"*Aprender a* + infinitif : *aprendí a escuchar*, *aprendí a organizarme*."},
+    {say:"Ahora imagina: es sábado, hay mucha cola, y a un niño se le cae el helado. El niño llora y el padre te pide otro gratis. ¿Qué harías?",
+     fr:"Maintenant imagine : c'est samedi, il y a beaucoup de queue, et un enfant fait tomber sa glace. Il pleure, et le père t'en demande une autre gratuitement. Que ferais-tu ?",
+     but:"Dis comment tu calmes l'enfant et son père, puis ce que tu fais.",
+     idees:[
+      ["calmer tout le monde","tranquil|calm|lo siento|no pasa nada|sonre|amable|consol|hablaria|perdon","¿Y qué les dirías primero?","Et que leur dirais-tu d'abord ?"],
+      ["agir","otro|daria|pondria|regal|pregunt|permiso|jefa|encargad|gratis|limpi|explic|pediria","Vale, ¿y qué harías con el helado?","D'accord, et pour la glace ?"]],
+     aide:["Primero, tranquilizaría a…","Después, le pediría…","No pasa nada."],
+     choix:[
+      {q:"ok",t:"Primero, tranquilizaría al niño. Después, le pediría permiso a usted para darle otro helado.",fb:"Deux étapes avec *Primero* et *Después*, le conditionnel partout : parfait pour une situation imaginée."},
+      {q:"mid",miss:0,t:"Le doy otro helado gratis.",fb:"Généreux ! Mais la question est *¿Qué harías?* : réponds au conditionnel, *le daría*. Et qui console l'enfant ?"},
+      {q:"no",miss:0,t:"Le diría que no es mi problema.",fb:"Grammaire juste, mais l'enfant pleure toujours et la queue s'allonge. Pense à ce que Marisa espère entendre."}],
+     plus:"Conditionnel : l'infinitif entier + *-ía* (*daría, hablaría, pediría*). Attention à *hacer*, qui donne *haría*."},
+    {say:"De acuerdo, gracias. Abrimos todos los días, también por la noche. ¿Cuándo podrías empezar? ¿Y hay algún día que no puedas venir?",
+     fr:"D'accord, merci. Nous ouvrons tous les jours, le soir aussi. Quand pourrais-tu commencer ? Et y a-t-il un jour où tu ne peux pas venir ?",
+     but:"Donne ta date de début et ton jour impossible.",
+     idees:[
+      ["la date de début","julio|empezar|a partir|desde","Muy bien. ¿Y cuándo podrías empezar?","Très bien. Et quand pourrais-tu commencer ?"],
+      ["le jour impossible","{dayre}|no puedo|excepto|menos|salvo|pero|todos los dias","¿Y hay algún día que no puedas venir?","Et y a-t-il un jour où tu ne peux pas venir ?"]],
+     aide:["Podría empezar…","todos los días, excepto…","porque tengo entrenamiento"],
+     choix:[
+      {q:"ok",t:"Podría empezar {from}. Puedo trabajar todos los días, excepto {day}, porque tengo entrenamiento.",fb:"Les deux questions ont leur réponse, et ta contrainte est expliquée."},
+      {q:"mid",miss:1,t:"Podría empezar {from}.",fb:"Juste. Mais Marisa a posé deux questions : as-tu entendu la seconde ?"},
+      {q:"mid",t:"Puedo empezar {from}, pero no puedo trabajar en {day}.",fb:"On te comprend. Pas de *en* devant un jour : *no puedo trabajar {day}*."}],
+     plus:"*Los martes* veut dire « tous les mardis » ; *el martes*, « mardi » tout court."},
+    {say:"Perfecto, nos viene bien. ¿Tienes alguna pregunta?", fr:"Parfait, cela nous convient. As-tu une question ?",
+     but:"Pose une question utile, puis remercie.",
+     idees:[
+      ["une question","cuant|cual|cuando|donde|como|que |hay |tengo que|tendria|puedo|podria","¿Nada? ¿El horario, el sueldo, el uniforme?","Rien ? Les horaires, le salaire, la tenue ?"],
+      ["un remerciement","gracias|agradezco|muy amable","Buena pregunta. Te mando todos los detalles por correo. ¿De acuerdo?","Bonne question. Je t'envoie tous les détails par mail. D'accord ?"]],
+     aide:["¿Cuántas horas…?","¿Tendría que llevar uniforme?","Muchas gracias por su tiempo."],
+     choix:[
+      {q:"ok",t:"Sí. ¿Cuántas horas trabajaría a la semana? Y muchas gracias por su tiempo.",fb:"Une question concrète et un remerciement : tu laisses une bonne dernière impression."},
+      {q:"mid",miss:1,t:"Sí. ¿Cuánto voy ganar?",fb:"Question légitime. Il manque *a* : *¿Cuánto voy a ganar?* Et n'oublie pas de remercier."},
+      {q:"no",miss:0,t:"No, está bien.",fb:"À un entretien, une question montre que le poste t'intéresse. Prépares-en toujours une."}],
+     plus:"Marisa te tutoie, mais c'est un entretien : garde *usted* tant qu'elle ne te propose pas autre chose."}
+  ],
+  fin:"Son unas veinte horas a la semana, con un día libre, y el sueldo te lo explico por correo. Te llamo el lunes. ¡Mucho gusto, y hasta pronto!",
+  finfr:"C'est environ vingt heures par semaine, avec un jour de repos, et je t'explique le salaire par mail. Je t'appelle lundi. Ravie de t'avoir rencontré, et à bientôt !"
+};
+
+/* Erreurs fréquentes des francophones, repérées dans la transcription */
+var PIEGES = {
+  en:[
+    ["i have (?:[0-9]+|fifteen|sixteen|seventeen|eighteen) years","L'âge se dit avec *be* : *I'm seventeen*."],
+    ["(?:i am|i'm) agree","*Agree* est un verbe : *I agree*, sans *am*."],
+    ["since (?:[0-9]+|two|three|four|five|six) (?:year|month|week)","Pour une durée, c'est *for* : *for two years*. *Since* va avec une date."],
+    ["more cheap","Adjectif court : *cheaper*."],
+    ["(?:informations|advices) ","*Information* et *advice* n'ont pas de pluriel."],
+    ["explain me","On dit *explain to me*."],
+    ["(?:can|must|should) to ","Après *can*, *must*, *should*, le verbe vient seul, sans *to*."],
+    ["i like (?:work|help|meet|cook|play|travel|read) ","Après *like* : *I like working*, avec -ing."],
+    ["didn't (?:went|saw|worked|took|had|was) ","Après *didn't*, le verbe reste à la base : *didn't go*."],
+    ["(?:i would|i'd) like (?:go|take|have|pay|buy|know) ","Il manque *to* : *I'd like to go*."],
+    ["interested by","On dit *interested in*."],
+    ["if (?:i|he|she|it|you) will","Après *if*, pas de *will* : *if I miss*."],
+    ["allergic at","On dit *allergic to*."],
+    ["i take (?:it|the|one|two)","Décision prise sur le moment : *I'll take…*"],
+    ["(?:back|return|work|come|start) the (?:mon|tues|wednes|thurs|fri|satur|sun)day","Devant un jour : *on Sunday*, sans *the*."],
+    ["i want ","Pour demander, *I'd like* est plus poli que *I want*."]
+  ],
+  es:[
+    ["soy (?:de )?acuerdo","On dit *estoy de acuerdo*."],
+    ["soy (?:[0-9]+|quince|dieciseis|diecisiete|dieciocho) anos","L'âge se dit avec *tener* : *tengo diecisiete años*."],
+    ["me gusta (?:mucho )?(?:los|las) ","Avec un pluriel : *me gustan*."],
+    ["mas bueno","« Meilleur » se dit *mejor*."],
+    ["voy (?:viajar|volver|trabajar|comprar|coger|pagar|ganar|ir|tomar|empezar) ","Il manque *a* : *voy a viajar*."],
+    ["(?:estoy|esta) (?:estudiante|frances|francesa|alergic)","Ce qui définit une personne : *ser* (*soy estudiante*, *es alérgica*)."],
+    ["en (?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo) ","Devant un jour, l'article suffit : *el domingo*."],
+    ["hay (?:el|la|los|las) ","*Hay* ne va pas avec *el* ou *la* : *hay un…*, ou bien *está el…*"],
+    ["por (?:viajar|comprar|ayudar|ahorrar|ganar|llegar) ","Pour un but : *para* + infinitif."],
+    ["si (?:perdere|tendre|podre|sere|llegare) ","Après *si*, jamais de futur : *si pierdo*."],
+    ["muy mucho","*Mucho* suffit, sans *muy*."],
+    ["soy interesad","On dit *me interesa* ou *estoy interesado en*."],
+    ["gracias para","On dit *gracias por*."]
+  ]
+};
+var LIENS = {
+  en:["because","although","however","so that","while","if","when","first","then","but"],
+  es:["porque","aunque","sin embargo","asi que","mientras","como","primero","despues","pero"]
+};
+var LIENS_ES = {asi:"así", "asi que":"así que", despues:"después"};
+var POLI = {
+  en:["could you","could i","i'd like","i would like","would you","please"],
+  es:["por favor","me puede","podria","queria","me gustaria","perdon"]
+};
+
+/* ------------------------------------------------------------------ */
+/* 2. Outils                                                           */
+/* ------------------------------------------------------------------ */
+var app = document.getElementById("app");
+var $ = function(s){return document.querySelector(s);};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function nb(h){return h.replace(/ ([:;?!»])/g," $1").replace(/« /g,"« ");}
+function set(el,h){if(el)el.innerHTML = nb(h);}
+function md(s,lang){return esc(s).replace(/\*([^*]+)\*/g,'<b lang="'+lang+'">$1</b>');}
+function norm(s){
+  return " "+String(s).toLowerCase().replace(/[’‘]/g,"'").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9']+/g," ").trim()+" ";
+}
+function find(txt,re){var m = new RegExp(" (?:"+re+")").exec(txt); return m ? m.index : -1;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function fillWith(s,vars,mem){
+  return String(s).replace(/\{(\w+)\}/g,function(_,k){return vars[k];})
+    .replace(/\[(\w+)\?([^|\]]*)\|([^\]]*)\]/g,function(_,k,a,b){return mem[k]?a:b;});
+}
+function f(s){return fillWith(s,R.vars,R.mem);}
+
+var ICO = {
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  son:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9a4.5 4.5 0 0 1 0 6M18.7 6.5a8 8 0 0 1 0 11"/></svg>'
+};
+
+/* ------------------------------------------------------------------ */
+/* 3. Voix de l'appareil                                               */
+/* ------------------------------------------------------------------ */
+var synth = window.speechSynthesis || null;
+var current = null, jeton = 0, voixMuette = false;
+var HOMMES = /daniel|arthur|oliver|george|ryan|thomas|jorge|alvaro|pablo|diego|male(?!.*female)/i;
+var FEMMES = /kate|serena|martha|stephanie|hazel|susan|libby|sonia|female|monica|mónica|marisol|helena|laura|elvira/i;
+function voix(lang,genre){
+  if(!synth) return null;
+  var code = LANGS[lang].code, all = synth.getVoices().filter(function(v){return v.lang.replace("_","-").slice(0,2)===lang;});
+  if(!all.length) return null;
+  var best=null, top=-1;
+  all.forEach(function(v){
+    var n=0;
+    if(v.lang.replace("_","-")===code) n+=10;
+    if((genre==="m"?HOMMES:FEMMES).test(v.name)) n+=5;
+    if(/premium|enhanced|natural|améliorée|siri/i.test(v.name)) n+=3;
+    if(v.localService) n+=2;
+    if(n>top){top=n;best=v;}
+  });
+  return best;
+}
+function voixAbsente(lang){
+  if(!synth) return true;
+  return synth.getVoices().length>0 && !voix(lang,"f");
+}
+function talk(on){var p=$(".pic"); if(p) p.classList.toggle("talk",on);}
+function stopVoice(){jeton++; if(synth) synth.cancel(); talk(false);}
+function speak(txt,lang,genre,lent,perso){
+  stopVoice();
+  if(!synth || voixAbsente(lang)){voixMuette=true; return;}
+  var mine = jeton, parti=false;
+  var u = new SpeechSynthesisUtterance(txt.replace(/…/g,"..."));
+  u.lang = LANGS[lang].code;
+  var v = voix(lang,genre); if(v) u.voice = v;
+  u.rate = lent ? .65 : .92;
+  u.onstart = function(){parti=true; voixMuette=false; if(mine===jeton && perso) talk(true);};
+  u.onend = u.onerror = function(){if(mine===jeton) talk(false);};
+  current = u;
+  synth.speak(u);
+  setTimeout(function(){
+    if(!parti && mine===jeton && perso && R && $(".bubble")){voixMuette=true; R.vu=true; renderBubble();}
+  },3000);
+}
+if(synth){
+  synth.getVoices();
+  if(synth.addEventListener) synth.addEventListener("voiceschanged",function(){synth.getVoices();});
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Micro : transcription ou enregistrement local                    */
+/* ------------------------------------------------------------------ */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var CAN_REC = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+var micMode = null;      /* "sr", "rec" ou "seul" ; choisi par l'élève */
+var mic = null;          /* prise de son en cours */
+var audioURL = null;
+
+function killMic(){
+  if(!mic) return;
+  var m = mic; mic = null; m.mort = true;
+  try{ if(m.rec) m.rec.abort(); }catch(e){}
+  try{ if(m.mr && m.mr.state!=="inactive") m.mr.stop(); }catch(e){}
+  if(m.flux) m.flux.getTracks().forEach(function(t){t.stop();});
+}
+function listenSR(lang,ok,ko){
+  var m = mic = {texte:"",tout:"",err:null,fini:false,mort:false};
+  var r = m.rec = new SR();
+  r.lang = LANGS[lang].code; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+  r.onresult = function(e){
+    if(m.mort) return;
+    var a="",b="";
+    for(var i=0;i<e.results.length;i++){
+      a += e.results[i][0].transcript+" ";
+      for(var j=0;j<e.results[i].length;j++) b += e.results[i][j].transcript+" . ";
+    }
+    m.texte = a.replace(/\s+/g," ").trim(); m.tout = b;
+    var h = $("#live"); if(h) h.textContent = m.texte;
+  };
+  r.onerror = function(e){m.err = e.error;};
+  m.finish = function(){
+    if(m.fini || m.mort) return;
+    m.fini = true; mic = null;
+    if(m.texte) ok(m.texte,m.tout); else ko(m.err||"no-speech");
+  };
+  r.onend = m.finish;
+  m.stop = function(){try{r.stop();}catch(e){} setTimeout(function(){if(!m.fini){m.finish(); try{r.abort();}catch(e){}}},1800);};
+  try{r.start();}catch(e){m.err="start"; m.finish();}
+}
+function listenRec(ok,ko){
+  var m = mic = {mort:false};
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(flux){
+    if(m.mort){flux.getTracks().forEach(function(t){t.stop();}); return;}
+    m.flux = flux; var bouts=[];
+    var mr = m.mr = new MediaRecorder(flux);
+    mr.ondataavailable = function(e){if(e.data && e.data.size) bouts.push(e.data);};
+    mr.onstop = function(){
+      flux.getTracks().forEach(function(t){t.stop();});
+      if(m.mort) return;
+      mic = null;
+      if(audioURL) URL.revokeObjectURL(audioURL);
+      audioURL = URL.createObjectURL(new Blob(bouts,{type:mr.mimeType||"audio/mp4"}));
+      ok();
+    };
+    m.stop = function(){if(mr.state!=="inactive") mr.stop();};
+    mr.start();
+    var h=$("#live"); if(h) h.textContent="Enregistrement en cours.";
+  }).catch(function(){if(!m.mort){mic=null; ko("not-allowed");}});
+  m.stop = function(){killMic(); R.etat = R.avant||"ask"; renderPanel();};
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. État                                                             */
+/* ------------------------------------------------------------------ */
+var lang = "en", toujoursTexte = false, HIST = {}, R = null;
+
+function scene(){return S[R.lang][R.id];}
+function tour(){return scene().tours[R.i];}
+function modele(t){return f(t.choix.filter(function(c){return c.q==="ok";})[0].t);}
+
+function prepare(id,v){
+  var sc = S[lang][id], mem = {};
+  Object.keys(sc.mem).forEach(function(k){mem[k]=sc.mem[k];});
+  R = {lang:lang,id:id,v:v%sc.vars.length,vars:sc.vars[v%sc.vars.length],mem:mem,i:-1,log:[],notes:[]};
+}
+function nextTurn(){
+  R.i++;
+  if(R.i >= scene().tours.length){
+    R.etat="fin"; ligne(f(scene().fin),f(scene().finfr));
+    renderSteps(); renderPanel(); haut(); return;
+  }
+  var t = tour();
+  R.cov = t.idees.map(function(){return false;});
+  R.relances = 0; R.vuChoix = []; R.ordre = shuffle([0,1,2]); R.aide=false; R.fb=null; R.msg=""; R.etat="ask"; R.echo=null;
+  R.log.push({q:f(t.say),dits:[],voix:false,relances:0,cov:R.cov,m:modele(t)});
+  ligne(f(t.say),f(t.fr));
+  renderSteps(); renderPanel(); haut();
+}
+function ligne(txt,fr){
+  R.ligne = txt; R.ligneFr = fr; R.frVu = false;
+  R.vu = toujoursTexte || voixMuette || voixAbsente(R.lang);
+  renderBubble();
+  speak(txt,R.lang,scene().genre,false,true);
+}
+function haut(){window.scrollTo(0,0);}
+function reste(){return R.cov.indexOf(false);}
+
+function memoriser(t,txt){
+  if(!t.mem) return;
+  Object.keys(t.mem).forEach(function(k){
+    var a = find(txt,t.mem[k][0]), b = find(txt,t.mem[k][1]);
+    if(a>=0 || b>=0) R.mem[k] = a>=0 && (b<0 || a<b);
+  });
+}
+function noter(n){if(R.notes.indexOf(n)<0) R.notes.push(n);}
+
+/* Après toute réponse : soit tout est passé, soit le personnage relance */
+function suite(){
+  var log = R.log[R.i], m = reste();
+  if(m>=0 && R.relances<2){
+    R.relances++; log.relances++;
+    var id = tour().idees[m];
+    R.fb.relance = true;
+    ligne(f(id[2]),f(id[3]));
+  } else R.fb.relance = false;
+  R.etat = "fb"; renderPanel();
+}
+function reponseVoix(txt,tout){
+  var t = tour(), n = norm(txt), large = norm(txt+" . "+(tout||""));
+  var neuf = [];
+  t.idees.forEach(function(id,k){
+    if(!R.cov[k] && find(large,f(id[1]))>=0){R.cov[k]=true; neuf.push(k);}
+  });
+  memoriser(t,n);
+  var tips = [];
+  var lien = LIENS[R.lang].filter(function(w){return n.indexOf(" "+w+" ")>=0;})[0];
+  var poli = POLI[R.lang].filter(function(w){return n.indexOf(" "+w)>=0;})[0];
+  if(lien) tips.push(["","Tu relies tes idées avec *"+(LIENS_ES[lien]||lien)+"* : c'est ce qu'on attend au niveau B1."]);
+  else if(poli) tips.push(["","Ta formule de politesse donne le bon ton."]);
+  var nf = 0;
+  PIEGES[R.lang].forEach(function(p){
+    if(nf<2 && find(n,p[0])>=0){nf++; tips.push(["fix",p[1]]); noter(p[1]);}
+  });
+  if(R.lang==="es" && scene().usted && nf<2 && find(n,"puedes |quieres |tienes |tu ")>=0){
+    var u="Ici on vouvoie : *puede*, *tiene*, *su*."; tips.push(["fix",u]); noter(u);
+  }
+  if(n.trim().split(" ").length<5 && !R.relances) tips.push(["up","Réponse très courte. Vise une phrase entière, avec un verbe et un détail."]);
+  var log = R.log[R.i]; log.dits.push(txt); log.voix = true;
+  R.fb = {how:"voix",txt:txt,neuf:neuf,tips:tips};
+  suite();
+}
+function reponseChoix(k){
+  var t = tour(), c = t.choix[k], txt = f(c.t);
+  R.vuChoix.push(k);
+  if(c.q!=="no") R.cov.forEach(function(_,i){if(i!==c.miss) R.cov[i]=true;});
+  memoriser(t,norm(txt));
+  if(c.q!=="ok") noter(f(c.fb));
+  R.log[R.i].dits.push(txt);
+  R.fb = {how:"choix",txt:txt,tips:[[c.q==="ok"?"":"fix",f(c.fb)]]};
+  suite();
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Dessins                                                          */
+/* ------------------------------------------------------------------ */
+var GENS = {
+  "en.gare":{peau:"#f0c8a6",chev:"#8b8f98",haut:"#1f3763",style:"court",lun:1},
+  "en.marche":{peau:"#b97a4e",chev:"#20161a",haut:"#d9932a",style:"long",tab:"#124a33"},
+  "en.travail":{peau:"#f3cfb3",chev:"#b5522a",haut:"#2f6277",style:"chignon"},
+  "es.gare":{peau:"#dba67c",chev:"#3a2620",haut:"#1f3763",style:"chignon",lun:1},
+  "es.marche":{peau:"#d79b6d",chev:"#e7e5e0",haut:"#b2452f",style:"chauve",tab:"#124a33"},
+  "es.travail":{peau:"#c98d62",chev:"#2a1a17",haut:"#6d3f78",style:"boucles"}
+};
+function personne(g){
+  var s='<g transform="translate(20 35)">';
+  if(g.style==="long") s+='<path d="M138 130C132 78 158 72 180 72s48 6 42 58l5 66c-18 9-76 9-94 0z" fill="'+g.chev+'"/>';
+  if(g.style==="chignon") s+='<circle cx="180" cy="70" r="17" fill="'+g.chev+'"/>';
+  if(g.style==="boucles") s+=[[144,112],[140,134],[148,92],[166,78],[188,76],[208,88],[218,110],[221,134],[142,153],[219,153]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="'+g.chev+'"/>';}).join("");
+  s+='<path d="M98 290c0-72 34-96 82-96s82 24 82 96z" fill="'+g.haut+'"/>';
+  s+='<path d="M165 158h30v38c-6 10-24 10-30 0z" fill="'+g.peau+'"/><path d="M165 168c8 8 22 8 30 0v8c-8 7-22 7-30 0z" fill="#000" opacity=".12"/>';
+  if(g.tab) s+='<path d="M146 290v-62h68v62zM146 230l12-34h6l-8 34zM214 230l-12-34h-6l8 34z" fill="'+g.tab+'"/>';
+  s+='<circle cx="143" cy="132" r="8" fill="'+g.peau+'"/><circle cx="217" cy="132" r="8" fill="'+g.peau+'"/>';
+  s+='<ellipse cx="180" cy="128" rx="37" ry="43" fill="'+g.peau+'"/>';
+  if(g.style==="chauve") s+='<path d="M142 132c-6-14-2-28 6-32-2 12-1 22-6 32zM218 132c6-14 2-28-6-32 2 12 1 22 6 32z" fill="'+g.chev+'"/><path d="M160 146c8-8 16-7 20-3 4-4 12-5 20 3-8 2-14 2-20-1-6 3-12 3-20 1z" fill="'+g.chev+'"/>';
+  else s+='<path d="M142 126c-5-38 14-49 39-49s43 12 37 49c-4-16-14-25-30-27-14 6-38 4-46 27z" fill="'+g.chev+'"/>';
+  s+='<g class="eyes" fill="#23191a"><circle cx="166" cy="127" r="3.6"/><circle cx="194" cy="127" r="3.6"/></g>';
+  s+='<path d="M159 117q7-5 13-1M188 116q6-4 13 1M180 131l-3 9h5" fill="none" stroke="#23191a" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>';
+  if(g.lun) s+='<g fill="none" stroke="#23314f" stroke-width="2.4"><circle cx="166" cy="128" r="11"/><circle cx="194" cy="128" r="11"/><path d="M177 127h6"/></g>';
+  s+='<path class="smile" d="M170 152q10 8 20 0" fill="none" stroke="#7c2f2b" stroke-width="3" stroke-linecap="round"/><ellipse class="mouth" cx="180" cy="154" rx="9" ry="6" fill="#7c2f2b"/>';
+  return s+'</g>';
+}
+function dessin(l,id,v){
+  var sc=S[l][id], vars=sc.vars[v||0], en=l==="en", i, b="", a="";
+  if(id==="gare"){
+    b='<rect width="400" height="300" fill="#cfdff0"/><path d="M0 110h400M66 110v190M334 110v190" stroke="#a9c1dc" stroke-width="5"/>'+
+      '<rect x="16" y="14" width="368" height="80" rx="8" fill="#14233d"/><g font-family="Menlo,Consolas,monospace" font-size="15" font-weight="700">'+
+      '<text x="30" y="36" fill="#ffd35c">'+(en?"DEPARTURES":"SALIDAS")+'</text>'+
+      '<text x="30" y="60" fill="#fff">17:00 '+vars.dest+'</text><text x="370" y="60" text-anchor="end" fill="#ffab9b">'+(en?"Cancelled":"Cancelado")+'</text>'+
+      '<text x="30" y="82" fill="#fff">18:30 '+vars.dest+'</text><text x="370" y="82" text-anchor="end" fill="#a9e5bf">'+(en?"On time":"A su hora")+'</text></g>';
+    a='<rect y="270" width="400" height="30" fill="#173a69"/><rect y="264" width="400" height="8" fill="#5f87b8"/><rect x="286" y="246" width="62" height="18" rx="3" fill="#fff"/><path d="M328 246v18" stroke="#23518f" stroke-dasharray="3 3"/><path d="M294 252h24M294 258h16" stroke="#23518f" stroke-width="2"/>';
+  } else if(id==="marche"){
+    b='<rect width="400" height="300" fill="#d3e8f0"/><path d="M0 200l60-60h60l40 50h110l40-60h90v170H0z" fill="#b7d3dc"/>';
+    for(i=0;i<10;i++) b+='<path d="M'+(i*40)+' 0h40v62a20 18 0 0 1-40 0z" fill="'+(i%2?"#fff":"#1d6b4b")+'"/>';
+    var coul=["#d8452f","#f0a02c","#7bab3c","#c9352b"];
+    for(i=0;i<4;i++){
+      var x=i*100; if(i===1||i===2) x+=0;
+      for(var k=0;k<4;k++) a+='<circle cx="'+(x+17+k*22)+'" cy="'+(252-(k%2)*5)+'" r="14" fill="'+coul[i]+'"/>';
+      a+='<rect x="'+(x+3)+'" y="256" width="94" height="44" fill="#b9824a"/><path d="M'+(x+3)+' 271h94M'+(x+3)+' 286h94" stroke="#8d5e30" stroke-width="3"/>';
+    }
+    a+='<g transform="rotate(-5 50 276)"><rect x="24" y="262" width="54" height="28" rx="3" fill="#fff"/><text x="51" y="282" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#18213a">'+(en?"£2":"2 €")+'</text></g>';
+  } else {
+    b='<rect width="400" height="300" fill="#f4d9b8"/><rect x="20" y="22" width="128" height="126" rx="4" fill="#fff"/><rect x="28" y="30" width="112" height="110" fill="#bfe0ee"/><rect x="28" y="92" width="112" height="48" fill="#3f8bb0"/><circle cx="112" cy="54" r="13" fill="#ffd35c"/><path d="M52 92l16-34 4 34z" fill="#fff"/><path d="M84 30v110" stroke="#fff" stroke-width="5"/><rect x="264" y="112" width="120" height="9" fill="#8c5730"/><rect x="264" y="60" width="120" height="9" fill="#8c5730"/>';
+    for(i=0;i<3;i++){
+      var y=284+i*40;
+      if(en) b+='<path d="M'+(y-12)+' 90h22v14a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8zM'+(y+10)+' 94h6v9h-6" fill="#fff" stroke="#9c401c" stroke-width="2"/><rect x="'+(y-9)+'" y="38" width="18" height="22" rx="3" fill="'+["#2f6277","#9c401c","#d9932a"][i]+'"/>';
+      else b+='<path d="M'+(y-9)+' 92h18l-9 20z" fill="#d9932a"/><circle cx="'+y+'" cy="86" r="11" fill="'+["#f6a5b5","#fff3d0","#8fc9a4"][i]+'"/><path d="M'+(y-9)+' 42h18l-3 18h-12z" fill="#fff" stroke="#9c401c" stroke-width="2"/>';
+    }
+    a='<rect y="268" width="400" height="32" fill="#6f3a1d"/><path d="M92 262l62-4 10 14-70 4z" fill="#fff"/><path d="M106 265l36-2M108 270l40-3" stroke="#98a1b3" stroke-width="2"/><path d="M276 246h26v14a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9z" fill="#fff"/>';
+  }
+  return '<svg viewBox="0 0 400 300" role="img" aria-label="'+esc(TITRES[id]+" : "+sc.qui+", "+sc.metier+", dessin")+'">'+b+personne(GENS[l+"."+id])+a+'</svg>';
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Écrans                                                           */
+/* ------------------------------------------------------------------ */
+function accueil(){
+  stopVoice(); killMic(); R = null;
+  document.body.removeAttribute("data-scene");
+  set(app,
+    '<header class="top"><div><h1>Tiens la conversation</h1><p>Choisis une langue et une situation. Quelqu\'un te parle, tu réponds à voix haute, et un imprévu arrive toujours.</p></div>'+
+    '<div class="langs" role="group" aria-label="Langue">'+Object.keys(LANGS).map(function(l){return '<button data-a="lang" data-v="'+l+'" lang="'+l+'" aria-pressed="'+(l===lang)+'">'+LANGS[l].nom+'</button>';}).join("")+'</div></header>'+
+    '<div class="scenes">'+ORDRE.map(function(id){
+      var s=S[lang][id], h=HIST[lang+id];
+      return '<button class="scene" data-a="brief" data-v="'+id+'" data-scene="'+id+'">'+dessin(lang,id,0)+'<span class="t"><strong>'+TITRES[id]+'</strong><em>'+s.resume+'</em><small>'+(h?"Déjà joué : "+h.idees+" idées sur "+h.total+" transmises":"Avec "+s.qui+", 5 échanges")+'</small></span></button>';
+    }).join("")+'</div>'+
+    '<div class="notes"><p><strong>Comment la page te répond.</strong> Les répliques sont écrites à l\'avance. La page cherche des mots-clés dans ce que tu dis : elle vérifie que ton idée passe et repère quelques erreurs courantes. Elle ne juge pas ton accent et peut se tromper.</p>'+
+    '<p><strong>Personnages inventés.</strong> Colin, Priya, Harriet, Rosario, Eusebio et Marisa n\'existent pas, pas plus que leurs commerces, les horaires et les prix. Rien de ce que tu dis n\'est gardé par cette page.</p></div>');
+  haut();
+}
+function fiche(){
+  return '<section class="role"><h2>Ta fiche</h2><dl>'+scene().role.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+esc(f(r[1]))+'</dd>';}).join("")+'</dl></section>';
+}
+function brief(id,v){
+  stopVoice(); prepare(id,v||0);
+  document.body.setAttribute("data-scene",id);
+  var s=scene(), abs=voixAbsente(lang);
+  set(app,
+    '<div class="bar"><button class="b small" data-a="accueil">Retour aux situations</button></div>'+
+    '<div class="brief"><div><div class="pic">'+dessin(lang,id,R.v)+'</div><p class="cap">'+s.qui+', '+s.metier+'. Personnage inventé.</p></div>'+
+    '<div><h1>'+TITRES[id]+', en '+LANGS[lang].fr+'</h1><p class="lead">'+s.resume+' Lis ta fiche : elle restera à l\'écran.</p>'+fiche()+
+    (abs?'<p class="warn">Cet appareil n\'a pas de voix '+LANGS[lang].voix+' : les répliques s\'afficheront par écrit. Sur iPad, une voix s\'ajoute dans Réglages, Accessibilité, rubrique de lecture à voix haute.</p>':'')+
+    '<label class="check"><input type="checkbox" id="txt"'+(toujoursTexte?" checked":"")+'><span>Toujours afficher le texte de ce que dit '+s.qui+'</span></label>'+
+    '<div class="row"><button class="b main talkbtn" data-a="go">Commencer</button>'+(abs?'':'<button class="b" data-a="test">'+ICO.son+'Tester le son</button>')+'</div></div></div>');
+  haut();
+}
+function jouer(){
+  set(app,
+    '<div class="bar"><button class="b small" data-a="accueil">Quitter</button><h1>'+TITRES[R.id]+'</h1><span class="count" id="count"></span><span class="steps" id="steps" aria-hidden="true"></span></div>'+
+    '<div class="stage"><div class="left"><div><div class="pic">'+dessin(R.lang,R.id,R.v)+'</div><p class="cap">'+scene().qui+', '+scene().metier+'. Personnage inventé.</p></div>'+fiche()+'</div>'+
+    '<div><section class="bubble" aria-live="polite"></section><section class="panel" tabindex="-1"></section></div></div>');
+  nextTurn();
+}
+function renderSteps(){
+  var n=scene().tours.length;
+  $("#count").textContent = R.i<n ? "Échange "+(R.i+1)+" sur "+n : "Fin de la scène";
+  $("#steps").innerHTML = scene().tours.map(function(_,k){return '<i class="'+(k<R.i?"done":k===R.i?"now":"")+'"></i>';}).join("");
+}
+function renderBubble(){
+  var muet = voixMuette || voixAbsente(R.lang);
+  set($(".bubble"),
+    '<div>'+(R.vu?'<p class="line say" lang="'+R.lang+'">'+esc(R.ligne)+'</p>'+(R.frVu?'<p class="fr">'+esc(R.ligneFr)+'</p>':'')
+      :'<p class="masked">'+scene().qui+' te parle. Écoute d\'abord : le texte est masqué.</p>')+
+    (muet?'<p class="fr">Le son ne sort pas sur cet appareil, le texte est donc affiché.</p>':'')+'</div>'+
+    '<div class="row"><button class="b small" data-a="re">'+ICO.son+'Réécouter</button><button class="b small" data-a="lent">Plus lentement</button>'+
+    (R.vu?(R.frVu?'':'<button class="b small" data-a="fr">Traduire</button>'):'<button class="b small" data-a="vu">Voir le texte</button>')+'</div>');
+}
+function listeIdees(res){
+  return '<ul class="ideas">'+tour().idees.map(function(id,k){
+    var g=R.cov[k];
+    return '<li class="'+(g?"got":res?"miss":"")+'"><span class="dot" aria-hidden="true"></span>'+esc(f(id[0]))+(res&&!g?" : pas encore":"")+'</li>';
+  }).join("")+'</ul>';
+}
+function boutonsRepondre(prio){
+  var dispo = R.vuChoix.length<3;
+  return '<div class="row"><button class="b main talkbtn" data-a="parler">'+ICO.mic+(prio||"Répondre à voix haute")+'</button>'+(dispo?'<button class="b" data-a="choisir">Choisir une réponse</button>':'')+'</div>';
+}
+function aideHTML(){
+  return '<div class="help">'+(R.aide?'<h3>Pour démarrer ta phrase (touche pour écouter)</h3><div class="chunks">'+tour().aide.map(function(a,k){return '<button data-a="chunk" data-v="'+k+'" lang="'+R.lang+'">'+esc(f(a))+'</button>';}).join("")+'</div>'
+    :'<button class="b small" data-a="aide">Un coup de pouce</button>')+
+    (micMode && (SR||CAN_REC) ? ' <button class="b small link" data-a="micro">Réglage du micro</button>':'')+'</div>';
+}
+function modeleHTML(){
+  return '<div class="model"><div><b class="k">Une façon de le dire</b><span class="say" lang="'+R.lang+'">'+esc(modele(tour()))+'</span></div><button class="b small" data-a="modele">'+ICO.son+'Écouter</button></div>';
+}
+function renderPanel(){
+  var p=$(".panel"), h="", s=scene(), t=tour(), e=R.etat;
+  if(!p) return;
+  if(e==="fin"){
+    h='<h2>La scène est finie.</h2><p style="margin:8px 0 18px">Écoute la dernière réplique, puis regarde ce qui est passé et ce que tu peux améliorer.</p><button class="b main talkbtn" data-a="bilan">Voir mon bilan</button>';
+  }
+  if(e==="ask"){
+    h='<h2>'+esc(f(t.but))+'</h2>'+(R.msg?'<p class="warn" role="alert">'+R.msg+'</p>':'')+listeIdees(false)+boutonsRepondre()+aideHTML();
+  }
+  if(e==="choices"){
+    h='<h2>'+esc(f(t.but))+'</h2><div class="choices">'+R.ordre.filter(function(k){return R.vuChoix.indexOf(k)<0;}).map(function(k){
+      return '<button data-a="choix" data-v="'+k+'" lang="'+R.lang+'">'+esc(f(t.choix[k].t))+'</button>';}).join("")+'</div><button class="b small" data-a="parler">'+ICO.mic+'Finalement, je parle</button>';
+  }
+  if(e==="notice"){
+    h='<h2>Comment veux-tu utiliser le micro ?</h2><div class="fb"><p><strong>Transcrire ma voix.</strong> La page lit ce que tu as dit et te répond là-dessus. Le navigateur passe par la dictée de l\'appareil, qui peut envoyer ta voix à son fabricant pour la transcrire.</p>'+
+      (CAN_REC?'<p><strong>M\'enregistrer seulement.</strong> Ta voix reste sur l\'appareil et s\'efface quand tu fermes la page. Tu te réécoutes et tu coches toi-même ce que tu as dit.</p>':'<p><strong>Parler sans micro.</strong> Tu parles à voix haute et tu coches toi-même ce que tu as dit.</p>')+
+      '</div><div class="row"><button class="b main" data-a="mode" data-v="sr">Transcrire ma voix</button><button class="b" data-a="mode" data-v="'+(CAN_REC?"rec":"seul")+'">'+(CAN_REC?"M\'enregistrer seulement":"Parler sans micro")+'</button></div>';
+  }
+  if(e==="mic"){
+    h='<h2>'+(R.but==="echo"?"Dis la phrase à voix haute":esc(f(t.but)))+'</h2>'+(R.but==="echo"?'<p class="echo" lang="'+R.lang+'" style="margin-top:10px">'+esc(modele(t))+'</p>':listeIdees(false))+
+      '<div class="mic"><span class="pulse" aria-hidden="true"></span><p class="heard" id="live" lang="'+R.lang+'">…</p></div><button class="b main talkbtn" data-a="stop">J\'ai fini</button>';
+  }
+  if(e==="self"){
+    h='<h2>'+(micMode==="rec"?"Réécoute-toi, puis coche ce que tu as dit":"Parle à voix haute, puis coche ce que tu as dit")+'</h2>'+
+      (micMode==="rec"&&audioURL?'<audio controls src="'+audioURL+'"></audio>':'')+(R.msg?'<p class="warn">'+R.msg+'</p>':'')+
+      '<div class="ticks">'+t.idees.map(function(id,k){return '<button data-a="coche" data-v="'+k+'" aria-pressed="'+R.sel[k]+'" class="'+(R.sel[k]?"got":"")+'"><span class="dot" aria-hidden="true"></span>'+esc(f(id[0]))+'</button>';}).join("")+'</div>'+
+      '<div class="row"><button class="b main" data-a="valider">Valider</button><button class="b" data-a="parler">Recommencer</button></div>';
+  }
+  if(e==="fb") h=feedback(s);
+  set(p,h);
+  if(R.i>0 || e!=="ask") p.focus({preventScroll:true});
+  if(e!=="ask") p.scrollIntoView({block:"nearest"});
+}
+function feedback(s){
+  var fb=R.fb, m=reste(), manque=m>=0, h;
+  h='<h2>'+(!manque?"C'est passé.":fb.relance?s.qui+" te relance : réponds-lui.":"On avance quand même.")+'</h2>'+listeIdees(true)+'<div class="fb">';
+  if(fb.txt) h+='<div class="you"><b>'+(fb.how==="voix"?"La page a entendu":"Tu as choisi")+'</b><span class="heard" lang="'+R.lang+'">'+esc(fb.txt)+'</span></div>';
+  var tips=fb.tips.slice();
+  if(!manque && fb.how!=="choix") tips.push(["up",f(tour().plus)]);
+  if(tips.length) h+='<ul class="tips">'+tips.map(function(x){return '<li class="'+x[0]+'">'+md(x[1],R.lang)+'</li>';}).join("")+'</ul>';
+  if(!manque || !fb.relance) h+=modeleHTML();
+  if(R.echo) h+=R.echo;
+  h+='</div>';
+  if(manque && fb.relance){
+    h+=boutonsRepondre("Lui répondre")+'<div class="row" style="margin-top:12px">'+(fb.how==="voix"?'<button class="b small" data-a="deja">Je l\'avais dit autrement</button>':'')+'<button class="b small link" data-a="next">Passer à la suite</button></div>'+aideHTML();
+  } else {
+    h+='<div class="row"><button class="b main talkbtn" data-a="next">Continuer</button><button class="b" data-a="echo">'+ICO.mic+(R.echo?"La redire encore":"Dire la phrase modèle")+'</button>'+(fb.how!=="choix"?'<button class="b small link" data-a="refaire">Refaire ma réponse</button>':'')+'</div>';
+  }
+  return h;
+}
+
+/* Comparaison de la phrase modèle et de ce qui a été entendu */
+function echoTexte(txt,tout){
+  var dit=norm(txt+" "+(tout||"")), chiffres=/[0-9]/.test(dit), rate=0, total=0;
+  var html=modele(tour()).split(" ").map(function(w){
+    var n=norm(w).trim(); if(!n) return esc(w);
+    total++;
+    var ok=dit.indexOf(" "+n+" ")>=0 || (chiffres && /^(one|two|four|five|six|seven|ten|seventeen|cuatro|cinco|seis|siete|diez|diecisiete|fifth|tenth)$/.test(n));
+    if(ok) return esc(w);
+    rate++; return '<u>'+esc(w)+'</u>';
+  }).join(" ");
+  var bilan = rate===0 ? "Tous les mots ont été reconnus." : rate<=total/3 ? "Presque tout est reconnu. Réécoute les mots soulignés et redis-les." : "Beaucoup de mots n'ont pas été reconnus. Réécoute la phrase et découpe-la en deux.";
+  return '<div class="you"><b>'+bilan+'</b><p class="echo" lang="'+R.lang+'">'+html+'</p></div>';
+}
+
+function parler(but){
+  stopVoice(); killMic();
+  R.but = but; R.msg="";
+  if(R.etat!=="mic" && R.etat!=="notice") R.avant = but==="echo" ? "fb" : "ask";
+  if(!micMode){
+    if(SR){R.etat="notice"; renderPanel(); return;}
+    micMode = CAN_REC ? "rec" : "seul";
+  }
+  if(micMode==="seul"){
+    if(but==="echo"){R.echo='<p>Dis la phrase à voix haute, puis compare avec la version de l\'appareil.</p>'; R.etat="fb"; renderPanel(); speak(modele(tour()),R.lang,"f",false,false); return;}
+    ouvrirSelf(); return;
+  }
+  R.etat="mic"; renderPanel();
+  if(micMode==="sr"){
+    listenSR(R.lang,function(txt,tout){
+      if(but==="echo"){R.echo=echoTexte(txt,tout); R.log[R.i].voix=true; R.etat="fb"; renderPanel();}
+      else reponseVoix(txt,tout);
+    },panne);
+  } else {
+    listenRec(function(){
+      R.log[R.i].voix=true;
+      if(but==="echo"){R.echo='<div class="you"><b>Compare ta voix et le modèle</b><audio controls src="'+audioURL+'"></audio></div>'; R.etat="fb"; renderPanel();}
+      else ouvrirSelf();
+    },panne);
+  }
+}
+function ouvrirSelf(){R.sel=R.cov.slice(); R.etat="self"; renderPanel();}
+function panne(err){
+  var m;
+  if(err==="no-speech"||err==="aborted") m="La page n'a rien entendu. Rapproche-toi du micro et parle dès que le rond rouge apparaît.";
+  else if(err==="not-allowed"||err==="service-not-allowed"){
+    m="Le micro n'est pas autorisé ici. Autorise-le dans le navigateur, ou continue sans lui : parle à voix haute et coche ce que tu as dit, ou choisis une réponse.";
+    micMode = micMode==="sr" && CAN_REC && err==="service-not-allowed" ? "rec" : "seul";
+  } else {
+    m="La transcription ne fonctionne pas pour le moment. "+(CAN_REC?"Le prochain essai t'enregistrera sur l'appareil, et tu te réécouteras.":"Parle à voix haute, puis coche ce que tu as dit.");
+    micMode = CAN_REC ? "rec" : "seul";
+  }
+  if(R.but==="echo"){R.echo='<p class="warn">'+m+'</p>'; R.etat="fb";}
+  else {R.msg=m; R.etat="ask";}
+  renderPanel();
+}
+
+function bilan(){
+  stopVoice(); killMic();
+  var tot=0, ok=0, rel=0, vx=0, key=R.lang+R.id, av=HIST[key];
+  R.log.forEach(function(l){tot+=l.cov.length; ok+=l.cov.filter(Boolean).length; rel+=l.relances; if(l.voix) vx++;});
+  HIST[key]={idees:ok,total:tot,rel:rel,voix:vx};
+  var autre = R.lang==="en"?"es":"en", notes=R.notes.slice(0,4);
+  function avant(k){return av?'<small>Essai précédent : '+av[k]+'</small>':'';}
+  var titre = ok===tot && rel===0 ? "Tu t'es fait comprendre du premier coup." : ok===tot ? "Tout est passé, avec un peu d'aide." : "Tu es allé au bout de la conversation.";
+  set(app,
+    '<div class="bilan"><h1>'+titre+'</h1>'+
+    '<ul class="facts"><li><strong>'+ok+' sur '+tot+'</strong>idées transmises'+avant("idees")+'</li><li><strong>'+rel+'</strong>'+(rel>1?"relances":"relance")+' de '+scene().qui+avant("rel")+'</li><li><strong>'+vx+' sur '+R.log.length+'</strong>échanges dits à voix haute'+avant("voix")+'</li></ul>'+
+    '<div class="row"><button class="b main talkbtn" data-a="rejouer" data-v="1">Rejouer avec d\'autres informations</button><button class="b" data-a="rejouer" data-v="0">Rejouer à l\'identique</button><button class="b" data-a="accueil">Changer de situation</button></div>'+
+    '<section class="box"><h2>À retravailler</h2>'+(notes.length?'<div class="fb" style="margin:0"><ul class="tips">'+notes.map(function(n){return '<li class="fix">'+md(n,R.lang)+'</li>';}).join("")+'</ul></div>'
+      :'<p>'+(vx===0?'Tu as tout choisi sans parler. Rejoue la scène à voix haute, même avec des hésitations.':'La page n\'a repéré aucune erreur courante. Rejoue sans afficher le texte, ou essaie la même situation en '+LANGS[autre].fr+'.')+'</p>')+'</section>'+
+    '<section class="box"><h2>La conversation, avec des phrases à réutiliser</h2><ol class="replay">'+R.log.map(function(l,k){
+      return '<li><div><p class="q say" lang="'+R.lang+'">'+esc(l.q)+'</p><p class="m say" lang="'+R.lang+'">'+esc(l.m)+'</p>'+(l.dits.length?'<p class="y">Toi : <span class="say" lang="'+R.lang+'">'+esc(l.dits.join(" / "))+'</span></p>':'')+'</div><button class="b small" data-a="relire" data-v="'+k+'" aria-label="Écouter la phrase modèle '+(k+1)+'">'+ICO.son+'Écouter</button></li>';
+    }).join("")+'</ol></section></div>');
+  haut();
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Actions                                                          */
+/* ------------------------------------------------------------------ */
+var ACT = {
+  accueil:accueil,
+  lang:function(v){lang=v; voixMuette=false; accueil();},
+  brief:function(v){brief(v,0);},
+  test:function(){speak(lang==="en"?"Hello! Can you hear me?":"¡Hola! ¿Me oyes bien?",lang,scene().genre,false,true);},
+  go:function(){toujoursTexte=$("#txt").checked; jouer();},
+  re:function(){speak(R.ligne,R.lang,scene().genre,false,true);},
+  lent:function(){speak(R.ligne,R.lang,scene().genre,true,true);},
+  vu:function(){R.vu=true; renderBubble();},
+  fr:function(){R.frVu=true; renderBubble();},
+  aide:function(){R.aide=true; renderPanel();},
+  chunk:function(v){speak(f(tour().aide[+v]),R.lang,"f",false,false);},
+  choisir:function(){R.etat="choices"; renderPanel();},
+  choix:function(v){reponseChoix(+v);},
+  parler:function(){parler("rep");},
+  echo:function(){parler("echo");},
+  micro:function(){if(SR){micMode=null; R.but="rep"; R.etat="notice"; renderPanel();} else {R.msg="Sur cet appareil, ta voix est seulement enregistrée, sans transcription."; R.etat="ask"; renderPanel();}},
+  mode:function(v){micMode=v; parler(R.but);},
+  stop:function(){if(mic&&mic.stop) mic.stop();},
+  coche:function(v){R.sel[+v]=!R.sel[+v]; renderPanel();},
+  valider:function(){
+    R.cov.forEach(function(c,k){R.cov[k]=c||R.sel[k];});
+    R.log[R.i].voix=true;
+    R.fb={how:"self",txt:"",tips:[]}; suite();
+  },
+  modele:function(){speak(modele(tour()),R.lang,"f",false,false);},
+  deja:function(){R.cov.forEach(function(_,k){R.cov[k]=true;}); R.fb.relance=false; stopVoice(); renderPanel();},
+  refaire:function(){R.fb=null; R.echo=null; R.msg=""; parler("rep");},
+  next:function(){killMic(); nextTurn();},
+  bilan:bilan,
+  relire:function(v){speak(R.log[+v].m,R.lang,"f",false,false);},
+  rejouer:function(v){brief(R.id,R.v+(+v));}
+};
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");
+  if(b && ACT[b.dataset.a]) ACT[b.dataset.a](b.dataset.v);
+});
+window.addEventListener("pagehide",function(){stopVoice(); killMic();});
+
+accueil();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+/* repris de pages/2nde-snt-m1-representer-information.html
+   (le <style> de <head> : .point-cle, .exemple, .calcul, .poids-*, .bit-*,
+   .souscr-*, .potence-*, .pot-*, .rvb-*, .essai-*), copié À L'IDENTIQUE
+   par un script le 13/12/2026. Ne pas retoucher ici :
+   les ajustements propres à la démo sont dans index.html.
+   Les variables (--link, --activity, --ok…) viennent de
+   assets/css/sequence-snt.css, chargé tel quel par la démo. */
+  /* Encart intermédiaire — PAS un « à retenir ». La classe .retain du
+     moteur porte son propre bandeau « À RETENIR » et la mention ★★ :
+     l'employer au milieu d'une étape faisait apparaître le bandeau deux
+     fois, avant et dans le bilan. Celui-ci ne dit rien du statut. */
+  .point-cle{border-left:3px solid var(--link);background:var(--surface);padding:11px 14px;border-radius:0 10px 10px 0;font-size:14.5px;margin:10px 0}
+  .point-cle.alerte{border-left-color:var(--activity);background:var(--activity-wash)}
+  .point-cle code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:.9em;color:var(--link)}
+
+  /* ---------- exemple entièrement déroulé, non modifiable ----------
+     Ouvert par défaut, toutes les étapes visibles d'un coup : l'élève
+     doit pouvoir lire la méthode en entier avant de l'appliquer. Le
+     nom .demo-a d'origine n'était styé nulle part — cadre invisible. */
+  .exemple{border:1px solid var(--ok);background:var(--ok-wash,var(--surface-2));border-radius:12px;padding:12px 14px;margin:10px 0}
+  .exemple-titre{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+                 color:var(--ok);font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+  .exemple-titre::before{content:"✓ exemple";background:var(--ok);color:var(--surface);border-radius:5px;padding:1px 7px;letter-spacing:.05em}
+  .exemple .doc-table{margin:6px 0}
+  /* le calcul déroulé, une ligne par égalité, en chasse fixe */
+  .calcul{font-family:"IBM Plex Mono";font-size:15px;line-height:2.1;overflow-x:auto;margin:8px 0 4px}
+  .calcul b{color:var(--link)}
+  .calcul .res-calc{color:var(--ok);font-weight:700;font-size:17px}
+  .calcul sub{font-size:.66em;color:var(--activity);font-weight:700}
+  @media(max-width:560px){.calcul{font-size:13px}}
+
+  /* ---------- notation de la base en indice (étape 1.1) ---------- */
+  .notation{font-family:"IBM Plex Mono";font-size:19px;text-align:center;background:var(--surface-2);
+            border:1px solid var(--line);border-radius:10px;padding:14px 12px;margin:10px 0;line-height:2.1}
+  .notation b{color:var(--link)}
+  .notation sub{font-size:.62em;color:var(--activity);font-weight:700}
+  .notation .glose{display:block;font-family:"IBM Plex Sans";font-size:13px;color:var(--ink-faint);line-height:1.5;margin-top:2px}
+  /* le nombre en indice, au fil du texte */
+  .nb{font-family:"IBM Plex Mono";white-space:nowrap}
+  .nb sub{font-size:.66em;color:var(--activity);font-weight:700}
+
+  /* Une figure dont la source est datée : on dit jusqu'où vont les
+     données, pour ne pas laisser croire qu'elles s'arrêtent là. */
+  .fig-suite{font-size:13px;color:var(--ink-soft);background:var(--surface-2);border-left:3px solid var(--activity);
+             border-radius:0 8px 8px 0;padding:9px 12px;margin:8px 0 0;line-height:1.55}
+
+  /* ---------- tableau des poids (étape 1.2) ---------- */
+  .poids-outil{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:12px}
+  .poids-aide{font-size:13px;color:var(--ink-soft);margin:0 0 10px}
+  .poids-aide kbd{font-family:"IBM Plex Mono";font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--surface)}
+  .poids-svg svg{width:100%;height:auto;display:block;overflow:visible}
+  .poids-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  /* la case d'un bit : cible tactile large, focus clavier visible */
+  .bit-case{cursor:pointer}
+  .bit-case rect.bx{fill:var(--surface);stroke:var(--line);stroke-width:1.5;transition:fill .15s,stroke .15s}
+  .bit-case:hover rect.bx{stroke:var(--link)}
+  .bit-case:focus{outline:none}
+  .bit-case:focus rect.bx{stroke:var(--link);stroke-width:3}
+  .bit-case[aria-pressed="true"] rect.bx{fill:var(--link-wash);stroke:var(--link);stroke-width:2}
+  .bit-chiffre{font-family:"IBM Plex Mono";font-size:26px;font-weight:600;fill:var(--ink-faint);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+  .bit-case[aria-pressed="true"] .bit-chiffre{fill:var(--link)}
+  .bit-poids{font-family:"IBM Plex Mono";font-size:14px;fill:var(--ink-faint);text-anchor:middle;pointer-events:none}
+  .bit-case[aria-pressed="true"] .bit-poids{fill:var(--link);font-weight:600}
+  /* la puissance de 2 du rang, au-dessus de son poids : c'est le
+     mécanisme réel, il doit se lire en même temps que le résultat */
+  .bit-puiss{font-family:"IBM Plex Mono";font-size:15px;fill:var(--activity);text-anchor:middle;pointer-events:none;font-weight:600}
+  .poids-somme{font-family:"IBM Plex Mono";font-size:15px;fill:var(--ink-soft);text-anchor:middle}
+  .poids-total{font-family:"Space Grotesk";font-size:30px;font-weight:700;fill:var(--ok);text-anchor:middle}
+  .poids-legende{font-family:"IBM Plex Mono";font-size:12px;fill:var(--ink-faint);letter-spacing:.08em}
+
+  /* ---------- méthode A pas à pas : le tableau se remplit (étape 1.3) ----------
+     Pendant SVG de la potence : mêmes commandes, même rythme, l'autre
+     méthode. Les cases ne sont pas cliquables ici — c'est une
+     démonstration, pas un bac à sable (le bac à sable, c'est 1.2). */
+  .souscr-outil{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:12px}
+  .souscr-barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .souscr-compte{font-family:"IBM Plex Mono";font-size:12.5px;color:var(--ink-faint)}
+  .souscr-svg svg{width:100%;height:auto;display:block;overflow:visible}
+  .sc-case{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+  .sc-case.pris{fill:var(--link-wash);stroke:var(--link);stroke-width:2}
+  .sc-chiffre{font-family:"IBM Plex Mono";font-size:26px;font-weight:600;fill:var(--ink-faint);text-anchor:middle;dominant-baseline:middle}
+  .sc-chiffre.pris{fill:var(--link)}
+  .sc-vide{fill:var(--ink-faint);opacity:.35}
+  /* le déroulé, en HTML : texte sélectionnable, et surtout assez GROS */
+  .souscr-journal{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+  .souscr-journal li{font-size:15.5px;line-height:1.5;padding:7px 11px;border-radius:8px;
+                     background:var(--surface);border-left:3px solid var(--line)}
+  .souscr-journal li.oui{border-left-color:var(--link)}
+  .souscr-journal li.fin{border-left-color:var(--ok);background:var(--ok-wash,var(--surface));font-weight:600}
+  .souscr-journal .q{font-family:"IBM Plex Mono";font-weight:700;color:var(--ink)}
+  .souscr-journal .b{font-family:"IBM Plex Mono";font-weight:700;color:var(--link);font-size:1.15em}
+  .souscr-journal .fin .b{color:var(--ok);font-size:1.3em}
+  .souscr-essai{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-soft)}
+  .souscr-essai input{font-family:"IBM Plex Mono";font-size:15px;width:6.5em;border:1px solid var(--line);border-bottom:2px solid var(--link);background:var(--link-wash);border-radius:6px;padding:3px 8px;color:var(--ink)}
+  .souscr-essai input:focus{outline:2px solid var(--link);outline-offset:1px}
+  /* La borne était écrite dans min/max et nulle part à l'écran : l'outil
+     refusait 5000 par un focus() muet, et l'élève croyait à un bug
+     (audit du 23/08/2026). Elle s'annonce, et le dépassement se dit. */
+  .essai-borne{font-family:"IBM Plex Mono";font-size:12.5px;color:var(--ink-faint)}
+  .essai-erreur{font-size:13px;color:var(--activity);font-weight:600;flex-basis:100%}
+
+  /* ---------- potence : divisions successives (étape 1.3) ---------- */
+  .potence-outil{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:12px}
+  .potence-barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .potence-compte{font-family:"IBM Plex Mono";font-size:12.5px;color:var(--ink-faint)}
+  .potence-svg{overflow-x:auto}
+  .potence-svg svg{width:100%;height:auto;display:block}
+  .potence-essai{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-soft)}
+  .potence-essai input{font-family:"IBM Plex Mono";font-size:15px;width:6.5em;border:1px solid var(--line);border-bottom:2px solid var(--link);background:var(--link-wash);border-radius:6px;padding:3px 8px;color:var(--ink)}
+  .potence-essai input:focus{outline:2px solid var(--link);outline-offset:1px}
+  /* le geste manuscrit : bleu pour la division, accent pour les restes
+     et les flèches de remontée, vert pour le résultat final */
+  .pot-nombre{font-family:"IBM Plex Mono";font-size:19px;font-weight:600;fill:var(--link);text-anchor:end}
+  .pot-diviseur{font-family:"IBM Plex Mono";font-size:19px;font-weight:600;fill:var(--link);text-anchor:start}
+  .pot-produit{font-family:"IBM Plex Mono";font-size:17px;fill:var(--link);text-anchor:end;opacity:.85}
+  .pot-trait{stroke:var(--link);stroke-width:1.6;stroke-linecap:round}
+  .pot-reste-cadre{fill:none;stroke:var(--activity);stroke-width:2;rx:5}
+  .pot-reste{font-family:"IBM Plex Mono";font-size:18px;font-weight:700;fill:var(--activity);text-anchor:middle;dominant-baseline:middle}
+  .pot-fleche{stroke:var(--activity);stroke-width:1.8;fill:none;stroke-linecap:round}
+  .pot-resultat{font-family:"IBM Plex Mono";font-size:36px;font-weight:700;fill:var(--ok);text-anchor:start}
+  .pot-base{font-size:.62em;font-weight:600}
+  /* La note de lecture et le résultat sont ce que la classe regarde en
+     dernier, et c'est ce qu'elle recopie : 20 et 36 px, lisibles au fond
+     de la salle (audit du 23/08/2026). La flèche de remontée est unique,
+     large, et RECTILIGNE — sa courbe repassait sur le dernier étage. */
+  .pot-note{font-family:"IBM Plex Sans";font-size:20px;font-weight:600;fill:var(--ink-soft);text-anchor:start}
+  .pot-fleche-g{stroke-width:2.8}
+  /* Intertitre à l'intérieur d'un atelier : sépare les familles d'items
+     sans créer un nouveau bloc de réponse (le moteur compte les .cloze,
+     pas les titres). */
+  .atelier-part{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--link);font-weight:600;margin:16px 0 9px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+  .cloze .atelier-part:first-child{margin-top:2px}
+
+  /* ---------- les combinaisons écrites, jusqu'à 4 bits (étape 1.4) ----------
+     Quatre colonnes côte à côte. Seul le bit AJOUTÉ est coloré : d'une
+     colonne à la suivante, on lit la précédente en haut précédée d'un 0,
+     puis la même en bas précédée d'un 1. Le doublement se voit, il n'est
+     pas seulement annoncé. */
+  .combi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;align-items:start}
+  .combi-col{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:9px 7px}
+  .combi-tete{font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+              color:var(--ink-soft);text-align:center;font-weight:600;margin-bottom:7px}
+  .combi-liste{display:grid;gap:3px}
+  .combi-liste code{font-family:"IBM Plex Mono";font-size:14px;text-align:center;display:block;
+                    background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:2px 0;color:var(--ink-soft)}
+  .combi-liste .ajout{color:var(--activity);font-weight:700}
+  .combi-total{font-family:"IBM Plex Mono";font-size:14px;text-align:center;color:var(--ok);font-weight:600;
+               margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+  @media(max-width:600px){.combi{grid-template-columns:repeat(2,1fr)}.combi-liste code{font-size:12.5px}}
+
+  /* Un tableau à grands nombres ne se replie pas : « 1&nbsp;073&nbsp;741&nbsp;824 »
+     cassé sur trois lignes est illisible. On le fait défiler dans son
+     propre conteneur — la page, elle, ne défile jamais latéralement. */
+  .table-scroll{overflow-x:auto;margin:4px 0;-webkit-overflow-scrolling:touch}
+  .table-scroll .doc-table{margin:0}
+  .table-scroll .doc-table td,.table-scroll .doc-table th{white-space:nowrap}
+
+  /* ---------- nuancier RVB (étape 2.3, support non évalué) ---------- */
+  .rvb-outil{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:12px}
+  .rvb-svg svg{width:100%;height:auto;display:block}
+  .rvb-curseurs{display:grid;gap:9px;margin-top:12px}
+  .rvb-l{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px;font-size:13.5px}
+  .rvb-nom{font-family:"IBM Plex Mono";font-size:12.5px;color:var(--ink-soft)}
+  .rvb-l input[type="range"]{width:100%;height:26px;accent-color:var(--link);cursor:pointer}
+  .rvb-l input[type="range"]:focus{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+  .rvb-l[data-canal="r"] input[type="range"]{accent-color:var(--err)}
+  .rvb-l[data-canal="v"] input[type="range"]{accent-color:var(--ok)}
+  .rvb-l[data-canal="b"] input[type="range"]{accent-color:var(--link)}
+  .rvb-val{font-family:"IBM Plex Mono";font-size:14px;text-align:right;color:var(--ink)}
+  .rvb-actions{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0}
+  .rvb-etiquette{font-family:"IBM Plex Mono";font-size:15px;fill:var(--ink-soft);text-anchor:middle}
+  .rvb-cadre{fill:none;stroke:var(--line);stroke-width:1.5}
+  /* L'écriture binaire de chaque canal, sous sa bande, et les trois
+     octets à la suite sous l'aplat : le schéma ne montrait que du
+     décimal, et l'octet restait une abstraction (audit §9.1). */
+  .rvb-bin{font-family:"IBM Plex Mono";font-size:15px;font-weight:600;fill:var(--link);text-anchor:middle;letter-spacing:.04em}
+  .rvb-octets{font-family:"IBM Plex Mono";font-size:17px;font-weight:600;fill:var(--ink);text-anchor:middle;letter-spacing:.06em}
+  .rvb-octets-leg{font-family:"IBM Plex Mono";font-size:11.5px;fill:var(--ink-faint);text-anchor:middle;letter-spacing:.09em}
+
+  /* révélation pas à pas : chaque groupe apparaît quand il reçoit .on */
+  .pot-etape{opacity:0;transition:opacity .45s ease}
+  .pot-etape.on{opacity:1}
+  @media (prefers-reduced-motion:reduce){
+    .pot-etape{transition:none}
+    .bit-case rect.bx{transition:none}
+  }

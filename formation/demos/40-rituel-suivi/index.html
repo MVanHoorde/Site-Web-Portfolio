@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="40-rituel-suivi" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Le rituel de séance et le suivi — vue prof</title>
+<!-- ============================================================
+     Démo 40, vue prof : les onglets « Séance » et « Suivi » du tableau
+     de bord, et le bloc « La table des noms » de « Réglages ».
+     Repris de prof/index.html (LOT C le rituel, LOT E le cahier de
+     textes, LOT D la grille, le plafond d'avance, la table des noms et
+     leurs styles) et de assets/js/prof-api.js (chargerNoms, nomDe),
+     branchés sur l'état partagé de la démo au lieu de ProfAPI.
+     🔴 EXCEPTION AU CONTRAT, voulue : le script seances-snt (le sommaire
+     généré des séances) et le script verrou-snt (le plafond d'avance)
+     sont le SUJET de cette démo. Ils sont chargés tels quels, comme
+     dans le vrai tableau de bord : la frise du plafond lit
+     VerrouSNT.rangs(), pas une copie. Ni l'un ni l'autre ne touche le
+     réseau ici : le plafond est demandé à la fausse base.
+     Le lecteur de classeur (lire-xlsx) est chargé tel quel aussi : il
+     lit le classeur FICTIF fourni dans ce dossier.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<script src="donnees-demo.js"></script>
+<style>
+/* repris de prof/index.html (variables, coquille, onglets, rituel, plafond, grille) */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --ok:#12805c; --ok-wash:#e0f2ea;
+  --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2,h3{font-family:'Space Grotesk','IBM Plex Sans',sans-serif;font-weight:600;margin:0}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--line);
+       background:var(--surface);color:var(--ink);padding:9px 14px;min-height:40px}
+button:hover{border-color:var(--ink-faint)}
+button.primaire{background:var(--link);border-color:var(--link);color:#fff}
+button[disabled]{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+label{display:block;font-size:13.5px;color:var(--ink-soft);margin:0 0 5px}
+.muet{color:var(--ink-soft);font-size:14px}
+.tresmuet{color:var(--ink-faint);font-size:13px}
+header.barre{background:var(--surface);border-bottom:1px solid var(--line);
+    padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.barre .titre{font-family:'Space Grotesk',sans-serif;font-weight:600}
+header.barre .qui{font-size:13.5px;color:var(--ink-soft);margin-left:auto}
+nav.onglets{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap;width:100%;max-width:1120px;margin:0 auto}
+nav.onglets button{border-radius:var(--r) var(--r) 0 0;border-bottom-color:transparent;
+    background:var(--surface-2);color:var(--ink-soft)}
+nav.onglets button.actif{background:var(--surface);color:var(--ink);font-weight:600}
+main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
+.panneau{display:none;background:var(--surface);border:1px solid var(--line);
+    border-radius:0 14px 14px 14px;padding:20px}
+.panneau.actif{display:block}
+.rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.pastille{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pastille.ok{background:var(--ok-wash);color:#0c5c42}
+.pastille.att{background:var(--wait-wash);color:#7a5400}
+.pastille.neutre{background:var(--link-wash);color:#22357f}
+.encadre{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+    padding:12px 14px;font-size:14px;color:var(--ink-soft);margin-top:14px}
+@media (max-width:520px){ main{padding:0 10px 24px} .panneau{border-radius:14px;margin-top:8px;padding:14px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);
+    border-radius:var(--r);background:var(--surface);color:var(--ink);resize:vertical}
+.sous{font-size:13px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--ink-faint);margin:20px 0 7px;font-weight:600}
+.pl-frise{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.pl-case{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.25;
+         background:var(--surface);min-width:52px;text-align:center}
+.pl-case b{display:block;font-size:12px}
+.pl-case .pl-nom{display:block;color:var(--ink-soft);font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-case .pl-date{display:block;font-size:10.5px;font-variant-numeric:tabular-nums;opacity:.8;margin-top:2px}
+.pl-case.faite{background:var(--ok-wash);border-color:#0c5c42;color:#0c5c42}
+.pl-case.ouverte{background:var(--link-wash);border-color:#22357f;color:#22357f}
+.pl-case.fermee{background:var(--surface-2);border-color:var(--line);color:var(--ink-faint)}
+.pl-coupe{width:100%;height:0;margin:2px 0}
+.bandeau{padding:11px 14px;border-radius:var(--r);margin-bottom:16px;font-size:14.5px;
+    background:var(--wait-wash);border:1px solid var(--wait);color:#7a5400}
+select{font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--surface);color:var(--ink);min-height:40px;max-width:100%}
+input[type=date]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r);min-height:40px}
+.grille-absents{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+    gap:6px;margin-top:8px}
+.grille-absents label{display:flex;align-items:center;gap:8px;margin:0;padding:7px 10px;min-height:40px;
+    border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);
+    font-size:14px;color:var(--ink);cursor:pointer}
+.grille-absents label:focus-within{outline:2px solid var(--link);outline-offset:1px}
+.grille-absents label.coche{background:var(--wait-wash);border-color:var(--wait)}
+.grille-absents input{margin:0;width:18px;height:18px}
+.grille-absents label .date-cloture{margin-left:auto;padding-left:8px;font-size:12px;
+    font-variant-numeric:tabular-nums;color:var(--ink-soft);white-space:nowrap}
+.grille-absents label.coche .date-cloture{color:inherit;opacity:.75}
+.cahier{white-space:pre-wrap;font-family:'IBM Plex Mono',monospace;font-size:13px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+    padding:13px 15px;min-height:60px}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:14px 0 10px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.p.ok{background:#639922}.p.enc{background:#EF9F27}.p.gris{background:#B4B2A9}
+.p.ret{background:#E24B4A}.p.abs{background:#7F77DD}
+.tableau-enveloppe{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table.grille{border-collapse:collapse;width:100%;font-size:13.5px}
+table.grille th,table.grille td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center}
+table.grille th:first-child,table.grille td:first-child{text-align:left;position:sticky;left:0;
+    background:var(--surface);min-width:150px}
+table.grille thead th{font-weight:600;color:var(--ink-soft);font-size:12.5px;
+    text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.case{display:inline-block;min-width:34px;padding:3px 6px;border-radius:5px;
+    font-size:12px;font-weight:600;color:#fff}
+.case.ok{background:#639922}.case.enc{background:#EF9F27;color:#412402}
+.case.gris{background:#B4B2A9;color:#2C2C2A}.case.ret{background:#E24B4A}
+.case.abs{background:#7F77DD}
+.dette{font-weight:600}.dette.zero{color:var(--ink-faint);font-weight:400}
+.code-eleves{font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.code-eleves code{display:inline-block;margin-left:4px;padding:2px 9px;border-radius:7px;
+    background:var(--surface);border:1px solid var(--line);color:var(--ink);
+    font-size:15px;font-weight:600;letter-spacing:.08em}
+
+/* propre à la démo */
+.demo-note{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px;color:var(--ink)}
+input[type=file][disabled]{opacity:.55;max-width:100%}
+</style>
+</head>
+<body>
+  <header class="barre">
+    <span class="titre">Tableau de bord SNT</span>
+    <span class="qui">2nde démo · données fictives</span>
+  </header>
+  <nav class="onglets" aria-label="Onglets du tableau de bord">
+    <button type="button" disabled title="Pas dans cette démo (fiche 34)">À corriger</button>
+    <button type="button" data-onglet="seance" class="actif" aria-current="page">Séance</button>
+    <button type="button" data-onglet="suivi">Suivi</button>
+    <button type="button" disabled title="Pas dans cette démo (fiche 33)">Signalements</button>
+    <button type="button" data-onglet="reglages">Réglages</button>
+  </nav>
+  <main>
+    <!-- ===================== Séance ===================== -->
+    <section class="panneau actif" id="p-seance">
+      <div class="rangee" style="margin-top:0">
+        <select id="s-classe" aria-label="Classe"></select>
+        <select id="s-theme" aria-label="Thème"></select>
+        <span class="code-eleves" id="s-code"></span>
+        <span id="s-curseur" class="pastille neutre"></span>
+      </div>
+
+      <div id="s-suggestion" class="bandeau" style="display:none"></div>
+
+      <div id="s-plafond" class="encadre" style="display:none">
+        <div class="rangee" style="margin:0">
+          <b>Ce que la classe peut ouvrir</b>
+          <span id="pl-pastille" class="pastille neutre"></span>
+        </div>
+        <p id="pl-phrase" class="muet" style="margin:8px 0 0"></p>
+        <div id="pl-frise" class="pl-frise"></div>
+        <p id="pl-transversaux" class="muet" style="margin:8px 0 0;font-size:12.5px;display:none"></p>
+        <div class="rangee" style="margin:12px 0 0">
+          <label for="pl-avance" style="margin:0">Avance autorisée</label>
+          <select id="pl-avance"></select>
+          <label for="pl-jusqu" style="margin:0 0 0 10px">Lever le plafond jusqu'au</label>
+          <input type="date" id="pl-jusqu">
+          <button id="pl-refermer" type="button">Refermer maintenant</button>
+        </div>
+        <p class="muet" style="margin:8px 0 0;font-size:12.5px">
+          C'est un <b>panneau, pas un mur</b>&nbsp;: le site est public, une adresse tapée
+          à la main mène au thème. Le plafond dit ce que la classe est censée faire&nbsp;;
+          il n'empêche pas d'aller voir plus loin.
+        </p>
+      </div>
+
+      <h3 class="sous">1 · Ouverture — qui n'est pas là&nbsp;?</h3>
+      <p class="muet" style="margin:0 0 8px">
+        Coche les absents pour la séance sélectionnée ci-dessous. C'est une note de
+        travail&nbsp;: elle ne fait pas foi, la vie scolaire tient le registre officiel.
+      </p>
+      <div class="rangee">
+        <label for="s-seance" style="margin:0">Séance du jour</label>
+        <select id="s-seance"></select>
+      </div>
+      <div id="s-absents" class="grille-absents"></div>
+
+      <h3 class="sous">2 · Clôture — ce qui a été fait</h3>
+      <div id="s-faites" class="grille-absents"></div>
+
+      <label for="s-note" style="margin-top:14px">Ce qu'on a fait (dicte au micro du clavier)</label>
+      <textarea id="s-note" rows="3" placeholder="Deux phrases suffisent. Aucun nom d'élève ici."></textarea>
+
+      <label for="s-travail" style="margin-top:10px">Travail donné</label>
+      <textarea id="s-travail" rows="2"></textarea>
+
+      <label for="s-reste" style="margin-top:10px">Pas terminé, à reprendre</label>
+      <textarea id="s-reste" rows="2"></textarea>
+
+      <div class="rangee">
+        <button id="s-enregistrer" class="primaire">Enregistrer la séance</button>
+        <span id="s-etat" class="muet" aria-live="polite"></span>
+      </div>
+
+      <h3 class="sous">3 · Cahier de textes</h3>
+      <div id="s-cahier" class="cahier"></div>
+      <div class="rangee">
+        <button id="s-copier">Copier pour EcoleDirecte</button>
+        <span id="s-copie-ok" class="muet" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- ===================== Suivi ===================== -->
+    <section class="panneau" id="p-suivi">
+      <div class="rangee" style="margin-top:0">
+        <select id="g-classe" aria-label="Classe"></select>
+        <select id="g-theme" aria-label="Thème"></select>
+        <span class="code-eleves" id="g-code"></span>
+        <button id="g-rafraichir">Rafraîchir</button>
+        <span id="g-etat" class="muet"></span>
+      </div>
+
+      <div class="legende">
+        <span><i class="p ok"></i><span id="leg-ok">terminée</span></span>
+        <span><i class="p enc"></i><span id="leg-enc">en cours</span></span>
+        <span><i class="p gris"></i>pas encore</span>
+        <span><i class="p ret"></i>en retard</span>
+        <span><i class="p abs"></i>absent, à rattraper</span>
+      </div>
+
+      <div class="tableau-enveloppe">
+        <table class="grille" id="g-table"></table>
+      </div>
+      <p class="tresmuet" id="g-note"></p>
+    </section>
+
+    <!-- ===================== Réglages (la table des noms) ===================== -->
+    <section class="panneau" id="p-reglages">
+      <h2 style="font-size:17px">La table des noms</h2>
+      <p class="muet" style="margin:6px 0 0">
+        La base ne connaît que des identifiants. Charge ton fichier pour voir les vrais
+        noms&nbsp;: il est lu <b>sur cet appareil uniquement</b>, jamais envoyé, jamais
+        enregistré. Il reste chargé le temps de ta session — 12&nbsp;heures, ou jusqu'à ce que tu
+        cliques sur Quitter — puis s'efface avec elle.
+      </p>
+
+      <p class="demo-note" style="margin-top:12px">🧪 <b>Dans la démo</b>, le choix d'un fichier est coupé&nbsp;:
+        le bouton ci-dessous charge un classeur <b>fictif</b> fourni avec la démo (des noms inventés).
+        Il est lu par le même code que le vrai, et oublié à la fermeture de l'onglet.</p>
+
+      <div class="rangee">
+        <input type="file" id="fichier-noms" disabled title="Coupé dans la démo" aria-label="Choisir un fichier (coupé dans la démo)">
+        <button id="btn-fictif" class="primaire">Charger la table des noms fictive</button>
+        <span id="etat-noms" class="pastille att">aucun nom chargé</span>
+        <button id="btn-oublier" style="display:none">Oublier</button>
+      </div>
+
+      <div id="apercu-noms" class="encadre" style="display:none"></div>
+
+      <div class="encadre">
+        <b>Format attendu</b> — le classeur <i>Table des noms</i> se charge tel quel,
+        en <b>Excel (.xlsx)</b> comme en <b>CSV</b>&nbsp;: les colonnes <code class="mono">Identifiant</code>,
+        <code class="mono">NOM</code> et <code class="mono">Prénom</code> sont reconnues par
+        leur titre, le reste (classe, date, remarque) est laissé de côté, et les lignes
+        encore vides aussi.<br>
+        Un fichier tapé à la main marche aussi, l'identifiant puis le nom (exemples fictifs)&nbsp;:<br>
+        <code class="mono">demo-loutre-11;FICTIVE Alice</code><br>
+        <code class="mono">demo-cedre-12;INVENTÉ Bruno</code><br>
+        Le point-virgule ou la virgule fonctionnent, les accents d'Excel comme ceux
+        d'un éditeur de texte.
+      </div>
+
+      <div class="encadre">
+        <b>Où ranger ce fichier</b> — dans ton espace professionnel (OneDrive de
+        l'établissement), pas sur un service grand public. C'est le seul endroit du
+        dispositif où figurent des noms d'élèves&nbsp;: la base, elle, n'en contient
+        aucun.
+      </div>
+
+      <p class="demo-note" style="margin-top:12px">🧪 <b>Ces textes sont ceux du site, à nuancer.</b> Le navigateur garde
+        la table avec la session (jamais envoyée, mais pas seulement en mémoire). Et deux formulaires d'élèves
+        demandent le nom et le prénom&nbsp;: «&nbsp;J'ai vu un bug&nbsp;» depuis le 11/10, «&nbsp;Un retour te pose
+        problème&nbsp;?&nbsp;» depuis le 12/12. Ces noms-là entrent en base (fiche 48).</p>
+    </section>
+  </main>
+
+<script src="../../../assets/js/seances-snt.js?v=16"></script>
+<script src="../../../assets/js/verrou-snt.js?v=3"></script>
+<script src="../../../assets/js/lire-xlsx.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  function echapper(t){
+    return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  DonneesDemo.semer();
+
+  var ESPACE = 'snt';
+  var CLASSES = [];
+  var ctx = { classe: DonneesDemo.CLASSE, theme: null };
+  function lireClasses(){
+    /* le menu ne montre que la 2nde démo ; le groupe B n'existe que pour
+       la reprise du cahier de textes d'un groupe à l'autre */
+    CLASSES = Demo.lire('classes', []);
+  }
+  lireClasses();
+
+  /* ---------- la table des noms ----------
+     repris de assets/js/prof-api.js (champsCsv, clefEntete, repererEntete,
+     chargerNoms, nomDe, nomsCharges, oublierNoms). En vrai, la table vit
+     dans le stockage de la session et meurt avec le jeton ; ici, dans
+     l'état de la démo, effacé à la fermeture de l'onglet. */
+  var NOMS = Demo.lire('noms', { table: {}, fichier: '' });
+  function champsCsv(ligne, sep) {
+    var out = [], cour = '', guill = false;
+    for (var i = 0; i < ligne.length; i++) {
+      var c = ligne.charAt(i);
+      if (guill) {
+        if (c !== '"') cour += c;
+        else if (ligne.charAt(i + 1) === '"') { cour += '"'; i++; }
+        else guill = false;
+      }
+      else if (c === '"') guill = true;
+      else if (c === sep) { out.push(cour); cour = ''; }
+      else cour += c;
+    }
+    out.push(cour);
+    return out;
+  }
+  function clefEntete(t) {
+    return String(t || '').replace(/^﻿/, '')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z]/g, '');
+  }
+  function repererEntete(lignes, sep) {
+    for (var i = 0; i < lignes.length && i < 30; i++) {
+      var c = champsCsv(lignes[i], sep).map(clefEntete);
+      var iId = -1, iNom = -1, iPrenom = -1;
+      c.forEach(function (t, k) {
+        if (iId    < 0 && /^(identifiant|pseudo|pseudonyme|login|id)$/.test(t)) iId = k;
+        if (iNom   < 0 && /^(nom|nomdefamille)$/.test(t))                       iNom = k;
+        if (iPrenom < 0 && /^(prenom|prenoms)$/.test(t))                        iPrenom = k;
+      });
+      if (iId >= 0 && (iNom >= 0 || iPrenom >= 0))
+        return { ligne: i, id: iId, nom: iNom, prenom: iPrenom };
+    }
+    return null;
+  }
+  var ProfAPI = {
+    chargerNoms: function (texte, fichier) {
+      var brut = String(texte || '').replace(/^﻿/, '');
+      var lignes = brut.split(/\r?\n/);
+      var sep = (brut.split(';').length >= brut.split(',').length) ? ';' : ',';
+      var ent = repererEntete(lignes, sep);
+      var table = {}, n = 0, ignorees = 0, sansNom = 0, apercu = [];
+      function inscrire(id, nom) {
+        id  = String(id  || '').trim();
+        nom = String(nom || '').replace(/\s+/g, ' ').trim();
+        if (!id) return;
+        if (!nom) { sansNom++; return; }
+        table[id.toLowerCase()] = nom;
+        n++;
+        if (apercu.length < 3) apercu.push([id, nom]);
+      }
+      lignes.forEach(function (ligne, i) {
+        if (ent && i <= ent.ligne) return;
+        var m = champsCsv(ligne, sep).map(function (t) { return t.trim(); });
+        if (!m.some(function (t) { return t !== ''; })) return;
+        if (ent) {
+          var id = m[ent.id] || '';
+          if (!id) { ignorees++; return; }
+          inscrire(id, [ent.nom >= 0 ? m[ent.nom] : '', ent.prenom >= 0 ? m[ent.prenom] : ''].filter(Boolean).join(' '));
+          return;
+        }
+        if (m.length < 2) { ignorees++; return; }
+        if (/^(identifiant|pseudo|login|id)$/i.test(m[0])) return;
+        inscrire(m[0], m.slice(1).filter(Boolean).join(' '));
+      });
+      NOMS = { table: table, fichier: fichier || '' };
+      Demo.ecrire('noms', NOMS);
+      return { n: n, ignorees: ignorees, sansNom: sansNom, apercu: apercu };
+    },
+    nomDe: function (pseudo) {
+      if (!pseudo) return '';
+      return NOMS.table[String(pseudo).toLowerCase()] || pseudo;
+    },
+    nomsCharges: function () { return Object.keys(NOMS.table).length; },
+    nomsSource: function () { return NOMS.fichier; },
+    oublierNoms: function () { NOMS = { table: {}, fichier: '' }; Demo.ecrire('noms', NOMS); }
+  };
+
+  /* ---------- l'ordre des élèves : repris de prof/index.html ---------- */
+  var COLLATEUR = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+  function comparerPseudos(pa, pb){
+    var na = ProfAPI.nomDe(pa), nb = ProfAPI.nomDe(pb);
+    var sansA = (na === pa) ? 1 : 0, sansB = (nb === pb) ? 1 : 0;
+    if(sansA !== sansB) return sansA - sansB;
+    return COLLATEUR.compare(na, nb);
+  }
+  var Eleves = [], Faites = [], Absences = [], Progs = [], FaitesToutes = [];
+  function trierEleves(){
+    Eleves.sort(function(a, b){ return comparerPseudos(a.pseudo, b.pseudo); });
+  }
+  var JOURS_RATTRAPAGE = 14;
+  var PART_POUR_SUGGERER = 0.5;
+
+  /* ---------- repris de prof/index.html ---------- */
+  function seancesDu(theme){ return (window.SEANCES_SNT || {})[theme] || []; }
+  function themesDeLEspace(){
+    return Object.keys(window.SEANCES_SNT || {}).map(function(k){ return { v: k, t: nomSequence(k) }; });
+  }
+  function nomSequence(cle, court){
+    var m = /^snt-([tm])(\d+)$/.exec(String(cle || ''));
+    if(!m) return String(cle || '');
+    if(m[1] === 'm') return (court ? 'M' : 'Module M') + m[2];
+    return (court ? 'T' : 'Thème ') + m[2];
+  }
+  function remplirSelect(sel, options, valeur){
+    sel.innerHTML = '';
+    options.forEach(function(o){
+      var e = document.createElement('option');
+      e.value = o.v; e.textContent = o.t;
+      if(o.v === valeur) e.selected = true;
+      sel.appendChild(e);
+    });
+  }
+
+  /* chargerContexte : en vrai, cinq lectures en base (eleves_classes,
+     seances_faites, absences, progression, seances_faites de la classe) ;
+     ici, les mêmes lignes lues dans l'état de la démo. La progression de
+     « eleve-demo » est celle que lit le sommaire de la vue élève. */
+  function chargerContexte(){
+    var toutes = Demo.lire('seances_faites', []);
+    var cl = ctx.classe, th = ctx.theme;
+    Eleves = DonneesDemo.eleves.slice();
+    trierEleves();
+    Faites = toutes.filter(function(f){ return f.classe_id === cl && f.sequence === th; });
+    FaitesToutes = toutes.filter(function(f){ return f.classe_id === cl; });
+    var dedans = {}; Eleves.forEach(function(e){ dedans[e.id] = true; });
+    Absences = Demo.lire('absences', []).filter(function(a){ return a.sequence === th && dedans[a.eleve_id]; });
+    var moi = (FauxBase.progression().cours || {})[th];
+    Progs = Eleves.map(function(e){
+      var r = e.id === DonneesDemo.MOI ? (moi && moi.resume) : DonneesDemo.resume(e.id, th);
+      return r ? { eleve_id: e.id, cle: th, valeur: { resume: r } } : null;
+    }).filter(Boolean);
+    return Promise.resolve();
+  }
+
+  function themeEnCours(faites){
+    var themes = themesDeLEspace().map(function(t){ return t.v; }).filter(function(v){ return !/^snt-m/.test(v); });
+    var mieux = null;
+    faites.forEach(function(f){
+      var ti = themes.indexOf(f.sequence);
+      if(ti < 0) return;
+      var si = seancesDu(f.sequence).findIndex(function(s){ return s.id === f.seance; });
+      if(si < 0) return;
+      if(!mieux || ti > mieux.ti || (ti === mieux.ti && si > mieux.si)) mieux = { ti: ti, si: si };
+    });
+    if(!mieux) return null;
+    var fini = mieux.si >= seancesDu(themes[mieux.ti]).length - 1;
+    return themes[fini && mieux.ti < themes.length - 1 ? mieux.ti + 1 : mieux.ti];
+  }
+  function placerSurThemeEnCours(){
+    var th = themeEnCours(Demo.lire('seances_faites', []).filter(function(f){ return f.classe_id === ctx.classe; }));
+    if(th){ ctx.theme = th; $('#s-theme').value = th; $('#g-theme').value = th; $('#s-seance').value = ''; }
+  }
+
+  function rangCurseur(){
+    var l = seancesDu(ctx.theme), max = -1;
+    Faites.forEach(function(f){
+      var i = l.findIndex(function(s){ return s.id === f.seance; });
+      if(i > max) max = i;
+    });
+    return max;
+  }
+  function faiteLe(idSeance){
+    var f = Faites.find(function(x){ return x.seance === idSeance; });
+    return f ? f.faite_le : null;
+  }
+  function estAbsent(eleveId, idSeance){
+    return Absences.some(function(a){ return a.eleve_id === eleveId && a.seance === idSeance; });
+  }
+  function progDe(eleveId, cle){
+    return Progs.find(function(x){ return x.eleve_id === eleveId && x.cle === (cle || ctx.theme); }) || null;
+  }
+  function resumeDe(eleveId, cle){
+    var p = progDe(eleveId, cle);
+    return (p && p.valeur && p.valeur.resume) || null;
+  }
+  function chiffresSeance(eleveId, idSeance){
+    var r = resumeDe(eleveId);
+    if(!r || !r.seances) return { f: 0, t: 0 };
+    var s = r.seances.find(function(x){ return x.id === idSeance; });
+    return s ? { f: s.f, t: s.t } : { f: 0, t: 0 };
+  }
+  /* L'état d'une case est CALCULÉ, jamais stocké. */
+  function etatCase(eleveId, idSeance, rang, curseur){
+    var c = chiffresSeance(eleveId, idSeance);
+    if(c.t > 0 && c.f >= c.t) return { cls: 'ok',  txt: c.f + '/' + c.t };
+    if(c.f > 0)               return { cls: 'enc', txt: c.f + '/' + c.t };
+    if(rang > curseur)        return { cls: 'gris', txt: '·' };
+    if(estAbsent(eleveId, idSeance)){
+      var d = faiteLe(idSeance);
+      var vieux = d && ((Date.now() - new Date(d).getTime()) / 86400000) > JOURS_RATTRAPAGE;
+      if(!vieux) return { cls: 'abs', txt: 'abs' };
+    }
+    return { cls: 'ret', txt: '—' };
+  }
+
+  function classeCourante(){ return CLASSES.find(function(c){ return c.id === ctx.classe; }) || null; }
+  function aujourdhui(){ return DonneesDemo.jour(0); }
+  function dateCourte(iso){
+    if(!iso) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+    return m ? m[3] + '/' + m[2] : '';
+  }
+  function plafondLeve(cl){ return !!(cl && cl.ouvert_jusqu_au && cl.ouvert_jusqu_au >= aujourdhui()); }
+
+  /* ---------- le plafond d'avance : repris de prof/index.html (rendrePlafond) ---------- */
+  var derniereOuverteNom = '';
+  function rendrePlafond(){
+    var boite = $('#s-plafond');
+    var cl = classeCourante();
+    if(!boite || !cl || !window.VerrouSNT || ESPACE !== 'snt'){ if(boite) boite.style.display = 'none'; return; }
+    boite.style.display = '';
+
+    var liste = window.VerrouSNT.rangs();
+    var avance = typeof cl.avance_max === 'number' ? cl.avance_max : 2;
+    var leve = plafondLeve(cl);
+
+    var faites = {}, dernier = -1;
+    FaitesToutes.forEach(function(f){
+      var r = window.VerrouSNT.rangDe(f.sequence, f.seance);
+      faites[f.sequence + '/' + f.seance] = f.faite_le || '?';
+      if(r > dernier) dernier = r;
+    });
+    var plafond = leve ? Infinity : dernier + avance;
+
+    var past = $('#pl-pastille');
+    past.className = 'pastille ' + (leve ? 'att' : (avance >= 40 ? 'att' : 'neutre'));
+    past.textContent = leve ? 'plafond levé jusqu’au ' + cl.ouvert_jusqu_au
+                    : avance >= 40 ? 'tout ouvert'
+                    : avance + ' séance' + (avance > 1 ? 's' : '') + ' d’avance';
+
+    function nommer(x){
+      if(!x) return '?';
+      return nomSequence(x.sequence) + ' · ' + (x.num || '') + ' ' + (x.nom || '');
+    }
+    var derniereFaite = dernier >= 0 ? liste[dernier] : null;
+    var derniereOuverte = null;
+    liste.forEach(function(x){ if(x.rang <= plafond) derniereOuverte = x; });
+    derniereOuverteNom = leve ? 'tout le cours' : nommer(derniereOuverte);
+    $('#pl-phrase').textContent =
+      (derniereFaite ? 'Dernière séance faite : ' + nommer(derniereFaite) + '. '
+                     : 'Aucune séance clôturée pour l’instant. ')
+      + (leve ? 'Le plafond est levé : tout est ouvert jusqu’au ' + cl.ouvert_jusqu_au + '.'
+              : 'Les élèves peuvent aller jusqu’à ' + nommer(derniereOuverte) + '.');
+
+    var fin = Math.min(liste.length - 1, (leve ? liste.length - 1 : plafond + 2));
+    var deb = Math.max(0, Math.min(dernier, fin) - 4);
+    var frise = $('#pl-frise');
+    frise.innerHTML = '';
+    var themePrecedent = null;
+    liste.slice(deb, fin + 1).forEach(function(x){
+      if(themePrecedent !== null && x.sequence !== themePrecedent){
+        var coupe = document.createElement('span');
+        coupe.className = 'pl-coupe';
+        frise.appendChild(coupe);
+      }
+      themePrecedent = x.sequence;
+      var quand = faites[x.sequence + '/' + x.seance];
+      var cls = quand ? 'faite' : (x.rang <= plafond ? 'ouverte' : 'fermee');
+      var el = document.createElement('span');
+      el.className = 'pl-case ' + cls;
+      el.title = nommer(x) + ' — ' + (cls === 'faite' ? ('faite le ' + (quand || '?')) : cls === 'ouverte' ? 'ouverte' : 'fermée');
+      el.innerHTML = '<b>' + echapper(nomSequence(x.sequence, true) + ' ' + (x.num || '')) + '</b>'
+                   + '<span class="pl-nom">' + echapper(x.nom || '') + '</span>'
+                   + (cls === 'faite' ? '<span class="pl-date">' + echapper(dateCourte(quand)) + '</span>' : '');
+      frise.appendChild(el);
+    });
+
+    var transv = Object.keys(window.SEANCES_SNT || {}).filter(function(k){ return window.VerrouSNT.estTransversale(k); });
+    var ligne = $('#pl-transversaux');
+    ligne.style.display = transv.length ? '' : 'none';
+    ligne.innerHTML = transv.length
+      ? 'Hors plafond&nbsp;: <b>' + echapper(transv.map(function(k){ return nomSequence(k); }).join(', '))
+        + '</b>. Les outils transversaux servent à plusieurs thèmes&nbsp;; ils restent ouverts '
+        + 'toute l’année et n’avancent pas le curseur ci-dessus. Leur suivi élève par élève '
+        + 'se lit normalement dans la grille, en les choisissant comme thème.'
+      : '';
+
+    var sel = $('#pl-avance');
+    if(!sel.options.length){
+      [0, 1, 2, 3, 4].forEach(function(n){
+        var o = document.createElement('option');
+        o.value = String(n);
+        o.textContent = n === 0 ? 'aucune' : n + ' séance' + (n > 1 ? 's' : '');
+        sel.appendChild(o);
+      });
+      var tout = document.createElement('option');
+      tout.value = '40'; tout.textContent = 'tout ouvert';
+      sel.appendChild(tout);
+    }
+    sel.value = String(avance >= 40 ? 40 : avance);
+    $('#pl-jusqu').value = cl.ouvert_jusqu_au || '';
+    $('#pl-refermer').disabled = !cl.ouvert_jusqu_au;
+  }
+
+  /* reglerPlafond : en vrai, un PATCH sur classes filtré sur l'id ;
+     ici, la ligne de la classe dans l'état de la démo */
+  function reglerPlafond(champs){
+    var cl = classeCourante();
+    if(!cl) return;
+    var l = Demo.lire('classes', []);
+    l.forEach(function(c){ if(c.id === cl.id) Object.keys(champs).forEach(function(k){ c[k] = champs[k]; }); });
+    Demo.ecrire('classes', l);
+    lireClasses();
+    rendrePlafond();
+    Demo.evenement('Plafond réglé : les élèves peuvent aller jusqu’à ' + derniereOuverteNom
+      + '. À droite, le sommaire de l’élève suit.');
+  }
+
+  /* ---------- LOT C — le rituel d'ouverture et de clôture ---------- */
+  function rendreSeance(){
+    rendrePlafond();
+    var l = seancesDu(ctx.theme), cur = rangCurseur();
+    $('#s-curseur').textContent = cur < 0 ? 'aucune séance faite'
+      : 'on en est à ' + (l[cur] ? (l[cur].num + ' ' + l[cur].nom) : '?');
+
+    remplirSelect($('#s-seance'),
+      l.map(function(s){ return { v: s.id, t: (s.num || '') + ' ' + s.nom }; }),
+      $('#s-seance').value || (l[Math.max(0, cur)] || l[0] || {}).id);
+
+    var idSeance = $('#s-seance').value;
+
+    var za = $('#s-absents'); za.innerHTML = '';
+    Eleves.forEach(function(e){
+      var lab = document.createElement('label');
+      var cb  = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = estAbsent(e.id, idSeance);
+      if(cb.checked) lab.classList.add('coche');
+      cb.addEventListener('change', function(){
+        lab.classList.toggle('coche', cb.checked);
+        basculerAbsence(e.id, idSeance, cb.checked, cb);
+      });
+      var sp = document.createElement('span');
+      sp.textContent = ProfAPI.nomDe(e.pseudo);
+      lab.appendChild(cb); lab.appendChild(sp);
+      za.appendChild(lab);
+    });
+
+    var zf = $('#s-faites'); zf.innerHTML = '';
+    l.forEach(function(s){
+      var quand = faiteLe(s.id);
+      var deja = !!Faites.find(function(f){ return f.seance === s.id; });
+      var lab = document.createElement('label');
+      var cb  = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = deja; cb.dataset.seance = s.id;
+      if(deja) lab.classList.add('coche');
+      cb.addEventListener('change', function(){ lab.classList.toggle('coche', cb.checked); });
+      var sp = document.createElement('span');
+      sp.textContent = (s.num || '') + ' ' + s.nom;
+      lab.appendChild(cb); lab.appendChild(sp);
+      var d = document.createElement('span');
+      d.className = 'date-cloture';
+      d.textContent = quand ? dateCourte(quand) : '—';
+      if(quand) d.title = 'Clôturée le ' + quand;
+      lab.appendChild(d);
+      zf.appendChild(lab);
+    });
+
+    var f = Faites.find(function(x){ return x.seance === idSeance; });
+    $('#s-note').value    = (f && f.note) || '';
+    $('#s-travail').value = (f && f.travail_donne) || '';
+    $('#s-reste').value   = (f && f.non_termine) || '';
+    if(!f) reproposer(idSeance);
+    majCahier();
+  }
+
+  function basculerAbsence(eleveId, idSeance, absent){
+    var l = Demo.lire('absences', []).filter(function(a){
+      return !(a.eleve_id === eleveId && a.sequence === ctx.theme && a.seance === idSeance);
+    });
+    if(absent) l.push({ eleve_id: eleveId, sequence: ctx.theme, seance: idSeance });
+    Demo.ecrire('absences', l);
+    chargerContexte().then(function(){ rendreGrille(); });
+    if(absent) Demo.evenement('Absence notée : une note de travail pour le Suivi, sans motif, qui ne remplace pas le registre de la vie scolaire.');
+  }
+
+  /* Reproposition entre groupes : si une AUTRE classe a déjà fait cette
+     séance du même thème, on récupère ses textes (champs vides seulement). */
+  function reproposer(idSeance){
+    var m = Demo.lire('seances_faites', []).filter(function(f){
+      return f.sequence === ctx.theme && f.seance === idSeance && f.classe_id !== ctx.classe;
+    }).sort(function(a, b){ return a.faite_le < b.faite_le ? 1 : -1; })[0];
+    if(!m || !(m.note || m.travail_donne || m.non_termine)) return;
+    if(!$('#s-note').value)    $('#s-note').value    = m.note || '';
+    if(!$('#s-travail').value) $('#s-travail').value = m.travail_donne || '';
+    if(!$('#s-reste').value)   $('#s-reste').value   = m.non_termine || '';
+    $('#s-etat').textContent = 'Repris d’un autre groupe — ajuste si besoin.';
+    majCahier();
+  }
+
+  $('#s-enregistrer').addEventListener('click', function(){
+    var b = $('#s-enregistrer'); b.disabled = true;
+    $('#s-etat').textContent = 'Enregistrement…';
+    var idSeance = $('#s-seance').value;
+    var cochees = [].slice.call($('#s-faites').querySelectorAll('input:checked')).map(function(c){ return c.dataset.seance; });
+    var lignes = cochees.map(function(id){
+      var deja = Faites.find(function(f){ return f.seance === id; });
+      var duJour = (id === idSeance);
+      return {
+        classe_id: ctx.classe, sequence: ctx.theme, seance: id, origine: 'saisie',
+        faite_le:      (deja && deja.faite_le) || aujourdhui(),
+        note:          duJour ? ($('#s-note').value.trim()    || null) : ((deja && deja.note)          || null),
+        travail_donne: duJour ? ($('#s-travail').value.trim() || null) : ((deja && deja.travail_donne) || null),
+        non_termine:   duJour ? ($('#s-reste').value.trim()   || null) : ((deja && deja.non_termine)   || null)
+      };
+    });
+    var avant = derniereOuverteNom;
+    /* en vrai : un envoi en lot (upsert) puis la suppression des séances
+       décochées ; ici, la même chose sur l'état de la démo */
+    var autres = Demo.lire('seances_faites', []).filter(function(f){
+      return !(f.classe_id === ctx.classe && f.sequence === ctx.theme);
+    });
+    Demo.ecrire('seances_faites', autres.concat(lignes));
+    $('#s-etat').textContent = 'Séance enregistrée.';
+    chargerContexte().then(function(){
+      rendreSeance(); rendreGrille(); majSuggestion();
+      b.disabled = false;
+      Demo.evenement(derniereOuverteNom !== avant
+        ? 'Séance enregistrée : le cahier de textes est prêt, et les élèves peuvent maintenant aller jusqu’à ' + derniereOuverteNom + '.'
+        : 'Séance enregistrée : le cahier de textes est prêt. Le plafond n’a pas bougé (cochez la séance dans « Clôture » pour l’avancer).');
+    });
+  });
+
+  /* ---------- LOT E — le cahier de textes ----------
+     Un bloc de texte prêt à coller : EcoleDirecte n'expose aucune
+     interface de dépôt, le copier-coller est le seul chemin. */
+  function majCahier(){
+    var l = seancesDu(ctx.theme);
+    var idSeance = $('#s-seance').value;
+    var s = l.find(function(x){ return x.id === idSeance; });
+    var cl = CLASSES.find(function(c){ return c.id === ctx.classe; });
+    var d  = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+    var t = [];
+    t.push((cl ? cl.libelle : '') + ' — ' + d);
+    var quoi = nomSequence(ctx.theme).replace(/^(Thème|Module)/, function(w){ return w.toLowerCase(); });
+    t.push('SNT · ' + quoi + ' — ' + (s ? (s.num + ' ' + s.nom) : ''));
+    t.push('');
+    var note = $('#s-note').value.trim();
+    t.push('Vu en séance : ' + (note || '—'));
+    var tr = $('#s-travail').value.trim();
+    if(tr) t.push('Travail à faire : ' + tr);
+    var re = $('#s-reste').value.trim();
+    if(re) t.push('À reprendre la prochaine fois : ' + re);
+    $('#s-cahier').textContent = t.join('\n');
+  }
+  ['#s-note','#s-travail','#s-reste'].forEach(function(sel){ $(sel).addEventListener('input', majCahier); });
+
+  $('#s-copier').addEventListener('click', function(){
+    var t = $('#s-cahier').textContent;
+    var fini = function(){ $('#s-copie-ok').textContent = 'Copié.';
+      setTimeout(function(){ $('#s-copie-ok').textContent = ''; }, 2500); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(fini).catch(function(){ selectionner(); });
+    } else selectionner();
+    function selectionner(){
+      var r = document.createRange(); r.selectNodeContents($('#s-cahier'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      $('#s-copie-ok').textContent = 'Sélectionné — fais Ctrl+C.';
+    }
+  });
+
+  /* ---------- la suggestion de clôture : repris de prof/index.html (majSuggestion) ---------- */
+  function majSuggestion(){
+    var b = $('#s-suggestion');
+    var l = seancesDu(ctx.theme), cur = rangCurseur();
+    var suivante = l[cur + 1];
+    if(!suivante || !Eleves.length){ b.style.display = 'none'; return; }
+    var entames = Eleves.filter(function(e){ return chiffresSeance(e.id, suivante.id).f > 0; }).length;
+    if(entames / Eleves.length < PART_POUR_SUGGERER){ b.style.display = 'none'; return; }
+    b.innerHTML = '';
+    var t = document.createElement('span');
+    t.textContent = entames + ' élève(s) sur ' + Eleves.length + ' ont entamé '
+      + (suivante.num || '') + ' ' + suivante.nom + '. Marquer cette séance comme faite ? ';
+    var bt = document.createElement('button');
+    bt.textContent = 'Oui, on l’a faite';
+    bt.style.marginLeft = '8px';
+    bt.addEventListener('click', function(){
+      bt.disabled = true;
+      var l2 = Demo.lire('seances_faites', []);
+      l2.push({ classe_id: ctx.classe, sequence: ctx.theme, seance: suivante.id, origine: 'suggeree',
+                faite_le: aujourdhui(), note: null, travail_donne: null, non_termine: null });
+      Demo.ecrire('seances_faites', l2);
+      chargerContexte().then(function(){
+        rendreSeance(); rendreGrille(); majSuggestion();
+        Demo.evenement('Séance marquée faite sur suggestion : les élèves peuvent maintenant aller jusqu’à ' + derniereOuverteNom + '.');
+      });
+    });
+    b.appendChild(t); b.appendChild(bt);
+    b.style.display = '';
+  }
+
+  /* ---------- LOT D — la grille de suivi : repris de prof/index.html (rendreGrille) ----------
+     Sans la fiche de l'élève (un clic sur le nom l'ouvre en vrai) ni
+     l'export des résumés. */
+  function rendreGrille(){
+    var l = seancesDu(ctx.theme), cur = rangCurseur();
+    var t = $('#g-table'); t.innerHTML = '';
+    var thead = document.createElement('thead');
+    var tr = document.createElement('tr');
+    ['Élève','Retard du jour','Dette'].concat(l.map(function(s){ return s.num || s.id; }))
+      .forEach(function(x){ var th = document.createElement('th'); th.textContent = x; tr.appendChild(th); });
+    thead.appendChild(tr); t.appendChild(thead);
+
+    var tb = document.createElement('tbody');
+    Eleves.forEach(function(e){
+      var ligne = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.textContent = ProfAPI.nomDe(e.pseudo);
+      ligne.appendChild(td0);
+      var duJour = 0, dette = 0;
+      l.forEach(function(s, i){
+        if(i > cur) return;
+        var et = etatCase(e.id, s.id, i, cur);
+        if(et.cls === 'ret' || et.cls === 'enc' || et.cls === 'abs'){ if(i === cur) duJour++; else dette++; }
+      });
+      [duJour, dette].forEach(function(n){
+        var td = document.createElement('td');
+        td.className = 'dette' + (n ? '' : ' zero');
+        td.textContent = n ? n : '·';
+        ligne.appendChild(td);
+      });
+      l.forEach(function(s, i){
+        var et = etatCase(e.id, s.id, i, cur);
+        var td = document.createElement('td');
+        var sp = document.createElement('span');
+        sp.className = 'case ' + et.cls; sp.textContent = et.txt;
+        td.appendChild(sp); ligne.appendChild(td);
+      });
+      tb.appendChild(ligne);
+    });
+    t.appendChild(tb);
+    $('#g-note').textContent = !Eleves.length ? 'Aucun élève dans cette classe.'
+      : ('Curseur : ' + (cur < 0 ? 'aucune séance enregistrée' : (l[cur].num + ' ' + l[cur].nom))
+        + '. Une séance manquée redevient un retard après ' + JOURS_RATTRAPAGE + ' jours.');
+  }
+
+  /* ---------- la table des noms : repris de prof/index.html ---------- */
+  function majEtatNoms(){
+    var n = ProfAPI.nomsCharges();
+    var z = $('#apercu-noms');
+    if(n && z && z.style.display === 'none'){
+      z.textContent = n + ' nom(s) repris de ta session'
+        + (ProfAPI.nomsSource() ? ' (' + ProfAPI.nomsSource() + ')' : '')
+        + '. Ils s’effaceront avec elle.';
+      z.style.display = '';
+    }
+    var e = $('#etat-noms');
+    e.textContent = n ? (n + (n > 1 ? ' noms chargés' : ' nom chargé')) : 'aucun nom chargé';
+    e.className = 'pastille ' + (n ? 'ok' : 'att');
+    $('#btn-oublier').style.display = n ? '' : 'none';
+  }
+  function montrerApercu(r, nomFichier){
+    var z = $('#apercu-noms');
+    if(!r || !r.n){ z.style.display = 'none'; return; }
+    var h = '<b>Vérifie que c\'est bien ta liste</b> — lu dans <code class="mono">' + echapper(nomFichier) + '</code> :<br>';
+    r.apercu.forEach(function(p){ h += '<code class="mono">' + echapper(p[0]) + '</code> → ' + echapper(p[1]) + '<br>'; });
+    if(r.n > r.apercu.length) h += '<span class="tresmuet">…et ' + (r.n - r.apercu.length) + ' de plus.</span><br>';
+    if(r.ignorees) h += '<span class="tresmuet">' + r.ignorees + ' ligne(s) sans séparateur, ignorée(s).</span><br>';
+    if(r.sansNom) h += '<span class="tresmuet">' + r.sansNom
+      + (r.sansNom > 1 ? ' identifiants sont sans nom' : ' identifiant est sans nom')
+      + ' dans le fichier : il reste affiché sous son pseudonyme.</span>';
+    z.innerHTML = h;
+    z.style.display = '';
+  }
+  function toutRendre(){ trierEleves(); rendreSeance(); rendreGrille(); majSuggestion(); }
+
+  /* En vrai : un fichier choisi sur l'appareil, lu par FileReader.
+     Ici : le classeur fictif de ce dossier, lu par le même LireXlsx. */
+  var FICHIER = 'table-des-noms-FICTIVE.xlsx';
+  $('#btn-fictif').addEventListener('click', function(){
+    var b = this; b.disabled = true;
+    fetch(FICHIER).then(function(r){ return r.arrayBuffer(); }).then(function(tampon){
+      if(!LireXlsx.estXlsx(tampon)) throw new Error('pas un classeur');
+      return LireXlsx.enTexte(tampon);
+    }).then(function(texte){
+      var r = ProfAPI.chargerNoms(texte, FICHIER);
+      majEtatNoms(); montrerApercu(r, FICHIER); toutRendre();
+      Demo.evenement('Table des noms chargée sur cet appareil : Séance et Suivi passent des pseudonymes aux noms (fictifs). La base n’a rien reçu.');
+    }).catch(function(err){
+      alert("Ce classeur n'a pas pu être lu (" + (err && err.message || err) + ').');
+    }).then(function(){ b.disabled = false; });
+  });
+  $('#btn-oublier').addEventListener('click', function(){
+    ProfAPI.oublierNoms();
+    $('#apercu-noms').style.display = 'none';
+    majEtatNoms(); toutRendre();
+    Demo.evenement('Noms oubliés : retour aux pseudonymes, l’écran peut se projeter.');
+  });
+
+  /* ---------- code élèves, sélecteurs, onglets ---------- */
+  function afficherCode(z){
+    z.innerHTML = '';
+    var cl = classeCourante();
+    if(!cl || !cl.code){ z.style.display = 'none'; return; }
+    z.style.display = '';
+    var k = document.createElement('code'); k.textContent = cl.code;
+    k.title = 'Le code que les élèves saisissent pour rejoindre ' + cl.libelle;
+    z.appendChild(document.createTextNode('Code élèves'));
+    z.appendChild(k);
+  }
+  function surChangement(quel){
+    return function(){
+      ctx.theme = $(quel === 's' ? '#s-theme' : '#g-theme').value;
+      $('#s-theme').value = ctx.theme; $('#g-theme').value = ctx.theme;
+      $('#s-seance').value = '';
+      $('#s-etat').textContent = '';
+      chargerContexte().then(function(){ rendreSeance(); rendreGrille(); majSuggestion(); });
+    };
+  }
+  var optClasses = CLASSES.filter(function(c){ return c.id === DonneesDemo.CLASSE; }).map(function(c){ return { v: c.id, t: c.libelle }; });
+  remplirSelect($('#s-classe'), optClasses, ctx.classe);
+  remplirSelect($('#g-classe'), optClasses, ctx.classe);
+  remplirSelect($('#s-theme'), themesDeLEspace(), null);
+  remplirSelect($('#g-theme'), themesDeLEspace(), null);
+  ctx.theme = $('#s-theme').value;
+  ['#s-theme'].forEach(function(s){ $(s).addEventListener('change', surChangement('s')); });
+  ['#g-theme'].forEach(function(s){ $(s).addEventListener('change', surChangement('g')); });
+  $('#s-seance').addEventListener('change', function(){ $('#s-etat').textContent = ''; rendreSeance(); });
+  $('#pl-avance').addEventListener('change', function(){ reglerPlafond({ avance_max: parseInt(this.value, 10) }); });
+  $('#pl-jusqu').addEventListener('change', function(){ reglerPlafond({ ouvert_jusqu_au: this.value || null }); });
+  $('#pl-refermer').addEventListener('click', function(){ reglerPlafond({ ouvert_jusqu_au: null }); });
+  $('#g-rafraichir').addEventListener('click', function(){
+    $('#g-etat').textContent = 'Chargement…';
+    chargerContexte().then(function(){ rendreGrille(); $('#g-etat').textContent = ''; });
+  });
+  [].forEach.call(document.querySelectorAll('nav.onglets button[data-onglet]'), function(b){
+    b.addEventListener('click', function(){
+      [].forEach.call(document.querySelectorAll('nav.onglets button[data-onglet]'), function(x){
+        x.classList.toggle('actif', x === b);
+        if(x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+      });
+      [].forEach.call(document.querySelectorAll('.panneau'), function(p){ p.classList.remove('actif'); });
+      $('#p-' + b.dataset.onglet).classList.add('actif');
+    });
+  });
+
+  afficherCode($('#s-code')); afficherCode($('#g-code'));
+  placerSurThemeEnCours();
+  majEtatNoms();
+  chargerContexte().then(function(){ rendreSeance(); rendreGrille(); majSuggestion(); });
+})();
+</script>
+</body>
+</html>

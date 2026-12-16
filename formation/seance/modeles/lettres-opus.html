@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demain, dès l’aube… Lire de près</title>
+<style>
+:root{
+  --fond:#eef1f4; --papier:#ffffff; --encre:#14261f; --doux:#4a5b54; --trait:#c5cfcf;
+  --houx:#12352a; --houx-vif:#1a664a; --houx-clair:#2a5445;
+  --neige:#f2f6f3; --neige-doux:#b9cbc2;
+  --bruyere:#8b2f72; --bruyere-pale:#f3e1ed; --petale:#ebbcdd; --petale-encre:#2d0f24;
+  --or:#855806; --or-clair:#f1c869; --nuit:#2d3a70;
+  --poesie:"Baskerville","Palatino Linotype","Iowan Old Style","Book Antiqua",Georgia,serif;
+  --texte:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --barre:60px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 var(--texte);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul{margin:0}
+button,textarea,input{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:3px solid var(--bruyere);outline-offset:2px}
+.invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Barre des étapes */
+.barre{position:sticky;top:0;z-index:5;height:var(--barre);background:var(--papier);border-bottom:1px solid var(--trait);display:flex;justify-content:center}
+.barre ol{list-style:none;margin:0;padding:0;display:flex;width:100%;max-width:860px}
+.barre li{flex:1}
+.barre button{width:100%;height:100%;border:0;background:none;font-weight:600;color:var(--doux);border-bottom:4px solid transparent;border-top:4px solid transparent;padding:0 6px}
+.barre button[aria-current]{color:var(--bruyere);border-bottom-color:var(--bruyere)}
+
+/* Scène : le poème et le panneau de travail */
+.scene{display:grid;grid-template-columns:minmax(0,1fr)}
+.cote{background:var(--houx);color:var(--neige);padding:24px 24px 20px}
+.cote :focus-visible{outline-color:var(--petale)}
+.cote-int{max-width:640px;margin:0 auto}
+.cote h1{font:400 34px/1.1 var(--poesie);letter-spacing:-.005em}
+.source{color:var(--neige-doux);font-size:15px;margin:6px 0 14px}
+.panneau{padding:26px 24px 40px;container-type:inline-size;min-width:0}
+@media (min-width:1000px){
+  .scene{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
+  .cote{position:sticky;top:var(--barre);height:calc(100vh - var(--barre));height:calc(100dvh - var(--barre));overflow:auto;padding:20px 22px 16px 26px}
+  .panneau{padding:26px 30px 48px}
+  .sans-poeme .scene{grid-template-columns:minmax(0,1fr)}
+}
+.sans-poeme .cote{display:none}
+.sans-poeme .panneau{width:100%;max-width:1240px;margin:0 auto}
+
+/* Le poème et son chemin de bornes */
+.poeme{position:relative;font-family:var(--poesie)}
+.poeme::before{content:"";position:absolute;left:13px;top:20px;bottom:20px;border-left:2px dotted #6f9383}
+.strophe + .strophe{margin-top:14px}
+.vers{display:flex;align-items:center;gap:12px;min-height:41px;white-space:nowrap;border-radius:8px;transition:opacity .2s}
+.borne{flex:none;position:relative;width:28px;height:28px;border-radius:50%;border:2px solid #6f9383;background:var(--houx);color:var(--neige-doux);font:600 13px/1 var(--texte);padding:0;display:grid;place-items:center}
+.borne:disabled{cursor:default;color:var(--neige-doux)}
+.borne.pleine,.borne.pleine:disabled{background:var(--petale);border-color:var(--petale);color:var(--petale-encre)}
+.ligne{display:inline-block}
+.mot{display:inline-block;padding:.36em .1em;margin:0 -.03em;border-radius:5px;line-height:1.1;transition:background-color .15s}
+.touche-mots .ligne,.touche-vers .vers{cursor:pointer;-webkit-user-select:none;user-select:none}
+.mot.pris{background:#3f6c5b;box-shadow:inset 0 -3px 0 var(--neige)}
+.mot.trouve{background:var(--petale);color:var(--petale-encre)}
+.mot.montre{box-shadow:inset 0 0 0 2px var(--petale)}
+.mot.bonus{box-shadow:inset 0 -3px 0 var(--petale)}
+.mot.faux{text-decoration:line-through;text-decoration-color:var(--or-clair);text-decoration-thickness:2px;color:var(--or-clair)}
+.vers.choisi{background:var(--houx-clair)}
+.lecture .vers:not(.choisi){opacity:.55}
+.date{font:italic 17px/1.3 var(--poesie);text-align:right;margin-top:12px}
+.aide{margin-top:10px;font-size:15px;color:var(--petale);min-height:1.5em}
+
+/* Panneau */
+.panneau h2{font:400 30px/1.15 var(--poesie);text-wrap:balance;margin-bottom:8px}
+.panneau h3{font-size:18px;line-height:1.3;margin-bottom:6px}
+.intro{color:var(--doux);max-width:62ch;margin-bottom:20px}
+.bloc{margin-top:24px}
+.filet{border-top:1px solid var(--trait);padding-top:22px;margin-top:26px}
+.champ{display:block;margin-top:16px}
+.champ>span{display:block;font-weight:600;margin-bottom:6px;max-width:62ch}
+textarea,input[type=text]{width:100%;background:var(--papier);border:1.5px solid #8b9a96;border-radius:8px;padding:10px 12px;font-size:17px;line-height:1.45;resize:vertical;display:block}
+textarea:focus,input:focus{outline:3px solid var(--bruyere);outline-offset:0;border-color:transparent}
+.bouton{min-height:46px;padding:9px 18px;border-radius:8px;border:1.5px solid var(--houx-vif);background:var(--papier);color:var(--houx-vif);font-weight:600}
+.bouton.fort{background:var(--houx-vif);color:#fff}
+.bouton:disabled{background:none;border-color:var(--trait);color:#66756f;cursor:default}
+.rangee{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.suite{margin-top:30px}
+.pistes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.piste{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid #8b9a96;background:none;font-size:16px;font-weight:500}
+.piste.faite{border-color:var(--bruyere);background:var(--bruyere-pale)}
+.piste[aria-pressed=true]{background:var(--bruyere);border-color:var(--bruyere);color:#fff}
+.retour{margin-top:18px;display:grid;gap:10px;max-width:64ch}
+.retour .score{font-weight:600;font-size:19px}
+.retour b,.cit{font-family:var(--poesie);font-weight:400;font-size:1.08em;color:var(--bruyere)}
+.retour .rate b{color:var(--or)}
+.mot-juste{background:var(--bruyere-pale);border-radius:10px;padding:14px 16px;margin-top:20px;max-width:64ch}
+details{border-top:1px solid var(--trait);margin-top:22px}
+details + details{margin-top:0}
+details:last-of-type{border-bottom:1px solid var(--trait)}
+summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 28px/1 var(--texte);color:var(--bruyere)}
+details[open] summary::after{content:"−"}
+details>div{padding:0 0 18px;display:grid;gap:10px;max-width:64ch}
+
+/* Rythme */
+.numeros{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:14px 0 18px}
+.numeros button{height:44px;padding:0;border-radius:8px;border:1.5px solid #8b9a96;background:none;font-weight:600}
+.numeros button[aria-pressed=true]{background:var(--bruyere);color:#fff;border-color:var(--bruyere)}
+@container (max-width:600px){.numeros{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.syllabes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}
+.syl{height:60px;border:0;border-right:5px solid transparent;background:var(--papier);padding:0 2px;font:21px/1 var(--poesie);white-space:nowrap;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
+.syl small{display:block;font:500 13px/1 var(--texte);color:var(--doux);margin-top:7px}
+.syl[aria-pressed=true]{border-right-color:var(--bruyere)}
+.mesure{font:400 34px/1.2 var(--poesie);color:var(--bruyere);margin-top:16px;font-variant-numeric:lining-nums}
+
+/* Trois lectures */
+.lecteurs{display:grid;gap:0}
+.lecteur{border-top:3px solid var(--c);padding:14px 0 20px}
+.lecteur .nom{font:400 23px/1.2 var(--poesie);color:var(--c)}
+.lecteur .these{font-size:15.5px;color:var(--doux);margin-bottom:8px}
+.lecteur .juge{display:flex;gap:8px;margin-top:12px}
+.juge button{flex:1;min-height:44px;border-radius:8px;border:1.5px solid #8b9a96;background:none;font-size:15.5px;font-weight:600;padding:4px 8px}
+.juge button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+@container (max-width:639px){.juge button{flex:0 1 150px}}
+@container (min-width:640px){.lecteurs{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.lecteur{display:flex;flex-direction:column}.lecteur .juge{margin-top:auto;padding-top:14px}}
+.releve{width:100%;border-collapse:collapse;margin-top:10px;font-size:15.5px}
+.releve th,.releve td{padding:9px 4px;border-bottom:1px solid var(--trait);text-align:center;font-weight:500}
+.releve th:first-child{text-align:left;font:400 18px/1.2 var(--poesie)}
+.releve thead th{color:var(--doux);font-size:14px;font-family:var(--texte)}
+.releve .tient{color:var(--houx-vif);font-weight:700}
+.releve .force{color:var(--or);font-weight:700}
+.questions{display:grid;gap:12px;padding:0;list-style:none;max-width:64ch}
+
+/* Plan */
+.atelier{display:grid;gap:30px;margin-top:26px}
+@container (min-width:700px){.atelier{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.carte{background:var(--papier);border:1px solid var(--trait);border-radius:10px;padding:14px;margin-top:12px}
+.carte .tete{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.carte .tete span:last-child{color:var(--doux);font-weight:500;font-size:15px;white-space:nowrap}
+.carte .cit{margin:4px 0 10px;line-height:1.4}
+.carte textarea{font-size:16px;padding:8px 10px}
+.carte .rangee{margin-top:10px;gap:8px}
+.carte .bouton{min-height:44px;padding:6px 14px;font-size:15.5px}
+.axe{margin-bottom:26px;padding-bottom:22px;border-bottom:1px solid var(--trait)}
+.axe .titre-axe{display:flex;gap:12px;align-items:flex-start}
+.axe .titre-axe>span{font:400 36px/1.2 var(--poesie);color:var(--bruyere);min-width:34px}
+.axe .titre-axe textarea{font-family:var(--poesie);font-size:20px}
+.vide{color:var(--doux);margin-top:12px;max-width:56ch}
+.remarques{padding-left:1.2em;display:grid;gap:10px;max-width:70ch;margin-top:12px}
+.remarques li::marker{color:var(--bruyere)}
+.propre-texte{white-space:pre-wrap;background:var(--papier);border-radius:10px;border:1px solid var(--trait);padding:20px;margin-top:14px;font:18px/1.5 var(--poesie);-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.pied{border-top:1px solid var(--trait);padding:18px 24px 30px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;font-size:15px;color:var(--doux)}
+.pied button{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:var(--doux);padding:0 4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff}
+  .barre,.cote,.pied,.panneau>*:not(#propre),#propre h2,#propre .rangee{display:none!important}
+  .panneau{padding:0;container-type:normal}
+  .propre-texte{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+
+<nav class="barre" aria-label="Les quatre étapes">
+  <ol>
+    <li><button type="button" data-etape="1">1. Lire</button></li>
+    <li><button type="button" data-etape="2">2. Repérer</button></li>
+    <li><button type="button" data-etape="3">3. Confronter</button></li>
+    <li><button type="button" data-etape="4">4. Construire</button></li>
+  </ol>
+</nav>
+
+<div class="scene">
+  <section class="cote" aria-label="Le poème">
+    <div class="cote-int">
+      <h1>Demain, dès l’aube…</h1>
+      <p class="source">Victor Hugo, <i>Les Contemplations</i>, livre IV, poème XIV, 1856</p>
+      <div class="poeme" id="poeme">
+        <div class="strophe">
+          <div class="vers">Demain, dès l’aube, à l’heure où blanchit la campagne,</div>
+          <div class="vers">Je partirai. Vois-tu, je sais que tu m’attends.</div>
+          <div class="vers">J’irai par la forêt, j’irai par la montagne.</div>
+          <div class="vers">Je ne puis demeurer loin de toi plus longtemps.</div>
+        </div>
+        <div class="strophe">
+          <div class="vers">Je marcherai les yeux fixés sur mes pensées,</div>
+          <div class="vers">Sans rien voir au dehors, sans entendre aucun bruit,</div>
+          <div class="vers">Seul, inconnu, le dos courbé, les mains croisées,</div>
+          <div class="vers">Triste, et le jour pour moi sera comme la nuit.</div>
+        </div>
+        <div class="strophe">
+          <div class="vers">Je ne regarderai ni l’or du soir qui tombe,</div>
+          <div class="vers">Ni les voiles au loin descendant vers Harfleur,</div>
+          <div class="vers">Et quand j’arriverai, je mettrai sur ta tombe</div>
+          <div class="vers">Un bouquet de houx vert et de bruyère en fleur.</div>
+        </div>
+      </div>
+      <p class="date">3 septembre 1847</p>
+      <p class="aide" id="aide"></p>
+    </div>
+  </section>
+
+  <main class="panneau" id="panneau"></main>
+</div>
+
+<footer class="pied">
+  <span id="garde"></span>
+  <button type="button" id="effacer">Tout effacer</button>
+</footer>
+<div class="invisible" role="status" id="annonce"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const fin = s => String(s).replace(/'/g,"’").replace(/« /g,"« ").replace(/ ([»?!:;])/g," $1");
+function h(tag, attrs, ...enfants){
+  const e = document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v = attrs[k];
+    if(v===false || v==null) continue;
+    if(k==="on"){ for(const n in v) e.addEventListener(n, v[n]); }
+    else if(k==="value") e.value = v;
+    else if(k==="class") e.className = v;
+    else e.setAttribute(k, v===true ? "" : v);
+  }
+  enfants.flat(3).forEach(c=>{ if(c==null || c===false) return; e.append(c.nodeType ? c : fin(c)); });
+  return e;
+}
+const btn = (texte, f, o={}) => h("button",{type:"button",class:o.class||"bouton",disabled:!!o.disabled,
+  "aria-pressed":o.presse==null?null:String(o.presse),"aria-label":o.label||null,"data-f":o.cle||texte,on:{click:f}},texte);
+function champ(question, valeur, ecrire, o={}){
+  return h("label",{class:"champ"}, h("span",{},question),
+    h("textarea",{rows:o.rows||2,value:valeur||"",placeholder:o.ex||null,on:{input:e=>{ecrire(e.target.value);sauver();}}}));
+}
+const uniques = a => [...new Set(a)].sort((x,y)=>x-y);
+
+/* ---------- Données : repérages ---------- */
+/* Un mot est désigné par « vers-rang », le rang partant de 0. */
+const QUETES = [
+ {id:"futur", nom:"Les futurs",
+  consigne:"Touche tous les verbes conjugués au futur.",
+  cibles:[{t:["2-1"],c:"partirai"},{t:["3-0"],c:"J'irai"},{t:["3-4"],c:"j'irai"},{t:["5-1"],c:"marcherai"},{t:["8-6"],c:"sera"},{t:["9-2"],c:"regarderai"},{t:["11-2"],c:"j'arriverai"},{t:["11-4"],c:"mettrai"}],
+  pieges:{"4-2":"« puis » est une forme de « pouvoir » au présent : je ne peux pas.","2-7":"« attends » est au présent. C'est justement ce qui est étrange.","2-4":"« sais » est au présent : une certitude, maintenant.","2-2":"« Vois-tu » est au présent, et sert surtout à interpeller.","1-6":"« blanchit » est au présent : ce que fait la campagne chaque matin.","9-8":"« tombe » est ici un verbe, mais au présent.","4-3":"« demeurer » est à l'infinitif.","6-2":"« voir » est à l'infinitif.","6-6":"« entendre » est à l'infinitif."},
+  defaut:"n'est pas un verbe au futur.",
+  juste:"Futur simple de l'indicatif : l'action est donnée pour certaine, mais elle n'a pas encore eu lieu.",
+  question:"Un seul de ces futurs n'a pas « je » pour sujet. Lequel, et qu'est-ce que cela change ?"},
+ {id:"toi", nom:"Les traces de « tu »",
+  consigne:"Touche chaque mot qui désigne la personne à qui le poème s'adresse.",
+  cibles:[{t:["2-2"],c:"Vois-tu"},{t:["2-6"],c:"tu"},{t:["4-6"],c:"toi"},{t:["11-6"],c:"ta"}],
+  plus:{"2-7":"« attends » porte lui aussi la marque de la deuxième personne."},
+  pieges:{"8-5":"« moi » désigne celui qui parle.","5-6":"« mes » renvoie à celui qui parle.","11-7":"« tombe » n'est pas la personne. Regarde le petit mot juste avant."},
+  defaut:"ne désigne pas la personne à qui l'on parle.",
+  juste:"Énonciation : qui parle, à qui. Les pronoms et les possessifs de la deuxième personne désignent le destinataire.",
+  question:"Du vers 5 au vers 10, plus aucun « tu ». Où est passée cette personne pendant ces six vers ?"},
+ {id:"non", nom:"Les négations",
+  consigne:"Touche les mots qui servent à nier ou à priver de quelque chose. Un mot par endroit suffit.",
+  cibles:[{t:["4-1"],c:"ne puis"},{t:["6-0","6-1"],c:"Sans rien voir"},{t:["6-5","6-7"],c:"sans entendre aucun bruit"},{t:["9-1","9-3"],c:"ne regarderai ni"},{t:["10-0"],c:"Ni les voiles"}],
+  plus:{"7-1":"« inconnu » : le préfixe in- est bien privatif. Belle prise."},
+  pieges:{"4-7":"« plus longtemps » mesure ici une durée. La négation est ailleurs dans ce vers.","7-0":"« Seul » dit un manque, mais ce n'est pas une négation."},
+  defaut:"ne nie rien.",
+  juste:"Négation et privation : « ne » employé seul avec « pouvoir », « sans » suivi d'un infinitif, « ni » répété.",
+  question:"Fais la liste de ce qu'il ne verra pas et n'entendra pas. Pourquoi nommer ce qu'on refuse de regarder ?"},
+ {id:"reprise", nom:"Les reprises",
+  consigne:"Touche les mots ou les tournures qui reviennent, dans le même vers ou d'un vers à l'autre.",
+  cibles:[{t:["3-0","3-1","3-2"],c:"J'irai par la"},{t:["3-4","3-5","3-6"],c:"j'irai par la"},{t:["6-0"],c:"Sans"},{t:["6-5"],c:"sans"},{t:["9-3"],c:"ni"},{t:["10-0"],c:"Ni"}],
+  plus:{"2-0":"« Je » ouvre quatre vers : 2, 4, 5 et 9.","4-0":"« Je » ouvre quatre vers : 2, 4, 5 et 9.","5-0":"« Je » ouvre quatre vers : 2, 4, 5 et 9.","9-0":"« Je » ouvre quatre vers : 2, 4, 5 et 9."},
+  pieges:{"9-8":"« tombe » revient, mais est-ce le même mot ? La piste « Un mot, deux sens » t'attend.","11-7":"« tombe » revient, mais est-ce le même mot ? La piste « Un mot, deux sens » t'attend."},
+  defaut:"n'est pas la reprise la plus parlante. Cherche un mot qui relance la phrase.",
+  juste:"Parallélisme : la même construction est reprise. On parle d'anaphore quand la reprise se fait en tête de vers ou de phrase.",
+  question:"Lis le vers 3 à voix haute, puis le vers 6. La répétition fait-elle le même effet dans les deux ?"},
+ {id:"tete", nom:"Les mots détachés",
+  consigne:"Au début de certains vers, un mot ou un groupe très court est isolé par une pause. Touche-les.",
+  cibles:[{t:["2-0","2-1"],c:"Je partirai.",n:"un rejet : la phrase lancée au vers 1 s'achève au début du vers 2."},{t:["7-0"],c:"Seul,",n:"une seule syllabe, puis une pause."},{t:["8-0"],c:"Triste,",n:"la liste du vers 7 déborde sur le vers 8."}],
+  plus:{"1-0":"« Demain, » est détaché lui aussi, et c'est le premier mot du poème."},
+  pieges:{"10-0":"« Ni » ouvre le vers, mais sans pause après lui.","3-0":"« J'irai » ouvre le vers, mais la phrase continue sans pause."},
+  defaut:"n'est pas isolé en début de vers. Regarde la ponctuation.",
+  juste:"Rejet : un élément bref de la phrase est repoussé au début du vers suivant, où il prend du relief.",
+  question:"Lis ces groupes l'un après l'autre, sans le reste. Qu'est-ce que tu entends ?"},
+ {id:"temps", nom:"L'heure et la lumière",
+  consigne:"Touche les mots qui indiquent le moment ou la lumière du jour.",
+  cibles:[{t:["1-0"],c:"Demain"},{t:["1-2"],c:"l'aube"},{t:["1-4","1-6"],c:"l'heure où blanchit"},{t:["8-3"],c:"le jour"},{t:["8-9"],c:"la nuit"},{t:["9-4","9-6"],c:"l'or du soir"}],
+  plus:{"4-8":"« longtemps » dit une durée : il a sa place ici.","9-8":"« tombe » : oui, le soir qui tombe fait partie de l'image.","1-1":"« dès » marque le point de départ, sans attendre."},
+  pieges:{"11-7":"Cette « tombe »-là n'a rien à voir avec le soir. Encore que."},
+  defaut:"ne dit ni l'heure ni la lumière.",
+  juste:"Champ lexical : plusieurs mots qui se rattachent à une même idée, ici le moment du jour.",
+  question:"Combien de temps dure cette marche ? Et que fait le vers 8 à cette horloge ?"},
+ {id:"image", nom:"Les images",
+  consigne:"Touche les endroits où un mot en fait voir un autre. Un mot par image suffit.",
+  cibles:[{t:["5-2","5-3","5-4","5-5","5-6","5-7"],c:"les yeux fixés sur mes pensées",n:"une métaphore : les pensées deviennent une chose que l'on regarde."},{t:["8-2","8-3","8-7","8-8","8-9"],c:"le jour […] comme la nuit",n:"une comparaison, qui rapproche deux contraires."},{t:["9-4","9-5","9-6"],c:"l'or du soir",n:"une métaphore de la lumière."},{t:["10-1","10-2"],c:"les voiles",n:"une synecdoque : la voile pour le bateau entier."}],
+  plus:{"1-6":"« blanchit » : image discrète, mais la campagne change bien de couleur sous nos yeux.","12-3":"« houx » : pas une figure, mais un symbole possible. Garde la question pour l'étape 3.","12-7":"« bruyère » : pas une figure, mais un symbole possible. Garde la question pour l'étape 3."},
+  pieges:{"9-8":"Le soir « tombe » : l'image existe, mais elle est devenue ordinaire. Regarde plutôt le mot précieux du vers."},
+  defaut:"est employé dans son sens habituel.",
+  juste:"Image : la comparaison garde un mot-outil (« comme »), la métaphore s'en passe, la synecdoque nomme la partie pour le tout.",
+  question:"Deux de ces images montrent le paysage, deux montrent l'homme qui marche. Lesquelles sont les plus fortes pour toi, et pourquoi ?"},
+ {id:"deux", nom:"Un mot, deux sens",
+  consigne:"Un mot est écrit deux fois de la même façon et ne veut pas dire la même chose. Touche-le aux deux endroits.",
+  cibles:[{t:["9-8"],c:"tombe",n:"au vers 9, le verbe « tomber »."},{t:["11-7"],c:"tombe",n:"au vers 11, le nom."}],
+  plus:{"10-7":"« Harfleur » : l'autre rime de la strophe cache aussi un mot dans un mot.","12-9":"« fleur » : l'autre rime de la strophe cache aussi un mot dans un mot."},
+  pieges:{"3-0":"« J'irai » revient, mais avec le même sens.","3-4":"« j'irai » revient, mais avec le même sens.","6-0":"« Sans » revient, mais avec le même sens.","6-5":"« sans » revient, mais avec le même sens."},
+  defaut:"n'a pas de jumeau. Regarde les fins de vers.",
+  juste:"Homonymes à la rime : deux mots différents, une même forme, placés l'un sous l'autre à la même place du vers.",
+  question:"À ta première lecture, le mot du vers 9 t'avait-il alerté ? Et maintenant ?"}
+];
+
+/* Les douze alexandrins découpés en douze syllabes */
+const SYL = [
+ "De|main,|dès|l'au|be, à|l'heu|re où|blan|chit|la|cam|pagne,",
+ "Je|par|ti|rai.|Vois-|tu,|je|sais|que|tu|m'at|tends.",
+ "J'i|rai|par|la|fo|rêt,|j'i|rai|par|la|mon|tagne.",
+ "Je|ne|puis|de|meu|rer|loin|de|toi|plus|long|temps.",
+ "Je|mar|che|rai|les|yeux|fi|xés|sur|mes|pen|sées,",
+ "Sans|rien|voir|au|de|hors,|sans|en|ten|dre au|cun|bruit,",
+ "Seul,|in|con|nu,|le|dos|cour|bé,|les|mains|croi|sées,",
+ "Tris|te, et|le|jour|pour|moi|se|ra|com|me|la|nuit.",
+ "Je|ne|re|gar|de|rai|ni|l'or|du|soir|qui|tombe,",
+ "Ni|les|voi|les|au|loin|des|cen|dant|vers|Har|fleur,",
+ "Et|quand|j'ar|ri|ve|rai,|je|met|trai|sur|ta|tombe",
+ "Un|bou|quet|de|houx|vert|et|de|bru|yè|re en|fleur."
+].map(s=>s.split("|"));
+
+/* ---------- Données : trois lectures ---------- */
+const LECTEURS = [
+ {nom:"Inès", c:"var(--or)", titre:"Un rendez-vous", these:"On croit d'abord à une lettre envoyée à quelqu'un de vivant. Le poème tient dans ce retournement.",
+  contre:"À Inès : « Triste » arrive au vers 8, trois vers avant la tombe. La surprise est-elle vraiment une surprise ?"},
+ {nom:"Marceau", c:"var(--nuit)", titre:"Une marche de deuil", these:"Un homme avance, enfermé dans sa peine. Tout prépare la tombe dès le départ.",
+  contre:"À Marceau : le mot « mort » n'est nulle part. Si tout l'annonce, pourquoi le poème évite-t-il de le dire ?"},
+ {nom:"Solène", c:"var(--houx-vif)", titre:"Une offrande de mots", these:"Ce voyage n'a lieu que dans le poème. Le vrai bouquet, ce sont les douze vers.",
+  contre:"À Solène : si tout n'est que mots, pourquoi nommer Harfleur, et pourquoi dater le poème au jour près ?"}
+];
+const PASSAGES = [
+ {v:[1,2], nom:"tu m'attends", dit:[
+  "Présent, tutoiement, certitude : on n'écrit pas autrement à quelqu'un qu'on va retrouver demain.",
+  "Il parle à une morte comme si elle pouvait attendre. Il refuse d'admettre qu'elle n'est plus là.",
+  "Tant que le poème dit « tu », elle est présente. C'est la parole qui la fait exister."]},
+ {v:[3], nom:"J'irai, j'irai", dit:[
+  "C'est l'élan de quelqu'un de pressé. Aucun obstacle ne compte, la répétition donne le pas.",
+  "C'est le pas d'un homme épuisé, qui avance mécaniquement.",
+  "Une forêt, une montagne, sans nom : ce n'est pas un itinéraire, c'est une formule qu'on récite."]},
+ {v:[5,6], nom:"les yeux fixés", dit:[
+  "Il ne pense qu'à la personne qu'il va voir. Le reste ne l'intéresse pas.",
+  "Le monde s'éteint autour de lui. Il ne voit plus, n'entend plus : c'est le deuil qui l'enferme.",
+  "Un homme qui regarde ses pensées, c'est un homme en train d'écrire."]},
+ {v:[7,8], nom:"Seul, inconnu", dit:[
+  "La séparation suffit à expliquer sa tristesse. Rien n'oblige encore à penser à la mort.",
+  "Dos courbé, mains croisées : un corps de pénitent. Même le vers est brisé en quatre morceaux.",
+  "« Inconnu » : le grand écrivain laisse son nom derrière lui. Il reste une voix que chacun peut reprendre."]},
+ {v:[9,10], nom:"ni l'or du soir", dit:[
+  "Il renonce au plus beau des paysages. Rien ne vaut ce qu'il va retrouver.",
+  "La beauté du monde ne le touche plus. Et « tombe », à la rime, nous prévient déjà.",
+  "Il dit qu'il ne regardera pas, mais il nous le montre. Le poème voit ce que le marcheur refuse de voir."]},
+ {v:[11,12], nom:"sur ta tombe", dit:[
+  "Tout se retourne : il faut reprendre au vers 1, et « tu m'attends » ne veut plus dire la même chose.",
+  "C'est le geste de tous ceux qui vont au cimetière. Pas un cri, pas une prière : il est arrivé.",
+  "Le houx reste vert en hiver, la bruyère séchée garde ses fleurs. Un bouquet qui ne fane pas, comme un poème."]}
+];
+
+/* ---------- État et mémoire ---------- */
+const CLE = "lettres-demain-des-l-aube-opus-v1";
+const neuf = () => ({step:1,quete:"futur",vers:null,tu:"",q:{},notes:{},rythme:7,coupes:{},garde:[],passage:0,avis:{},
+  pos:{l:null,pour:"",contre:""},projet:"",axes:[{titre:"",cartes:[]},{titre:"",cartes:[]}],libres:[],n:0});
+let S = neuf(), memoire = true;
+try{ localStorage.setItem(CLE+"-essai","1"); localStorage.removeItem(CLE+"-essai"); }catch(e){ memoire = false; }
+if(memoire){ try{ const brut = localStorage.getItem(CLE); if(brut) S = Object.assign(neuf(), JSON.parse(brut)); }catch(e){ S = neuf(); } }
+function sauver(){ if(memoire) try{ localStorage.setItem(CLE, JSON.stringify(S)); }catch(e){} }
+let poemeVisible = false, remarques = null, propre = false, msgLibre = "", brouillon = "";
+
+const etatQ = id => S.q[id] || (S.q[id] = {sel:[],ok:[],vu:[],bon:[],faux:[],essais:0});
+const quete = () => QUETES.find(q=>q.id===S.quete);
+
+/* ---------- Le poème ---------- */
+const poeme = $("#poeme"), panneau = $("#panneau");
+const versEls = [...poeme.querySelectorAll(".vers")];
+const LIGNES = versEls.map(p=>p.textContent.trim());
+const ligne = v => LIGNES[v-1].replace(/[.,]$/,"");
+const mots = {};
+versEls.forEach((p,i)=>{
+  const v = i+1, l = document.createElement("span");
+  l.className = "ligne";
+  LIGNES[i].split(" ").forEach((m,j)=>{
+    const s = document.createElement("span");
+    s.className = "mot"; s.textContent = m; s.dataset.id = v+"-"+j;
+    mots[v+"-"+j] = s;
+    if(j) l.append(" ");
+    l.append(s);
+  });
+  p.dataset.v = v;
+  p.replaceChildren(h("button",{type:"button",class:"borne","aria-label":"Vers "+v},String(v)), l);
+});
+const nu = id => mots[id].textContent.replace(/[.,]$/,"");
+
+function ajuster(){
+  if(!poeme.getClientRects().length) return;
+  poeme.style.fontSize = "24px";
+  const dispo = versEls[0].clientWidth - 46;
+  const large = Math.max(...versEls.map(p=>p.lastChild.offsetWidth));
+  poeme.style.fontSize = Math.max(11, Math.min(24, Math.floor(24*dispo/large*4)/4)) + "px";
+}
+
+poeme.addEventListener("click", e=>{
+  const p = e.target.closest(".vers"); if(!p) return;
+  const v = +p.dataset.v;
+  if(S.step===1){ S.vers = S.vers===v ? null : v; toutRendre(); return; }
+  if(S.step!==2) return;
+  if(S.quete==="rythme"){ S.rythme = v; toutRendre(); return; }
+  let m = e.target.closest(".mot");
+  if(!m){
+    let mieux = 40;
+    p.querySelectorAll(".mot").forEach(x=>{
+      const r = x.getBoundingClientRect(), d = Math.max(r.left-e.clientX, e.clientX-r.right, 0);
+      if(d<mieux){ mieux = d; m = x; }
+    });
+  }
+  if(m) toucher(m.dataset.id);
+});
+poeme.addEventListener("keydown", e=>{
+  if((e.key==="Enter"||e.key===" ") && e.target.classList.contains("mot")){ e.preventDefault(); toucher(e.target.dataset.id); }
+});
+
+function toucher(id){
+  const Q = quete(), q = etatQ(Q.id);
+  if(q.bon.includes(id) || [...q.ok,...q.vu].some(i=>Q.cibles[i].t.includes(id))) return;
+  q.faux = [];
+  q.sel = q.sel.includes(id) ? q.sel.filter(x=>x!==id) : [...q.sel,id];
+  toutRendre();
+}
+
+function peindre(){
+  const enMots = S.step===2 && S.quete!=="rythme", enVers = S.step===1 || (S.step===2 && S.quete==="rythme");
+  poeme.className = "poeme" + (enMots?" touche-mots":"") + (enVers?" touche-vers":"") + (S.step===3?" lecture":"");
+  const cites = new Set(cartes().flatMap(c=>c.v));
+  const actifs = S.step===1 ? [S.vers] : S.step===3 ? PASSAGES[S.passage].v : (S.step===2&&S.quete==="rythme") ? [S.rythme] : [];
+  versEls.forEach((p,i)=>{
+    p.classList.toggle("choisi", actifs.includes(i+1));
+    p.firstChild.disabled = !enVers;
+    p.firstChild.classList.toggle("pleine", cites.has(i+1));
+  });
+  const Q = enMots ? quete() : null, q = Q ? etatQ(Q.id) : null;
+  const trouves = new Set(), montres = new Set();
+  if(Q){ q.ok.forEach(i=>Q.cibles[i].t.forEach(t=>trouves.add(t))); q.vu.forEach(i=>Q.cibles[i].t.forEach(t=>montres.add(t))); }
+  for(const id in mots){
+    const m = mots[id], pris = !!q && q.sel.includes(id);
+    m.className = "mot" + (pris?" pris":"") + (trouves.has(id)?" trouve":montres.has(id)?" montre":"") +
+      (q&&q.bon.includes(id)?" bonus":"") + (q&&q.faux.includes(id)?" faux":"");
+    if(enMots){ m.setAttribute("role","button"); m.tabIndex = 0; m.setAttribute("aria-pressed", String(pris||trouves.has(id))); }
+    else { m.removeAttribute("role"); m.removeAttribute("tabindex"); m.removeAttribute("aria-pressed"); }
+  }
+  $("#aide").textContent = fin(
+    S.step===1 ? "Touche le vers qui change ta lecture." :
+    enMots ? "Touche les mots. Touche encore pour enlever." :
+    S.step===2 ? "Touche un vers pour le compter." :
+    S.step===3 ? "Le passage discuté est en clair." : "Les bornes roses sont les vers dont tu as tiré quelque chose.");
+}
+
+/* ---------- Trouvailles, communes à toutes les étapes ---------- */
+function groupes(v){
+  const c = [...(S.coupes[v]||[])].filter(x=>x<12).sort((a,b)=>a-b).concat(12);
+  return c.map((x,i)=>x-(i?c[i-1]:0));
+}
+function cartes(){
+  const L = [];
+  if(S.vers) L.push({id:"bascule",nom:"Le vers qui change ma lecture",v:[S.vers],cit:"« "+ligne(S.vers)+" »"});
+  QUETES.forEach(Q=>{
+    const q = S.q[Q.id]; if(!q) return;
+    const idx = uniques([...q.ok,...q.vu]); if(!idx.length) return;
+    L.push({id:Q.id,nom:Q.nom,v:uniques(idx.map(i=>+Q.cibles[i].t[0].split("-")[0])),
+      cit:idx.map(i=>"« "+Q.cibles[i].c.replace(/[.,]$/,"")+" »").join(", ")});
+  });
+  S.garde.forEach(v=>L.push({id:"coupe-"+v,nom:"Le rythme du vers "+v,v:[v],cit:"« "+ligne(v)+" », coupé "+groupes(v).join(" | ")}));
+  S.libres.forEach(l=>L.push({id:l.id,nom:"Ma trouvaille",v:l.v,cit:"« "+l.txt+" »",libre:true}));
+  return L;
+}
+const refV = v => (v.length>1?"vers ":"vers ")+v.join(", ");
+
+/* ---------- Étape 1 ---------- */
+function etape1(){
+  return [
+    h("h2",{},"Lis-le une fois jusqu'au bout"),
+    h("p",{class:"intro"},"À voix basse, sans rien chercher. Ensuite seulement, réponds à ces questions avec tes mots. Personne ne les corrige."),
+    champ("Le poème parle à quelqu'un. Qui est ce « tu », d'après toi ?", S.tu, x=>S.tu=x),
+    h("div",{class:"bloc"},
+      h("h3",{},"Quel vers change ta lecture ? Touche-le dans le poème."),
+      S.vers ? h("p",{},"Tu as choisi le vers "+S.vers+" : ", h("span",{class:"cit"},"« "+ligne(S.vers)+" »"))
+             : h("p",{class:"vide"},"Aucun vers choisi pour l'instant."),
+      S.vers && champ("Repars du vers 1 en sachant cela. Quel mot ne veut plus dire la même chose ?", S.notes.bascule, x=>S.notes.bascule=x)),
+    h("details",{}, h("summary",{},"L'histoire derrière le poème (à ouvrir après ta lecture)"),
+      h("div",{},
+        h("p",{},"La fille aînée de Victor Hugo, Léopoldine, s'est noyée dans la Seine à Villequier, en Normandie, le 4 septembre 1843. Elle avait dix-neuf ans."),
+        h("p",{},"Le poème paraît en 1856 dans ", h("i",{},"Les Contemplations"), ". Il appartient au livre IV, « Pauca meae », qu'on peut traduire par « quelques vers pour ma fille »."),
+        h("p",{},"Sous le poème, Hugo a fait imprimer une date : 3 septembre 1847, veille du quatrième anniversaire de la mort. Son manuscrit en porte une autre, le 4 octobre 1847. La date que tu lis a donc été choisie. Pourquoi celle-là ?"))),
+    h("details",{}, h("summary",{},"Quatre mots à éclairer"),
+      h("div",{},
+        h("p",{},h("span",{class:"cit"},"Je ne puis")," : je ne peux pas, dans une langue soutenue."),
+        h("p",{},h("span",{class:"cit"},"Harfleur")," : un port près de l'embouchure de la Seine."),
+        h("p",{},h("span",{class:"cit"},"Houx")," : un arbuste aux feuilles piquantes, vertes même en hiver."),
+        h("p",{},h("span",{class:"cit"},"Bruyère")," : une petite plante des landes, à fleurs roses ou violettes, qui sèche sans perdre ses fleurs."))),
+    h("div",{class:"suite"}, btn("Passer au repérage", ()=>aller(2), {class:"bouton fort"}))
+  ];
+}
+
+/* ---------- Étape 2 ---------- */
+function etape2(){
+  const pistes = h("div",{class:"pistes",role:"group","aria-label":"Pistes de repérage"},
+    QUETES.map(Q=>{
+      const q = S.q[Q.id], faite = q && q.ok.length+q.vu.length>0;
+      return btn(Q.nom, ()=>{S.quete=Q.id;toutRendre();}, {class:"piste"+(faite?" faite":""),presse:S.quete===Q.id});
+    }),
+    btn("Compter un vers", ()=>{S.quete="rythme";toutRendre();}, {class:"piste"+(S.garde.length?" faite":""),presse:S.quete==="rythme"}));
+  return [
+    h("p",{class:"intro"},"Choisis trois ou quatre pistes, pas toutes. Un commentaire se construit avec ce qu'on a vraiment vu."),
+    pistes, ...(S.quete==="rythme" ? rythme() : repere()),
+    h("div",{class:"suite filet"}, btn("Confronter trois lectures", ()=>aller(3), {class:"bouton fort"}))
+  ];
+}
+function reste(Q,q){ return Q.cibles.map((c,i)=>i).filter(i=>!q.ok.includes(i)&&!q.vu.includes(i)); }
+function verifier(){
+  const Q = quete(), q = etatQ(Q.id), faux = [];
+  q.sel.forEach(id=>{
+    const i = Q.cibles.findIndex(c=>c.t.includes(id));
+    if(i>=0){ if(!q.ok.includes(i)) q.ok.push(i); }
+    else if(Q.plus && Q.plus[id]) q.bon.push(id);
+    else faux.push(id);
+  });
+  q.faux = faux; q.sel = []; q.essais++;
+  $("#annonce").textContent = fin(q.ok.length+" sur "+Q.cibles.length+" trouvés.");
+  toutRendre();
+}
+function repere(){
+  const Q = quete(), q = etatQ(Q.id), r = reste(Q,q), n = q.sel.length, vus = q.ok.length+q.vu.length;
+  const out = [
+    h("h2",{},Q.nom), h("p",{},Q.consigne),
+    h("div",{class:"rangee"},
+      r.length>0 && btn(n ? "Vérifier "+(n>1?"mes "+n+" mots":"mon mot") : "Vérifier", verifier, {class:"bouton fort",disabled:!n,cle:"verifier"}),
+      q.essais>0 && r.length>0 && btn("Montrer ce qui reste", ()=>{q.vu.push(...r);q.sel=[];q.faux=[];toutRendre();}),
+      (q.essais>0||vus>0) && btn("Recommencer", ()=>{delete S.q[Q.id];toutRendre();}))
+  ];
+  if(q.essais>0){
+    const b = h("div",{class:"retour"});
+    b.append(h("p",{class:"score"}, q.ok.length+" sur "+Q.cibles.length+(q.ok.length===Q.cibles.length ? ". Tout y est." : q.ok.length>1 ? " trouvés" : " trouvé")));
+    const dits = new Set();
+    q.faux.forEach(id=>{
+      const m = Q.pieges && Q.pieges[id];
+      const t = m || "« "+nu(id)+" » "+Q.defaut;
+      if(!dits.has(t)){ dits.add(t); b.append(h("p",{class:"rate"},t)); }
+    });
+    q.bon.forEach(id=>{ const t = Q.plus[id]; if(!dits.has(t)){ dits.add(t); b.append(h("p",{},"En plus : ",t)); } });
+    if(r.length){
+      const st = uniques(r.map(i=>Math.ceil(+Q.cibles[i].t[0].split("-")[0]/4)));
+      b.append(h("p",{}, "Il en reste "+r.length+", "+(st.length>1 ? "dans les strophes "+st.slice(0,-1).join(", ")+" et "+st[st.length-1] : "dans la strophe "+st[0])+"."));
+    }
+    uniques([...q.ok,...q.vu]).forEach(i=>{ const c = Q.cibles[i]; if(c.n) b.append(h("p",{},h("b",{},"« "+c.c.replace(/[.,]$/,"")+" »")," : "+c.n)); });
+    out.push(b);
+  }
+  if(vus>0) out.push(
+    h("p",{class:"mot-juste"},Q.juste),
+    champ(Q.question, S.notes[Q.id], x=>S.notes[Q.id]=x, {rows:3}),
+    h("p",{class:"vide"},"Ce repérage et ta réponse t'attendent à l'étape 4."));
+  return out;
+}
+function rythme(){
+  const v = S.rythme, c = S.coupes[v] || [], g = groupes(v), garde = S.garde.includes(v);
+  return [
+    h("h2",{},"Où ta voix s'arrête-t-elle ?"),
+    h("p",{},"Chaque vers compte douze syllabes, six par ligne ici. Lis à voix haute, puis touche la syllabe après laquelle tu marques une pause."),
+    h("div",{class:"numeros",role:"group","aria-label":"Choisir un vers"},
+      SYL.map((_,i)=>btn(String(i+1), ()=>{S.rythme=i+1;toutRendre();}, {class:" ",presse:v===i+1,label:"Vers "+(i+1),cle:"num"+i}))),
+    h("div",{class:"syllabes"}, SYL[v-1].map((s,i)=>{
+      const k = i+1;
+      return h("button",{type:"button",class:"syl",disabled:k===12,"aria-pressed":String(c.includes(k)),"data-f":"syl"+k,
+        "aria-label":"Pause après la syllabe "+k+", "+s,on:{click:()=>{S.coupes[v]=c.includes(k)?c.filter(x=>x!==k):[...c,k];
+          if(!S.coupes[v].length) S.garde=S.garde.filter(x=>x!==v); toutRendre();}}}, s, h("small",{},String(k)));
+    })),
+    h("p",{class:"mesure"}, g.join(" | ")),
+    h("p",{}, !c.length ? "Pas encore de pause : douze syllabes d'une traite." :
+      c.includes(6) ? "Tu t'arrêtes après la sixième syllabe : tu respectes la césure, le milieu habituel de l'alexandrin."
+                    : "Tu ne t'arrêtes pas après la sixième syllabe : ta lecture passe par-dessus la césure, le milieu habituel de l'alexandrin."),
+    h("div",{class:"rangee"}, btn(garde?"Ne plus garder ce vers":"Garder ce vers pour mon plan", ()=>{
+      S.garde = garde ? S.garde.filter(x=>x!==v) : [...S.garde,v].sort((a,b)=>a-b); toutRendre();}, {disabled:!c.length,cle:"garder"})),
+    c.length>0 && champ("Compte aussi le vers 3 et le vers 7, puis compare. Qu'est-ce que ce rythme fait entendre ?", S.notes["coupe-"+v], x=>S.notes["coupe-"+v]=x),
+    h("p",{class:"vide"},"Un « e » en fin de mot s'efface devant une voyelle et en fin de vers : « l'aube, à » se dit en deux syllabes.")
+  ];
+}
+
+/* ---------- Étape 3 ---------- */
+function etape3(){
+  const P = PASSAGES[S.passage];
+  const juge = (l,val)=>{ const k=S.passage+"-"+l; S.avis[k] = S.avis[k]===val ? 0 : val; toutRendre(); };
+  const choix = [...LECTEURS.map(L=>L.titre),"Une autre lecture"];
+  return [
+    h("h2",{},"Trois lecteurs, un seul poème"),
+    h("p",{class:"intro"},"Inès, Marceau et Solène sont inventés pour cette page. Ils sont sincères, mais il leur arrive de tirer sur le texte pour avoir raison. À toi de voir quand. Il n'y a pas de corrigé."),
+    h("div",{class:"pistes",role:"group","aria-label":"Passages à discuter"},
+      PASSAGES.map((p,i)=>btn("« "+p.nom+" »", ()=>{S.passage=i;toutRendre();},
+        {class:"piste"+([0,1,2].every(l=>S.avis[i+"-"+l])?" faite":""),presse:S.passage===i}))),
+    h("div",{class:"lecteurs"}, LECTEURS.map((L,l)=>{
+      const a = S.avis[S.passage+"-"+l];
+      return h("article",{class:"lecteur",style:"--c:"+L.c},
+        h("h3",{class:"nom"},L.nom+" : "+L.titre.toLowerCase()),
+        h("p",{class:"these"},L.these), h("p",{},P.dit[l]),
+        h("div",{class:"juge"},
+          btn("Ça tient", ()=>juge(l,1), {class:" ",presse:a===1,label:L.nom+" : ça tient",cle:"t"+l}),
+          btn("Ça force", ()=>juge(l,2), {class:" ",presse:a===2,label:L.nom+" : ça force le texte",cle:"f"+l})));
+    })),
+    h("div",{class:"filet"}, h("h3",{},"Ton relevé"),
+      h("table",{class:"releve"},
+        h("thead",{},h("tr",{},h("th",{scope:"col"},"Vers"),PASSAGES.map(p=>h("th",{scope:"col"},p.v.join("-"))))),
+        h("tbody",{},LECTEURS.map((L,l)=>h("tr",{},h("th",{scope:"row"},L.nom),PASSAGES.map((p,i)=>{
+          const a = S.avis[i+"-"+l]; return h("td",{class:a===1?"tient":a===2?"force":""},a===1?"tient":a===2?"force":"·"); })))))),
+    h("div",{class:"filet"}, h("h3",{},"Une question gênante pour chacun"),
+      h("ul",{class:"questions"}, LECTEURS.map(L=>h("li",{},L.contre)))),
+    h("div",{class:"filet"}, h("h3",{},"Et toi, que défends-tu ?"),
+      h("div",{class:"pistes",style:"margin:10px 0 0"}, choix.map((t,i)=>btn(t, ()=>{S.pos.l=S.pos.l===i?null:i;toutRendre();}, {class:"piste",presse:S.pos.l===i}))),
+      champ("Le passage qui me décide, et pourquoi", S.pos.pour, x=>S.pos.pour=x, {rows:3}),
+      champ("Ce qu'on pourrait m'objecter de plus sérieux", S.pos.contre, x=>S.pos.contre=x)),
+    h("div",{class:"suite"}, btn("Construire mon plan", ()=>aller(4), {class:"bouton fort"}))
+  ];
+}
+
+/* ---------- Étape 4 ---------- */
+const ROM = ["I","II","III"];
+const net = s => s.toLowerCase().replace(/[’']/g,"' ").replace(/[.,;:!?«»"“”…()\/]/g," ").replace(/\s+/g," ").trim();
+const NETS = LIGNES.map(net);
+function chercher(txt){
+  const n = net(txt); if(!n) return [];
+  const plein = " "+NETS.join(" ")+" ", v = [];
+  let i = plein.indexOf(" "+n+" ");
+  while(i>=0){
+    let pos = 1;
+    NETS.forEach((l,k)=>{ const a = pos, b = pos+l.length; if(i+1<b && i+1+n.length>a) v.push(k+1); pos = b+1; });
+    i = plein.indexOf(" "+n+" ", i+1);
+  }
+  return uniques(v);
+}
+function ajouterLibre(){
+  const txt = brouillon.trim().replace(/^«\s*|\s*»$/g,"");
+  const v = chercher(txt);
+  if(!txt) msgLibre = "Recopie d'abord quelques mots du poème.";
+  else if(!v.length) msgLibre = "Je ne trouve pas ces mots dans le poème, dans cet ordre. Vérifie ta citation, lettre par lettre.";
+  else { S.libres.push({id:"libre-"+(++S.n),txt,v}); brouillon = ""; msgLibre = "Citation exacte, "+refV(v)+". Elle est dans tes trouvailles."; }
+  toutRendre();
+}
+function carteEl(c, a, rang){
+  const ranger = n => { S.axes.forEach(x=>x.cartes=x.cartes.filter(i=>i!==c.id)); if(n!=null) S.axes[n].cartes.push(c.id); toutRendre(); };
+  return h("article",{class:"carte"},
+    h("p",{class:"tete"},h("span",{},c.nom),h("span",{},refV(c.v))),
+    h("p",{class:"cit"},c.cit),
+    h("textarea",{rows:2,value:S.notes[c.id]||"","aria-label":"Mon interprétation : "+c.nom,placeholder:"Ce que j'en fais : qu'est-ce que cela montre ?",
+      on:{input:e=>{S.notes[c.id]=e.target.value;sauver();}}}),
+    h("div",{class:"rangee"},
+      a==null ? S.axes.map((_,n)=>btn("Vers l'axe "+ROM[n], ()=>ranger(n), {cle:"r"+n+c.id})) : [
+        rang>0 && btn("Monter", ()=>{const L=S.axes[a].cartes;[L[rang-1],L[rang]]=[L[rang],L[rang-1]];toutRendre();}, {cle:"m"+c.id}),
+        S.axes.map((_,n)=>n!==a && btn("Vers "+ROM[n], ()=>ranger(n), {cle:"r"+n+c.id})),
+        btn("Retirer", ()=>ranger(null), {cle:"x"+c.id})],
+      a==null && c.libre && btn("Supprimer", ()=>{S.libres=S.libres.filter(l=>l.id!==c.id);delete S.notes[c.id];toutRendre();}, {cle:"s"+c.id})));
+}
+function etape4(){
+  const C = cartes(), par = Object.fromEntries(C.map(c=>[c.id,c]));
+  S.axes.forEach(a=>a.cartes=a.cartes.filter(id=>par[id]));
+  const places = new Set(S.axes.flatMap(a=>a.cartes)), libres = C.filter(c=>!places.has(c.id));
+  const position = S.pos.l!=null || S.pos.pour.trim();
+  const out = [
+    h("div",{}, h("h2",{},"Ton plan, avec tes trouvailles"),
+      h("p",{class:"intro"},"Cette page ne te proposera ni titre ni problématique. Elle garde tes repérages, te laisse les ranger, puis te dit ce qui manque à la construction."),
+      h("div",{class:"rangee"}, btn(poemeVisible?"Cacher le poème":"Revoir le poème", ()=>{poemeVisible=!poemeVisible;toutRendre();ajuster();if(poemeVisible)scrollTo(0,0);}, {cle:"voir"}))),
+    h("div",{class:"bloc"},
+      position && h("p",{class:"mot-juste"},"À l'étape 3, tu défendais : "+(S.pos.l==null?"":S.pos.l<3?LECTEURS[S.pos.l].titre.toLowerCase()+". ":"une autre lecture. ")+S.pos.pour),
+      champ("Ma question sur le poème (la problématique)", S.projet, x=>S.projet=x)),
+    h("div",{class:"atelier"},
+      h("section",{}, h("h3",{},"Mes trouvailles à ranger"),
+        !C.length ? h("p",{class:"vide"},"Rien encore. Retourne à l'étape 2, ou ajoute une citation ci-dessous.")
+          : !libres.length ? h("p",{class:"vide"},"Tout est rangé.") : libres.map(c=>carteEl(c)),
+        h("label",{class:"champ"},h("span",{},"Ajouter une citation que j'ai repérée seul"),
+          h("input",{type:"text",value:brouillon,autocomplete:"off",autocapitalize:"off",spellcheck:"false","data-f":"citation",
+            on:{input:e=>brouillon=e.target.value,keydown:e=>{if(e.key==="Enter"){e.preventDefault();ajouterLibre();}}}})),
+        h("div",{class:"rangee"},btn("Ajouter", ajouterLibre)),
+        msgLibre && h("p",{class:"vide"},msgLibre)),
+      h("section",{}, h("h3",{},"Mes axes"),
+        S.axes.map((a,n)=>h("div",{class:"axe"},
+          h("div",{class:"titre-axe"},h("span",{"aria-hidden":"true"},ROM[n]),
+            h("textarea",{rows:2,value:a.titre,"aria-label":"Titre de l'axe "+ROM[n],placeholder:"Une idée sur le poème, en une phrase",on:{input:e=>{a.titre=e.target.value;sauver();}}})),
+          a.cartes.length ? a.cartes.map((id,r)=>carteEl(par[id],n,r)) : h("p",{class:"vide"},"Aucune trouvaille ici. Range-en une depuis ta liste."),
+          h("div",{class:"rangee"},
+            n>0 && btn("Passer cet axe avant", ()=>{[S.axes[n-1],S.axes[n]]=[S.axes[n],S.axes[n-1]];toutRendre();}, {cle:"av"+n}),
+            S.axes.length>2 && btn("Supprimer cet axe", ()=>{S.axes.splice(n,1);toutRendre();}, {cle:"sup"+n})))),
+        S.axes.length<3 && btn("Ajouter un troisième axe", ()=>{S.axes.push({titre:"",cartes:[]});toutRendre();}))),
+    h("div",{class:"rangee filet"},
+      btn("Relire la construction", ()=>{remarques=relire();toutRendre();}, {class:"bouton fort"}),
+      btn("Voir mon plan au propre", ()=>{propre=true;toutRendre();$("#propre").scrollIntoView({block:"start"});})),
+    remarques && h("div",{class:"bloc"}, h("h3",{},"Ce que je vois de l'extérieur"),
+      h("ul",{class:"remarques"},remarques.map(r=>h("li",{},r))),
+      h("p",{class:"vide"},"La page vérifie la construction, pas les idées. Pour les idées, fais lire ton plan à quelqu'un."))
+  ];
+  if(propre){
+    const etat = h("span",{});
+    const texte = h("div",{class:"propre-texte"});
+    texte.textContent = auPropre(par);
+    out.push(h("section",{id:"propre",class:"filet",style:"scroll-margin-top:70px"}, h("h2",{},"Mon plan au propre"), texte,
+      h("div",{class:"rangee"},
+        btn("Copier", async()=>{
+          let ok = false;
+          try{ await navigator.clipboard.writeText(texte.textContent); ok = true; }catch(e){
+            const r = document.createRange(); r.selectNodeContents(texte);
+            const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+            try{ ok = document.execCommand("copy"); }catch(e2){}
+          }
+          etat.textContent = fin(ok ? "Copié. Colle-le où tu veux." : "Le texte est sélectionné : copie-le à la main.");
+        }),
+        btn("Imprimer", ()=>window.print()), etat)));
+  }
+  return out;
+}
+function auPropre(par){
+  const L = [fin("« Demain, dès l'aube… », Victor Hugo, Les Contemplations (1856)"), "", fin("Ma question : ")+(S.projet.trim()||"(à écrire)")];
+  S.axes.forEach((a,n)=>{
+    L.push("", ROM[n]+". "+(a.titre.trim()||"(titre à trouver)"));
+    a.cartes.forEach(id=>{ const c = par[id]; if(!c) return;
+      L.push("", "   • "+fin(c.nom+" ("+refV(c.v)+") : "+c.cit));
+      L.push("     "+((S.notes[id]||"").trim()||"(interprétation à écrire)")); });
+  });
+  return L.join("\n");
+}
+function relire(){
+  const par = Object.fromEntries(cartes().map(c=>[c.id,c])), R = [], p = S.projet.trim();
+  if(!p) R.push("Il manque ta question. Sans elle, tes axes ne répondent à rien.");
+  else {
+    if(!p.includes("?")) R.push("Ta problématique n'est pas posée comme une question. Essaie de la tourner avec « comment » ou « en quoi ».");
+    if(/^est[- ]ce/i.test(p)) R.push("On peut répondre à ta question par oui ou par non. Cherche une question qui oblige à expliquer.");
+  }
+  const procede = /^(le |la |les |l['’]|un |une |des )?(emploi |usage |importance |présence |procédés? |figures? )?(du |des |de la |de l['’]|de |d['’])?(futurs?|négations?|rimes?|rythmes?|champs? lexica|anaphores?|reprises?|répétitions?|images?|métaphores?|comparaisons?|rejets?|pronoms?|énonciation|versification|alexandrins?)/i;
+  S.axes.forEach((a,n)=>{
+    const t = a.titre.trim(), nom = "Axe "+ROM[n], cs = a.cartes.map(id=>par[id]).filter(Boolean);
+    if(!t) R.push(nom+" : il n'a pas de titre. Regarde ce que ses trouvailles ont en commun, puis écris-le en une phrase.");
+    else if(procede.test(t)) R.push(nom+" : ton titre nomme un procédé. Un axe dit ce que le poème fait ou fait sentir. Essaie avec un verbe.");
+    else if(/(strophe|quatrain|\bvers \d|début du poème|fin du poème)/i.test(t)) R.push(nom+" : ton titre suit l'ordre du texte. C'est le chemin de l'explication linéaire. Un axe de commentaire traverse tout le poème.");
+    else if(t.length<14) R.push(nom+" : le titre est très court. Est-ce un thème, ou une idée qu'on pourrait discuter ?");
+    if(!cs.length) R.push(nom+" : aucune preuve. Une idée sans le texte reste une impression.");
+    else if(cs.length===1) R.push(nom+" : une seule trouvaille. Il en faut au moins deux, de nature différente.");
+    else {
+      const st = uniques(cs.flatMap(c=>c.v.map(v=>Math.ceil(v/4))));
+      if(st.length===1) R.push(nom+" : toutes tes preuves viennent de la strophe "+st[0]+". L'idée tient-elle ailleurs dans le poème ?");
+      if(cs.length>4) R.push(nom+" : "+cs.length+" trouvailles, c'est beaucoup. N'y a-t-il pas deux idées mélangées ?");
+    }
+    const muettes = cs.filter(c=>!(S.notes[c.id]||"").trim());
+    if(muettes.length) R.push(nom+" : tu as repéré sans interpréter. À compléter : "+muettes.map(c=>c.nom).join(" ; ")+".");
+  });
+  const tous = S.axes.flatMap(a=>a.cartes).map(id=>par[id]).filter(Boolean);
+  if(tous.length){
+    const st = new Set(tous.flatMap(c=>c.v.map(v=>Math.ceil(v/4))));
+    const manque = [1,2,3].filter(s=>!st.has(s));
+    if(manque.length) R.push("Ton plan ne cite jamais "+(manque.length>1?"les strophes "+manque.join(" et "):"la strophe "+manque[0])+".");
+  }
+  const dehors = Object.keys(par).length - tous.length;
+  if(dehors>0 && tous.length) R.push((dehors>1?dehors+" trouvailles restent":"Une trouvaille reste")+" hors du plan. C'est permis. Mais y en a-t-il une qui le contredit ?");
+  if(!R.length) R.push("Rien ne manque à la construction. Deux questions pour finir : tes axes répondent-ils à ta problématique ? Le dernier va-t-il plus loin que le premier ?");
+  return R;
+}
+
+/* ---------- Rendu ---------- */
+const ETAPES = {1:etape1,2:etape2,3:etape3,4:etape4};
+function toutRendre(){
+  const f = document.activeElement && panneau.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  const ouverts = [...panneau.querySelectorAll("details")].map(d=>d.open);
+  document.body.classList.toggle("sans-poeme", S.step===4 && !poemeVisible);
+  document.querySelectorAll(".barre button").forEach(b=>{
+    if(+b.dataset.etape===S.step) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current");
+  });
+  panneau.replaceChildren(...ETAPES[S.step]().flat().filter(Boolean));
+  if(S.step===1) panneau.querySelectorAll("details").forEach((d,i)=>{ if(ouverts[i]) d.open = true; });
+  if(f){ const e = [...panneau.querySelectorAll("[data-f]")].find(x=>x.dataset.f===f); if(e) e.focus({preventScroll:true}); }
+  peindre(); sauver();
+}
+function aller(n){
+  S.step = n; remarques = null; propre = false; msgLibre = "";
+  toutRendre(); ajuster(); scrollTo(0,0);
+}
+document.querySelectorAll(".barre button").forEach(b=>b.addEventListener("click",()=>aller(+b.dataset.etape)));
+
+$("#garde").textContent = fin(memoire
+  ? "Ton travail reste sur cet appareil, et nulle part ailleurs. Copie ton plan si tu changes de machine."
+  : "Cet appareil n'enregistre rien ici : copie ton plan avant de fermer la page.");
+let minuterie = null;
+$("#effacer").addEventListener("click", e=>{
+  const b = e.currentTarget;
+  if(minuterie){
+    clearTimeout(minuterie); minuterie = null; b.textContent = "Tout effacer";
+    S = neuf(); poemeVisible = false; brouillon = ""; aller(1);
+  } else {
+    b.textContent = "Toucher encore pour tout effacer";
+    minuterie = setTimeout(()=>{ minuterie = null; b.textContent = "Tout effacer"; }, 4000);
+  }
+});
+
+let attente = null;
+addEventListener("resize", ()=>{ clearTimeout(attente); attente = setTimeout(ajuster, 80); });
+toutRendre(); ajuster();
+})();
+</script>
+</body>
+</html>

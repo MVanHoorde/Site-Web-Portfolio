@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="21-diapason" data-vues="projection,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Diapason — écran projeté</title>
+<!-- ============================================================
+     Démo 21, vue projection : l'écran que l'enseignant projette.
+     Repris de outils/quiz/animer.html (en-tête, dialogues) ; les
+     VRAIS scripts de Diapason sont chargés tels quels (quiz.css,
+     quiz-commun.js, quiz-animer.js). Seuls Quiz.rpc, Quiz.rest et
+     Quiz.canal sont remplacés, par faux-diapason.js : une imitation
+     de la base, sans réseau, partagée avec la vue élève.
+     Pas de supabase-js ici : le « réveil » des téléphones passe
+     entre les deux moitiés de l'écran.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../outils/quiz/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../../outils/quiz/quiz.css?v=5">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<style>
+/* Propre à la démo. La scène est faite pour un écran projeté (16:9) ;
+   ici, elle tient dans une moitié d'iPad. Sous 900 px, la vraie feuille
+   empile les blocs (l'affiche en une colonne, l'énoncé au-dessus du
+   chrono) mais les laisse rétrécir sous leur contenu : le code passait
+   sur la liste des inscrits, les réponses sur le compteur. On leur
+   laisse leur hauteur ; la scène défile. */
+@media (max-width: 900px) {
+  .scene .q-milieu { flex: none; }
+  .scene .accueil .gauche, .scene .accueil .droite { min-height: auto; }
+}
+/* Ouverte seule, la démo a son bandeau en haut : la scène passe dessous. */
+html.demo-hors-cadre .scene { top: 44px; }
+</style>
+</head>
+<body class="prof">
+<!-- repris de outils/quiz/animer.html -->
+<header class="barre" id="barre">
+  <a class="marque" href="../../../outils/quiz/animer.html" target="_blank" rel="noopener" data-nom>Diapason</a>
+  <span>Espace enseignant</span>
+  <span class="pousse"></span>
+  <a href="../../../outils/quiz/entrainement.html" target="_blank" rel="noopener" title="La vraie page que voient les élèves (nouvel onglet)">Page des élèves</a>
+  <a href="../../../outils/quiz/stats.html" target="_blank" rel="noopener" title="La vraie page (connexion enseignant, nouvel onglet)">Statistiques</a>
+  <span id="moi"></span>
+  <button class="lien-bouton" type="button" id="b-deco" hidden>Me déconnecter</button>
+</header>
+<div id="app"></div>
+
+<dialog id="d-lancer">
+  <form method="dialog" id="f-lancer">
+    <h2 id="d-lancer-titre">Lancer</h2>
+    <div class="champ"><label for="l-groupe">Groupe (facultatif)</label>
+      <input id="l-groupe" maxlength="60" placeholder="ex. BTS MS 1" autocomplete="off"></div>
+    <p class="note">Le nom du groupe sert à retrouver la partie dans les statistiques. Jamais de nom d'élève ici.</p>
+    <label class="case"><input type="checkbox" id="l-pari"><span><b>Pari de confiance</b> — l'élève peut se déclarer sûr de lui : +25 % si c'est juste, −200 points sinon.</span></label>
+    <div class="boutons">
+      <button class="bouton creux petit" value="annuler" type="submit">Annuler</button>
+      <button class="bouton rouge petit" value="ok" type="submit" id="l-ok">Ouvrir la partie</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="d-apercu" style="max-width:min(900px,94vw)">
+  <form method="dialog"><button class="fermer-croix" type="submit" aria-label="Fermer" title="Fermer">✕</button><div id="apercu-corps"></div>
+    <div class="boutons"><button class="bouton petit" type="submit">Fermer</button></div></form>
+</dialog>
+
+<dialog id="d-dossier" style="max-width:min(640px,94vw)"><div class="formulaire" id="dossier-corps"></div></dialog>
+
+<script src="../../../outils/quiz/vendor/katex/katex.min.js"></script>
+<script src="../../../outils/quiz/vendor/katex/mhchem.min.js"></script>
+<script src="../../../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="../../../outils/quiz/quiz-commun.js?v=4"></script>
+<script src="faux-diapason.js"></script>
+<script src="../../../outils/quiz/quiz-animer.js?v=7"></script>
+</body>
+</html>

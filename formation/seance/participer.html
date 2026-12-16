@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A3058">
+<title>IA &amp; pédagogie</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/css/emc.css">
+<link rel="stylesheet" href="../assets/formation.css">
+<link rel="stylesheet" href="assets/seance.css">
+<link rel="stylesheet" href="assets/idees.css">
+<link rel="stylesheet" href="assets/reactions.css">
+<link rel="stylesheet" href="etapes/accueil.css">
+<link rel="stylesheet" href="etapes/meteo.css">
+<link rel="stylesheet" href="etapes/nuage.css">
+<link rel="stylesheet" href="etapes/donnees.css">
+<link rel="stylesheet" href="etapes/ouverture.css">
+<link rel="stylesheet" href="etapes/ouverture-idees.css">
+<link rel="stylesheet" href="etapes/diapason.css">
+<link rel="stylesheet" href="etapes/mots.css">
+<link rel="stylesheet" href="etapes/balade.css">
+<link rel="stylesheet" href="etapes/stats.css">
+<link rel="stylesheet" href="etapes/avis.css">
+<link rel="stylesheet" href="etapes/comparer.css">
+<link rel="stylesheet" href="etapes/atelier.css">
+<link rel="stylesheet" href="etapes/suite.css">
+<link rel="stylesheet" href="etapes/retours.css">
+<link rel="stylesheet" href="../assets/acces.css">
+<script src="../assets/acces.js"></script>
+</head>
+<body class="s-page s-participer">
+<header class="s-barre">
+  <span class="s-logo"><img src="../assets/img/logo-court-couleurs-blanc.png" width="900" height="283" alt="Logo de l’établissement"></span>
+  <span class="s-marque"><span class="s-marque-ia">IA</span> &amp; pédagogie</span>
+  <span class="s-barre-etape" id="s-etape-nom"></span>
+</header>
+<main class="s-tablette" id="s-scene" aria-live="polite"></main>
+<nav class="s-apercu" id="s-apercu" aria-label="Aperçu des étapes" hidden>
+  <button type="button" id="s-ap-prec" aria-label="Étape précédente">←</button>
+  <select id="s-ap-choix" aria-label="Étape"></select>
+  <button type="button" id="s-ap-suiv" aria-label="Étape suivante">→</button>
+</nav>
+
+<script src="contenus/deroule.js"></script>
+<script src="contenus/objectif.js"></script>
+<script src="contenus/ouverture.js"></script>
+<script src="contenus/champs-lexicaux.js"></script>
+<script src="contenus/mots.js"></script>
+<script src="contenus/donnees-collegues.js"></script>
+<script src="contenus/atelier.js"></script>
+<script src="contenus/suite.js"></script>
+<script src="../donnees/quelle-ia.js"></script>
+<script src="../donnees/profils.js"></script>
+<script src="../donnees/coups-de-coeur.js"></script>
+<script src="../../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="../donnees/exemples.js"></script>
+<script src="assets/seance.js"></script>
+<script src="assets/seance-supabase.js"></script>
+<script src="assets/traces.js"></script>
+<script src="assets/reactions.js"></script>
+<script src="assets/idees.js"></script>
+<script src="../assets/question.js"></script>
+<script src="etapes/accueil.js"></script>
+<script src="etapes/meteo.js"></script>
+<script src="assets/amphi.js"></script>
+<script src="etapes/nuage.js"></script>
+<script src="etapes/donnees.js"></script>
+<script src="etapes/ouverture-idees.js"></script>
+<script src="etapes/ouverture.js"></script>
+<script src="etapes/diapason.js"></script>
+<script src="etapes/mots.js"></script>
+<script src="etapes/balade.js"></script>
+<script src="etapes/stats.js"></script>
+<script src="etapes/avis.js"></script>
+<script src="../assets/quelle-ia.js"></script>
+<script src="etapes/comparer.js"></script>
+<script src="etapes/retours.js"></script>
+<script src="etapes/atelier.js"></script>
+<script src="etapes/suite.js"></script>
+<script>
+/* la tablette : écran d'attente, nom de l'étape, aperçu (?apercu=1) */
+(function () {
+  if (!window.Seance) return;
+  var P = Seance._page;
+  var esc = Seance.esc;
+  var nom = document.getElementById('s-etape-nom');
+  var params = new URLSearchParams(location.search);
+
+  /* la ligne sur les traces, dite dès le premier écran (« aucune collecte cachée ») */
+  function ligneTraces() {
+    var d = Seance.deroule, t = '';
+    for (var i = 0; i < d.length; i++) if (d[i].type === 'accueil' && d[i].options && d[i].options.traces) { t = d[i].options.traces; break; }
+    return t ? '<p class="s-traces"><span aria-hidden="true">⏱</span> ' + esc(t) + '</p>' : '';
+  }
+  P.attente = function (el) {
+    el.innerHTML =
+      '<div class="s-attente">' +
+        '<img class="s-attente-logo" src="../assets/img/logo-couleurs.png" width="900" height="326" alt="Logo de l’établissement">' +
+        '<h1>Bienvenue !</h1>' +
+        '<p>On commence dans un instant.</p>' +
+        '<p>Gardez cette page ouverte : elle suivra l’écran.</p>' +
+        '<span class="s-points" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        ligneTraces() +
+      '</div>';
+  };
+  P.apresRendu = function (etape) {
+    nom.textContent = etape ? (etape.titre || '') : '';
+    document.body.setAttribute('data-etape', etape ? etape.type : '');
+    if (choix && etape) choix.value = etape.id;
+    window.scrollTo(0, 0);
+  };
+
+  var choix = null;
+  if (params.get('apercu') === '1') {
+    var nav = document.getElementById('s-apercu');
+    choix = document.getElementById('s-ap-choix');
+    nav.hidden = false;
+    P.demarrer = function () {
+      choix.innerHTML = Seance.deroule.map(function (e) {
+        return '<option value="' + esc(e.id) + '">' + esc(e.titre || e.id) + '</option>';
+      }).join('');
+      var e = Seance.etapeCourante();
+      if (e) choix.value = e.id;
+    };
+    var decaler = function (sens) {
+      var d = Seance.deroule, e = Seance.etapeCourante(), i = 0;
+      for (var k = 0; k < d.length; k++) if (e && d[k].id === e.id) i = k;
+      i = Math.max(0, Math.min(d.length - 1, i + sens));
+      if (d[i]) Seance.allerA(d[i].id);
+    };
+    document.getElementById('s-ap-prec').addEventListener('click', function () { decaler(-1); });
+    document.getElementById('s-ap-suiv').addEventListener('click', function () { decaler(1); });
+    choix.addEventListener('change', function () { Seance.allerA(choix.value); });
+  }
+})();
+if (window.Seance) Seance.demarrer('participer');
+</script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+/* ============================================================
+ *  hub.css — l'accueil (index.html) et le hub des dix portes
+ *  (decouvrir.html). Chargé après formation.css. Préfixe h-.
+ *  iPad : 1180 px (paysage), 820 px (portrait), 560 px (demi-écran).
+ * ============================================================ */
+
+/* ---------- commun ---------- */
+.h-puce {
+  display: inline-flex; align-items: center; gap: .35em;
+  min-height: 44px; padding: .35rem .85rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; font-weight: 600; font-size: .92rem; text-decoration: none; cursor: pointer;
+}
+.h-puce:hover { border-color: var(--ink-faint); }
+.h-puce[aria-pressed="true"], .h-puce[aria-current="true"] { background: var(--marine); border-color: var(--marine); color: #fff; }
+#h-fav[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); }
+.h-n { display: inline-block; min-width: 1.6em; padding: 0 .35em; border-radius: 999px; background: var(--surface-2); color: var(--ink-soft); font-size: .8rem; text-align: center; }
+.h-etiquette { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); font-weight: 700; margin-right: .2rem; }
+
+.h-bouton-grand {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 56px; padding: .8rem 1.6rem; border-radius: 999px;
+  background: var(--ch-vert-fort, #037864); color: #fff; text-decoration: none;
+  font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; font-size: 1.15rem;
+  box-shadow: 0 4px 14px rgba(3, 120, 100, .3);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.h-bouton-grand:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(3, 120, 100, .4); }
+.h-bouton-grand:focus-visible { outline-color: var(--marine); }
+
+/* ---------- accueil ---------- */
+.h-une { padding: 1.4rem 0 1.2rem; }
+/* le logo en grand (charte : « couleurs » sur fond clair), à droite du
+   titre ; la carte blanche donne la zone de protection : aucun élément
+   à moins d'un huitième de sa largeur. Hauteur jamais fixée seule avec
+   la largeur : l'image reste homothétique. */
+.h-une.avec-logo {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 31%, 380px);
+  column-gap: 2.4rem; align-items: start;
+}
+.h-une > * { grid-column: 1; }
+.h-une > .h-logo { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+.h-logo {
+  margin: 0; padding: clamp(1.4rem, 3.2vw, 2.4rem); background: #fff; border-radius: 18px;
+  box-shadow: var(--ombre); position: relative; overflow: hidden;
+}
+.h-logo::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--ch-lisere); }
+.h-logo img { display: block; width: 100%; height: auto; }
+.h-fil { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: clamp(1.15rem, 2.2vw, 1.45rem); color: var(--marine); margin: 0 0 .8rem; font-weight: 500; }
+.h-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.h-bloc { margin: 2rem 0; }
+.h-bloc > h2, .h-gratuit > h2 { font-size: clamp(1.25rem, 2.3vw, 1.6rem); }
+.h-intro { color: var(--ink-soft); max-width: 760px; margin: 0 0 1rem; }
+
+.h-trois { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+.h-trois li { margin: 0; border-top: 5px solid var(--ch-vert, #038C75); }
+.h-trois li:nth-child(2) { border-top-color: var(--ch-jaune, #FFCE44); }
+.h-trois li:nth-child(3) { border-top-color: var(--ch-rouge, #D2555E); }
+.h-trois h3 { margin: .3rem 0 .35rem; }
+.h-trois p { margin: 0; color: var(--ink-soft); }
+.h-ic { font-size: 1.8rem; line-height: 1; }
+
+.h-temps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; counter-reset: none; }
+.h-temps li { margin: 0; display: flex; }
+.h-temps-carte {
+  display: flex; gap: .8rem; align-items: flex-start; width: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 1rem 1.1rem; box-shadow: var(--ombre); color: var(--ink); text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.h-temps-carte:hover { border-color: var(--marine); transform: translateY(-1px); }
+.h-temps-num {
+  flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--marine); color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem;
+}
+.h-temps li:first-child .h-temps-num { background: var(--ch-vert-fort, #037864); }
+.h-temps-texte b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; margin-bottom: .2rem; }
+.h-temps-texte span { color: var(--ink-soft); font-size: .95rem; }
+
+.h-poles-accueil { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.h-chiffres { margin-bottom: .6rem; }
+.h-source { max-width: 900px; }
+
+.h-gratuit {
+  margin: 2rem 0; padding: 1.2rem 1.3rem; border-radius: var(--r);
+  background: var(--ch-saumon-pale, #FDEEE9); border: 1px solid #F6C9BC; border-left: 6px solid var(--ch-rouge, #D2555E);
+}
+.h-gratuit h2 { color: var(--orange-fonce); margin-bottom: .4rem; }
+.h-gratuit ul { margin: .6rem 0 .8rem; padding-left: 1.2rem; }
+.h-gratuit li { margin: .35rem 0; }
+.h-gratuit a { font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+
+.h-fin { text-align: center; padding: 1.5rem 0 1rem; }
+
+/* ---------- hub : outils ---------- */
+.h-outils {
+  display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: .8rem 1.2rem; align-items: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+  padding: .8rem 1rem; margin: .4rem 0 1rem; box-shadow: var(--ombre);
+}
+.h-recherche label { margin: 0 0 .25rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.h-recherche input {
+  font: inherit; width: 100%; min-height: 44px; padding: .55rem .8rem;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+}
+.h-recherche input::placeholder { color: var(--ink-faint); }
+.h-filtres { display: flex; flex-direction: column; gap: .5rem; }
+.h-poles, .h-boutons { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.h-poles #h-poles { display: contents; }
+.h-effacer { color: var(--err); border-color: var(--err-wash); }
+
+/* ---------- hub : les portes ---------- */
+.h-portes { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; margin-bottom: 1.2rem; }
+.h-porte {
+  --c: var(--marine);
+  position: relative; display: flex; flex-direction: column; gap: .3rem;
+  min-height: 180px; padding: .9rem 1rem 1rem; border-radius: var(--r);
+  background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--c);
+  box-shadow: var(--ombre); color: var(--ink); text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.h-porte:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(42, 48, 88, .14); }
+.h-porte-ic { font-size: 2rem; line-height: 1; }
+.h-porte-nom { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--c); }
+.h-porte-phrase { color: var(--ink-soft); font-size: .88rem; line-height: 1.35; flex: 1; }
+.h-porte-n { font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
+.h-porte.vide { opacity: .55; }
+.h-porte.ouverte { background: var(--c); color: #fff; border-color: var(--c); }
+.h-porte.ouverte .h-porte-nom, .h-porte.ouverte .h-porte-phrase, .h-porte.ouverte .h-porte-n { color: #fff; }
+
+/* une fois une porte ouverte (ou un filtre posé) : les portes en bandeau */
+.h-portes.compact { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
+.h-portes.compact .h-porte {
+  flex-direction: row; align-items: center; gap: .4rem;
+  min-height: 44px; padding: .3rem .8rem .3rem .55rem; border-radius: 999px;
+  border-top-width: 1px; border-left: 5px solid var(--c); box-shadow: none;
+}
+.h-portes.compact .h-porte-ic { font-size: 1.15rem; }
+.h-portes.compact .h-porte-nom { font-size: .95rem; }
+.h-portes.compact .h-porte-phrase { display: none; }
+.h-portes.compact .h-porte-n { font-weight: 600; }
+.h-portes.compact .h-porte-n::before { content: '· '; }
+
+/* ---------- hub : résultats ---------- */
+.h-resultats { scroll-margin-top: 72px; }
+.h-entete-porte {
+  --c: var(--marine);
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  padding: .2rem 0 .4rem; border-bottom: 3px solid var(--c); margin-bottom: .6rem;
+}
+.h-ep-ic { font-size: 2.2rem; line-height: 1; }
+.h-ep-texte { flex: 1; min-width: 200px; }
+.h-ep-texte h2 { margin: 0; color: var(--c); }
+.h-ep-texte p { margin: .15rem 0 0; color: var(--ink-soft); }
+.h-ligne-compte { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.h-compte { margin: 0; font-weight: 700; }
+.h-legende { margin: 0; }
+
+.h-cartes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: .8rem; }
+.h-carte {
+  --c: var(--marine);
+  position: relative; display: flex; flex-direction: column; gap: .35rem;
+  background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--c);
+  border-radius: var(--r); padding: .7rem .9rem .85rem; box-shadow: var(--ombre);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.h-carte:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(42, 48, 88, .14); }
+.h-carte:focus-within { box-shadow: 0 0 0 3px var(--cyan); }
+.h-carte-haut { display: flex; align-items: center; gap: .5rem; }
+.h-num { font-family: 'IBM Plex Mono', 'Space Grotesk', monospace; font-weight: 700; font-size: .85rem; color: var(--c); }
+.h-type { font-size: 1.05rem; color: var(--ink-soft); line-height: 1; }
+.h-type-n { font-size: .82rem; font-weight: 700; }
+.h-construction { white-space: nowrap; font-size: .78rem; font-weight: 700; color: var(--wait); background: var(--wait-wash); border-radius: 999px; padding: .12rem .5rem; }
+.h-coeur {
+  position: relative; z-index: 2; margin-left: auto;
+  min-height: 44px; min-width: 44px; padding: 0; border-radius: 50%;
+  font-size: 1.15rem; color: var(--ink-faint); background: var(--surface);
+}
+.h-coeur[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+.h-carte-titre { margin: 0; font-size: 1.05rem; }
+.h-carte-titre a { color: var(--ink); text-decoration: none; }
+.h-carte-titre a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); }
+.h-carte-titre a:focus-visible { outline: none; }
+.h-accroche { margin: 0; color: var(--ink-soft); font-size: .92rem; flex: 1; }
+/* ce que réunit une fiche à onglets */
+.h-carte-onglets { margin: .1rem 0 0; display: flex; flex-wrap: wrap; gap: .15rem 0; font-size: .86rem; font-weight: 600; color: var(--marine); }
+.h-carte-onglets span:not(:last-child)::after { content: '·'; margin: 0 .4em; color: var(--ink-faint); }
+.h-carte-poles { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem; }
+.h-carte-poles .f-pastille { font-size: .75rem; }
+.h-carte-audit { margin: .3rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .8rem; position: relative; z-index: 2; }
+/* dans une porte : trois réalisations d'abord, les autres derrière ce bouton */
+.h-suite {
+  display: block; width: 100%; min-height: 56px; margin: .9rem 0 0; padding: .8rem 1rem;
+  border: 2px dashed var(--ink-faint); border-radius: 14px; background: transparent; color: var(--marine);
+  font: inherit; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+}
+.h-suite:hover { border-style: solid; background: #fff; }
+.h-suite[hidden] { display: none; }
+.h-rien { text-align: center; padding: 2rem 1rem; color: var(--ink-soft); }
+
+/* ---------- hub : la balade (profil) et les coups de cœur ---------- */
+/* proximité : trois intensités du vert de la charte ; coups de cœur :
+   le jaune de la charte (le « doré »), texte en ocre foncé ou en marine */
+.h-decouvrir {
+  --h-niv-3: var(--ch-vert-fort, #037864); --h-niv-3-wash: var(--ch-vert-pale, #E3F2EF);
+  --h-niv-2: #5BB0A1; --h-niv-2-wash: #F0F8F6;
+  --h-niv-1: #B3DCD4;
+  --h-or: var(--ch-jaune, #FFCE44); --h-or-fonce: var(--ch-jaune-fort, #6E5400); --h-or-wash: var(--ch-jaune-pale, #FFF5D6);
+}
+.h-profil {
+  display: flex; align-items: center; gap: .6rem 1.2rem; flex-wrap: wrap;
+  margin: .4rem 0 1rem; padding: .7rem 1rem; border-radius: var(--r);
+  background: var(--h-niv-3-wash); border: 1px solid var(--h-niv-2); border-left: 6px solid var(--h-niv-3);
+}
+.h-profil-texte { flex: 1 1 260px; }
+.h-profil-texte .h-etiquette { margin: 0; color: var(--h-niv-3); }
+.h-profil-qui { margin: .1rem 0 0; font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; font-size: 1.08rem; }
+.h-profil-sep { color: var(--ink-faint); margin: 0 .2em; }
+.h-profil-legende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
+.h-profil-legende li { display: inline-flex; align-items: center; gap: .35rem; margin: 0; }
+.h-pastille-niv { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 6px; font-size: .8rem; line-height: 1; }
+.h-niv-3 { background: var(--h-niv-3); }
+.h-niv-2 { background: var(--h-niv-2); }
+.h-niv-1 { background: var(--h-niv-1); }
+.h-niv-cdc { background: var(--h-or-wash); border: 2px solid var(--h-or); color: var(--h-or-fonce); }
+.h-profil .h-effacer { background: #fff; }
+
+.h-carte.h-proche-3 { background: var(--h-niv-3-wash); box-shadow: 0 0 0 3px var(--h-niv-3), var(--ombre); }
+.h-carte.h-proche-2 { background: var(--h-niv-2-wash); box-shadow: 0 0 0 2px var(--h-niv-2), var(--ombre); }
+.h-carte.h-proche-1 { box-shadow: 0 0 0 2px var(--h-niv-1), var(--ombre); }
+.h-carte.h-cdc { border-color: var(--h-or); border-width: 2px; border-top: 6px solid var(--h-or); background-image: linear-gradient(160deg, var(--h-or-wash), #fff 60%); box-shadow: 0 2px 12px rgba(255, 206, 68, .35); }
+.h-carte.h-cdc .h-num { color: var(--h-or-fonce); }
+.h-carte.h-proche-3:focus-within, .h-carte.h-proche-2:focus-within, .h-carte.h-proche-1:focus-within { box-shadow: 0 0 0 3px var(--cyan), var(--ombre); }
+
+.h-marques { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.h-pour-vous, .h-mention-cdc {
+  display: inline-flex; align-items: center; gap: .25em; padding: .12rem .55rem; border-radius: 999px;
+  font-size: .78rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
+}
+.h-pour-vous { background: var(--h-niv-3); color: #fff; }
+.h-mention-cdc { background: var(--h-or-wash); color: var(--h-or-fonce); border: 1px solid var(--h-or); }
+.h-cdc-pourquoi { margin: 0; padding-left: .6rem; border-left: 3px solid var(--h-or); color: var(--h-or-fonce); font-size: .9rem; font-style: italic; }
+
+.h-puce-cdc { color: var(--h-or-fonce); border-color: var(--h-or); }
+.h-puce-cdc[aria-pressed="true"] { background: var(--h-or); border-color: var(--h-or); color: var(--ch-marine, #2A3058); }
+
+/* ---------- hub : audit ---------- */
+.h-audit { margin: .4rem 0 1rem; }
+.h-audit h2 { font-size: 1.05rem; margin-bottom: .4rem; }
+.h-audit-ligne { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .3rem 0; }
+.h-audit-relues { gap: .4rem .8rem; }
+.h-audit-relues progress { flex: 0 1 260px; height: .8rem; accent-color: var(--ch-vert, #038C75); }
+
+/* ---------- iPad portrait (820) ---------- */
+@media (max-width: 1000px) {
+  .h-portes { grid-template-columns: repeat(3, 1fr); }
+  .h-outils { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .h-trois, .h-temps { grid-template-columns: 1fr; }
+  /* portrait : le logo passe au-dessus du titre, centré */
+  .h-une.avec-logo { display: block; }
+  .h-logo { width: min(340px, 100%); margin: 0 auto 1.4rem; }
+}
+/* ---------- demi-écran (560) ---------- */
+@media (max-width: 640px) {
+  .h-portes { grid-template-columns: repeat(2, 1fr); gap: .55rem; }
+  .h-porte { min-height: 150px; padding: .75rem .8rem .8rem; }
+  .h-porte-phrase { font-size: .82rem; }
+  .h-bouton-grand { width: 100%; }
+  .h-cartes { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-porte:hover, .h-carte:hover, .h-temps-carte:hover, .h-bouton-grand:hover { transform: none; }
+}

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="30-rappels" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · Les rappels d'entrée de séance — vue élève</title>
+<!-- ============================================================
+     Démo 30, vue élève. Extrait de la vraie séquence
+     pages/2nde-snt-m1-representer-information.html : l'en-tête, les deux
+     séances, les titres et objectifs des neuf étapes (mêmes data-cle),
+     sans leur contenu.
+     Tout ce qui bouge est le vrai code, chargé tel quel :
+       · assets/js/sequence-snt.js : l'état de la séquence (EtatSNT),
+         l'absence de plus de 2 h, la carte « Bon retour » ;
+       · assets/js/rappels-rendu.js, la vraie banque
+         assets/js/rappels/snt-m1.js et assets/js/rappels-es.js : le
+         tirage des quatre questions, la fenêtre « Pour se remettre en
+         route », l'enregistrement des réponses dans l'état de la séquence.
+     Le contrat des démos (LISEZMOI) écarte les scripts de rappels des
+     AUTRES démos ; ici, ils sont le sujet.
+     À la place de progression.js (Supabase), faux-progression.js : même
+     interface, rien ne part sur le réseau.
+     Propre à la démo : l'élève fictif a validé les huit premières étapes
+     et son dernier passage date de trois heures ; « ⏩ Trois heures plus
+     tard » recule l'horloge et rouvre la page ; le chemin des images de
+     la banque est adapté (la démo est trois niveaux sous la racine).
+     data-fiche="non" (interrupteur du moteur) retire « Ma fiche (PDF) » :
+     la fiche d'un extrait sans contenu ne montrerait rien de vrai.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+  .masthead .lede { max-width: 60ch; }
+  .demo-piste { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f1d9a6; font-size: 14px; color: #161f33; }
+  .demo-piste ol { margin: 6px 0 8px; padding-left: 1.3em; }
+  .demo-piste li { margin: 2px 0; }
+  .demo-piste button { font: inherit; font-size: 14px; min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 1px solid #d9b46a; background: #fff; color: inherit; cursor: pointer; }
+  .demo-piste button[disabled] { opacity: .6; cursor: default; }
+  .demo-piste button:focus-visible { outline: 2px solid #2445c7; outline-offset: 2px; }
+  .demo-vide { margin: 0; font-size: 14px; color: #4a566e; font-style: italic; }
+  /* Ouverte seule, la démo porte le bandeau de demo.js en haut : le voile
+     des rappels couvre toujours tout l'écran, mais sa fenêtre se pose sous
+     le bandeau. */
+  html.demo-hors-cadre .rap-voile { padding-top: 60px; }
+  html.demo-hors-cadre .rap-carte { max-height: calc(100vh - 76px); }
+  /* Le glossaire de la séquence n'est pas dans l'extrait : son bouton s'ouvrirait sur une liste vide. */
+  #glo-ouvrir { display: none; }
+</style>
+</head><body data-rappels="actif" data-sequence="snt-m1" data-fiche="non">
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">SNT · Module transversal · Seconde</div>
+    <h1 class="title">Représenter l'information <span class="tag" style="display:block;margin-top:8px">binaire · octet · ordres de grandeur</span></h1>
+    <p class="lede">Une machine ne connaît que deux états&nbsp;: le courant passe, ou il ne passe pas. Tout le reste — les nombres, les textes, les images, les adresses des machines sur Internet — se construit là-dessus. Voici comment on compte avec deux chiffres, et comment on mesure ce que ça pèse.</p>
+    <div class="meta-row">
+      <span class="m"><b>Extrait</b>&nbsp;: les titres et objectifs des neuf étapes, sans leur contenu</span>
+    </div>
+  </div>
+</header>
+<nav class="seances">
+  <div class="wrap">
+    <a class="retour" href="../../../pages/2nde-snt.html" target="_blank" rel="noopener">← SNT</a>
+    <a href="#s1"><span class="n">S1</span>Compter comme une machine</a>
+    <a href="#s2"><span class="n">S2</span>Mesurer l'information</a>
+    <span class="spacer"></span>
+    <input type="checkbox" id="teacherMode" hidden>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="demo-piste">🔎 <b>Pour la démo</b> (l'élève fictif a validé les huit premières étapes, et n'est pas revenu depuis trois heures)&nbsp;:
+    <ol>
+      <li>Touchez <b>Continuer</b> dans «&nbsp;Bon retour&nbsp;»&nbsp;: les quatre questions arrivent.</li>
+      <li>Répondez (ratez-en une, pour voir). À gauche, les statistiques de la classe comptent vos réponses.</li>
+      <li>Puis touchez <b>⏩ Trois heures plus tard</b>&nbsp;: une nouvelle série, où la question ratée revient.</li>
+    </ol>
+    <button type="button" id="demo-plus-tard">⏩ Trois heures plus tard</button>
+  </div>
+  <div class="legend">
+    <span class="dot"><span class="pip"></span>À faire</span>
+    <span class="dot"><span class="pip doing"></span>En cours</span>
+    <span class="dot"><span class="pip done"></span>Validé — tu peux aider un camarade</span>
+  </div>
+
+  <!-- ===================== SÉANCE 1 ===================== -->
+  <section class="seance" id="s1" data-seance="1">
+    <div class="seance-head">
+      <h2><span class="s-num">S1</span>Compter comme une machine</h2>
+      <span class="seance-time">≈ 1 h</span>
+    </div>
+    <p class="seance-goal">Comprendre pourquoi une machine ne compte qu'avec deux chiffres, savoir lire et écrire un nombre en binaire, et découvrir l'octet — l'unité de base de tout ce qui est numérique.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+      <div class="step" data-step data-gate data-cle="rep-s1-deux-chiffres">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.1</div>
+            <h3 class="step-title">Pourquoi seulement deux chiffres&nbsp;?</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> comprendre que le binaire n'est pas un caprice d'informaticien, mais une conséquence physique.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-gate data-cle="rep-s1-lire-binaire">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.2</div>
+            <h3 class="step-title">Lire un nombre binaire</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> convertir un nombre binaire en décimal à l'aide du tableau des poids.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-gate data-cle="rep-s1-ecrire-binaire">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.3</div>
+            <h3 class="step-title">Écrire un nombre en binaire</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> convertir un nombre décimal en binaire, par l'une des deux méthodes — après les avoir essayées toutes les deux.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-gate data-cle="rep-s1-octet-255">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.4</div>
+            <h3 class="step-title">L'octet, et le piège du 255</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> 8 bits → 256 combinaisons → des valeurs de 0 à 255.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-gate data-cle="rep-s1-atelier-conversions">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.5</div>
+            <h3 class="step-title">Entraînement — les conversions</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> s'entraîner jusqu'à ce que la conversion devienne automatique, dans les deux sens — et savoir comparer deux écritures binaires sans les convertir.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+  </section>
+
+  <!-- ===================== SÉANCE 2 ===================== -->
+  <section class="seance locked" id="s2" data-seance="2">
+    <div class="seance-head">
+      <h2><span class="s-num">S2</span>Mesurer l'information</h2>
+      <span class="seance-time">≈ 1 h</span>
+    </div>
+    <p class="seance-goal">Passer de l'octet au téraoctet, comprendre pourquoi un disque de 500 Go n'en affiche que 465, et entrevoir comment on code une couleur.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+      <div class="step" data-step data-gate data-cle="rep-s2-prefixes">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.1</div>
+            <h3 class="step-title">De l'octet au téraoctet</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> connaître les préfixes ko, Mo, Go, To et savoir passer de l'un à l'autre.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-gate data-cle="rep-s2-1000-1024">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.2</div>
+            <h3 class="step-title">Pourquoi ton disque de 500 Go n'en fait que 465</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> comprendre le décalage entre 1000 et 1024, et d'où vient l'écart affiché par ton ordinateur.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-valide-sur-interaction data-cle="rep-s2-couleurs">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.3 <span class="badge">ouverture</span></div>
+            <h3 class="step-title">Ouverture — et les couleurs&nbsp;?</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> juste semer une idée&nbsp;: un pixel, ce sont trois nombres. On y reviendra en détail avec la photographie numérique.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+      <div class="step" data-step data-gate data-cle="rep-s2-atelier-grandeurs">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.4</div>
+            <h3 class="step-title">Bilan — tout le module en douze questions</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> vérifier, en une fois, que rien n'est resté en route depuis la première étape.</span></div>
+          </div>
+          <div class="card-body"><p class="demo-vide">Dans la vraie page&nbsp;: le cours, les documents et les exercices de l'étape. La démo n'en garde que le titre.</p></div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  if (Demo.redirection) return;
+  /* L'élève fictif de la démo. */
+  FauxBase.profil({ eleveId: 'eleve-demo', pseudo: 'eleve-demo', classe: '2nde démo' });
+
+  /* Son état dans la séquence, comme progression.js le relirait en base
+     (domaine 'cours', clé snt-m1) : huit étapes faites, la 2.4 à faire,
+     dernier passage il y a trois heures. */
+  var SEQ = 'snt-m1', H = 3600 * 1000;
+  function ilYa(h) { return new Date(Date.now() - h * H).toISOString(); }
+  var p = Demo.lire('progression', {});
+  p.cours = p.cours || {};
+  if (!p.cours[SEQ]) {
+    var etapes = {};
+    ['rep-s1-deux-chiffres', 'rep-s1-lire-binaire', 'rep-s1-ecrire-binaire', 'rep-s1-octet-255',
+     'rep-s1-atelier-conversions', 'rep-s2-prefixes', 'rep-s2-1000-1024', 'rep-s2-couleurs'
+    ].forEach(function (k) { etapes[k] = { fait: true, juste: null, score: null }; });
+    p.cours[SEQ] = { v: 1, etapes: etapes, champs: {}, vu_le: ilYa(3) };
+    Demo.ecrire('progression', p);
+  } else if (Demo.lire('plusTard', false)) {
+    /* « ⏩ Trois heures plus tard » : le dernier passage et le dernier
+       rappel reculent de trois heures, avant que le moteur ne lise l'état. */
+    Demo.ecrire('plusTard', false);
+    var e = p.cours[SEQ];
+    e.vu_le = ilYa(3);
+    e.champs = e.champs || {};
+    if (e.champs['rappels/_vu']) e.champs['rappels/_vu'] = [ilYa(3)];
+    Demo.ecrire('progression', p);
+  }
+
+  document.getElementById('demo-plus-tard').addEventListener('click', function () {
+    this.disabled = true;
+    this.textContent = '⏳ Trois heures passent…';
+    Demo.ecrire('plusTard', true);
+    Demo.evenement('Trois heures plus tard, l’élève rouvre le chapitre : nouvelle série, les questions manquées passent avant les neuves.');
+    /* le moteur enregistre 1,5 s après la dernière réponse : on le laisse finir */
+    setTimeout(function () { location.reload(); }, 1800);
+  });
+
+  /* Ce qui s'ouvre, raconté sous les cadres. */
+  new MutationObserver(function (liste) {
+    liste.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (n) {
+        if (!n.classList) return;
+        if (n.classList.contains('hm-reprise'))
+          Demo.evenement('L’élève rouvre le chapitre après trois heures : la carte « Bon retour » du moteur, d’abord.');
+        if (n.classList.contains('rap-voile'))
+          Demo.evenement('« Pour se remettre en route » : quatre questions, trois sur les trois dernières étapes validées, une plus ancienne.');
+      });
+    });
+  }).observe(document.body, { childList: true });
+
+  /* En vrai, « Revenir au sommaire principal » mène au sommaire de la SNT. */
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest || !ev.target.closest('.hr-sortie')) return;
+    ev.preventDefault();
+    Demo.evenement('En vrai, ce lien ramène au sommaire de la SNT. Dans la démo, touchez « Continuer ».');
+  }, true);
+})();
+</script>
+<script src="../../../assets/js/sequence-snt.js?v=68"></script>
+<script src="../../../assets/js/rappels-rendu.js?v=2"></script>
+<script src="../../../assets/js/rappels/snt-m1.js?v=1"></script>
+<script>
+/* La banque est chargée telle quelle ; seul le chemin de ses images change :
+   rappels-rendu.js les cherche un niveau sous la racine (pages/, prof/), la
+   démo est trois niveaux dessous. */
+(function () {
+  var b = (window.RAPPELS || {})['snt-m1'] || [];
+  function adapter(s) { return s && !/^(https?:|\.\.\/|\/)/.test(s) ? '../../../' + s : s; }
+  b.forEach(function (q) {
+    if (q.image && q.image.src) q.image.src = adapter(q.image.src);
+    (q.cases || []).forEach(function (c) { if (c.img) c.img = adapter(c.img); });
+  });
+})();
+</script>
+<script src="../../../assets/js/rappels-es.js?v=3"></script>
+</body>
+</html>

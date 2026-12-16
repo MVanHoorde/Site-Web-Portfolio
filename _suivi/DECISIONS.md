@@ -15,6 +15,14 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 14/12/2026 — Formation « IA et pédagogie » : le hub est construit, l'audit revient à Loïc
+
+| Date | Décision | Statut |
+|---|---|---|
+| 14/12/2026 | **Le hub de la formation du 18/12 est construit** dans `formation/` (accueil, Découvrir et ses dix portes, une fiche par réalisation, Coulisses, Et vous ?), contrat `formation/LISEZMOI.md`, état dans `FORMATION-IA-cadrage.md` §2. **49 fiches, toutes relues par un agent adverse** (statut `relu`) : faits recoupés avec leurs sources, affirmations sans source retirées, doutes listés dans chaque fiche. **Le statut `valide` est réservé à Loïc.** 23 fiches ont une démo manipulable sur données fictives ; les 26 autres sont des **fiches légères** (captures, lien vers le vrai outil), quand une démo n'apporterait rien de plus qu'une capture ou toucherait des données sensibles. Tout est brouillon jusqu'à l'audit de Loïc. | ⏳ audit de Loïc |
+| 16/12/2026 | **La formation est publiée** (hub et séance), pour relecture par deux collègues avant le 18/12. Deux textes revus avant : la correction en lot est dite en termes généraux (fiches 34 et 1), le passage sur le stockage des noms est retiré (fiche 47, et la même phrase dans la fiche 25). | ✅ |
+| 16/12/2026 | **La séance a un mode test et un mode réel** (`formation/seance/lancer.html`), dits par un bandeau de couleur. Les relecteurs reçoivent le mode test avec six fiches, les autres annoncées « en travaux » (`?relecture=1`). | ✅ |
+
 ## 13/12/2026 — La frise de l'IA chez un collègue (T2, T5)
 
 | Date | Décision | Statut |

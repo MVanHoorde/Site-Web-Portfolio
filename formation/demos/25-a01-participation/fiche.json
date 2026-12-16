@@ -1,0 +1,184 @@
+{
+  "id": "25",
+  "dossier": "25-a01-participation",
+  "titre": "La participation orale, relevée par les élèves",
+  "accroche": "À chaque séance, deux élèves tirés au sort relèvent sur tablette les interventions de leurs camarades ; je fusionne leurs deux relevés et je tranche les écarts. Une hypothèse fausse compte autant qu’un raisonnement abouti.",
+  "portes": [
+    "animer",
+    "suivre",
+    "corriger"
+  ],
+  "poles": [
+    "tle"
+  ],
+  "demo": {
+    "type": "aucune",
+    "vues": [],
+    "consigne": "Les deux pages sont en ligne, sans compte (liens en bas de la fiche). La page observateur attend un code de séance : sans lui, elle ne montre que l’écran de lecture du QR code. La page professeur s’ouvre aussi : « Classes », « Créer une classe », « Saisie manuelle », une dizaine de prénoms inventés, un modèle d’évaluation, puis « Tirer au sort » dans l’onglet « Séance ». Tout reste dans votre navigateur, rien n’est envoyé.",
+    "simule": "Les deux images sont des captures des vraies pages A01, servies depuis leur dépôt sur l’ordinateur le 14/12/2026, dans un navigateur vierge, sans aucune requête vers l’extérieur. La classe est fictive, saisie à la main pour la capture (« Élève fictif A » à « Élève fictif L ») : aucune liste importée, aucun élève réel. En classe, la page observateur est ouverte dans Résonance, qui lui transmet la séance ; ici, le code de séance a été collé à la main, comme le permet le secours « La caméra ne marche pas ? ».",
+    "code": [
+      {
+        "source": "Appli_part_spe/src/observateur.src.html",
+        "quoi": "la page de l’observateur : lecture du code de séance (caméra, photo ou texte collé), grille des élèves, choix du type d’intervention, absents, annulation, relevé de fin",
+        "comment": "assemblée par build.py en un seul fichier, A01-observateur.html"
+      },
+      {
+        "source": "Appli_part_spe/src/app-prof.js",
+        "quoi": "la page du professeur : classes, tirage pondéré des observateurs (drawObservers), réception des deux relevés, fusion et arbitrage des écarts, crédit des observateurs, suivi par période, roue de vérification des prises de notes",
+        "comment": "assemblée par build.py en un seul fichier, A01-professeur.html"
+      },
+      {
+        "source": "Appli_part_spe/src/common.js",
+        "quoi": "le barème par défaut (six types d’intervention), les quatre modèles d’évaluation, les formats des codes de séance et de relevé, le pont avec Résonance"
+      },
+      {
+        "source": "Tutorat/participation.js",
+        "quoi": "dans Résonance : les pages A01 ouvertes dans un cadre, la séance et le relevé chiffrés de bout en bout (ECDH P-256 et AES-GCM), effacés du serveur à la fermeture de la séance"
+      },
+      {
+        "source": "Appli_part_spe/CLAUDE.md",
+        "quoi": "les principes pédagogiques, les contraintes (sans serveur, sans réseau, un fichier par page), les pièges déjà rencontrés et la liste « Reste à faire »"
+      }
+    ],
+    "images": [
+      {
+        "chemin": "formation/demos/25-a01-participation/captures/a01-observateur-type.webp",
+        "alt": "La page de l’observateur, poste A, sur une classe fictive : la grille des élèves est grisée, une fenêtre « Élève fictif C, Quel type d’intervention ? » propose six boutons : Réponse courte (1), Question pertinente (2), Aide un camarade (2), Hypothèse ou proposition (3, « Compte même si c’est faux »), Raisonnement développé (3), Passage au tableau (4).",
+        "legende": "L’observateur touche le nom de l’élève qui intervient, puis le type d’intervention. Aucune catégorie négative."
+      },
+      {
+        "chemin": "formation/demos/25-a01-participation/captures/a01-observateur-grille.webp",
+        "alt": "La grille de l’observateur, poste A, classe fictive de douze élèves : deux tuiles en vert (Élève fictif C, 3 points, 1 intervention ; Élève fictif F, 2 points, 1 intervention), les autres à 0. En bas : « Élève fictif F · Question pertinente · +2 », et les boutons Absents et Annuler ; en haut, Terminer.",
+        "legende": "La grille en cours de séance : la dernière saisie reste affichée en bas, et peut s’annuler."
+      }
+    ]
+  },
+  "enBref": "Deux pages web pour relever la participation orale en terminale. À chaque séance, deux élèves observateurs, tirés au sort, notent sur leur tablette qui intervient et comment, parmi six types d’intervention, sans aucune catégorie négative. Le professeur reçoit les deux relevés, les fusionne, arbitre les écarts et valide ; depuis octobre, les relevés passent par Résonance, chiffrés, et les QR codes restent en secours.",
+  "identite": {
+    "temps": "11 à 27 heures selon l’historique, hors conception",
+    "pourQui": "Terminale, deux élèves observateurs par séance",
+    "outil": "Claude Code"
+  },
+  "tuiles": [
+    {
+      "valeur": "6",
+      "libelle": "types d’intervention, aucun négatif"
+    },
+    {
+      "valeur": "2",
+      "libelle": "observateurs par séance, tirés au sort"
+    },
+    {
+      "valeur": "4",
+      "libelle": "modèles d’évaluation proposés"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Aucune catégorie négative : de la réponse courte au passage au tableau.",
+      "Une hypothèse fausse vaut 3 points, autant qu’un raisonnement développé.",
+      "Un oubli d’observateur ne pénalise pas l’élève ; seuls les écarts me remontent.",
+      "L’objectif de la période est fixe, jamais calculé sur la classe."
+    ],
+    "rate": [
+      "Les photos des élèves par série de QR codes : trop lent, abandonné.",
+      "Un prénom accentué rendait les QR codes illisibles, sans message d’erreur.",
+      "Safari efface les données d’un site après sept jours sans visite."
+    ],
+    "cout": [
+      "Onze enregistrements sur sept jours, du 06/09 au 17/10.",
+      "La conception d’avant, principes « discutés longuement », n’est pas mesurée.",
+      "Plus la partie Résonance : le chiffrement et le transport."
+    ],
+    "apport": [
+      "Le relevé ne repose plus sur ma seule mémoire.",
+      "Deux relevés indépendants : je n’arbitre que ce qui diffère.",
+      "Le barème dit ce qui compte : toutes les interventions, erreurs comprises.",
+      "Chacun passe à son tour du côté de l’observateur."
+    ],
+    "pourVous": [
+      "Une grille papier : quelques types d’intervention, tous positifs, chacun sa valeur.",
+      "Deux élèves observateurs différents à chaque séance.",
+      "Les élèves relèvent, vous validez : la décision finale reste à vous.",
+      "Décidez qu’une hypothèse fausse compte autant qu’une bonne réponse, et dites-le."
+    ]
+  },
+  "retour": {
+    "verdict": "peaufiner",
+    "pourquoi": "Je voulais que la participation orale compte, sans la relever seul de mémoire en fin d’heure. L’idée : deux élèves observateurs, tirés au sort à chaque séance, relèvent sur tablette les interventions de leurs camarades ; moi, je reçois leurs deux relevés et je décide. Les élèves relèvent, ils ne notent pas.",
+    "marche": "Les principes ont tenu jusque dans le code. Il n’existe aucune catégorie négative : on ne relève que des interventions, de la réponse courte (1 point) au passage au tableau (4 points). Une hypothèse fausse vaut 3 points, autant qu’un raisonnement développé, pour que l’erreur reste possible à voix haute. Un oubli d’observateur ne pénalise pas l’élève : un point relevé par un seul des deux est retenu, et seuls les écarts marqués me remontent. L’objectif de la période est fixe, jamais calculé sur la classe. Le tirage favorise ceux qui ont le moins observé et rend peu probable le retour immédiat des deux observateurs de la séance précédente. Depuis le 11/10, dans Résonance, la séance part chiffrée vers les deux tablettes et le relevé me revient d’un bouton « Envoyer au professeur » ; le serveur ne voit que des boîtes fermées, effacées à la fermeture de la séance.",
+    "rate": "Tout n’a pas tenu. L’AirDrop a été écarté dès la première version : il est souvent bloqué par la gestion des iPad de l’établissement ; le QR code a donc porté tous les échanges jusqu’au pont avec Résonance, et il reste le secours. Envoyer les photos des élèves aux observateurs par une série de QR codes était trop lent en classe : abandonné. Un prénom accentué rendait les QR codes illisibles, sans message d’erreur, jusqu’à ce que l’encodage soit corrigé. En écran partagé sur iPad, la caméra donne une image noire : le repli, c’est « Photographier le QR code ». Safari efface les données d’un site après sept jours sans visite, d’où l’ajout à l’écran d’accueil et une alerte quand la dernière sauvegarde a deux semaines ou plus.",
+    "cout": "Onze enregistrements dans le dépôt d’A01, sur sept jours, du 06/09 au 17/10/2026. Le premier contient déjà les deux pages complètes : le travail qui l’a précédé, dont les principes pédagogiques, « discutés longuement » d’après les notes du projet, n’a pas de trace mesurable. Il faut y ajouter la partie Résonance (le chiffrement et le transport), enregistrée le 11/10 à la même minute que le pont côté A01.",
+    "apport": "Le relevé ne repose plus sur ma seule mémoire : deux relevés indépendants, et je n’arbitre que ce qui diffère. Côté élèves, le barème dit clairement ce qui compte : toutes les formes d’intervention, erreurs comprises, et rien de négatif ; chacun passe à son tour du côté de l’observateur.",
+    "pourVous": "Sans application : une grille papier par séance, avec quelques types d’intervention tous positifs et une valeur pour chacun ; deux élèves observateurs différents à chaque fois ; un objectif fixe connu de tous, jamais un classement. Vous gardez la décision finale : les élèves relèvent, vous validez. Et décidez d’avance qu’une hypothèse fausse compte autant qu’une bonne réponse, puis dites-le à la classe."
+  },
+  "chiffres": [
+    {
+      "valeur": "6",
+      "libelle": "types d’intervention dans le barème par défaut, de 1 à 4 points, aucun négatif ; l’hypothèse « même si c’est faux » vaut 3 points, comme un raisonnement développé"
+    },
+    {
+      "valeur": "2",
+      "libelle": "observateurs par séance, tirés au sort ; un point relevé par un seul des deux est retenu par défaut"
+    },
+    {
+      "valeur": "4",
+      "libelle": "modèles d’évaluation proposés à la création d’une classe : formatif seul, bonus sur la moyenne, échelle à 4 niveaux, note sur 10"
+    }
+  ],
+  "temps": {
+    "estimation": "Le dépôt d’A01 : 11 à 27 heures, d’après l’historique Git, sur sept jours entre le 06/09 et le 17/10/2026. La conception initiale, avant le premier enregistrement, n’est pas mesurée.",
+    "versions": 11,
+    "jours": 7,
+    "debut": "06/09/2026",
+    "fin": "17/10/2026",
+    "fourchetteGit": [
+      11,
+      27
+    ],
+    "note": "La fourchette compte les séances de travail qui touchent le dépôt d’A01. Le premier enregistrement (06/09 à 22 h 22) arrive avec les deux pages déjà écrites : le temps de conception qui le précède n’apparaît pas."
+  },
+  "traces": [
+    {
+      "date": "06/09/2026",
+      "texte": "Premier enregistrement, à 22 h 22 : deux pages autonomes, sans serveur ni réseau ; les observateurs relèvent sur iPad, le professeur fusionne les deux relevés et arbitre ; transport par QR code dans les deux sens."
+    },
+    {
+      "date": "07/09/2026",
+      "texte": "Photos des élèves, gardées sur l’appareil du professeur ; roue de vérification ; correction des points."
+    },
+    {
+      "date": "15/09/2026",
+      "texte": "Import du trombinoscope d’EcoleDirecte ; la roue passe en grand, le tirage se valide, les compteurs se corrigent à la main."
+    },
+    {
+      "date": "03/10/2026",
+      "texte": "Caméra de l’iPad : relance après une mise en veille, interruption d’iOS tolérée, zoom, et lecture du QR code depuis une photo."
+    },
+    {
+      "date": "11/10/2026",
+      "texte": "Pont avec Résonance, à 18 h 25 dans les deux dépôts : séances et relevés transmis sans QR code, chiffrés de bout en bout ; les QR codes restent en secours."
+    },
+    {
+      "date": "17/10/2026",
+      "texte": "Suivi par période (une entre deux vacances) : le bilan de l’application passe sur 10 et devient la part participation de la note de période calculée par Résonance ; la clôture remet la roue à zéro."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "La page de l’observateur (sans compte)",
+      "url": "https://mvanhoorde.github.io/participation_terminale/A01-observateur.html"
+    },
+    {
+      "texte": "La page du professeur (sans compte, tout reste dans le navigateur)",
+      "url": "https://mvanhoorde.github.io/participation_terminale/A01-professeur.html"
+    },
+    {
+      "texte": "Le code source des deux pages",
+      "url": "https://github.com/MVanHoorde/participation_terminale"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}

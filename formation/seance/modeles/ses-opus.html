@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six mois au bureau de la directrice</title>
+<style>
+:root{
+  --bureau:#1e484e; --bureau-clair:#2c5d63; --papier:#ffffff; --papier-2:#eef3f3;
+  --encre:#16282c; --encre-2:#465a5f; --trait:#c9d5d6;
+  --rouge:#c2341c; --jaune:#f5bb31; --bleu:#1c5fa5;
+  --ca:#1c5fa5; --ci:#9a5800; --va:#17734a; --sal:#65499b; --aut:#54656b; --ben:#f5bb31; --perte:#c2341c;
+  --ciel:#c4d8de;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bureau);color:var(--encre);font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol,dl,dd,table{margin:0;padding:0}
+ul,ol{list-style:none}
+h2,h3{line-height:1.2;text-wrap:balance}
+h2:focus{outline:none}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-offset:2px;box-shadow:0 0 0 2px var(--encre)}
+.nb{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cadre{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* La fenêtre */
+.fenetre{position:relative;height:196px;background:var(--ciel);overflow:hidden;transition:background .8s}
+.fenetre svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.montant{position:absolute;top:0;bottom:0;width:12px;background:#f4f7f7;box-shadow:1px 0 0 #b9c8ca,-1px 0 0 #b9c8ca}
+.vitre{position:absolute;left:0;right:0;top:0;height:100%}
+.vitre .cadre{position:relative;height:100%}
+.enseigne{position:absolute;left:20px;top:20px;font-size:27px;line-height:1.08;font-weight:700;letter-spacing:-.01em}
+.enseigne span{display:block;font-size:17px;font-weight:500;letter-spacing:0;margin-bottom:4px}
+.calendrier{position:absolute;right:20px;top:0;width:128px;background:var(--papier);text-align:center;box-shadow:0 3px 8px rgba(22,40,44,.28)}
+.calendrier b{display:block;background:var(--rouge);color:#fff;font-size:15px;font-weight:600;padding:5px 0}
+.calendrier strong{display:block;font-size:30px;line-height:1.1;padding:14px 0 18px}
+.cv{animation:vent 5s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes vent{from{transform:rotate(-7deg) translateY(-3px)}to{transform:rotate(8deg) translateY(4px)}}
+.rebord{background:#f4f7f7;border-bottom:5px solid #b9c8ca;font-size:15px;color:var(--encre-2);padding:6px 0}
+
+/* Le fil des mois */
+.fil{display:flex;gap:12px;align-items:stretch;padding-top:14px;padding-bottom:14px}
+.fil ol{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.fil li{background:var(--bureau-clair);color:#e7f0f0;padding:6px 8px;font-size:15px;line-height:1.3;min-height:52px}
+.fil li b{display:block;font-weight:600}
+.fil li.ici{background:var(--papier);color:var(--encre)}
+.fil li.perte .nb{color:#ffc4b6}
+.fil li.ici.perte .nb{color:var(--perte)}
+.b-carnet{background:var(--jaune);border:0;font-weight:600;padding:0 18px;min-height:52px;border-radius:3px}
+
+/* Les papiers */
+.papier{background:var(--papier);padding:20px 22px;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.papier h2{font-size:25px}
+.papier h3{font-size:20px}
+.doux{color:var(--encre-2)}
+.bureau{display:grid;gap:16px;grid-template-columns:330px 1fr;align-items:start;padding-bottom:20px}
+.gauche{display:grid;gap:16px}
+.lettre p+p{margin-top:10px}
+.lettre h2{margin-bottom:10px}
+.signe{font-style:italic;color:var(--encre-2)}
+.effet{background:#fff1cb;padding:9px 12px;font-weight:500}
+.etat dl{display:grid;grid-template-columns:1fr auto;gap:0 12px;margin-top:8px}
+.etat dt,.etat dd{padding:7px 0;border-top:1px solid var(--trait)}
+.etat dd{font-weight:600;text-align:right}
+.fiches{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fiche{display:flex;flex-direction:column;gap:10px}
+.fiche .grand{font-size:34px;font-weight:700;line-height:1.1}
+.fiche .grand small{font-size:17px;font-weight:500;color:var(--encre-2)}
+.regle{display:grid;grid-template-columns:50px 1fr 50px;gap:12px;align-items:center}
+.pas{width:50px;height:50px;border-radius:50%;border:2px solid var(--encre);background:var(--papier);font-size:26px;line-height:1;font-weight:600;padding:0}
+.pas:active{background:var(--papier-2)}
+.pas:disabled{border-color:var(--trait);color:#93a2a6;cursor:default}
+.duo{display:flex;align-items:center;gap:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--trait)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:var(--bleu);border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--trait)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--bleu);border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.achats{display:grid;gap:8px}
+.achat{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:center;text-align:left;width:100%;min-height:54px;padding:7px 12px 7px 10px;border:2px solid var(--trait);background:var(--papier);border-radius:3px;line-height:1.3}
+.achat i{width:24px;height:24px;border:2px solid var(--encre);border-radius:3px;display:grid;place-items:center;font-style:normal;font-weight:700;line-height:1}
+.achat small{display:block;font-size:15px;color:var(--encre-2)}
+.achat[aria-pressed=true]{border-color:var(--bleu);background:#e8f1fa}
+.achat[aria-pressed=true] i{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.achat:disabled{background:var(--papier-2);color:var(--encre-2);cursor:default}
+.achat:disabled i{border-color:#93a2a6}
+.depart{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;align-items:center}
+.depart h2{margin-bottom:6px}
+.boutons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.principal{background:var(--rouge);color:#fff;border:0;border-radius:3px;min-height:56px;padding:10px 18px;font-weight:600;line-height:1.25}
+.principal:active{background:#9c2813}
+.principal:disabled{background:var(--papier-2);color:var(--encre-2);cursor:default}
+.second{background:var(--papier);color:var(--encre);border:2px solid var(--encre);border-radius:3px;min-height:52px;padding:8px 16px;font-weight:600}
+.mot{background:none;border:0;padding:5px 0;margin:-5px 0;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--jaune);text-align:left}
+
+/* Le compte du mois */
+.compte{display:grid;gap:16px;grid-template-columns:1.08fr 1fr;align-items:start;padding-bottom:20px}
+.large{grid-column:1/-1}
+.verdict h2{font-size:29px}
+.verdict p{margin-top:6px;max-width:68ch}
+.livre{width:100%;border-collapse:collapse;margin-top:8px}
+.livre th,.livre td{padding:8px 0;border-top:1px solid var(--trait);vertical-align:top;text-align:left;font-weight:400}
+.livre td{text-align:right;font-size:19px;font-weight:600;padding-left:14px}
+.livre tr.total th,.livre tr.total td{border-top:2px solid var(--encre)}
+.livre tr:first-child th,.livre tr:first-child td{border-top:0}
+.livre small{display:block;font-size:15px;color:var(--encre-2);line-height:1.4}
+.puce{display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-1px;border-radius:2px}
+.neg{color:var(--perte)}
+.tache{display:inline-grid;place-items:center;width:124px;height:50px;margin:-6px -8px -6px 0;color:#fff;font-size:24px;border-radius:54% 46% 50% 50%/46% 58% 42% 54%;background:radial-gradient(ellipse at 46% 48%,#7d4d27 0 56%,#5b3416 64%,#8a5a33 74%);transform:rotate(-4deg)}
+.quest{background:#f6ebe0;padding:14px 16px;margin-top:14px}
+.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.choix button{min-height:54px;border:2px solid var(--encre);background:var(--papier);border-radius:3px;font-weight:600;font-size:18px;padding:4px}
+.choix button:disabled{cursor:default;border-color:var(--trait);color:var(--encre-2)}
+.choix button.bon{border-color:var(--va);background:var(--va);color:#fff}
+.choix button.faux{border-color:var(--perte);color:var(--perte);text-decoration:line-through}
+.retour{margin-top:10px}
+.casc{margin-top:8px;position:relative}
+.casc p{font-size:15px;color:var(--encre-2);margin:12px 0 4px;line-height:1.35}
+.rang{position:relative;height:52px;background:var(--papier-2)}
+.seg{position:absolute;top:0;bottom:0;color:#fff;font-size:15px;line-height:1.2;font-weight:600;display:flex;align-items:center;padding:0 8px;overflow:hidden;box-shadow:inset -2px 0 0 #fff;transform-origin:left;animation:pousse .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pousse{from{transform:scaleX(0)}to{transform:none}}
+.croc{position:relative;height:40px;margin-top:4px}
+.croc i{position:absolute;right:0;top:0;height:8px;min-width:4px}
+.croc b{position:absolute;right:0;top:12px}
+.faits{display:grid;gap:10px;margin-top:10px}
+.caisse{margin-top:14px;padding-top:12px;border-top:1px solid var(--trait)}
+.suite{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* Bilan */
+.saison{width:100%;border-collapse:collapse;margin-top:10px}
+.saison th,.saison td{padding:8px 6px;text-align:right;border-top:1px solid var(--trait)}
+.saison th:first-child{text-align:left}
+.saison thead th{border-top:0;font-size:15px;line-height:1.25;vertical-align:bottom;color:var(--encre-2);font-weight:600}
+.saison tfoot th,.saison tfoot td{border-top:2px solid var(--encre);font-weight:700}
+.debat{margin-top:10px;display:grid;gap:10px;list-style:decimal;padding-left:24px}
+
+.accueil{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding-bottom:20px;align-items:start}
+.accueil .lettre{font-size:19px;padding:28px 32px}
+.accueil .lettre h2{font-size:34px;margin-bottom:14px}
+.accueil .lettre .principal{margin-top:20px;font-size:19px;padding:12px 26px}
+.accueil li{padding:10px 0;border-top:1px solid var(--trait)}
+.accueil li:first-child{border-top:0}
+
+dialog{border:0;padding:0;width:min(720px,92vw);max-height:86vh;border-radius:4px;color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(12,32,36,.6)}
+.carnet{padding:22px 26px 26px}
+.carnet header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.onglets{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.onglets button{border:1px solid var(--trait);background:var(--papier-2);min-height:44px;padding:4px 12px;border-radius:3px;font-size:16px}
+.onglets button[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.notion h3{font-size:26px;margin-bottom:8px}
+.notion p+p{margin-top:10px}
+.formule{background:var(--papier-2);padding:10px 14px;font-weight:600}
+
+.pied{color:#dbe8e8;font-size:15px;padding-top:4px;padding-bottom:32px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start}
+.pied p{max-width:78ch}
+.pied p+p{margin-top:6px}
+.pied button{background:transparent;color:#fff;border:1px solid #9fbcbf;border-radius:3px;min-height:46px;padding:6px 14px}
+
+@media (max-width:1020px){
+  .bureau,.compte,.accueil{grid-template-columns:1fr}
+  .gauche{grid-template-columns:1.25fr 1fr;align-items:start}
+  .montant.m2{display:none}
+}
+@media (max-width:700px){
+  .gauche,.fiches,.depart,.boutons,.pied{grid-template-columns:1fr}
+  .fil{flex-direction:column}.fil ol{grid-template-columns:repeat(3,1fr)}
+  .enseigne{font-size:21px}
+  .large{overflow-x:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body,.fil li{background:#fff;color:#000}.b-carnet,.pied button,.suite{display:none}.papier{box-shadow:none;border:1px solid #999}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="fenetre" id="fenetre">
+    <svg viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="scene-titre">
+      <title id="scene-titre">La plage vue depuis le bureau, avec des cerfs-volants dans le ciel et des cartons sur le rebord</title>
+      <rect y="150" width="1200" height="34" fill="#3f8796"/>
+      <rect y="150" width="1200" height="5" fill="#68a7b3"/>
+      <path d="M0 186 Q160 168 340 180 T720 178 T1200 174 V230 H0Z" fill="#e6cf97"/>
+      <path d="M0 206 Q300 190 620 204 T1200 196 V230 H0Z" fill="#d7bb7b"/>
+      <g id="ciel-cv"></g>
+      <g id="cartons"></g>
+    </svg>
+    <div class="montant" style="left:33.3%"></div>
+    <div class="montant m2" style="left:79%"></div>
+    <div class="vitre"><div class="cadre">
+      <h1 class="enseigne"><span>Atelier de cerfs-volants</span>Tramontane</h1>
+      <div class="calendrier"><b id="cal-num">mois 1 sur 6</b><strong id="cal-mois">mars</strong></div>
+    </div></div>
+  </div>
+  <div class="rebord"><p class="cadre" id="legende"></p></div>
+</header>
+
+<nav class="cadre fil" aria-label="Les six mois">
+  <ol id="fil"></ol>
+  <button class="b-carnet" id="ouvrir-carnet" type="button">Carnet de notions</button>
+</nav>
+
+<main id="bureau" class="cadre"></main>
+
+<footer class="cadre pied">
+  <div>
+    <p>L'atelier Tramontane, Odile, Nour, Basile et tous les chiffres sont inventés.</p>
+    <p>Pour rester simple, le jeu compte les matières le mois où on les achète, oublie l'impôt sur les bénéfices et fait revenir les mêmes événements à chaque partie : vous pouvez donc comparer vos résultats entre vous.</p>
+  </div>
+  <button type="button" id="recommencer">Recommencer la partie</button>
+</footer>
+
+<dialog id="carnet" aria-labelledby="carnet-titre">
+  <div class="carnet">
+    <header><h2 id="carnet-titre">Carnet de notions</h2><button class="second" type="button" id="fermer-carnet">Fermer</button></header>
+    <div class="onglets" id="onglets"></div>
+    <div class="notion" id="notion" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Réglages de l'entreprise ---------- */
+const SALAIRE=2600, EQUIPE_BUREAU=5500, LOYER=3200, IMPOTS=600, USURE=600, CADENCE=180,
+      FORMATION=500, DECOUVERT=-15000, CLE='ses-atelier-tramontane-v1';
+
+const MOIS=[
+ {n:'mars',de:'de mars',base:800,ecart:1.02,ciel:'#c4d3d9',matiere:14,qui:'Odile Tramontane, directrice',titre:'Je vous laisse mon fauteuil',
+  texte:['Je pars six mois en mer. D\'ici la fin août, c\'est vous qui décidez.','Mars est un mois calme et l\'atelier y perd souvent un peu d\'argent. Pensez déjà à l\'été.'],
+  effet:'La demande est faible en mars. Elle monte jusqu\'en juillet.'},
+ {n:'avril',de:'d\'avril',base:950,ecart:.96,ciel:'#bcdbe6',matiere:16,qui:'Le fournisseur de toile',titre:'Nos tarifs augmentent',
+  texte:['Le fil de nylon nous coûte plus cher. Nous devons augmenter le prix de nos toiles dès ce mois-ci.'],
+  effet:'Les matières d\'un cerf-volant coûtent 16 € au lieu de 14 €.'},
+ {n:'mai',de:'de mai',base:1150,ecart:1.05,ciel:'#b3dff0',matiere:16,qui:'Le comité du festival de la plage',titre:'Une commande pour le festival',
+  texte:['Nous cherchons 150 cerfs-volants pour nos ateliers d\'enfants. Nous les prenons au prix affiché, tant qu\'il ne dépasse pas 50 €.'],
+  effet:'150 ventes possibles en plus ce mois-ci, si votre prix est de 50 € au maximum.'},
+ {n:'juin',de:'de juin',base:1350,ecart:.97,ciel:'#a9dcf2',matiere:16,qui:'Nour Bobine, cheffe d\'atelier',titre:'Un concurrent sur le port',
+  texte:['Une boutique vient d\'ouvrir. Elle vend ses cerfs-volants 38 €. Les nôtres sont plus solides, mais tout le monde ne paiera pas la différence.'],
+  effet:'Au-dessus de 38 €, vous perdez des clients plus vite qu\'avant.'},
+ {n:'juillet',de:'de juillet',base:1540,ecart:1.04,ciel:'#a2dcf7',matiere:16,qui:'Nour Bobine, cheffe d\'atelier',titre:'Les plages sont pleines',
+  texte:['Du vent tous les après-midi et du monde partout. C\'est le plus gros mois de l\'année. L\'atelier peut-il suivre ?'],
+  effet:'La demande est à son maximum. Le concurrent est toujours là.'},
+ {n:'août',de:'d\'août',base:1200,ecart:.95,ciel:'#b9dfe9',matiere:16,qui:'Basile Registre, comptable',titre:'Dernier mois avant le retour d\'Odile',
+  texte:['Attention aux invendus : après août, ils dorment en carton jusqu\'au printemps.','Le matériel commandé maintenant n\'arrivera qu\'en septembre.'],
+  effet:'La demande redescend. Un stock en trop ne se vendra plus à temps.'}
+];
+const TACHES=[null,'va','ca','benef','ci','va'];
+
+const ACHATS={
+ poste:{nom:'Poste de couture',prix:3000,duree:60,effet:'Une machine de plus, pour une personne de plus'},
+ table:{nom:'Table de découpe',prix:15000,duree:60,effet:'Chacun fabrique 15 % de plus'},
+ site:{nom:'Boutique en ligne',prix:9000,duree:36,effet:'10 % de clients en plus'}
+};
+
+const NOTIONS={
+ ca:['Chiffre d\'affaires','Tout ce que les clients ont payé pour les ventes du mois.','chiffre d\'affaires = prix × quantité vendue','Ce n\'est pas ce que l\'entreprise gagne : avec cet argent, elle doit encore payer ses fournisseurs, ses salariés et ses impôts. Un cerf-volant fabriqué mais pas vendu ne compte pas.'],
+ ci:['Consommations intermédiaires','Les biens et les services achetés à d\'autres entreprises, puis transformés ou utilisés entièrement pendant la production.','ici : toile, baguettes, ficelle, énergie, transport, loyer','Les salaires n\'en font pas partie : le travail des salariés n\'est pas acheté à une autre entreprise. Une machine non plus, car elle sert pendant des années.'],
+ va:['Valeur ajoutée','La richesse que l\'entreprise a vraiment créée par son travail. La toile existait déjà : l\'atelier a ajouté ce qui transforme un rouleau de toile en cerf-volant.','valeur ajoutée = chiffre d\'affaires − consommations intermédiaires','Elle sert ensuite à payer les salariés, les impôts, l\'usure du matériel. Ce qui reste est le bénéfice.'],
+ benef:['Bénéfice','Ce qui reste à l\'entreprise quand tous les coûts de production ont été retirés. Si le résultat est négatif, c\'est une perte.','bénéfice = valeur ajoutée − salaires − impôts − usure du matériel','Une entreprise peut créer de la valeur ajoutée et faire une perte : il suffit que cette valeur ajoutée ne couvre pas les salaires.'],
+ sal:['Salaires et cotisations','Ce que coûte le travail des salariés : le salaire qu\'ils reçoivent, plus les cotisations qui financent par exemple la santé et les retraites.','ici : 2 600 € par mois pour une personne à l\'atelier','C\'est un coût pour l\'entreprise, et un revenu pour les salariés. En général, c\'est la plus grosse part de la valeur ajoutée.'],
+ usure:['Usure du matériel','Une machine de 3 000 € sert cinq ans. On ne compte donc pas 3 000 € de coût d\'un coup, mais 50 € chaque mois pendant soixante mois. Les comptables parlent d\'amortissement.','usure par mois = prix de la machine ÷ nombre de mois d\'utilisation','L\'argent, lui, sort de la caisse le jour de l\'achat.'],
+ imp:['Impôts sur la production','Des impôts que l\'entreprise paie parce qu\'elle produit et occupe des locaux, même quand elle ne fait pas de bénéfice.','ici : 600 € par mois','Ils financent notamment les communes. L\'impôt sur les bénéfices, calculé à l\'année, n\'est pas dans le jeu.'],
+ invest:['Investissement','L\'achat d\'un équipement qui servira pendant plusieurs années pour produire : une machine, mais aussi un logiciel ou un site.','ici : poste de couture, table de découpe, boutique en ligne','On paie tout de suite, on en profite plus tard. Six mois ne suffisent pas toujours pour s\'y retrouver.'],
+ caisse:['Argent en caisse','L\'argent dont l\'entreprise dispose aujourd\'hui pour payer. On l\'appelle aussi la trésorerie.','elle monte avec les ventes, elle baisse avec les paiements','À ne pas confondre avec le bénéfice. Acheter une machine vide la caisse sans faire une grosse perte. Une entreprise qui ne peut plus payer doit s\'arrêter, même si elle a des clients.'],
+ demande:['Demande','La quantité que les clients sont prêts à acheter à un prix donné.','en général : le prix monte, la demande baisse','Vendre moins cher attire plus de monde, mais chaque vente rapporte moins. Il faut aussi pouvoir fabriquer assez.'],
+ productivite:['Productivité','La quantité fabriquée par personne pendant un temps donné.','ici, au départ : 180 cerfs-volants par personne et par mois','Elle dépend de l\'expérience, de l\'organisation et des machines. Le travail et le matériel se complètent : sans machine à coudre, une personne de plus ne produit rien.'],
+ pib:['Produit intérieur brut','Pour mesurer la richesse créée dans un pays pendant un an, on additionne les valeurs ajoutées de ceux qui y produisent, puis on ajoute les impôts sur les produits (comme la TVA) et on retire les subventions.','PIB = somme des valeurs ajoutées + impôts sur les produits − subventions sur les produits','Pourquoi pas les chiffres d\'affaires ? Parce que la toile serait comptée deux fois : chez son fabricant, puis dans le prix du cerf-volant.']
+};
+
+/* ---------- Outils ---------- */
+const $=id=>document.getElementById(id);
+const nb=n=>Math.round(n).toLocaleString('fr-FR').replace('-','−');
+const eu=n=>'<span class="nb">'+nb(n)+' €</span>';
+const mot=(k,t)=>'<button type="button" class="mot" data-mot="'+k+'">'+t+'</button>';
+const borne=(v,a,b)=>Math.min(b,Math.max(a,v));
+const pl=(n,s,p)=>nb(n)+' '+(Math.abs(n)<2?s:p);
+
+function neuf(precedent){
+  return {phase:'accueil',i:0,prix:40,prod:900,suit:true,emb:0,inv:{poste:false,table:false,site:false},
+    caisse:20000,stock:0,emp:5,postes:6,table:false,site:false,usureEnPlus:0,hist:[],reponse:null,justes:0,posees:0,ruine:false,precedent:precedent==null?null:precedent};
+}
+let s=neuf();
+try{
+  const lu=JSON.parse(localStorage.getItem(CLE));
+  if(lu&&Array.isArray(lu.hist)&&MOIS[lu.i]&&lu.inv) s=lu;
+}catch(e){}
+function garder(){try{localStorage.setItem(CLE,JSON.stringify(s));}catch(e){}}
+
+/* ---------- Modèle ---------- */
+function capacite(){
+  const anciens=Math.min(s.emp+Math.min(s.emb,0),s.postes);
+  const nouveaux=borne(s.emb,0,Math.max(0,s.postes-anciens));
+  return Math.floor((anciens+nouveaux/2)*CADENCE*(s.table?1.15:1)/10+1e-6)*10;
+}
+function demandePrevue(){
+  const m=MOIS[s.i],p=s.prix;
+  let f=Math.max(.05,2.2-.03*p);
+  if(s.i>=3) f*=1-.012*Math.max(0,p-38);
+  return m.base*f*(s.site?1.1:1)+(s.i===2&&p<=50?150:0);
+}
+function couts(){
+  const m=MOIS[s.i];
+  const mat=s.prod*m.matiere, garde=s.stock, form=Math.max(0,s.emb)*FORMATION;
+  const ci=mat+LOYER+garde+form;
+  const sal=(s.emp+s.emb)*SALAIRE+EQUIPE_BUREAU+Math.max(0,-s.emb)*SALAIRE;
+  return {mat,garde,form,ci,sal,imp:IMPOTS,usure:Math.round(USURE+s.usureEnPlus)};
+}
+function prixAchats(){return Object.keys(ACHATS).reduce((t,k)=>t+(s.inv[k]?ACHATS[k].prix:0),0);}
+
+function lancer(prono){
+  const c=couts(), dem=Math.round(demandePrevue()*MOIS[s.i].ecart), dispo=s.stock+s.prod;
+  const vendu=Math.min(dem,dispo), ca=vendu*s.prix, va=ca-c.ci, res=va-c.sal-c.imp-c.usure, inv=prixAchats();
+  const apres=s.caisse+ca-c.ci-c.sal-c.imp-inv;
+  s.hist.push({i:s.i,prix:s.prix,prod:s.prod,matiere:MOIS[s.i].matiere,dem,dispo,vendu,ca,va,res,inv,
+    ci:c.ci,mat:c.mat,garde:c.garde,form:c.form,sal:c.sal,imp:c.imp,usure:c.usure,
+    caisseAvant:s.caisse,caisseApres:apres,stockApres:dispo-vendu,emb:s.emb,equipe:s.emp+s.emb,postes:s.postes,prono});
+  s.caisse=apres; s.stock=dispo-vendu; s.emp+=s.emb; s.emb=0;
+  for(const k in ACHATS) if(s.inv[k]){
+    s.usureEnPlus+=ACHATS[k].prix/ACHATS[k].duree;
+    if(k==='poste') s.postes++; else s[k]=true;
+    s.inv[k]=false;
+  }
+  if(s.caisse<DECOUVERT) s.ruine=true;
+  s.reponse=null; s.phase='compte';
+  afficher(true);
+}
+function suivant(){
+  if(s.ruine||s.i===5){s.phase='bilan';}
+  else{
+    s.i++; s.phase='decision';
+    const cap=capacite();
+    s.prod=s.suit?cap:Math.min(s.prod,cap);
+  }
+  afficher(true);
+}
+
+/* ---------- Fenêtre et fil des mois ---------- */
+const PLACES=[[560,70],[680,48],[790,84],[620,112],[735,118],[850,52],[515,42],[885,108],[655,82],[600,34],[765,38],[830,122],[535,118],[700,92],[905,40],[580,98],[815,28],[480,84]];
+const TEINTES=[['#c2341c','#e4573d'],['#f5bb31','#ffd874'],['#1c5fa5','#3d83cc'],['#17734a','#2f9a69'],['#65499b','#8a6dc2']];
+function fenetre(){
+  const d=s.hist[s.hist.length-1], vendu=d?d.vendu:600, m=MOIS[s.i];
+  const nomPrec=d?MOIS[d.i].n:'février';
+  $('fenetre').style.setProperty('--ciel',m.ciel);
+  $('cal-num').textContent='mois '+(s.i+1)+' sur 6';
+  $('cal-mois').textContent=m.n;
+  const n=borne(Math.round(vendu/100),0,PLACES.length);
+  $('ciel-cv').innerHTML=PLACES.slice(0,n).map((p,k)=>{
+    const c=TEINTES[k%5];
+    return '<path d="M'+p[0]+' '+p[1]+' Q'+(p[0]-8)+' '+(p[1]+60)+' '+(p[0]-34)+' 196" fill="none" stroke="#16282c" stroke-opacity=".35"/>'+
+    '<g transform="translate('+p[0]+' '+p[1]+')"><g class="cv" style="animation-delay:-'+(k*.7).toFixed(1)+'s">'+
+    '<path d="M0 22 q9 9 0 17 t0 17" fill="none" stroke="'+c[0]+'" stroke-width="2.5"/>'+
+    '<path d="M0 -20 L-15 -2 L0 24Z" fill="'+c[0]+'"/><path d="M0 -20 L15 -2 L0 24Z" fill="'+c[1]+'"/></g></g>';
+  }).join('');
+  const b=Math.min(18,Math.ceil(s.stock/50));
+  let g='';
+  for(let k=0;k<b;k++){
+    const x=150+(k%9)*37, y=204-Math.floor(k/9)*25;
+    g+='<g transform="translate('+x+' '+y+')"><rect width="34" height="24" fill="#b98548" stroke="#7c5526"/><rect x="14" width="6" height="24" fill="#dcb680"/></g>';
+  }
+  $('cartons').innerHTML=g;
+  $('legende').innerHTML='Un cerf-volant dans le ciel : 100 ventes en '+nomPrec+' (<b>'+nb(vendu)+'</b> au total). Un carton : jusqu\'à 50 en stock (<b>'+nb(s.stock)+'</b> au total).';
+}
+function cache(){ /* notion tachée tant que l'élève n'a pas répondu */
+  return s.phase==='compte'&&!s.reponse?TACHES[s.i]:null;
+}
+function filMois(){
+  $('fil').innerHTML=MOIS.map((m,k)=>{
+    const r=s.hist[k], masque=k===s.i&&cache()==='benef';
+    const txt=!r?(k===s.i?'en cours':'à venir'):masque?'?':(r.res<0?'perte ':'gain ')+eu(Math.abs(r.res));
+    return '<li class="'+(k===s.i?'ici ':'')+(r&&r.res<0&&!masque?'perte':'')+'"'+(k===s.i?' aria-current="step"':'')+'><b>'+m.n+'</b>'+txt+'</li>';
+  }).join('');
+}
+
+/* ---------- Accueil ---------- */
+function vueAccueil(){
+  return '<div class="accueil"><section class="papier lettre"><h2 tabindex="-1">Six mois au bureau de la directrice</h2>'+
+  '<p>Odile Tramontane dirige un petit atelier de cerfs-volants au bord de la mer. Elle part jusqu\'à la fin août et vous confie son fauteuil.</p>'+
+  '<p>Vous avez 20 000 € en caisse, cinq personnes à l\'atelier et six machines à coudre. À vous de jouer.</p>'+
+  '<button type="button" class="principal" data-act="commencer">S\'asseoir au bureau</button></section>'+
+  '<section class="papier"><h3>Chaque mois</h3><ul style="margin-top:8px">'+
+  '<li>Vous lisez le courrier, puis vous fixez le <b>prix</b>, la <b>production</b>, les <b>embauches</b> et l\'<b>investissement</b>.</li>'+
+  '<li>Vous prévoyez : bénéfice ou perte ?</li>'+
+  '<li>Basile, le comptable, vous montre où est passé l\'argent : '+mot('ca','chiffre d\'affaires')+', '+mot('ci','consommations intermédiaires')+', '+mot('va','valeur ajoutée')+', '+mot('benef','bénéfice')+'.</li>'+
+  '<li>Un mot souligné en jaune vous échappe ? Touchez-le.</li></ul></section></div>';
+}
+
+/* ---------- Décisions ---------- */
+function vueDecision(){
+  const m=MOIS[s.i];
+  const regle=(id,nom,min,max,pas)=>'<div class="regle"><button type="button" class="pas" data-pas="'+id+'" data-v="-'+pas+'" aria-label="Diminuer '+nom+'">−</button>'+
+    '<input type="range" id="r-'+id+'" min="'+min+'" max="'+max+'" step="'+pas+'" aria-label="'+nom+'">'+
+    '<button type="button" class="pas" data-pas="'+id+'" data-v="'+pas+'" aria-label="Augmenter '+nom+'">+</button></div>';
+  const achats=Object.keys(ACHATS).map(k=>{
+    const a=ACHATS[k];
+    return '<button type="button" class="achat" data-achat="'+k+'" aria-pressed="false"><i aria-hidden="true"></i><span><b>'+a.nom+'</b><small id="a-'+k+'">'+a.effet+'</small></span>'+eu(a.prix)+'</button>';
+  }).join('');
+  return '<div class="bureau"><div class="gauche">'+
+  '<section class="papier lettre"><h2 tabindex="-1">'+m.titre+'</h2>'+m.texte.map(t=>'<p>'+t+'</p>').join('')+
+  '<p class="signe">'+m.qui+'</p><p class="effet">'+m.effet+'</p></section>'+
+  '<section class="papier etat"><h3>L\'atelier ce matin</h3><dl>'+
+  '<dt>'+mot('caisse','En caisse')+'</dt><dd class="'+(s.caisse<0?'neg':'')+'">'+eu(s.caisse)+'</dd>'+
+  '<dt>Cerfs-volants en stock</dt><dd class="nb">'+nb(s.stock)+'</dd>'+
+  '<dt>Personnes à l\'atelier</dt><dd class="nb">'+s.emp+'</dd>'+
+  '<dt>Machines à coudre</dt><dd class="nb">'+s.postes+'</dd>'+
+  '<dt>Matières par cerf-volant</dt><dd>'+eu(m.matiere)+'</dd></dl>'+
+  (s.caisse<0?'<p class="neg" style="margin-top:8px">La banque vous couvre jusqu\'à '+eu(DECOUVERT)+'. Au-delà, l\'atelier ne peut plus payer.</p>':'')+'</section></div>'+
+  '<div class="fiches">'+
+  '<section class="papier fiche"><h3>Prix de vente</h3><p class="grand" id="v-prix"></p>'+regle('prix','le prix',24,64,1)+'<p id="t-prix"></p></section>'+
+  '<section class="papier fiche"><h3>Production du mois</h3><p class="grand" id="v-prod"></p>'+regle('prod','la production',0,capacite(),10)+'<p id="t-prod"></p></section>'+
+  '<section class="papier fiche"><h3>Embauches</h3><div class="duo"><button type="button" class="pas" data-emb="-1" id="emb-moins" aria-label="Une personne de moins">−</button><p class="grand" id="v-emb"></p><button type="button" class="pas" data-emb="1" id="emb-plus" aria-label="Une personne de plus">+</button></div><p id="t-emb"></p>'+
+  '<p class="doux">Une personne coûte 2 600 € par mois, '+mot('sal','cotisations comprises')+'. Le mois de son arrivée, elle se forme (500 €) et fabrique moitié moins.</p></section>'+
+  '<section class="papier fiche"><h3>'+mot('invest','Investissement')+'</h3><div class="achats">'+achats+'</div><p id="t-inv"></p></section>'+
+  '<section class="papier depart"><div><h2>Le brouillon de Basile</h2><p id="t-seuil"></p></div>'+
+  '<div><p><b>Votre prévision pour '+m.n+' ?</b> Votre réponse lance le mois.</p><div class="boutons"><button type="button" class="principal" data-prono="gain">Je prévois un bénéfice</button><button type="button" class="principal" data-prono="perte">Je prévois une perte</button></div></div></section>'+
+  '</div></div>';
+}
+function maj(){
+  if(s.phase!=='decision') return;
+  const cap=capacite();
+  s.prod=s.suit?cap:Math.min(s.prod,cap);
+  const dem=Math.round(demandePrevue()/10)*10, dispo=s.stock+s.prod, c=couts(), m=MOIS[s.i];
+  $('v-prix').innerHTML=eu(s.prix);
+  $('r-prix').value=s.prix;
+  $('t-prix').innerHTML='À ce prix, la '+mot('demande','demande')+' serait d\'environ <b>'+nb(dem)+'</b> cerfs-volants.';
+  const r=$('r-prod'); r.max=cap; r.value=s.prod;
+  $('v-prod').innerHTML=nb(s.prod)+' <small>sur '+nb(cap)+' possibles</small>';
+  const ec=dispo-dem;
+  $('t-prod').innerHTML=(s.stock?'Avec le stock, vous en aurez '+nb(dispo)+' à vendre. ':'')+
+    (Math.abs(ec)<=20?'C\'est à peu près ce que les clients demandent.':ec<0?'Il en manquerait environ <b>'+nb(-ec)+'</b>.':'Il en resterait environ <b>'+nb(ec)+'</b> en stock.');
+  const tot=s.emp+s.emb;
+  $('v-emb').innerHTML=tot+' <small>'+(s.emb?'('+(s.emb>0?'+':'−')+Math.abs(s.emb)+')':tot<2?'personne':'personnes')+'</small>';
+  $('emb-moins').disabled=s.emb<=-2||tot<=1;
+  $('emb-plus').disabled=s.emb>=3;
+  $('t-emb').innerHTML=tot>s.postes?'<b class="neg">'+pl(tot-s.postes,'personne n\'aura','personnes n\'auront')+' pas de machine à coudre</b> et ne produir'+(tot-s.postes>1?'ont':'a')+' rien.':
+    s.emb<0?'Un départ coûte un mois de salaire en plus.':
+    s.emb>0?'L\'atelier peut fabriquer '+nb(cap)+' cerfs-volants ce mois-ci, davantage le mois prochain.':
+    mot('productivite','Productivité')+' : '+nb(CADENCE*(s.table?1.15:1))+' cerfs-volants par personne et par mois.';
+  const inv=prixAchats();
+  document.querySelectorAll('[data-achat]').forEach(b=>{
+    const k=b.dataset.achat,a=ACHATS[k],deja=k!=='poste'&&s[k],trop=!s.inv[k]&&inv+a.prix>s.caisse;
+    b.setAttribute('aria-pressed',s.inv[k]);
+    b.querySelector('i').textContent=s.inv[k]||deja?'✓':'';
+    b.disabled=deja||trop;
+    $('a-'+k).textContent=deja?'Déjà en service':trop?'Pas assez d\'argent en caisse':a.effet;
+  });
+  $('t-inv').innerHTML=inv?eu(inv)+' à payer maintenant. Livraison '+(s.i<5?'en '+MOIS[s.i+1].n:'en septembre, après la fin du jeu')+'.':'Payé tout de suite, en service le mois prochain.';
+  const seuil=c.ci+c.sal+c.imp+c.usure;
+  $('t-seuil').innerHTML='Avec vos choix : '+eu(c.ci)+' de '+mot('ci','consommations intermédiaires')+', '+eu(c.sal)+' de salaires, '+eu(c.imp+c.usure)+' d\'impôts et d\''+mot('usure','usure')+'. Pour ne rien perdre, il faut un '+mot('ca','chiffre d\'affaires')+' d\'au moins <b>'+eu(seuil)+'</b>.';
+  garder();
+}
+
+/* ---------- Compte du mois ---------- */
+function cascade(r,masque){
+  const tot=r.ci+r.sal+r.imp+r.usure, ech=Math.max(r.ca,tot,1), pc=v=>Math.max(0,v)/ech*100;
+  const val=(k,v)=>masque===k?'?':eu(v);
+  const seg=(a,v,coul,nom,txt,d)=>{
+    const w=pc(v); if(w<=0) return '';
+    return '<div class="seg" style="left:'+pc(a).toFixed(2)+'%;width:'+w.toFixed(2)+'%;background:'+coul+';animation-delay:'+d+'s">'+(w>19?'<span>'+nom+(txt?'<br>'+txt:'')+'</span>':'')+'</div>';
+  };
+  const gain=r.res>=0;
+  return '<div class="casc">'+
+   '<p>Ce que les clients ont payé</p><div class="rang">'+seg(0,r.ca,'var(--ca)','Chiffre d\'affaires',val('ca',r.ca),0)+'</div>'+
+   '<p>Ce qui part chez les fournisseurs, ce que l\'atelier a créé</p><div class="rang">'+seg(0,r.ci,'var(--ci)','Achats aux fournisseurs',val('ci',r.ci),.15)+seg(r.ci,r.va,'var(--va)','Valeur ajoutée',val('va',r.va),.3)+'</div>'+
+   '<p>À quoi sert la valeur ajoutée</p><div class="rang">'+seg(r.ci,r.sal,'var(--sal)','Salaires',eu(r.sal),.45)+seg(r.ci+r.sal,r.imp+r.usure,'var(--aut)','Impôts, usure','',.55)+(gain?seg(tot,r.res,'var(--ben)','','',.65):'')+'</div>'+
+   '<div class="croc"><i style="width:'+pc(Math.abs(r.res)).toFixed(2)+'%;background:'+(gain?'var(--ben)':'var(--perte)')+'"></i><b class="'+(gain||masque==='benef'?'':'neg')+'">'+(masque==='benef'?'Bénéfice ou perte : ?':(gain?'Bénéfice : ':'Perte : ')+eu(Math.abs(r.res)))+'</b></div></div>'+
+   (gain||masque==='benef'?'':'<p class="doux">Les coûts dépassent le chiffre d\'affaires : la partie qui déborde, en rouge, est la perte.</p>');
+}
+function livre(r,masque,total){
+  const cel=(k,v)=>masque===k?'<span class="tache" role="img" aria-label="Chiffre caché par une tache de café">?</span>':'<span class="'+(v<0?'neg':'')+'">'+eu(v)+'</span>';
+  const li=(k,coul,nom,det,v,cl)=>'<tr class="'+(cl||'')+'"><th scope="row"><span class="puce" style="background:var(--'+coul+')"></span>'+nom+(det?'<small>'+det+'</small>':'')+'</th><td>'+cel(k,v)+'</td></tr>';
+  const dCa=total?'':nb(r.vendu)+' vendus × '+eu(r.prix);
+  const dCi=total?'':nb(r.prod)+' fabriqués × '+eu(r.matiere)+' + '+eu(LOYER)+' de loyer, énergie et transport'+(r.garde?' + '+eu(r.garde)+' de stockage':'')+(r.form?' + '+eu(r.form)+' de formation':'');
+  return '<table class="livre"><tbody>'+
+   li('ca','ca',mot('ca','Chiffre d\'affaires'),dCa,r.ca)+
+   li('ci','ci','− '+mot('ci','Consommations intermédiaires'),dCi,r.ci)+
+   li('va','va','= '+mot('va','Valeur ajoutée'),'',r.va,'total')+
+   li('sal','sal','− '+mot('sal','Salaires et cotisations'),total?'':'atelier et bureau'+(r.emb<0?', indemnités de départ comprises':''),r.sal)+
+   li('imp','aut','− '+mot('imp','Impôts sur la production'),'',r.imp)+
+   li('usure','aut','− '+mot('usure','Usure du matériel'),'',r.usure)+
+   li('benef',r.res<0?(masque==='benef'?'ben':'perte'):'ben','= '+mot('benef',masque==='benef'?'Bénéfice ou perte':r.res<0?'Perte':'Bénéfice'),'',r.res,'total')+'</tbody></table>';
+}
+function options(r,k){
+  const autres=r.sal+r.imp+r.usure; let o;
+  if(k==='va') o=[[r.va,1,'Oui : on retire du chiffre d\'affaires seulement ce qui vient des autres entreprises.'],
+    [r.ca-r.sal,0,'Là, vous avez retiré les salaires. Or les salaires sont payés avec la valeur ajoutée. Il fallait retirer les consommations intermédiaires.'],
+    [r.ca+r.ci,0,'Là, vous avez ajouté les consommations intermédiaires. Il faut les retirer : cette richesse a été créée par les fournisseurs.']];
+  else if(k==='ca') o=[[r.ca,1,'Oui : le prix multiplié par la quantité vendue.'],
+    [r.prod!==r.vendu?r.prod*r.prix:r.dem*r.prix,0,r.prod!==r.vendu?'Là, vous avez multiplié par la quantité fabriquée. Seules les ventes comptent.':'Là, vous avez compté des clients qui n\'ont rien pu acheter. Seules les ventes comptent.'],
+    [r.vendu*(r.prix-r.matiere),0,'Là, vous avez déjà retiré les matières. Le chiffre d\'affaires se calcule avant tout coût.']];
+  else if(k==='benef') o=[[r.res,1,'Oui : la valeur ajoutée moins les salaires, les impôts et l\'usure.'],
+    [r.ca-autres,0,'Là, vous êtes parti du chiffre d\'affaires et vous avez oublié les fournisseurs. Il fallait partir de la valeur ajoutée.'],
+    [r.va-r.sal,0,'Presque : vous avez retiré les salaires, mais pas les impôts ni l\'usure du matériel.']];
+  else o=[[r.ci,1,'Oui : tout ce qui a été acheté à d\'autres entreprises. On pouvait aussi calculer chiffre d\'affaires − valeur ajoutée.'],
+    [r.ci+r.sal,0,'Là, vous avez compté les salaires. Le travail des salariés n\'est pas acheté à une autre entreprise.'],
+    [r.mat,0,'Là, vous n\'avez compté que les matières. Le loyer, l\'énergie et le transport sont aussi achetés à d\'autres entreprises.']];
+  const vus=new Set(); o=o.filter(x=>!vus.has(x[0])&&vus.add(x[0]));
+  let n=1; while(o.length<3){const v=Math.round(o[0][0]*(1+.1*n))+100*n; n++; if(!vus.has(v)){vus.add(v);o.push([v,0,'Ce n\'est pas cela : reprenez le calcul ligne par ligne.']);}}
+  return o.sort((a,b)=>a[0]-b[0]);
+}
+const ENONCE={va:'la valeur ajoutée',ca:'le chiffre d\'affaires',benef:'le bénéfice ou la perte',ci:'les consommations intermédiaires'};
+function question(r){
+  const k=TACHES[r.i]; if(!k) return '';
+  const o=options(r,k), rep=s.reponse;
+  return '<div class="quest"><p><b>Basile a renversé son café.</b> '+(rep?'Le chiffre caché était '+ENONCE[k]+'.':'Retrouvez '+ENONCE[k]+' avec les autres lignes du compte.')+'</p><div class="choix">'+
+   o.map(x=>'<button type="button" data-rep="'+x[0]+'"'+(rep?' disabled class="'+(x[1]?'bon':x[0]===rep.v?'faux':'')+'"':'')+'>'+eu(x[0])+'</button>').join('')+'</div>'+
+   (rep?'<p class="retour" role="status">'+(o.find(x=>x[0]===rep.v)||o[0])[2]+'</p>':'')+'</div>';
+}
+function faits(r,masque){
+  const f=[], manque=r.dem-r.vendu;
+  if(manque>20) f.push(nb(manque)+' clients sont repartis sans cerf-volant : vous n\'en aviez que '+nb(r.dispo)+' à vendre. Un prix plus haut ou un atelier plus grand, c\'est à vous de voir.');
+  else if(r.stockApres>=50) f.push('Il reste '+nb(r.stockApres)+' cerfs-volants en stock. Leurs matières et leur fabrication sont déjà payées'+(r.i<5?' : ce mois-ci en souffre, les suivants en profiteront si vous les vendez.':', et la saison est finie.'));
+  else f.push('Production et demande se sont presque rejointes : '+nb(r.dem)+' clients, '+nb(r.dispo)+' cerfs-volants à vendre.');
+  if(r.equipe>r.postes) f.push('Faute de machine à coudre, une partie de l\'équipe est payée sans pouvoir produire.');
+  else if(r.emb>0) f.push('Les nouveaux ont appris le métier. Le mois prochain, ils iront aussi vite que les autres.');
+  if(r.inv) f.push('Vos '+eu(r.inv)+' d\''+mot('invest','investissement')+' sont sortis de la caisse, mais n\'apparaissent pas dans ce compte : leur coût sera étalé sur plusieurs années, dans la ligne « usure ».');
+  if(!masque&&r.res<0) f.push(r.va>0?'L\'atelier a créé de la richesse, mais pas assez pour couvrir les salaires, les impôts et l\'usure.':'La valeur ajoutée n\'est pas positive : les ventes n\'ont même pas remboursé les fournisseurs.');
+  return f;
+}
+function vueCompte(){
+  const r=s.hist[s.hist.length-1], m=MOIS[r.i], k=cache(), bon=(r.prono==='gain')===(r.res>=0);
+  const h=k==='benef'?'Le résultat '+m.de+' est sous la tache de café':r.res>=0?'En '+m.n+', vous gagnez '+eu(r.res):'En '+m.n+', vous perdez '+eu(-r.res);
+  const p=k==='benef'?'Retrouvez-le pour savoir si votre prévision était juste.':(bon?'Votre prévision était juste.':'Vous aviez prévu '+(r.prono==='gain'?'un bénéfice':'une perte')+'.')+' Voici le chemin de l\'argent, des clients jusqu\'à l\'atelier.';
+  return '<div class="compte"><section class="papier verdict large"><h2 tabindex="-1">'+h+'</h2><p>'+p+'</p></section>'+
+   '<section class="papier"><h3>Le compte '+m.de+'</h3>'+livre(r,k)+question(r)+'</section>'+
+   '<div class="gauche" style="grid-template-columns:1fr"><section class="papier"><h3>Où va l\'argent des ventes</h3>'+cascade(r,k)+'</section>'+
+   '<section class="papier"><h3>Ce qui s\'est passé</h3><ul class="faits">'+faits(r,k).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+   '<p class="caisse">'+mot('caisse','En caisse')+' : '+eu(r.caisseAvant)+' au début du mois, <b class="'+(r.caisseApres<0?'neg':'')+'">'+eu(r.caisseApres)+'</b> à la fin.</p>'+
+   '<div class="suite"><button type="button" class="principal" data-act="suivant"'+(k||TACHES[r.i]&&!s.reponse?' disabled':'')+'>'+
+   (TACHES[r.i]&&!s.reponse?'Retrouvez d\'abord le chiffre taché':s.ruine?'Ouvrir la lettre de la banque':r.i<5?'Passer au mois '+MOIS[r.i+1].de:'Faire le bilan avec Odile')+'</button></div></section></div></div>';
+}
+
+/* ---------- Bilan ---------- */
+function vueBilan(){
+  const t={ca:0,ci:0,va:0,sal:0,imp:0,usure:0,res:0,vendu:0,inv:0};
+  s.hist.forEach(r=>{for(const k in t)t[k]+=r[k];});
+  const bons=s.hist.filter(r=>(r.prono==='gain')===(r.res>=0)).length;
+  let titre,txt;
+  if(s.ruine){titre='L\'atelier ne peut plus payer';txt='La banque refuse d\'avancer plus d\'argent : la caisse est à '+eu(s.caisse)+'. On appelle cela la cessation de paiements. Regardez le tableau : quel mois a tout fait basculer ?';}
+  else if(t.res>=12000){titre='Odile vous propose de rester';txt='« Une très belle saison. Vous avez ajusté le prix et la production sans vous laisser surprendre. »';}
+  else if(t.res>=2000){titre='Odile retrouve un atelier en bonne santé';txt='« L\'atelier a gagné de l\'argent. Avec un peu plus de monde ou un autre prix en juillet, jusqu\'où seriez-vous allé ? »';}
+  else if(t.res>=-3000){titre='Odile retrouve un atelier à l\'équilibre';txt='« Ni gros gain, ni grosse perte : les salaires ont été payés. Voyons ce qui a manqué en été pour compenser le printemps. »';}
+  else{titre='Odile fronce les sourcils';txt='« L\'atelier a perdu de l\'argent sur la saison. Il a pourtant créé de la valeur ajoutée. Cherchons où elle est partie. »';}
+  const part=t.va>0?Math.round(t.sal/t.va*100):null;
+  return '<div class="compte"><section class="papier verdict large"><h2 tabindex="-1">'+titre+'</h2><p>'+txt+'</p>'+
+   '<p>'+(t.res<0?'Perte':'Bénéfice')+' de la saison : <b class="'+(t.res<0?'neg':'')+'">'+eu(Math.abs(t.res))+'</b>. En caisse : <b>'+eu(s.caisse)+'</b>. En stock : <b>'+nb(s.stock)+'</b>. À l\'atelier : <b>'+pl(s.emp,'personne','personnes')+'</b>.'+
+   (s.precedent!=null?' Partie précédente : '+(s.precedent<0?'perte de ':'bénéfice de ')+eu(Math.abs(s.precedent))+'.':'')+'</p>'+
+   '<p>Prévisions justes : '+bons+' sur '+s.hist.length+'. Chiffres tachés retrouvés : '+s.justes+' sur '+s.posees+'.</p></section>'+
+   '<section class="papier large"><h3>Mois par mois</h3><table class="saison"><thead><tr><th scope="col">Mois</th><th scope="col">Prix</th><th scope="col">Vendus</th><th scope="col">Chiffre<br>d\'affaires</th><th scope="col">Consommations<br>intermédiaires</th><th scope="col">Valeur<br>ajoutée</th><th scope="col">Bénéfice<br>ou perte</th></tr></thead><tbody>'+
+   s.hist.map(r=>'<tr><th scope="row">'+MOIS[r.i].n+'</th><td>'+eu(r.prix)+'</td><td class="nb">'+nb(r.vendu)+'</td><td>'+eu(r.ca)+'</td><td>'+eu(r.ci)+'</td><td>'+eu(r.va)+'</td><td class="'+(r.res<0?'neg':'')+'"><b>'+eu(r.res)+'</b></td></tr>').join('')+
+   '</tbody><tfoot><tr><th scope="row">Total</th><td></td><td class="nb">'+nb(t.vendu)+'</td><td>'+eu(t.ca)+'</td><td>'+eu(t.ci)+'</td><td>'+eu(t.va)+'</td><td class="'+(t.res<0?'neg':'')+'">'+eu(t.res)+'</td></tr></tfoot></table></section>'+
+   '<section class="papier"><h3>Où est allé l\'argent de la saison</h3>'+cascade(t,null)+
+   (part!=null?'<p style="margin-top:10px">Pour 100 € de '+mot('va','valeur ajoutée')+', l\'atelier a versé <b>'+part+' €</b> de salaires et cotisations.'+(t.inv?' Vous avez aussi investi '+eu(t.inv)+' : ce matériel servira encore des années après votre départ.':'')+'</p>':'')+'</section>'+
+   '<section class="papier"><h3>À discuter avec la classe</h3><ol class="debat">'+
+   '<li>Le mois où vous avez le plus vendu est-il celui où vous avez le plus gagné ? Pourquoi ?</li>'+
+   '<li>La toile a augmenté en avril. Quelles lignes du compte ont changé, et lesquelles n\'ont pas bougé ?</li>'+
+   '<li>Comparez deux parties où l\'une a investi et l\'autre non. Laquelle préféreriez-vous reprendre en septembre ?</li>'+
+   '<li>Pour mesurer la richesse d\'un pays, on part des valeurs ajoutées et non des chiffres d\'affaires. Pourquoi ? Voir '+mot('pib','le PIB')+'.</li></ol>'+
+   '<div class="suite"><button type="button" class="principal" data-act="rejouer">Rejouer en changeant une décision</button></div></section></div>';
+}
+
+/* ---------- Affichage ---------- */
+function afficher(bouge){
+  fenetre(); filMois();
+  $('bureau').innerHTML={accueil:vueAccueil,decision:vueDecision,compte:vueCompte,bilan:vueBilan}[s.phase]();
+  maj(); garder();
+  if(bouge){
+    window.scrollTo(0,0);
+    const h=document.querySelector('#bureau h2'); if(h) h.focus({preventScroll:true});
+  }
+}
+function totalRes(){return s.hist.reduce((t,r)=>t+r.res,0);}
+
+/* ---------- Carnet ---------- */
+const carnet=$('carnet');
+function ouvrir(k){
+  const n=NOTIONS[k];
+  $('onglets').innerHTML=Object.keys(NOTIONS).map(c=>'<button type="button" data-notion="'+c+'" aria-pressed="'+(c===k)+'">'+NOTIONS[c][0]+'</button>').join('');
+  $('notion').innerHTML='<h3>'+n[0]+'</h3><p>'+n[1]+'</p><p class="formule">'+n[2]+'</p><p>'+n[3]+'</p>';
+  if(!carnet.open){ if(carnet.showModal) carnet.showModal(); else carnet.setAttribute('open',''); }
+}
+function fermer(){ if(carnet.close) carnet.close(); else carnet.removeAttribute('open'); }
+$('ouvrir-carnet').addEventListener('click',()=>ouvrir('ca'));
+$('fermer-carnet').addEventListener('click',fermer);
+carnet.addEventListener('click',e=>{
+  if(e.target===carnet) return fermer();
+  const b=e.target.closest('[data-notion]');
+  if(b){const k=b.dataset.notion; ouvrir(k); const x=carnet.querySelector('[data-notion="'+k+'"]'); if(x) x.focus();}
+});
+
+/* ---------- Gestes ---------- */
+function regler(id,v){
+  if(id==='prix') s.prix=borne(v,24,64);
+  else{const cap=capacite(); s.prod=borne(v,0,cap); s.suit=s.prod===cap;}
+  maj();
+}
+$('bureau').addEventListener('input',e=>{
+  if(e.target.id==='r-prix') regler('prix',+e.target.value);
+  if(e.target.id==='r-prod') regler('prod',+e.target.value);
+});
+$('bureau').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const d=b.dataset;
+  if(d.mot) ouvrir(d.mot);
+  else if(d.pas) regler(d.pas,s[d.pas]+Number(d.v));
+  else if(d.emb){s.emb=borne(s.emb+Number(d.emb),-Math.min(2,s.emp-1),3); maj();}
+  else if(d.achat){s.inv[d.achat]=!s.inv[d.achat]; maj();}
+  else if(d.prono) lancer(d.prono);
+  else if(d.rep!==undefined){
+    const r=s.hist[s.hist.length-1], v=Number(d.rep), o=options(r,TACHES[r.i]).find(x=>x[0]===v);
+    s.reponse={v}; s.posees++; if(o&&o[1]) s.justes++;
+    const y=window.scrollY; afficher(false); window.scrollTo(0,y);
+    const q=document.querySelector('[data-act="suivant"]'); if(q) q.focus({preventScroll:true});
+  }
+  else if(d.act==='commencer'){s.phase='decision'; afficher(true);}
+  else if(d.act==='suivant') suivant();
+  else if(d.act==='rejouer'){s=neuf(totalRes()); s.phase='decision'; afficher(true);}
+});
+let attente=null;
+$('recommencer').addEventListener('click',function(){
+  const b=this;
+  if(attente){clearTimeout(attente); attente=null; b.textContent='Recommencer la partie'; s=neuf(s.precedent); afficher(true); return;}
+  b.textContent='Toucher encore pour tout effacer';
+  attente=setTimeout(()=>{attente=null; b.textContent='Recommencer la partie';},4000);
+});
+
+afficher(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="40-rituel-suivi" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · Le rituel de séance et le suivi — vue élève</title>
+<!-- ============================================================
+     Démo 40, vue élève : le sommaire SNT de l'élève, extrait de
+     pages/2nde-snt.html (quatre thèmes sur neuf), servi par le VRAI
+     code du hub : le script hub-snt, le script carte-reseau, et
+     🔴 EXCEPTION AU CONTRAT, voulue : le script seances-snt (sommaire
+     généré) et le script verrou-snt (plafond d'avance), qui sont le
+     sujet de la démo. Ils tournent tels quels.
+     À la place de progression.js : faux-progression.js. Une seule
+     fonction y est remplacée ici, Progression.plafond : en vrai, elle
+     appelle mon_plafond() (bdd/schema/013), qui ne rend que des couples
+     (séquence, séance) et deux réglages ; ici, elle lit les mêmes faits
+     dans l'état de la démo, que le professeur écrit à gauche.
+     En vrai, le plafond est lu une fois par page : l'élève voit le
+     changement en rechargeant. Ici, il suit aussitôt, par la fonction
+     que le script verrou-snt expose pour cela (appliquer, puis le même
+     signal « plafond-connu » que le hub écoute).
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../../assets/css/hub-snt.css?v=14">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<script src="donnees-demo.js"></script>
+<style>
+  /* La démo tient dans une moitié d'écran : on resserre l'en-tête
+     (le chapeau du vrai sommaire est retiré). */
+  .hub-tete { padding: 16px 0 14px; }
+  .hub-titre { font-size: clamp(24px, 4.2vw, 34px); }
+  .demo-piste { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f1d9a6; font-size: 14px; color: #161f33; }
+</style>
+</head>
+<body>
+
+<header class="hub-tete">
+  <div class="hub-wrap">
+    <p class="hub-fil">Enseignement commun · Lycée — 2nde</p>
+    <h1 class="hub-titre">Sciences Numériques et Technologie</h1>
+    <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> l'élève fictif de la «&nbsp;2nde démo&nbsp;» est connecté. Extrait du sommaire&nbsp;: quatre thèmes sur neuf.
+      Les séances grisées ne sont pas encore ouvertes à la classe. Clôturez une séance à gauche&nbsp;: elles s'ouvrent ici.</p>
+  </div>
+</header>
+
+<main class="hub-wrap">
+
+<h2 class="hub-famille">Pour commencer</h2>
+
+<article class="theme-carte" data-cle="snt-t0"
+         data-lien="../../../pages/2nde-snt-t0-systemes-informatises.html" data-seances="4">
+  <div class="tc-tete">
+    <span class="tc-num">INTRO</span>
+    <h3 class="tc-titre"><a href="../../../pages/2nde-snt-t0-systemes-informatises.html" target="_blank" rel="noopener">Les systèmes informatisés</a></h3>
+    <span class="tc-jauge"></span>
+    <button class="tc-plier" type="button" aria-expanded="false" aria-label="Afficher les séances"></button>
+  </div>
+  <div class="tc-corps">
+    <p class="tc-texte">Les machines qui nous entourent (composants, connectiques, caractéristiques, OS) — et le mode d'emploi du cours, appris en s'en servant. À revoir en cas de doute toute l'année.</p>
+    <div class="tc-carte"></div>
+    <a class="tc-lien" href="../../../pages/2nde-snt-t0-systemes-informatises.html" target="_blank" rel="noopener">Ouvrir la séquence →</a>
+  </div>
+</article>
+
+<h2 class="hub-famille">Outils transversaux</h2>
+
+<article class="theme-carte" data-cle="snt-m1"
+         data-lien="../../../pages/2nde-snt-m1-representer-information.html" data-seances="2">
+  <div class="tc-tete">
+    <span class="tc-num">MODULE</span>
+    <h3 class="tc-titre"><a href="../../../pages/2nde-snt-m1-representer-information.html" target="_blank" rel="noopener">Représenter l'information</a></h3>
+    <span class="tc-jauge"></span>
+    <button class="tc-plier" type="button" aria-expanded="false" aria-label="Afficher les séances"></button>
+  </div>
+  <div class="tc-corps">
+    <p class="tc-texte">Compter en binaire, lire un octet, mesurer ce que pèse un fichier. Ce n'est pas un thème du programme mais un outil&nbsp;: il sert à l'adresse IP dans <b>Internet</b>, au poids des images dans <b>La photographie numérique</b>.</p>
+    <div class="tc-carte"></div>
+    <a class="tc-lien" href="../../../pages/2nde-snt-m1-representer-information.html" target="_blank" rel="noopener">Ouvrir la séquence →</a>
+  </div>
+</article>
+
+<h2 class="hub-famille">Réseaux et communication</h2>
+
+<article class="theme-carte" data-cle="snt-t1"
+         data-lien="../../../pages/2nde-snt-t1-internet.html" data-seances="6">
+  <div class="tc-tete">
+    <span class="tc-num">SNT 1</span>
+    <h3 class="tc-titre"><a href="../../../pages/2nde-snt-t1-internet.html" target="_blank" rel="noopener">Internet</a></h3>
+    <span class="tc-jauge"></span>
+    <button class="tc-plier" type="button" aria-expanded="false" aria-label="Afficher les séances"></button>
+  </div>
+  <div class="tc-corps">
+    <p class="tc-texte">Suivre un message à la trace, de ton téléphone jusqu'à l'autre bout du monde&nbsp;: par où il passe, qui décide de sa route, et ce qui se passerait s'il se perdait.</p>
+    <div class="tc-carte"></div>
+    <a class="tc-lien" href="../../../pages/2nde-snt-t1-internet.html" target="_blank" rel="noopener">Ouvrir la séquence →</a>
+  </div>
+</article>
+
+<article class="theme-carte" data-cle="snt-t2"
+         data-lien="../../../pages/2nde-snt-t2-le-web.html" data-seances="5">
+  <div class="tc-tete">
+    <span class="tc-num">SNT 2</span>
+    <h3 class="tc-titre"><a href="../../../pages/2nde-snt-t2-le-web.html" target="_blank" rel="noopener">Le Web</a></h3>
+    <span class="tc-jauge"></span>
+    <button class="tc-plier" type="button" aria-expanded="false" aria-label="Afficher les séances"></button>
+  </div>
+  <div class="tc-corps">
+    <p class="tc-texte">HTML et CSS, hyperliens, moteurs de recherche, histoire et fonctionnement du Web.</p>
+    <div class="tc-carte"></div>
+    <a class="tc-lien" href="../../../pages/2nde-snt-t2-le-web.html" target="_blank" rel="noopener">Ouvrir la séquence →</a>
+  </div>
+</article>
+
+</main>
+
+<script src="../../../assets/js/seances-snt.js?v=16"></script>
+<script>
+(function(){
+  'use strict';
+  DonneesDemo.semer();
+
+  /* Ce que mon_plafond() rendrait à l'élève de la 2nde démo : des
+     couples (séquence, séance) et deux réglages, rien d'autre (013). */
+  function reponsePlafond(){
+    var cl = Demo.lire('classes', []).find(function(c){ return c.id === DonneesDemo.CLASSE; });
+    if(!cl) return { classe: false };
+    var faites = Demo.lire('seances_faites', []).filter(function(f){ return f.classe_id === cl.id; })
+      .map(function(f){ return { sequence: f.sequence, seance: f.seance }; });
+    return {
+      classe: true,
+      avanceMax: typeof cl.avance_max === 'number' ? cl.avance_max : 2,
+      plafondLeve: !!(cl.ouvert_jusqu_au && cl.ouvert_jusqu_au >= DonneesDemo.jour(0)),
+      ouvertJusquAu: cl.ouvert_jusqu_au || null,
+      faites: faites
+    };
+  }
+  Progression.plafond = function(){ return Promise.resolve(reponsePlafond()); };
+
+  /* Le professeur écrit à gauche : le plafond est recalculé ici. */
+  function suivre(v, distant){
+    if(!distant || !window.VerrouSNT) return;
+    VerrouSNT.appliquer(reponsePlafond());
+    VerrouSNT.marquerLaPage();
+    document.dispatchEvent(new CustomEvent('plafond-connu', { detail: VerrouSNT.etat() }));
+  }
+  Demo.ecouter('seances_faites', suivre);
+  Demo.ecouter('classes', suivre);
+
+  /* Les liens vers les vraies séquences s'ouvrent dans un nouvel onglet :
+     la démo ne quitte pas son cadre. */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a');
+    var href = a && a.getAttribute('href');
+    if(!href || a.getAttribute('target') === '_blank') return;
+    e.preventDefault();
+    window.open(new URL(href, location.href).href, '_blank', 'noopener');
+  }, true);
+})();
+</script>
+<script src="../../../assets/js/verrou-snt.js?v=3"></script>
+<script src="../../../assets/js/carte-reseau.js?v=14"></script>
+<script src="../../../assets/js/hub-snt.js?v=14"></script>
+</body>
+</html>

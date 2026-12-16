@@ -11,6 +11,10 @@
  *  qui change d'écran (quiz_piloter) et qui réveille les téléphones
  *  (canal temps réel). Recharger la page en pleine partie ne perd
  *  rien : la partie vit en base, « Reprendre » la retrouve.
+ *
+ *  ?seance=1, dans un cadre de la séance de formation : la page dit à
+ *  la page parente où en est la partie et reçoit d'elle « lancer » et
+ *  « avancer » (voir « le pont », en fin de fichier). Inerte ailleurs.
  * ============================================================ */
 (function () {
   'use strict';
@@ -18,6 +22,7 @@
   var app = $('#app');
   var CLE_ANIM = 'quiz.animation';
   var mesQuiz = [];
+  var PONT = window.parent !== window && /[?&]seance=1\b/.test(location.search);
 
   /* ============================================================
    *  1. Bibliothèque — rangée en dossiers (051)
@@ -33,6 +38,7 @@
 
   function bibliotheque() {
     sortirScene();
+    prevenir({ ecran: 'bibliotheque' });
     try { courant = localStorage.getItem(CLE_DOSSIER) || null; } catch (e) { /* rien */ }
     app.innerHTML =
       '<div class="filigrane" id="filigrane" aria-hidden="true"></div>' +
@@ -507,6 +513,7 @@
 
   function erreurGlobale(e) {
     if (/SESSION_EXPIREE/.test(String(e && e.message))) { location.reload(); return; }
+    if (PONT) { prevenir({ ecran: P ? 'scene' : 'bibliotheque', erreur: Q.messageErreur(e) }); return; }   // jamais d'alerte devant la salle
     alert(Q.messageErreur(e));
   }
 
@@ -549,6 +556,7 @@
       var cle = vue + '|' + s.idx;
       if (cle !== P.vueCle) { P.vue = vue; P.vueCle = cle; P.auto = false; dessiner(); }
       else majDynamique();
+      direScene();
       // tout le monde a répondu : on n'attend pas la fin du chrono
       if (s.phase === 'question' && s.joueurs.length && s.reponses.length >= s.joueurs.length && !P.auto) {
         P.auto = true; setTimeout(function () { action('corriger'); }, 700);
@@ -574,7 +582,7 @@
     var s = P.suivi, n = P.partie.questions.length;
     if (P.vue === 'accueil') action('question', 0);
     else if (P.vue === 'question') action('corriger');
-    else if (P.vue === 'correction') { P.vue = 'classement'; P.vueCle = 'classement|' + s.idx; dessiner(); }
+    else if (P.vue === 'correction') { P.vue = 'classement'; P.vueCle = 'classement|' + s.idx; dessiner(); direScene(); }
     else if (P.vue === 'classement') { if (s.idx + 1 < n) action('question', s.idx + 1); else action('fin'); }
   }
   function clavier(e) {
@@ -887,8 +895,46 @@
     $('#b-retour').onclick = bibliotheque;
   }
 
+  /* ---------- le pont avec la séance de formation ----------
+     Même origine, cadre ouvert avec ?seance=1 (formation/seance/etapes/
+     diapason.js). Sortant : l'écran, la phase, des nombres ; jamais un
+     pseudo ni une bonne réponse. Entrant : « lancer » (le quiz d'une salle)
+     et « avancer » (comme Espace, sans l'écran du classement). */
+  function prevenir(d) {
+    if (!PONT) return;
+    d.source = 'diapason'; d.role = 'animateur';
+    window.parent.postMessage(d, location.origin);
+  }
+  function direScene() {
+    if (!PONT || !P || !P.suivi) return;
+    var s = P.suivi;
+    prevenir({ ecran: 'scene', phase: s.phase, vue: P.vue, idx: s.idx, total: P.partie.questions.length,
+      joueurs: s.joueurs.length, reponses: s.reponses.length, partie: P.partie.id });
+  }
+  function lancerSalle(code, options, groupe) {
+    var finie = P && P.suivi && P.suivi.phase !== 'fin'
+      ? Q.rpc('quiz_piloter', { p_partie: P.partie.id, p_action: 'fin' }).catch(function () {}) : Promise.resolve();
+    finie.then(function () { return Q.rest('quiz_quiz?salle=eq.' + encodeURIComponent(code) + '&select=id'); })
+      .then(function (l) {
+        if (!l || !l.length) throw new Error('Aucun quiz avec la salle ' + code + ' : importez-le dans Diapason.');
+        return Q.rpc('quiz_lancer', { p_quiz: l[0].id, p_groupe: groupe || null, p_options: options || {} });
+      })
+      .then(function (r) { sortirScene(); ouvrirScene(r.id); }).catch(erreurGlobale);
+  }
+  if (PONT) window.addEventListener('message', function (ev) {
+    var m = ev.data;
+    if (ev.origin !== location.origin || ev.source !== window.parent || !m || m.source !== 'seance') return;
+    if (m.action === 'lancer') lancerSalle(String(m.salle || ''), m.options, m.groupe);
+    else if (m.action === 'avancer' && P && P.suivi) {
+      var s = P.suivi;
+      if (P.vue === 'correction') action(s.idx + 1 < P.partie.questions.length ? 'question' : 'fin', s.idx + 1);
+      else principal();
+    }
+  });
+
   /* ---------- démarrage ---------- */
   Q.poserNom();
+  prevenir({ ecran: 'connexion' });
   Q.exigerConnexion(app, function () {
     var enCours = null;
     try { enCours = localStorage.getItem(CLE_ANIM); } catch (e) { /* rien */ }

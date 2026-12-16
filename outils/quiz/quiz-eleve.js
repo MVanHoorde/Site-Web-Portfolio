@@ -13,11 +13,47 @@
  *  donne son nom, puis attend que le professeur lance la partie (la page
  *  redemande toute seule) ; s'il n'y a pas de partie, il peut s'entraîner
  *  seul : il avance lui-même, la correction suit chaque réponse.
+ *
+ *  &seance=1 : la page est dans un cadre de la séance de formation
+ *  (formation/seance/etapes/diapason.js). Voir « le pont » plus bas ;
+ *  hors de ce cadre, rien de tout cela n'existe.
  * ============================================================ */
 (function () {
   'use strict';
   var Q = window.Quiz, $ = Q.$, esc = Q.esc;
   var CLE = 'quiz.joueur', CLE_PSEUDO = 'quiz.pseudo';
+
+  /* ---------------- le pont avec la séance de formation ----------------
+     Actif seulement dans un cadre ouvert avec &seance=1. La page dit à la
+     page parente (même origine) où en est CE joueur : la phase, ses points,
+     jamais son pseudo. &nom=… fait entrer sans formulaire ; le joueur est
+     gardé dans l'onglet (sessionStorage), pas sur l'appareil. Pas de temps
+     réel : 200 tablettes dépasseraient les 200 connexions de l'offre. */
+  var PONT = window.parent !== window && /[?&]seance=1\b/.test(location.search);
+  var nomPont = PONT ? (new URLSearchParams(location.search).get('nom') || '').slice(0, 24) : '';
+  function prevenir(d) {
+    if (!PONT) return;
+    d.source = 'diapason'; d.role = 'joueur';
+    window.parent.postMessage(d, location.origin);
+  }
+  function direEtat(e) {
+    if (!PONT) return;
+    var c = e.phase === 'correction' && e.correction;
+    prevenir({ phase: e.phase, idx: e.idx, total: e.total, pts: e.score,
+      juste: c ? !!c.juste : null, justes: e.bilan ? e.bilan.justes : null,
+      partie: S.joueur ? S.joueur.partie : null });
+  }
+  /* partie finie : si le quiz est relancé, on y entre de soi-même */
+  function guetterNouvelle() {
+    clearTimeout(S.salleTimer);
+    S.salleTimer = setTimeout(function () {
+      if (!S.etat || S.etat.phase !== 'fin') return;
+      Q.rpc('quiz_salle', { p_code: S.salle }, true).then(function (r) {
+        if (r.etat !== 'ouverte') return guetterNouvelle();
+        ecrire(CLE, null); attendreSalle(nomPont);
+      }, guetterNouvelle);
+    }, 7000 + Math.random() * 4000);
+  }
 
   var S = {
     joueur: null,      // { jeton, partie, pseudo, pin }
@@ -37,8 +73,9 @@
   };
   function solo() { return !!(S.etat && S.etat.mode === 'solo') || !!(S.joueur && S.joueur.mode === 'solo'); }
 
-  function lire(cle) { try { return JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { return null; } }
-  function ecrire(cle, v) { try { if (v == null) localStorage.removeItem(cle); else localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { /* privé */ } }
+  function stock() { return PONT ? window.sessionStorage : window.localStorage; }
+  function lire(cle) { try { return JSON.parse(stock().getItem(cle) || 'null'); } catch (e) { return null; } }
+  function ecrire(cle, v) { try { if (v == null) stock().removeItem(cle); else stock().setItem(cle, JSON.stringify(v)); } catch (e) { /* privé */ } }
   var app = $('#app');
 
   /* ---------------- entrée ---------------- */
@@ -145,6 +182,7 @@
     arreter(); clearTimeout(S.salleTimer);
     S.cle = 'salle';
     $('#qui').textContent = '';
+    if (nomPont && !message) return attendreSalle(nomPont);   // la séance a déjà choisi le pseudo
     app.innerHTML =
       '<div class="entree">' +
         '<h1 class="titre-affiche">En piste&nbsp;!</h1>' +
@@ -191,6 +229,11 @@
       S.salleTimer = setTimeout(function () { attendreSalle(nom); }, document.hidden ? 8000 : 3500);
     }).catch(function (err) {
       var m = String(err && err.message);
+      if (nomPont && /QUIZ_PSEUDO_PRIS/.test(m)) {            // un autre numéro, et on réessaie
+        nomPont = nomPont.replace(/\d*$/, '') + (100 + Math.floor(Math.random() * 900));
+        return attendreSalle(nomPont);
+      }
+      prevenir({ phase: /QUIZ_COMPLET/.test(m) ? 'complet' : 'erreur' });
       if (/QUIZ_PSEUDO|QUIZ_COMPLET|QUIZ_SALLE_INCONNUE/.test(m)) return ecranSalle(Q.messageErreur(err));
       // réseau : on réessaie sans bruit
       S.salleTimer = setTimeout(function () { attendreSalle(nom); }, 5000);
@@ -199,6 +242,7 @@
 
   function ecranSalleAttente(r, nom) {
     S.cle = 'salle-attente';
+    prevenir({ phase: 'attente', total: r.questions });
     $('#qui').textContent = nom;
     app.innerHTML =
       '<div class="attente">' +
@@ -247,7 +291,7 @@
     S.indices = {};      // ceux d'une autre partie ne valent rien ici ; la base rend les siens
     clearTimeout(S.salleTimer);
     // en solo, personne ne sonne le réveil : la page relit après chaque geste
-    if (!S.rt && S.joueur.mode !== 'solo') {
+    if (!S.rt && !PONT && S.joueur.mode !== 'solo') {
       S.rt = Q.canal(S.joueur.partie, function () {
         clearTimeout(S.minuteur);
         // un petit décalage : trente téléphones ne frappent pas la base à la même milliseconde
@@ -263,6 +307,7 @@
     else if (e.phase === 'fin' || e.phase === 'exclu' || e.phase === 'expiree') return;
     else if (solo()) d = 10000;      // c'est l'élève qui fait avancer : relu après chaque geste
     else if (e.phase === 'question' && S.echeance - performance.now() < 1500) d = 900;   // la correction arrive
+    else if (PONT) d = 2000 + Math.random() * 1000;      // la séance : sans temps réel, étalé
     else d = S.rtOk ? 4000 : 1500;
     if (document.hidden) d = Math.max(d, 5000);
     S.minuteur = setTimeout(relire, d);
@@ -309,6 +354,7 @@
     var cle = [e.phase, e.idx, e.version, repondu ? 1 : 0].join('|');
     if (cle === S.cle) { majChrono(); return; }
     S.cle = cle;
+    direEtat(e);
     clearInterval(S.chronoTimer);
     // l'écran change : la calculatrice se ferme (et s'efface à la question suivante)
     if (Q.calculatrice) Q.calculatrice.fermer(!precedent || precedent.idx !== e.idx);
@@ -900,6 +946,7 @@
 
   function ecranFin(e) {
     arreter();
+    if (PONT) guetterNouvelle();
     var b = e.bilan || { justes: 0, notions: [] };
     if (e.mode === 'solo') return ecranFinSolo(e, b);
     app.innerHTML =
@@ -949,6 +996,7 @@
 
   /* ---------------- démarrage ---------------- */
   Q.poserNom();
+  prevenir({ phase: 'pret' });
   var garde = lire(CLE), pin = pinDeLAdresse();
   S.salle = salleDeLAdresse() || (garde && !pin && garde.salle) || '';
   if (salleDeLAdresse()) {

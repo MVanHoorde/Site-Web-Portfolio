@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="08-es1" data-vues="eleve">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · Enseignement scientifique 1re — la matière qu'on fait tourner</title>
+<!-- ============================================================
+     Démo 08, vue élève : trois extraits des chapitres d'enseignement
+     scientifique de 1re ouverts aux élèves, sortis de leurs étapes.
+       · Les cristaux (pages/1re-es-t1-c3-cristaux.html), Figures 6, 3
+         et 12 : le VRAI assets/js/cristaux-3d.js, chargé tel quel, sur
+         le même balisage (div.v3d[data-3d]) ; le PNG reste en repli.
+       · La radioactivité (pages/1re-es-t1-c2-radioactivite.html),
+         étape 3.5 : la simulation de désintégration, script et styles
+         recopiés sans changement (ils sont dans la page, pas dans un
+         fichier partagé).
+       · La nucléosynthèse (pages/1re-es-t1-c1-nucleosynthese.html) :
+         le panneau « Classification périodique », script recopié, et
+         son tableau SVG (généré par _outils/es/tableau_periodique.py)
+         recopié lui aussi, caché : dans la vraie page, c'est la figure
+         de l'étape 1.2, que le panneau clone.
+     Sans le moteur des séquences : pas de compte, rien n'est
+     enregistré, pas de glossaire, pas de réponses rédigées. Aucune
+     donnée d'élève : seulement du contenu de cours.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<style>
+  /* ---------- repris de pages/1re-es-t1-c1-nucleosynthese.html (variables, .tuto) ---------- */
+  :root{--cle:#b3122b; --cle-wash:#fceaed; --activity-line:#e0b075;
+         --fond-image:#fff; --sur-couleur:#fff; --ombre-repere:rgba(0,0,0,.28); --ombre-panneau:rgba(22,31,51,.24)}
+  .cle{color:var(--cle);font-weight:600}
+  .retain .cle{color:var(--cle)}
+  .tuto{border:1px solid var(--ok);border-left:4px solid var(--ok);
+    background:var(--ok-wash);border-radius:0 12px 12px 0;padding:13px 16px;margin:14px 0;
+    font-size:14.5px;line-height:1.55}
+  .tuto .tl{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.09em;
+    text-transform:uppercase;font-weight:700;color:var(--ok);display:block;margin-bottom:6px}
+
+  /* ---------- repris de pages/1re-es-t1-c2-radioactivite.html (cadre d'activité, transition, paragraphe) ---------- */
+  .card.activite{border-left:4px solid var(--activity)}
+  .card.activite .step-kicker{color:var(--activity)}
+  .badge.act{background:var(--activity-wash);color:var(--activity);border:1px solid var(--activity-line)}
+  .activite{border:1.5px solid var(--activity);background:var(--activity-wash);
+    border-radius:14px;padding:13px 15px 15px;margin:16px 0}
+  .activite > .al{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.09em;
+    text-transform:uppercase;font-weight:700;color:var(--activity);display:flex;align-items:center;
+    gap:8px;margin-bottom:9px}
+  .activite > .al::after{content:"";flex:1;height:1px;background:var(--activity-line)}
+  .activite > :first-child{margin-top:0}
+  .transi{font-size:14px;line-height:1.55;color:var(--ink-soft);font-style:italic;
+    border-left:2px solid var(--line);padding:1px 0 1px 12px;margin:6px 0 14px}
+  .transi b{font-style:normal;color:var(--ink);font-weight:600}
+  .txt{font-size:14.5px;margin:4px 0 10px;line-height:1.6}
+
+  /* ---------- repris de pages/1re-es-t1-c2-radioactivite.html (3.5 — la simulation de désintégration) ---------- */
+  .simu{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0 4px}
+  .simu-reglages{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 22px}
+  .simu-reglages label{display:block;font-size:14px;color:var(--ink-soft)}
+  .simu-reglages .sv{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .simu-reglages output{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ink)}
+  .simu-reglages input[type=range]{width:100%;height:36px;accent-color:var(--activity);cursor:pointer;touch-action:pan-y}
+  .simu-reglages input[type=range]:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+  .simu-barre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+  .simu-barre .btn{min-height:44px}
+  .simu-compteurs{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--ink-soft);margin:4px 0 8px}
+  .simu-compteurs b{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
+  .simu canvas{display:block;width:100%;border-radius:8px;background:var(--surface-2)}
+  .simu canvas[data-s-ech]{height:150px;margin-bottom:10px}
+  .simu canvas[data-s-gr]{height:280px;touch-action:pan-y;cursor:crosshair}
+  @media (max-width:560px){.simu canvas[data-s-ech]{height:120px}.simu canvas[data-s-gr]{height:230px}}
+  .simu-lecture{font-size:13.5px;color:var(--ink-soft);margin:8px 0 0;min-height:1.5em}
+  .simu-lecture b{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
+  .simu-credit{font-size:12px;color:var(--ink-faint);margin:6px 0 0}
+
+  /* ---------- repris de pages/1re-es-t1-c3-cristaux.html (figures, code couleur, modèles 3D) ---------- */
+  figure.illm{position:relative;margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+  figure.illm img{display:block;border-radius:8px;background:#fff}
+  figure.illm figcaption{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+  .fig-n{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;
+    letter-spacing:.04em;color:var(--ink);margin-right:2px;white-space:nowrap}
+  .fig-grille{display:grid;gap:10px;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+  .fig-grille .sf{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0}
+  .fig-grille .tete{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;
+    text-align:center;color:var(--ink);align-self:end}
+  .fig-grille .ligne-t{font-size:12px;color:var(--ink-soft);align-self:center;text-align:right}
+  @media(max-width:720px){
+    .fig-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fig-grille.garde{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+  }
+  :root{--pos-sommet:#2f62a8; --pos-face:#268c58; --pos-arete:#8440aa; --pos-centre:#de701c}
+  .pos-sommet{--pos:var(--pos-sommet)} .pos-face{--pos:var(--pos-face)} .pos-arete{--pos:var(--pos-arete)} .pos-centre{--pos:var(--pos-centre)}
+  .pastille{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pos);
+    margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.25) inset}
+  .code-pos{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-soft);margin:6px 0 2px}
+  :root{--v3d-papier:#fff;--v3d-doux:#4a566e;--v3d-bord:#d5d8e0;--v3d-encre:#1b2b55;--v3d-trait:#c9ccd6;--v3d-accent:#2445c7;--v3d-voile:rgba(255,255,255,.9);--v3d-ombre:rgba(10,16,30,.55)}
+  .v3d{position:relative;width:100%}
+  .v3d-cv{display:block;width:100%;height:100%;background:var(--v3d-papier);border-radius:8px;cursor:grab;touch-action:pan-y;outline-offset:2px}
+  .v3d-cv:active{cursor:grabbing}
+  .v3d-cv:focus{outline:none}
+  .v3d-cv:focus-visible{outline:2px solid var(--v3d-accent)}
+  .si-3d{display:none}
+  .avec-3d .si-3d{display:inline}
+  .v3d-actif > img.v3d-repli{display:none}
+  .v3d > img{display:block;width:100%;height:100%;object-fit:contain;background:var(--v3d-papier);border-radius:8px}
+  .v3d-outils{position:absolute;right:5px;bottom:5px;display:flex;gap:5px;align-items:center;pointer-events:none}
+  .v3d-outils > *{pointer-events:auto}
+  .v3d-aide{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--v3d-doux);background:var(--v3d-voile);
+    border:1px solid var(--v3d-bord);border-radius:20px;padding:2px 8px;transition:opacity .4s;white-space:nowrap}
+  .v3d-aide.vu{opacity:0}
+  .v3d-btn{font:600 12px "IBM Plex Mono",monospace;color:var(--v3d-encre);background:var(--v3d-voile);border:1px solid var(--v3d-trait);
+    border-radius:7px;padding:3px 8px;cursor:pointer;line-height:1.3}
+  .v3d-btn:hover{border-color:var(--v3d-accent)}
+  .v3d-btn:focus-visible{outline:2px solid var(--v3d-accent);outline-offset:1px}
+  .fig-grille .sf .v3d{height:200px}
+  .fig-grille .sf .v3d > img{height:100%}
+  .fig-grille .sf .v3d .v3d-aide{display:none}
+  @media(max-width:720px){.fig-grille .sf .v3d{height:150px}}
+  .dg-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .dg{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .dg-tete{font-size:15px;color:var(--ink)}
+  .dg-photo{height:120px;width:auto;max-width:100%;border-radius:8px;object-fit:contain}
+  .dg .v3d{height:300px;border:1px solid var(--line);border-radius:9px}
+  .dg .sl{font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.4}
+  @media(max-width:620px){.dg-grille{grid-template-columns:1fr}}
+  .v3d-hc{height:380px;border:1px solid var(--line);border-radius:9px;background:var(--v3d-papier)}
+  .v3d-legende{position:absolute;left:10px;top:8px;right:10px;margin:0;font-size:13.5px;line-height:1.45;color:var(--v3d-encre);pointer-events:none;
+    background:var(--v3d-voile);border-radius:6px;padding:2px 6px;width:fit-content;max-width:calc(100% - 20px)}
+  .v3d-legende:empty{display:none}
+  .v3d-dlg{border:none;border-radius:14px;padding:12px 14px 14px;background:var(--surface,var(--v3d-papier));color:var(--ink);max-width:96vw}
+  .v3d-dlg::backdrop{background:var(--v3d-ombre)}
+  .v3d-dlg-tete{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:8px;font-weight:600}
+  .v3d-grande{width:min(88vw,820px);height:min(74vh,640px)}
+  .v3d-grande .v3d-cv{touch-action:none}
+
+  /* ---------- repris de pages/1re-es-t1-c1-nucleosynthese.html (tableau périodique SVG, panneau « Classification ») ---------- */
+  :root{
+    --tp-gaz:#bcd4ee; --tp-liq:#f7cf93; --tp-art:#d9482f;
+    --tp-lan:#c3dcb6; --tp-act:#d0c0ea;
+    --tp-prim:#cfe0f5; --tp-stel:#fbe0b8; --tp-expl:#e6cdf0; --tp-anth:#dfe3ea;
+  }
+  .tp{display:block;width:100%;height:auto;background:var(--surface)}
+  .tp .c rect, .tp rect.c{fill:var(--surface);stroke:var(--ink);stroke-width:1}
+  .tp .c .s{font-family:"Space Grotesk","Inter",system-ui,sans-serif;font-size:15px;
+    font-weight:600;fill:var(--ink);text-anchor:middle}
+  .tp .c .z{font-family:"IBM Plex Mono",monospace;font-size:8.5px;fill:var(--ink-faint)}
+  .tp .gaz rect, .tp rect.gaz{fill:var(--tp-gaz)}
+  .tp .liq rect, .tp rect.liq{fill:var(--tp-liq)}
+  .tp .lan rect, .tp rect.lan{fill:var(--tp-lan)}
+  .tp .act rect, .tp rect.act{fill:var(--tp-act)}
+  .tp .art rect, .tp rect.art{stroke:var(--tp-art);stroke-width:2.2}
+  .tp .chon{fill:var(--ink)}
+  .tp .trou{fill:none;stroke-dasharray:3 3}
+  .tp .fil{stroke:var(--ink-faint);stroke-width:1;fill:none}
+  .tp .rep{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--activity);
+    text-anchor:middle}
+  .tp .rep.dr{text-anchor:end;fill:var(--link)}
+  .tp .rep.pt{font-size:8.5px;fill:var(--ink-soft)}
+  .tp .lg text{font-family:"IBM Plex Sans","Inter",system-ui,sans-serif;font-size:11.5px;
+    fill:var(--ink-soft)}
+  .tp .lg rect{stroke-width:1}
+  .tp .c:hover rect{stroke-width:2.4}
+  #tp-ouvrir{position:fixed;right:14px;bottom:66px;z-index:41;min-height:44px;padding:0 15px;
+    border-radius:999px;border:1px solid var(--link);background:var(--surface);color:var(--link);
+    font:600 14px/1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:var(--shadow)}
+  #tp-ouvrir[aria-expanded="true"]{background:var(--link);color:var(--sur-couleur)}
+  #tp-panneau{position:fixed;right:14px;bottom:120px;z-index:42;width:min(640px,calc(100vw - 28px));
+    max-height:calc(100vh - var(--barre-h,96px) - 132px);overflow:auto;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px var(--ombre-panneau);
+    padding:10px 14px 14px}
+  .tpp-tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tpp-tete h2{font:600 15px/1.3 "Space Grotesk","Inter",system-ui,sans-serif;margin:0}
+  .tpp-fermer{min-width:44px;min-height:44px;border:0;background:none;font-size:18px;
+    color:var(--ink-soft);cursor:pointer;border-radius:9px}
+  .tpp-fermer:hover{background:var(--surface-2)}
+  .tpp-aide{font-size:13px;color:var(--ink-soft);margin:0 0 6px}
+  .tpp-svg .tp g.c[data-z]{cursor:pointer;outline:none}
+  .tpp-svg .tp g.c[data-z]:focus-visible rect,
+  .tpp-svg .tp g.c.choisi rect{stroke:var(--link);stroke-width:3.2}
+  .tpp-fiche{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:14px;line-height:1.45}
+  .tpp-fiche:empty{display:none}
+  .tpp-case{flex:none;width:62px;height:62px;border:1.5px solid var(--ink);border-radius:6px;
+    background:var(--surface);display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px}
+  .tpp-case .z{font:11px/1 "IBM Plex Mono",monospace;color:var(--ink-faint)}
+  .tpp-case .s{font:600 24px/1 "Space Grotesk","Inter",system-ui,sans-serif;text-align:center;padding-bottom:4px}
+  .tpp-nom{font:600 16px/1.2 "Space Grotesk","Inter",system-ui,sans-serif;margin:2px 0 4px}
+  .tpp-fiche ul{margin:0;padding-left:18px}
+  .tpp-fiche li{margin:1px 0}
+
+  /* ---------- propre à la démo ---------- */
+  /* La démo tient dans une moitié d'écran : on resserre l'en-tête. */
+  header.masthead{padding:22px 0 16px}
+  h1.title{font-size:clamp(30px,5.6vw,46px)}
+  section.seance{padding-top:28px}
+  html.demo-hors-cadre nav.seances{top:38px}
+  nav.seances a{min-height:40px}
+  .demo-piste{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px;line-height:1.5}
+  .demo-note{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px dashed var(--line);background:var(--surface-2);font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+  /* Règle de la formation : des cibles d'au moins 40 px au doigt.
+     Dans la vraie page, ⤢ et « ↻ Rejouer » sont plus petits (≈ 22 px). */
+  .v3d-btn{min-height:40px;min-width:40px}
+  .v3d-dlg .btn{min-height:40px}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  /* hors du cadre de la fiche, la barre des extraits se cale sous le bandeau de la démo */
+  html.demo-hors-cadre nav.seances{top:var(--demo-bandeau-h)}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .v3d-aide{transition:none} }
+</style>
+</head>
+<body class="prog-reduit"><!-- démo sans moteur : le moteur pose cette classe quand son sommaire est replié ; sans elle, sequence-snt.css colle le contenu à gauche sous 1180 px -->
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Enseignement scientifique · 1re · Thème 1</div>
+    <h1 class="title">Une longue histoire de la matière <span class="tag">trois extraits</span></h1>
+    <p class="lede">Une maille qu'on fait tourner au doigt, mille noyaux qui se désintègrent sous les yeux, une classification qui suit l'élève dans tout le chapitre. Trois extraits des pages ouvertes aux élèves de 1re.</p>
+    <div class="meta-row">
+      <span class="m"><b>Extraits</b> : sortis de leurs étapes, sans compte, rien n'est enregistré</span>
+    </div>
+  </div>
+</header>
+<nav class="seances" aria-label="Les trois extraits">
+  <div class="wrap">
+    <a href="#cristaux"><span class="n">C3</span>Les cristaux</a>
+    <a href="#radioactivite"><span class="n">C2</span>La radioactivité</a>
+    <a href="#nucleosynthese"><span class="n">C1</span>La nucléosynthèse</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ====================== LES CRISTAUX ====================== -->
+  <section class="seance" id="cristaux" data-seance="1">
+    <div class="seance-head">
+      <h2><span class="s-num">C3</span>Les cristaux</h2>
+      <span class="seance-time">étapes 1.2, 1.1, 2.3</span>
+    </div>
+    <p class="seance-goal">Les figures du cours qu'on fait tourner au doigt, à la souris ou au clavier.</p>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.2 <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">La maille élémentaire</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> savoir ce qu'est une maille, et reconnaître les <b>trois mailles cubiques</b> au programme.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> faites tourner une maille au doigt&nbsp;: les six tournent ensemble. Le bouton ⤢ l'agrandit.</p>
+
+            <!-- repris de pages/1re-es-t1-c3-cristaux.html (étape 1.2 : « À retenir » et Figure 6) -->
+            <div class="block-label">À retenir — les trois mailles cubiques au programme<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
+            <p style="font-size:14.5px;margin:4px 0 10px">Les atomes ou ions qui composent les cristaux sont modélisés par des <b>sphères dures</b> positionnées à différents endroits de la maille élémentaire. Trois mailles cubiques sont au programme&nbsp;: <b>il faut les connaître</b>.</p>
+            <div class="retain">
+              <table class="doc-table" style="margin:0">
+                <tr><th>Maille</th><th>Sigle</th><th>Où sont les sphères</th></tr>
+                <tr><td>Cubique <b>simple</b></td><td><code>CS</code></td><td><span class="pos-sommet"><span class="pastille"></span></span>une sphère sur <b>chaque sommet</b></td></tr>
+                <tr><td>Cubique <b>centrée</b></td><td><code>CC</code></td><td><span class="pos-sommet"><span class="pastille"></span></span>une sphère sur chaque sommet, <span class="pos-centre"><span class="pastille"></span></span><b>plus une au centre</b> du cube</td></tr>
+                <tr><td>Cubique <b>faces centrées</b></td><td><code>CFC</code></td><td><span class="pos-sommet"><span class="pastille"></span></span>une sphère sur chaque sommet, <span class="pos-face"><span class="pastille"></span></span><b>plus une au centre de chaque face</b></td></tr>
+              </table>
+            </div>
+
+            <figure class="illm">
+              <div class="fig-grille garde" style="--n:4;grid-template-columns:auto 1fr 1fr 1fr;align-items:center">
+                <span></span><span class="tete">cubique simple</span><span class="tete">cubique centrée</span><span class="tete">cubique faces centrées</span>
+                <span class="ligne-t">éclatée</span>
+                <div class="sf"><div class="v3d" data-3d="cs-eclatee" data-3d-groupe="fig6" data-3d-titre="Maille cubique simple — représentation éclatée"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-cs-eclatee.png" alt="Maille cubique simple en représentation éclatée : huit petites sphères bleues aux sommets d'un cube" loading="lazy"></div></div>
+                <div class="sf"><div class="v3d" data-3d="cc-eclatee" data-3d-groupe="fig6" data-3d-titre="Maille cubique centrée — représentation éclatée"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-cc-eclatee.png" alt="Maille cubique centrée en représentation éclatée : huit sphères bleues aux sommets et une orange au centre, reliée aux sommets par les grandes diagonales" loading="lazy"></div></div>
+                <div class="sf"><div class="v3d" data-3d="cfc-eclatee" data-3d-groupe="fig6" data-3d-titre="Maille cubique faces centrées — représentation éclatée"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-cfc-eclatee.png" alt="Maille cubique faces centrées en représentation éclatée : huit sphères bleues aux sommets et six vertes au centre des faces" loading="lazy"></div></div>
+                <span class="ligne-t">compacte</span>
+                <div class="sf"><div class="v3d" data-3d="cs-compacte" data-3d-groupe="fig6" data-3d-titre="Maille cubique simple — représentation compacte"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-cs-compacte.png" alt="Maille cubique simple en représentation compacte : huit huitièmes de sphère bleus dans les coins du cube, qui se touchent le long des arêtes" loading="lazy"></div></div>
+                <div class="sf"><div class="v3d" data-3d="cc-compacte" data-3d-groupe="fig6" data-3d-titre="Maille cubique centrée — représentation compacte"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-cc-compacte.png" alt="Maille cubique centrée en représentation compacte : une grosse sphère orange au centre, touchée par les huitièmes de sphère bleus des coins" loading="lazy"></div></div>
+                <div class="sf"><div class="v3d" data-3d="cfc-compacte" data-3d-groupe="fig6" data-3d-titre="Maille cubique faces centrées — représentation compacte"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-cfc-compacte.png" alt="Maille cubique faces centrées en représentation compacte : des demi-sphères vertes sur chaque face et des huitièmes bleus dans les coins" loading="lazy"></div></div>
+              </div>
+              <div class="code-pos"><span class="pos-sommet"><span class="pastille"></span>sur un sommet</span><span class="pos-face"><span class="pastille"></span>au centre d'une face</span><span class="pos-centre"><span class="pastille"></span>au centre du cube</span></div>
+              <figcaption><span class="fig-n">Figure 6</span> Les trois mailles, en représentation éclatée (en haut&nbsp;: les sphères sont réduites pour qu'on voie leurs positions) et en représentation compacte (en bas&nbsp;: les sphères ont leur taille réelle, se touchent, et on ne dessine que la part de chacune qui est dans le cube). Ce sont les mêmes mailles, dessinées de deux façons. <span class="si-3d"><b>Fais-les tourner</b>&nbsp;: les six tournent ensemble (⤢ pour agrandir).</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.1 <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">Un solide cristallin, c'est une répétition</h3>
+          </div>
+          <div class="card-body">
+            <!-- repris de pages/1re-es-t1-c3-cristaux.html (étape 1.1 : variétés allotropiques, Figure 3) -->
+            <div class="block-label">Variétés allotropiques</div>
+            <p style="font-size:14.5px;margin:4px 0 10px">Un solide cristallin peut exister sous différentes <b>formes cristallines</b>, c'est-à-dire avec une géométrie différente de répétition de ses entités élémentaires. On parle de <b>variétés allotropiques</b>.</p>
+
+            <figure class="illm">
+              <div class="dg-grille">
+                <div class="dg">
+                  <div class="dg-tete"><b>Diamant</b></div>
+                  <img class="dg-photo" src="../../../assets/img/es/1re-es-t1-c3/t1c3-photo-diamant.jpg" alt="Des diamants taillés, transparents et brillants" loading="lazy">
+                  <div class="v3d v3d-dg" data-3d="diamant" data-3d-titre="Le diamant"><img src="../../../assets/img/es/1re-es-t1-c3/t1c3-diamant-et-graphite.jpg" alt="Structure du diamant : un réseau en trois dimensions, chaque atome de carbone lié à quatre voisins" loading="lazy"></div>
+                  <span class="sl">un réseau dans les trois directions&nbsp;: chaque atome est lié à <b>quatre</b> voisins</span>
+                </div>
+                <div class="dg">
+                  <div class="dg-tete"><b>Graphite</b></div>
+                  <img class="dg-photo" src="../../../assets/img/es/1re-es-t1-c3/t1c3-photo-graphite.jpg" alt="Un morceau de graphite gris sombre, à l'éclat métallique" loading="lazy">
+                  <div class="v3d v3d-dg" data-3d="graphite" data-3d-titre="Le graphite"><img src="../../../assets/img/es/1re-es-t1-c3/t1c3-diamant-et-graphite.jpg" alt="Structure du graphite : des feuillets d'hexagones empilés les uns sur les autres" loading="lazy"></div>
+                  <span class="sl">des <b>feuillets</b> d'hexagones, empilés les uns sur les autres</span>
+                </div>
+              </div>
+              <figcaption><span class="fig-n">Figure 3</span> Le diamant et le graphite sont deux variétés allotropiques du carbone solide C<sub>(s)</sub> : leurs structures cristallographiques sont différentes, et par conséquent leurs propriétés macroscopiques également. Même atome — et pourtant l'un raye tout, l'autre s'effrite sur une feuille de papier.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"></div><div class="step-pip" style="border-style:dotted"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 2.3 <span class="badge">pour aller plus loin · non évalué</span></div>
+            <h3 class="step-title">Toutes les mailles ne sont pas des cubes</h3>
+          </div>
+          <div class="card-body">
+            <!-- repris de pages/1re-es-t1-c3-cristaux.html (étape 2.3 : Figure 12, animée) -->
+            <figure class="illm">
+              <div class="v3d v3d-hc" data-3d="hexagonal" data-3d-titre="L'empilement hexagonal compact"><img src="../../../assets/img/es/1re-es-t1-c3/fig-maille-hexagonale.png" alt="Un prisme à base hexagonale : sphères bleues aux douze sommets, vertes au centre des deux bases, et trois oranges à mi-hauteur à l'intérieur" loading="lazy"><p class="v3d-legende" aria-live="polite"></p></div>
+              <figcaption><span class="fig-n">Figure 12</span> L'empilement hexagonal compact&nbsp;: des couches de sphères empilées A, B, A, B… — chaque couche posée dans les creux de la précédente —, puis dessiné sur un prisme à base hexagonale. C'est celui du magnésium, du zinc et du titane. Sa compacité vaut 74&nbsp;%, exactement comme la CFC&nbsp;: ce sont deux façons différentes d'empiler des sphères aussi serré que possible.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====================== LA RADIOACTIVITÉ ====================== -->
+  <section class="seance" id="radioactivite" data-seance="3">
+    <div class="seance-head">
+      <h2><span class="s-num">C2</span>La radioactivité</h2>
+      <span class="seance-time">étape 3.5</span>
+    </div>
+    <p class="seance-goal">La simulation recodée dans la page le 15/11, à la place d'une animation extérieure qui ne tournait plus sur iPad.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card activite">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 3.5 <span class="badge gate">à valider</span> <span class="badge act">activité</span></div>
+            <h3 class="step-title">La demi-vie dépend-elle du nombre de noyaux&nbsp;?</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> établir, par la simulation, que le temps de demi-vie caractérise <b>la nature du noyau</b> — et pas la taille de l'échantillon.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> lancez et attendez la fin, puis montez N₀ et relancez&nbsp;: l'ancienne courbe reste en gris. Touchez la courbe pour lire t et N.</p>
+            <!-- repris de pages/1re-es-t1-c2-radioactivite.html (étape 3.5, balisage de la simulation, sans changement) -->
+            <p class="transi">Tu sais lire une demi-vie. Si la classe avait eu deux fois plus de noyaux, la moitié serait-elle partie plus vite, ou plus lentement&nbsp;? Une simulation va trancher.</p>
+            <div class="activite">
+              <div class="al">🔬 Simulation « désintégration radioactive »</div>
+              <p class="txt">Règle la constante radioactive sur <b>λ = 0,5 s⁻¹</b>, choisis la taille de l'échantillon N₀, puis lance la simulation. Chaque point rouge est un noyau radioactif&nbsp;; il pâlit quand il se désintègre.</p>
+              <div class="simu" data-simu-desint>
+                <div class="simu-reglages">
+                  <label><span class="sv">Taille de l'échantillon N₀ <output data-o-n>1000</output></span>
+                    <input type="range" min="50" max="1000" step="50" value="1000" data-r-n aria-label="Taille de l'échantillon N zéro, de 50 à 1000 noyaux"></label>
+                  <label><span class="sv">Constante radioactive λ <output data-o-l>0,25 s⁻¹</output></span>
+                    <input type="range" min="0.05" max="1" step="0.05" value="0.25" data-r-l aria-label="Constante radioactive lambda, de 0,05 à 1 par seconde"></label>
+                </div>
+                <div class="simu-barre">
+                  <button type="button" class="btn" data-s-go>▶ Lancer</button>
+                  <button type="button" class="btn ghost" data-s-raz>↺ Remettre à zéro</button>
+                  <button type="button" class="btn ghost" data-s-eff>Effacer les anciennes courbes</button>
+                </div>
+                <div class="simu-compteurs" aria-live="off">
+                  <span>Temps écoulé&nbsp;: <b data-c-t>0,00 s</b></span>
+                  <span>Noyaux restants&nbsp;: <b data-c-n>1000</b></span>
+                </div>
+                <canvas data-s-ech role="img" aria-label="L'échantillon : un point par noyau, rouge s'il est encore radioactif, pâle s'il s'est désintégré"></canvas>
+                <canvas data-s-gr role="img" aria-label="Le graphique du nombre de noyaux restants N en fonction du temps t"></canvas>
+                <p class="simu-lecture" data-s-lect aria-live="polite">Une fois la courbe tracée, touche-la (ou fais glisser ton doigt) pour lire t et N.</p>
+                <p class="simu-credit">D'après le principe de l'animation de Th.&nbsp;G. (ensciences.fr, 2021). Les courbes des simulations précédentes restent en gris pour comparer.</p>
+              </div>
+            </div>
+            <p class="demo-note">Dans la vraie page, deux réponses rédigées suivent la simulation («&nbsp;Avec N₀ = 1000, quel est le temps de demi-vie de ces noyaux&nbsp;? Comment l'as-tu lu&nbsp;?&nbsp;», puis «&nbsp;Sans changer λ, modifie N₀ et note les temps de demi-vie obtenus. Conclus.&nbsp;»)&nbsp;: elles sont enregistrées, corrigées en classe, et ce sont elles qui valident l'étape. Elles ne sont pas dans cette démo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== LA NUCLÉOSYNTHÈSE ====================== -->
+  <section class="seance" id="nucleosynthese" data-seance="2">
+    <div class="seance-head">
+      <h2><span class="s-num">C1</span>La nucléosynthèse</h2>
+      <span class="seance-time">étape 1.2</span>
+    </div>
+    <p class="seance-goal">Le tableau de l'étape 1.2 se rouvre à tout moment, par-dessus la page.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 1.2 <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">Qu'est-ce qu'un élément chimique&nbsp;?</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> savoir que c'est le nombre de protons, et lui seul, qui décide de l'élément — et savoir lire un tableau périodique.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> touchez <b>🧪 Classification</b>, en bas à droite, puis une case. Fermez avec ✕ ou Échap.</p>
+            <!-- repris de pages/1re-es-t1-c1-nucleosynthese.html (étape 1.2, encart du tutoriel) -->
+            <div class="tuto">
+              <span class="tl">🧭 La classification te suit</span>
+              Ce tableau te servira tout le chapitre. Le bouton <b>🧪 Classification</b>, en bas à
+              droite de l'écran, le rouvre à tout moment par-dessus ta page&nbsp;: touche une case, et
+              la fiche de l'élément s'affiche — son nom, son numéro atomique, son état à 20&nbsp;°C.
+              Il s'efface pendant les QCM et les réponses rédigées.
+            </div>
+            <p class="demo-note">Dans la vraie page, le tableau est d'abord une figure de l'étape 1.2&nbsp;; le bouton le rouvre ensuite partout. Il sert, par exemple, à l'activité 2.4&nbsp;: les noyaux à trier n'ont pas leur numéro atomique, il faut aller le chercher.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div hidden>
+<!-- repris de pages/1re-es-t1-c1-nucleosynthese.html (SVG:tableau-etats, généré par _outils/es/tableau_periodique.py ; ne pas éditer à la main, recopier depuis la page) -->
+<svg class="tp tp-etats" viewBox="0 0 826 515" role="img" aria-labelledby="tp-etats-t" xmlns="http://www.w3.org/2000/svg">
+<title id="tp-etats-t">Tableau périodique des 118 éléments : les gaz et les liquides à température ambiante, les éléments artificiels, et les quatre éléments qui composent l'essentiel de ton corps.</title>
+<text class="rep" x="50" y="26">1</text>
+<text class="rep" x="94" y="26">2</text>
+<text class="rep" x="138" y="26">3</text>
+<text class="rep" x="182" y="26">4</text>
+<text class="rep" x="226" y="26">5</text>
+<text class="rep" x="270" y="26">6</text>
+<text class="rep" x="314" y="26">7</text>
+<text class="rep" x="358" y="26">8</text>
+<text class="rep" x="402" y="26">9</text>
+<text class="rep" x="446" y="26">10</text>
+<text class="rep" x="490" y="26">11</text>
+<text class="rep" x="534" y="26">12</text>
+<text class="rep" x="578" y="26">13</text>
+<text class="rep" x="622" y="26">14</text>
+<text class="rep" x="666" y="26">15</text>
+<text class="rep" x="710" y="26">16</text>
+<text class="rep" x="754" y="26">17</text>
+<text class="rep" x="798" y="26">18</text>
+<text class="rep dr" x="22" y="58">1</text>
+<text class="rep dr" x="22" y="102">2</text>
+<text class="rep dr" x="22" y="146">3</text>
+<text class="rep dr" x="22" y="190">4</text>
+<text class="rep dr" x="22" y="234">5</text>
+<text class="rep dr" x="22" y="278">6</text>
+<text class="rep dr" x="22" y="322">7</text>
+<g class="c gaz" data-z="1"><title>Hydrogène (H) — numéro atomique 1</title><rect x="30" y="34" width="41" height="41" rx="3"/><text class="z" x="33" y="45">1</text><text class="s" x="50" y="64">H</text><circle class="chon" cx="64" cy="42" r="3.2"/></g>
+<g class="c gaz" data-z="2"><title>Hélium (He) — numéro atomique 2</title><rect x="778" y="34" width="41" height="41" rx="3"/><text class="z" x="781" y="45">2</text><text class="s" x="798" y="64">He</text></g>
+<g class="c" data-z="3"><title>Lithium (Li) — numéro atomique 3</title><rect x="30" y="78" width="41" height="41" rx="3"/><text class="z" x="33" y="89">3</text><text class="s" x="50" y="108">Li</text></g>
+<g class="c" data-z="4"><title>Béryllium (Be) — numéro atomique 4</title><rect x="74" y="78" width="41" height="41" rx="3"/><text class="z" x="77" y="89">4</text><text class="s" x="94" y="108">Be</text></g>
+<g class="c" data-z="5"><title>Bore (B) — numéro atomique 5</title><rect x="558" y="78" width="41" height="41" rx="3"/><text class="z" x="561" y="89">5</text><text class="s" x="578" y="108">B</text></g>
+<g class="c" data-z="6"><title>Carbone (C) — numéro atomique 6</title><rect x="602" y="78" width="41" height="41" rx="3"/><text class="z" x="605" y="89">6</text><text class="s" x="622" y="108">C</text><circle class="chon" cx="636" cy="86" r="3.2"/></g>
+<g class="c gaz" data-z="7"><title>Azote (N) — numéro atomique 7</title><rect x="646" y="78" width="41" height="41" rx="3"/><text class="z" x="649" y="89">7</text><text class="s" x="666" y="108">N</text><circle class="chon" cx="680" cy="86" r="3.2"/></g>
+<g class="c gaz" data-z="8"><title>Oxygène (O) — numéro atomique 8</title><rect x="690" y="78" width="41" height="41" rx="3"/><text class="z" x="693" y="89">8</text><text class="s" x="710" y="108">O</text><circle class="chon" cx="724" cy="86" r="3.2"/></g>
+<g class="c gaz" data-z="9"><title>Fluor (F) — numéro atomique 9</title><rect x="734" y="78" width="41" height="41" rx="3"/><text class="z" x="737" y="89">9</text><text class="s" x="754" y="108">F</text></g>
+<g class="c gaz" data-z="10"><title>Néon (Ne) — numéro atomique 10</title><rect x="778" y="78" width="41" height="41" rx="3"/><text class="z" x="781" y="89">10</text><text class="s" x="798" y="108">Ne</text></g>
+<g class="c" data-z="11"><title>Sodium (Na) — numéro atomique 11</title><rect x="30" y="122" width="41" height="41" rx="3"/><text class="z" x="33" y="133">11</text><text class="s" x="50" y="152">Na</text></g>
+<g class="c" data-z="12"><title>Magnésium (Mg) — numéro atomique 12</title><rect x="74" y="122" width="41" height="41" rx="3"/><text class="z" x="77" y="133">12</text><text class="s" x="94" y="152">Mg</text></g>
+<g class="c" data-z="13"><title>Aluminium (Al) — numéro atomique 13</title><rect x="558" y="122" width="41" height="41" rx="3"/><text class="z" x="561" y="133">13</text><text class="s" x="578" y="152">Al</text></g>
+<g class="c" data-z="14"><title>Silicium (Si) — numéro atomique 14</title><rect x="602" y="122" width="41" height="41" rx="3"/><text class="z" x="605" y="133">14</text><text class="s" x="622" y="152">Si</text></g>
+<g class="c" data-z="15"><title>Phosphore (P) — numéro atomique 15</title><rect x="646" y="122" width="41" height="41" rx="3"/><text class="z" x="649" y="133">15</text><text class="s" x="666" y="152">P</text></g>
+<g class="c" data-z="16"><title>Soufre (S) — numéro atomique 16</title><rect x="690" y="122" width="41" height="41" rx="3"/><text class="z" x="693" y="133">16</text><text class="s" x="710" y="152">S</text></g>
+<g class="c gaz" data-z="17"><title>Chlore (Cl) — numéro atomique 17</title><rect x="734" y="122" width="41" height="41" rx="3"/><text class="z" x="737" y="133">17</text><text class="s" x="754" y="152">Cl</text></g>
+<g class="c gaz" data-z="18"><title>Argon (Ar) — numéro atomique 18</title><rect x="778" y="122" width="41" height="41" rx="3"/><text class="z" x="781" y="133">18</text><text class="s" x="798" y="152">Ar</text></g>
+<g class="c" data-z="19"><title>Potassium (K) — numéro atomique 19</title><rect x="30" y="166" width="41" height="41" rx="3"/><text class="z" x="33" y="177">19</text><text class="s" x="50" y="196">K</text></g>
+<g class="c" data-z="20"><title>Calcium (Ca) — numéro atomique 20</title><rect x="74" y="166" width="41" height="41" rx="3"/><text class="z" x="77" y="177">20</text><text class="s" x="94" y="196">Ca</text></g>
+<g class="c" data-z="21"><title>Scandium (Sc) — numéro atomique 21</title><rect x="118" y="166" width="41" height="41" rx="3"/><text class="z" x="121" y="177">21</text><text class="s" x="138" y="196">Sc</text></g>
+<g class="c" data-z="22"><title>Titane (Ti) — numéro atomique 22</title><rect x="162" y="166" width="41" height="41" rx="3"/><text class="z" x="165" y="177">22</text><text class="s" x="182" y="196">Ti</text></g>
+<g class="c" data-z="23"><title>Vanadium (V) — numéro atomique 23</title><rect x="206" y="166" width="41" height="41" rx="3"/><text class="z" x="209" y="177">23</text><text class="s" x="226" y="196">V</text></g>
+<g class="c" data-z="24"><title>Chrome (Cr) — numéro atomique 24</title><rect x="250" y="166" width="41" height="41" rx="3"/><text class="z" x="253" y="177">24</text><text class="s" x="270" y="196">Cr</text></g>
+<g class="c" data-z="25"><title>Manganèse (Mn) — numéro atomique 25</title><rect x="294" y="166" width="41" height="41" rx="3"/><text class="z" x="297" y="177">25</text><text class="s" x="314" y="196">Mn</text></g>
+<g class="c" data-z="26"><title>Fer (Fe) — numéro atomique 26</title><rect x="338" y="166" width="41" height="41" rx="3"/><text class="z" x="341" y="177">26</text><text class="s" x="358" y="196">Fe</text></g>
+<g class="c" data-z="27"><title>Cobalt (Co) — numéro atomique 27</title><rect x="382" y="166" width="41" height="41" rx="3"/><text class="z" x="385" y="177">27</text><text class="s" x="402" y="196">Co</text></g>
+<g class="c" data-z="28"><title>Nickel (Ni) — numéro atomique 28</title><rect x="426" y="166" width="41" height="41" rx="3"/><text class="z" x="429" y="177">28</text><text class="s" x="446" y="196">Ni</text></g>
+<g class="c" data-z="29"><title>Cuivre (Cu) — numéro atomique 29</title><rect x="470" y="166" width="41" height="41" rx="3"/><text class="z" x="473" y="177">29</text><text class="s" x="490" y="196">Cu</text></g>
+<g class="c" data-z="30"><title>Zinc (Zn) — numéro atomique 30</title><rect x="514" y="166" width="41" height="41" rx="3"/><text class="z" x="517" y="177">30</text><text class="s" x="534" y="196">Zn</text></g>
+<g class="c" data-z="31"><title>Gallium (Ga) — numéro atomique 31</title><rect x="558" y="166" width="41" height="41" rx="3"/><text class="z" x="561" y="177">31</text><text class="s" x="578" y="196">Ga</text></g>
+<g class="c" data-z="32"><title>Germanium (Ge) — numéro atomique 32</title><rect x="602" y="166" width="41" height="41" rx="3"/><text class="z" x="605" y="177">32</text><text class="s" x="622" y="196">Ge</text></g>
+<g class="c" data-z="33"><title>Arsenic (As) — numéro atomique 33</title><rect x="646" y="166" width="41" height="41" rx="3"/><text class="z" x="649" y="177">33</text><text class="s" x="666" y="196">As</text></g>
+<g class="c" data-z="34"><title>Sélénium (Se) — numéro atomique 34</title><rect x="690" y="166" width="41" height="41" rx="3"/><text class="z" x="693" y="177">34</text><text class="s" x="710" y="196">Se</text></g>
+<g class="c liq" data-z="35"><title>Brome (Br) — numéro atomique 35</title><rect x="734" y="166" width="41" height="41" rx="3"/><text class="z" x="737" y="177">35</text><text class="s" x="754" y="196">Br</text></g>
+<g class="c gaz" data-z="36"><title>Krypton (Kr) — numéro atomique 36</title><rect x="778" y="166" width="41" height="41" rx="3"/><text class="z" x="781" y="177">36</text><text class="s" x="798" y="196">Kr</text></g>
+<g class="c" data-z="37"><title>Rubidium (Rb) — numéro atomique 37</title><rect x="30" y="210" width="41" height="41" rx="3"/><text class="z" x="33" y="221">37</text><text class="s" x="50" y="240">Rb</text></g>
+<g class="c" data-z="38"><title>Strontium (Sr) — numéro atomique 38</title><rect x="74" y="210" width="41" height="41" rx="3"/><text class="z" x="77" y="221">38</text><text class="s" x="94" y="240">Sr</text></g>
+<g class="c" data-z="39"><title>Yttrium (Y) — numéro atomique 39</title><rect x="118" y="210" width="41" height="41" rx="3"/><text class="z" x="121" y="221">39</text><text class="s" x="138" y="240">Y</text></g>
+<g class="c" data-z="40"><title>Zirconium (Zr) — numéro atomique 40</title><rect x="162" y="210" width="41" height="41" rx="3"/><text class="z" x="165" y="221">40</text><text class="s" x="182" y="240">Zr</text></g>
+<g class="c" data-z="41"><title>Niobium (Nb) — numéro atomique 41</title><rect x="206" y="210" width="41" height="41" rx="3"/><text class="z" x="209" y="221">41</text><text class="s" x="226" y="240">Nb</text></g>
+<g class="c" data-z="42"><title>Molybdène (Mo) — numéro atomique 42</title><rect x="250" y="210" width="41" height="41" rx="3"/><text class="z" x="253" y="221">42</text><text class="s" x="270" y="240">Mo</text></g>
+<g class="c" data-z="43"><title>Technétium (Tc) — numéro atomique 43</title><rect x="294" y="210" width="41" height="41" rx="3"/><text class="z" x="297" y="221">43</text><text class="s" x="314" y="240">Tc</text></g>
+<g class="c" data-z="44"><title>Ruthénium (Ru) — numéro atomique 44</title><rect x="338" y="210" width="41" height="41" rx="3"/><text class="z" x="341" y="221">44</text><text class="s" x="358" y="240">Ru</text></g>
+<g class="c" data-z="45"><title>Rhodium (Rh) — numéro atomique 45</title><rect x="382" y="210" width="41" height="41" rx="3"/><text class="z" x="385" y="221">45</text><text class="s" x="402" y="240">Rh</text></g>
+<g class="c" data-z="46"><title>Palladium (Pd) — numéro atomique 46</title><rect x="426" y="210" width="41" height="41" rx="3"/><text class="z" x="429" y="221">46</text><text class="s" x="446" y="240">Pd</text></g>
+<g class="c" data-z="47"><title>Argent (Ag) — numéro atomique 47</title><rect x="470" y="210" width="41" height="41" rx="3"/><text class="z" x="473" y="221">47</text><text class="s" x="490" y="240">Ag</text></g>
+<g class="c" data-z="48"><title>Cadmium (Cd) — numéro atomique 48</title><rect x="514" y="210" width="41" height="41" rx="3"/><text class="z" x="517" y="221">48</text><text class="s" x="534" y="240">Cd</text></g>
+<g class="c" data-z="49"><title>Indium (In) — numéro atomique 49</title><rect x="558" y="210" width="41" height="41" rx="3"/><text class="z" x="561" y="221">49</text><text class="s" x="578" y="240">In</text></g>
+<g class="c" data-z="50"><title>Étain (Sn) — numéro atomique 50</title><rect x="602" y="210" width="41" height="41" rx="3"/><text class="z" x="605" y="221">50</text><text class="s" x="622" y="240">Sn</text></g>
+<g class="c" data-z="51"><title>Antimoine (Sb) — numéro atomique 51</title><rect x="646" y="210" width="41" height="41" rx="3"/><text class="z" x="649" y="221">51</text><text class="s" x="666" y="240">Sb</text></g>
+<g class="c" data-z="52"><title>Tellure (Te) — numéro atomique 52</title><rect x="690" y="210" width="41" height="41" rx="3"/><text class="z" x="693" y="221">52</text><text class="s" x="710" y="240">Te</text></g>
+<g class="c" data-z="53"><title>Iode (I) — numéro atomique 53</title><rect x="734" y="210" width="41" height="41" rx="3"/><text class="z" x="737" y="221">53</text><text class="s" x="754" y="240">I</text></g>
+<g class="c gaz" data-z="54"><title>Xénon (Xe) — numéro atomique 54</title><rect x="778" y="210" width="41" height="41" rx="3"/><text class="z" x="781" y="221">54</text><text class="s" x="798" y="240">Xe</text></g>
+<g class="c" data-z="55"><title>Césium (Cs) — numéro atomique 55</title><rect x="30" y="254" width="41" height="41" rx="3"/><text class="z" x="33" y="265">55</text><text class="s" x="50" y="284">Cs</text></g>
+<g class="c" data-z="56"><title>Baryum (Ba) — numéro atomique 56</title><rect x="74" y="254" width="41" height="41" rx="3"/><text class="z" x="77" y="265">56</text><text class="s" x="94" y="284">Ba</text></g>
+<g class="c" data-z="72"><title>Hafnium (Hf) — numéro atomique 72</title><rect x="162" y="254" width="41" height="41" rx="3"/><text class="z" x="165" y="265">72</text><text class="s" x="182" y="284">Hf</text></g>
+<g class="c" data-z="73"><title>Tantale (Ta) — numéro atomique 73</title><rect x="206" y="254" width="41" height="41" rx="3"/><text class="z" x="209" y="265">73</text><text class="s" x="226" y="284">Ta</text></g>
+<g class="c" data-z="74"><title>Tungstène (W) — numéro atomique 74</title><rect x="250" y="254" width="41" height="41" rx="3"/><text class="z" x="253" y="265">74</text><text class="s" x="270" y="284">W</text></g>
+<g class="c" data-z="75"><title>Rhénium (Re) — numéro atomique 75</title><rect x="294" y="254" width="41" height="41" rx="3"/><text class="z" x="297" y="265">75</text><text class="s" x="314" y="284">Re</text></g>
+<g class="c" data-z="76"><title>Osmium (Os) — numéro atomique 76</title><rect x="338" y="254" width="41" height="41" rx="3"/><text class="z" x="341" y="265">76</text><text class="s" x="358" y="284">Os</text></g>
+<g class="c" data-z="77"><title>Iridium (Ir) — numéro atomique 77</title><rect x="382" y="254" width="41" height="41" rx="3"/><text class="z" x="385" y="265">77</text><text class="s" x="402" y="284">Ir</text></g>
+<g class="c" data-z="78"><title>Platine (Pt) — numéro atomique 78</title><rect x="426" y="254" width="41" height="41" rx="3"/><text class="z" x="429" y="265">78</text><text class="s" x="446" y="284">Pt</text></g>
+<g class="c" data-z="79"><title>Or (Au) — numéro atomique 79</title><rect x="470" y="254" width="41" height="41" rx="3"/><text class="z" x="473" y="265">79</text><text class="s" x="490" y="284">Au</text></g>
+<g class="c liq" data-z="80"><title>Mercure (Hg) — numéro atomique 80</title><rect x="514" y="254" width="41" height="41" rx="3"/><text class="z" x="517" y="265">80</text><text class="s" x="534" y="284">Hg</text></g>
+<g class="c" data-z="81"><title>Thallium (Tl) — numéro atomique 81</title><rect x="558" y="254" width="41" height="41" rx="3"/><text class="z" x="561" y="265">81</text><text class="s" x="578" y="284">Tl</text></g>
+<g class="c" data-z="82"><title>Plomb (Pb) — numéro atomique 82</title><rect x="602" y="254" width="41" height="41" rx="3"/><text class="z" x="605" y="265">82</text><text class="s" x="622" y="284">Pb</text></g>
+<g class="c" data-z="83"><title>Bismuth (Bi) — numéro atomique 83</title><rect x="646" y="254" width="41" height="41" rx="3"/><text class="z" x="649" y="265">83</text><text class="s" x="666" y="284">Bi</text></g>
+<g class="c" data-z="84"><title>Polonium (Po) — numéro atomique 84</title><rect x="690" y="254" width="41" height="41" rx="3"/><text class="z" x="693" y="265">84</text><text class="s" x="710" y="284">Po</text></g>
+<g class="c" data-z="85"><title>Astate (At) — numéro atomique 85</title><rect x="734" y="254" width="41" height="41" rx="3"/><text class="z" x="737" y="265">85</text><text class="s" x="754" y="284">At</text></g>
+<g class="c gaz" data-z="86"><title>Radon (Rn) — numéro atomique 86</title><rect x="778" y="254" width="41" height="41" rx="3"/><text class="z" x="781" y="265">86</text><text class="s" x="798" y="284">Rn</text></g>
+<g class="c" data-z="87"><title>Francium (Fr) — numéro atomique 87</title><rect x="30" y="298" width="41" height="41" rx="3"/><text class="z" x="33" y="309">87</text><text class="s" x="50" y="328">Fr</text></g>
+<g class="c" data-z="88"><title>Radium (Ra) — numéro atomique 88</title><rect x="74" y="298" width="41" height="41" rx="3"/><text class="z" x="77" y="309">88</text><text class="s" x="94" y="328">Ra</text></g>
+<g class="c art" data-z="104"><title>Rutherfordium (Rf) — numéro atomique 104</title><rect x="162" y="298" width="41" height="41" rx="3"/><text class="z" x="165" y="309">104</text><text class="s" x="182" y="328">Rf</text></g>
+<g class="c art" data-z="105"><title>Dubnium (Db) — numéro atomique 105</title><rect x="206" y="298" width="41" height="41" rx="3"/><text class="z" x="209" y="309">105</text><text class="s" x="226" y="328">Db</text></g>
+<g class="c art" data-z="106"><title>Seaborgium (Sg) — numéro atomique 106</title><rect x="250" y="298" width="41" height="41" rx="3"/><text class="z" x="253" y="309">106</text><text class="s" x="270" y="328">Sg</text></g>
+<g class="c art" data-z="107"><title>Bohrium (Bh) — numéro atomique 107</title><rect x="294" y="298" width="41" height="41" rx="3"/><text class="z" x="297" y="309">107</text><text class="s" x="314" y="328">Bh</text></g>
+<g class="c art" data-z="108"><title>Hassium (Hs) — numéro atomique 108</title><rect x="338" y="298" width="41" height="41" rx="3"/><text class="z" x="341" y="309">108</text><text class="s" x="358" y="328">Hs</text></g>
+<g class="c art" data-z="109"><title>Meitnérium (Mt) — numéro atomique 109</title><rect x="382" y="298" width="41" height="41" rx="3"/><text class="z" x="385" y="309">109</text><text class="s" x="402" y="328">Mt</text></g>
+<g class="c art" data-z="110"><title>Darmstadtium (Ds) — numéro atomique 110</title><rect x="426" y="298" width="41" height="41" rx="3"/><text class="z" x="429" y="309">110</text><text class="s" x="446" y="328">Ds</text></g>
+<g class="c art" data-z="111"><title>Roentgenium (Rg) — numéro atomique 111</title><rect x="470" y="298" width="41" height="41" rx="3"/><text class="z" x="473" y="309">111</text><text class="s" x="490" y="328">Rg</text></g>
+<g class="c art" data-z="112"><title>Copernicium (Cn) — numéro atomique 112</title><rect x="514" y="298" width="41" height="41" rx="3"/><text class="z" x="517" y="309">112</text><text class="s" x="534" y="328">Cn</text></g>
+<g class="c art" data-z="113"><title>Nihonium (Nh) — numéro atomique 113</title><rect x="558" y="298" width="41" height="41" rx="3"/><text class="z" x="561" y="309">113</text><text class="s" x="578" y="328">Nh</text></g>
+<g class="c art" data-z="114"><title>Flérovium (Fl) — numéro atomique 114</title><rect x="602" y="298" width="41" height="41" rx="3"/><text class="z" x="605" y="309">114</text><text class="s" x="622" y="328">Fl</text></g>
+<g class="c art" data-z="115"><title>Moscovium (Mc) — numéro atomique 115</title><rect x="646" y="298" width="41" height="41" rx="3"/><text class="z" x="649" y="309">115</text><text class="s" x="666" y="328">Mc</text></g>
+<g class="c art" data-z="116"><title>Livermorium (Lv) — numéro atomique 116</title><rect x="690" y="298" width="41" height="41" rx="3"/><text class="z" x="693" y="309">116</text><text class="s" x="710" y="328">Lv</text></g>
+<g class="c art" data-z="117"><title>Tennesse (Ts) — numéro atomique 117</title><rect x="734" y="298" width="41" height="41" rx="3"/><text class="z" x="737" y="309">117</text><text class="s" x="754" y="328">Ts</text></g>
+<g class="c art" data-z="118"><title>Oganesson (Og) — numéro atomique 118</title><rect x="778" y="298" width="41" height="41" rx="3"/><text class="z" x="781" y="309">118</text><text class="s" x="798" y="328">Og</text></g>
+<g class="c lan" data-z="57"><title>Lanthane (La) — numéro atomique 57</title><rect x="118" y="368" width="41" height="41" rx="3"/><text class="z" x="121" y="379">57</text><text class="s" x="138" y="398">La</text></g>
+<g class="c lan" data-z="58"><title>Cérium (Ce) — numéro atomique 58</title><rect x="162" y="368" width="41" height="41" rx="3"/><text class="z" x="165" y="379">58</text><text class="s" x="182" y="398">Ce</text></g>
+<g class="c lan" data-z="59"><title>Praséodyme (Pr) — numéro atomique 59</title><rect x="206" y="368" width="41" height="41" rx="3"/><text class="z" x="209" y="379">59</text><text class="s" x="226" y="398">Pr</text></g>
+<g class="c lan" data-z="60"><title>Néodyme (Nd) — numéro atomique 60</title><rect x="250" y="368" width="41" height="41" rx="3"/><text class="z" x="253" y="379">60</text><text class="s" x="270" y="398">Nd</text></g>
+<g class="c lan" data-z="61"><title>Prométhium (Pm) — numéro atomique 61</title><rect x="294" y="368" width="41" height="41" rx="3"/><text class="z" x="297" y="379">61</text><text class="s" x="314" y="398">Pm</text></g>
+<g class="c lan" data-z="62"><title>Samarium (Sm) — numéro atomique 62</title><rect x="338" y="368" width="41" height="41" rx="3"/><text class="z" x="341" y="379">62</text><text class="s" x="358" y="398">Sm</text></g>
+<g class="c lan" data-z="63"><title>Europium (Eu) — numéro atomique 63</title><rect x="382" y="368" width="41" height="41" rx="3"/><text class="z" x="385" y="379">63</text><text class="s" x="402" y="398">Eu</text></g>
+<g class="c lan" data-z="64"><title>Gadolinium (Gd) — numéro atomique 64</title><rect x="426" y="368" width="41" height="41" rx="3"/><text class="z" x="429" y="379">64</text><text class="s" x="446" y="398">Gd</text></g>
+<g class="c lan" data-z="65"><title>Terbium (Tb) — numéro atomique 65</title><rect x="470" y="368" width="41" height="41" rx="3"/><text class="z" x="473" y="379">65</text><text class="s" x="490" y="398">Tb</text></g>
+<g class="c lan" data-z="66"><title>Dysprosium (Dy) — numéro atomique 66</title><rect x="514" y="368" width="41" height="41" rx="3"/><text class="z" x="517" y="379">66</text><text class="s" x="534" y="398">Dy</text></g>
+<g class="c lan" data-z="67"><title>Holmium (Ho) — numéro atomique 67</title><rect x="558" y="368" width="41" height="41" rx="3"/><text class="z" x="561" y="379">67</text><text class="s" x="578" y="398">Ho</text></g>
+<g class="c lan" data-z="68"><title>Erbium (Er) — numéro atomique 68</title><rect x="602" y="368" width="41" height="41" rx="3"/><text class="z" x="605" y="379">68</text><text class="s" x="622" y="398">Er</text></g>
+<g class="c lan" data-z="69"><title>Thulium (Tm) — numéro atomique 69</title><rect x="646" y="368" width="41" height="41" rx="3"/><text class="z" x="649" y="379">69</text><text class="s" x="666" y="398">Tm</text></g>
+<g class="c lan" data-z="70"><title>Ytterbium (Yb) — numéro atomique 70</title><rect x="690" y="368" width="41" height="41" rx="3"/><text class="z" x="693" y="379">70</text><text class="s" x="710" y="398">Yb</text></g>
+<g class="c lan" data-z="71"><title>Lutécium (Lu) — numéro atomique 71</title><rect x="734" y="368" width="41" height="41" rx="3"/><text class="z" x="737" y="379">71</text><text class="s" x="754" y="398">Lu</text></g>
+<g class="c act" data-z="89"><title>Actinium (Ac) — numéro atomique 89</title><rect x="118" y="412" width="41" height="41" rx="3"/><text class="z" x="121" y="423">89</text><text class="s" x="138" y="442">Ac</text></g>
+<g class="c act" data-z="90"><title>Thorium (Th) — numéro atomique 90</title><rect x="162" y="412" width="41" height="41" rx="3"/><text class="z" x="165" y="423">90</text><text class="s" x="182" y="442">Th</text></g>
+<g class="c act" data-z="91"><title>Protactinium (Pa) — numéro atomique 91</title><rect x="206" y="412" width="41" height="41" rx="3"/><text class="z" x="209" y="423">91</text><text class="s" x="226" y="442">Pa</text></g>
+<g class="c act" data-z="92"><title>Uranium (U) — numéro atomique 92</title><rect x="250" y="412" width="41" height="41" rx="3"/><text class="z" x="253" y="423">92</text><text class="s" x="270" y="442">U</text></g>
+<g class="c act" data-z="93"><title>Neptunium (Np) — numéro atomique 93</title><rect x="294" y="412" width="41" height="41" rx="3"/><text class="z" x="297" y="423">93</text><text class="s" x="314" y="442">Np</text></g>
+<g class="c act" data-z="94"><title>Plutonium (Pu) — numéro atomique 94</title><rect x="338" y="412" width="41" height="41" rx="3"/><text class="z" x="341" y="423">94</text><text class="s" x="358" y="442">Pu</text></g>
+<g class="c art act" data-z="95"><title>Américium (Am) — numéro atomique 95</title><rect x="382" y="412" width="41" height="41" rx="3"/><text class="z" x="385" y="423">95</text><text class="s" x="402" y="442">Am</text></g>
+<g class="c art act" data-z="96"><title>Curium (Cm) — numéro atomique 96</title><rect x="426" y="412" width="41" height="41" rx="3"/><text class="z" x="429" y="423">96</text><text class="s" x="446" y="442">Cm</text></g>
+<g class="c art act" data-z="97"><title>Berkélium (Bk) — numéro atomique 97</title><rect x="470" y="412" width="41" height="41" rx="3"/><text class="z" x="473" y="423">97</text><text class="s" x="490" y="442">Bk</text></g>
+<g class="c art act" data-z="98"><title>Californium (Cf) — numéro atomique 98</title><rect x="514" y="412" width="41" height="41" rx="3"/><text class="z" x="517" y="423">98</text><text class="s" x="534" y="442">Cf</text></g>
+<g class="c art act" data-z="99"><title>Einsteinium (Es) — numéro atomique 99</title><rect x="558" y="412" width="41" height="41" rx="3"/><text class="z" x="561" y="423">99</text><text class="s" x="578" y="442">Es</text></g>
+<g class="c art act" data-z="100"><title>Fermium (Fm) — numéro atomique 100</title><rect x="602" y="412" width="41" height="41" rx="3"/><text class="z" x="605" y="423">100</text><text class="s" x="622" y="442">Fm</text></g>
+<g class="c art act" data-z="101"><title>Mendélévium (Md) — numéro atomique 101</title><rect x="646" y="412" width="41" height="41" rx="3"/><text class="z" x="649" y="423">101</text><text class="s" x="666" y="442">Md</text></g>
+<g class="c art act" data-z="102"><title>Nobélium (No) — numéro atomique 102</title><rect x="690" y="412" width="41" height="41" rx="3"/><text class="z" x="693" y="423">102</text><text class="s" x="710" y="442">No</text></g>
+<g class="c art act" data-z="103"><title>Lawrencium (Lr) — numéro atomique 103</title><rect x="734" y="412" width="41" height="41" rx="3"/><text class="z" x="737" y="423">103</text><text class="s" x="754" y="442">Lr</text></g>
+<path class="fil" d="M138 295 L138 368"/>
+<rect class="c lan trou" x="118" y="254" width="41" height="41" rx="3"/>
+<rect class="c act trou" x="118" y="298" width="41" height="41" rx="3"/>
+<text class="rep pt" x="138" y="278">57-71</text>
+<text class="rep pt" x="138" y="322">89-103</text>
+<g class="lg"><rect class="c gaz" x="30" y="477" width="14" height="14" rx="2"/><text x="50" y="488">Gaz</text></g>
+<g class="lg"><rect class="c liq" x="77" y="477" width="14" height="14" rx="2"/><text x="97" y="488">Liquide</text></g>
+<g class="lg"><rect class="c art" x="153" y="477" width="14" height="14" rx="2"/><text x="173" y="488">Artificiel</text></g>
+<g class="lg"><circle class="chon" cx="257" cy="484" r="3.2"/><text x="268" y="488">Dans ton corps (C, H, O, N)</text></g>
+</svg>
+  </div>
+
+</div>
+
+<script>
+/* ---------- repris de pages/1re-es-t1-c1-nucleosynthese.html (panneau « Classification périodique », recopié sans changement) ---------- */
+/* ---------- Panneau « Classification périodique » (audit du 12/09/2026) ----------
+   Le tableau de l'étape 1.2, rouvert à la demande par-dessus la page. On
+   CLONE le SVG déjà injecté plutôt que d'en écrire un second : le nom, le
+   symbole et Z se lisent dans le <title> de chaque case, l'état dans ses
+   classes — une seule source, _outils/es/tableau_periodique.py. La
+   provenance n'est pas affichée : c'est la réponse de la séance 2. */
+(function(){
+  var source = document.querySelector('svg.tp-etats');
+  if(!source) return;
+
+  var bouton = document.createElement('button');
+  bouton.type = 'button'; bouton.id = 'tp-ouvrir';
+  bouton.setAttribute('aria-expanded', 'false');
+  bouton.setAttribute('aria-controls', 'tp-panneau');
+  bouton.textContent = '🧪 Classification';
+
+  var pan = document.createElement('section');
+  pan.id = 'tp-panneau'; pan.hidden = true;
+  pan.setAttribute('role', 'dialog');
+  pan.setAttribute('aria-labelledby', 'tp-pan-titre');
+  pan.innerHTML = '<div class="tpp-tete"><h2 id="tp-pan-titre" tabindex="-1">Classification périodique</h2>'
+    + '<button type="button" class="tpp-fermer" aria-label="Fermer la classification">✕</button></div>'
+    + '<p class="tpp-aide">Touche une case pour lire la fiche de l’élément.</p>'
+    + '<div class="tpp-svg"></div><div class="tpp-fiche" aria-live="polite"></div>';
+
+  var copie = source.cloneNode(true);
+  copie.removeAttribute('aria-labelledby');
+  var t = copie.querySelector('title[id]'); if(t) t.removeAttribute('id');
+  copie.setAttribute('aria-label', 'Classification périodique : choisis un élément');
+  pan.querySelector('.tpp-svg').appendChild(copie);
+
+  var fiche = pan.querySelector('.tpp-fiche'), choisie = null;
+  function montrer(g){
+    var titre = g.querySelector('title').textContent;
+    var m = titre.match(/^(.+) \(([A-Za-z]+)\)/);
+    var z = parseInt(g.dataset.z, 10), cl = g.classList;
+    var etat = cl.contains('art') ? 'inconnu — on n’en a jamais fabriqué assez pour l’observer'
+             : cl.contains('gaz') ? 'gazeux' : cl.contains('liq') ? 'liquide' : 'solide';
+    var lignes = ['Numéro atomique Z = ' + z + '&nbsp;: ' + z + (z > 1 ? ' protons' : ' proton') + ' dans le noyau',
+                  'État à 20&nbsp;°C&nbsp;: ' + etat];
+    if(cl.contains('art')) lignes.push('Élément artificiel&nbsp;: il n’existe que parce qu’on l’a fabriqué');
+    if(g.querySelector('.chon')) lignes.push('L’un des quatre éléments — C, H, O, N — qui composent l’essentiel de ton corps');
+    if(cl.contains('lan')) lignes.push('Famille des lanthanides (rangée détachée du bas)');
+    if(cl.contains('act')) lignes.push('Famille des actinides (rangée détachée du bas)');
+    fiche.innerHTML = '<div class="tpp-case"><span class="z">' + z + '</span><span class="s">' + m[2] + '</span></div>'
+      + '<div><p class="tpp-nom">' + m[1] + '</p><ul><li>' + lignes.join('</li><li>') + '</li></ul></div>';
+    if(choisie) choisie.classList.remove('choisi');
+    choisie = g; g.classList.add('choisi');
+    /* en paysage, le panneau défile : la fiche tombait sous le bord */
+    fiche.scrollIntoView({block: 'nearest'});
+  }
+  copie.querySelectorAll('g.c[data-z]').forEach(function(g){
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', g.querySelector('title').textContent);
+    g.addEventListener('click', function(){ montrer(g); });
+    g.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); montrer(g); }
+    });
+  });
+
+  function ouvrir(){
+    pan.hidden = false; bouton.setAttribute('aria-expanded', 'true');
+    pan.querySelector('#tp-pan-titre').focus();
+  }
+  function fermer(rendreFocus){
+    pan.hidden = true; bouton.setAttribute('aria-expanded', 'false');
+    if(rendreFocus) bouton.focus();
+  }
+  bouton.addEventListener('click', function(){ pan.hidden ? ouvrir() : fermer(false); });
+  pan.querySelector('.tpp-fermer').addEventListener('click', function(){ fermer(true); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !pan.hidden && pan.contains(document.activeElement)) fermer(true);
+  });
+  document.body.appendChild(bouton);
+  document.body.appendChild(pan);
+})();
+</script>
+
+<script>
+/* ---------- repris de pages/1re-es-t1-c2-radioactivite.html (script de l'étape 3.5, recopié sans changement) ---------- */
+/* ---------- 3.5 — Simulation de désintégration (15/11/2026) ----------
+   Le modèle : pas de temps DT ; à chaque pas, chaque noyau encore
+   radioactif se désintègre avec la probabilité p = 1 − e^(−λ·DT). Le
+   temps simulé avance au rythme du temps réel (20 s au plus). Aucune
+   donnée n'est enregistrée : ce sont les réponses rédigées qui valident
+   l'étape. */
+(function(){
+  var box = document.querySelector('[data-simu-desint]');
+  if(!box) return;
+  var DT = 0.025, TMAX = 20, HIST = 6;
+  var rN = box.querySelector('[data-r-n]'), rL = box.querySelector('[data-r-l]');
+  var oN = box.querySelector('[data-o-n]'), oL = box.querySelector('[data-o-l]');
+  var bGo = box.querySelector('[data-s-go]'), bRaz = box.querySelector('[data-s-raz]'), bEff = box.querySelector('[data-s-eff]');
+  var cT = box.querySelector('[data-c-t]'), cN = box.querySelector('[data-c-n]');
+  var cvE = box.querySelector('[data-s-ech]'), cvG = box.querySelector('[data-s-gr]');
+  var lect = box.querySelector('[data-s-lect]');
+  var css = getComputedStyle(document.documentElement);
+  function c(v, d){ return (css.getPropertyValue(v) || '').trim() || d; }
+  var COUL = { vif: c('--err', '#c33a2f'), pale: '#f2c4bf', courbe: c('--activity', '#c26a12'),
+               ancien: '#9aa5b8', grille: c('--line', '#d3dae7'), encre: c('--ink-soft', '#4a566e'),
+               fond: c('--surface-2', '#f4f6fb'), lien: c('--link', '#2445c7') };
+
+  var n0, lambda, vivants, restants, t, pts, enCours = false, fini = false, dernier = 0, acc = 0;
+  var anciens = [], curseur = null;
+
+  function virgule(x, d){ return x.toFixed(d).replace('.', ','); }
+  function lireReglages(){
+    n0 = parseInt(rN.value, 10); lambda = parseFloat(rL.value);
+    oN.textContent = n0; oL.textContent = virgule(lambda, 2) + ' s⁻¹';
+  }
+  function nouvelleSerie(){
+    lireReglages();
+    vivants = new Uint8Array(n0); vivants.fill(1);
+    restants = n0; t = 0; pts = [[0, n0]]; fini = false; acc = 0; curseur = null;
+    majCompteurs(); dessiner();
+    lect.textContent = 'Une fois la courbe tracée, touche-la (ou fais glisser ton doigt) pour lire t et N.';
+  }
+  function majCompteurs(){
+    cT.textContent = virgule(t, 2) + ' s';
+    cN.textContent = restants;
+  }
+  function boutonGo(){
+    bGo.textContent = enCours ? '⏸ Pause' : (fini ? '▶ Relancer' : (t > 0 ? '▶ Reprendre' : '▶ Lancer'));
+  }
+
+  /* --- un pas de simulation --- */
+  function pas(){
+    var p = 1 - Math.exp(-lambda * DT);
+    for(var i = 0; i < n0; i++){
+      if(vivants[i] && Math.random() < p){ vivants[i] = 0; restants--; }
+    }
+    t = Math.round((t + DT) * 1000) / 1000;
+    pts.push([t, restants]);
+    if(restants === 0 || t >= TMAX - 1e-9) terminer();
+  }
+  function terminer(){
+    enCours = false; fini = true;
+    anciens.unshift({ n0: n0, lambda: lambda, pts: pts });
+    if(anciens.length > HIST) anciens.length = HIST;
+    boutonGo();
+  }
+  function boucle(maintenant){
+    if(!enCours) return;
+    var ecart = Math.min(0.1, (maintenant - dernier) / 1000);
+    dernier = maintenant; acc += ecart;
+    while(acc >= DT && enCours){ pas(); acc -= DT; }
+    majCompteurs(); dessiner();
+    if(enCours) requestAnimationFrame(boucle);
+  }
+
+  /* --- dessin --- */
+  function preparer(cv){
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if(cv.width !== w * dpr || cv.height !== h * dpr){ cv.width = w * dpr; cv.height = h * dpr; }
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function dessinerEchantillon(){
+    var d = preparer(cvE), ctx = d.ctx;
+    ctx.clearRect(0, 0, d.w, d.h);
+    var cols = Math.max(1, Math.ceil(Math.sqrt(n0 * d.w / d.h))), lignes = Math.ceil(n0 / cols);
+    var pasX = d.w / cols, pasY = d.h / lignes, ray = Math.max(1.2, Math.min(pasX, pasY) * 0.36);
+    for(var i = 0; i < n0; i++){
+      var x = (i % cols + 0.5) * pasX, y = (Math.floor(i / cols) + 0.5) * pasY;
+      ctx.beginPath(); ctx.arc(x, y, ray, 0, 2 * Math.PI);
+      ctx.fillStyle = vivants[i] ? COUL.vif : COUL.pale; ctx.fill();
+    }
+  }
+  var M = { g: 52, d: 14, h: 14, b: 34 };
+  function echelle(d){
+    /* l'axe suit la série en cours, pour qu'elle reste lisible même petite ;
+       une ancienne série plus grande sort par le haut (coupée au cadre) */
+    var yMax = n0;
+    var L = d.w - M.g - M.d, H = d.h - M.h - M.b;
+    return { yMax: yMax, L: L, H: H,
+      x: function(tt){ return M.g + tt / TMAX * L; },
+      y: function(nn){ return M.h + H - nn / yMax * H; },
+      t: function(px){ return Math.min(TMAX, Math.max(0, (px - M.g) / L * TMAX)); } };
+  }
+  function trace(ctx, e, serie, coul, ep){
+    ctx.beginPath();
+    serie.forEach(function(p, k){ var X = e.x(p[0]), Y = e.y(p[1]); if(k) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+    ctx.strokeStyle = coul; ctx.lineWidth = ep; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  function dessinerGraphique(){
+    var d = preparer(cvG), ctx = d.ctx, e = echelle(d);
+    ctx.clearRect(0, 0, d.w, d.h);
+    ctx.font = '12px "IBM Plex Mono", monospace'; ctx.fillStyle = COUL.encre;
+    /* grille : 1 s en abscisse, un dixième de l'échelle en ordonnée */
+    ctx.lineWidth = 1; ctx.strokeStyle = COUL.grille;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for(var s = 0; s <= TMAX; s++){
+      var X = Math.round(e.x(s)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(X, M.h); ctx.lineTo(X, M.h + e.H); ctx.stroke();
+      if(s % 2 === 0 && (d.w > 420 || s % 4 === 0)) ctx.fillText(String(s), X, M.h + e.H + 5);
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for(var k = 0; k <= 10; k++){
+      var v = e.yMax * k / 10, Y = Math.round(e.y(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(M.g, Y); ctx.lineTo(M.g + e.L, Y); ctx.stroke();
+      if(k % 2 === 0) ctx.fillText(String(Math.round(v)), M.g - 6, Y);
+    }
+    ctx.strokeStyle = COUL.encre; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(M.g, M.h); ctx.lineTo(M.g, M.h + e.H); ctx.lineTo(M.g + e.L, M.h + e.H); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText('t (s)', M.g + e.L, d.h - 1);
+    ctx.save(); ctx.translate(12, M.h + e.H / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', 0, 0); ctx.restore();
+    /* les séries précédentes en gris, la série en cours en couleur */
+    ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h - 2, e.L + 2, e.H + 2); ctx.clip();
+    anciens.forEach(function(a){ if(a.pts !== pts) trace(ctx, e, a.pts, COUL.ancien, 1.5); });
+    ctx.restore();
+    if(pts.length > 1) trace(ctx, e, pts, COUL.courbe, 2.5);
+    /* le curseur de lecture */
+    if(curseur){
+      var cx = e.x(curseur[0]), cy = e.y(curseur[1]);
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = COUL.lien; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cx, M.h + e.H); ctx.lineTo(cx, cy); ctx.lineTo(M.g, cy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 2 * Math.PI); ctx.fillStyle = COUL.lien; ctx.fill();
+    }
+  }
+  function dessiner(){ dessinerEchantillon(); dessinerGraphique(); }
+
+  /* --- lecture au doigt : le point de la série en cours le plus proche en t --- */
+  function lire(ev){
+    if(pts.length < 2) return;
+    var r = cvG.getBoundingClientRect(), d = { w: r.width, h: r.height }, e = echelle(d);
+    var tt = e.t(ev.clientX - r.left);
+    var k = Math.min(pts.length - 1, Math.max(0, Math.round(tt / DT)));
+    curseur = pts[k];
+    lect.innerHTML = 'Lecture&nbsp;: t = <b>' + virgule(curseur[0], 2) + ' s</b> · N = <b>' + curseur[1] + '</b> noyaux restants';
+    dessinerGraphique();
+  }
+  var appui = false;
+  cvG.addEventListener('pointerdown', function(ev){ appui = true; lire(ev); });
+  cvG.addEventListener('pointermove', function(ev){ if(appui || ev.pointerType === 'mouse') lire(ev); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(n){ cvG.addEventListener(n, function(){ appui = false; }); });
+
+  /* --- commandes --- */
+  function regler(){ enCours = false; nouvelleSerie(); boutonGo(); }
+  rN.addEventListener('input', regler);
+  rL.addEventListener('input', regler);
+  bGo.addEventListener('click', function(){
+    if(enCours){ enCours = false; boutonGo(); return; }
+    if(fini) nouvelleSerie();
+    enCours = true; dernier = performance.now(); boutonGo();
+    requestAnimationFrame(boucle);
+  });
+  bRaz.addEventListener('click', regler);
+  bEff.addEventListener('click', function(){
+    anciens = anciens.filter(function(a){ return a.pts === pts; });
+    dessiner();
+  });
+  /* la carte est masquée tant que l'étape n'est pas révélée : on redessine
+     quand elle prend sa taille (et à chaque rotation de la tablette) */
+  if(window.ResizeObserver) new ResizeObserver(function(){ dessiner(); }).observe(cvG);
+  else window.addEventListener('resize', dessiner);
+  nouvelleSerie(); boutonGo();
+})();
+</script>
+
+<!-- Le vrai fichier des figures 3D, chargé tel quel (même version que la page des cristaux). -->
+<script src="../../../assets/js/cristaux-3d.js?v=1"></script>
+
+<script>
+/* ---------- propre à la démo : une phrase sous le cadre de la fiche ----------
+   Rien de tout cela n'existe dans les pages des élèves : on raconte à la
+   salle ce qui vient de se passer, une fois par geste. */
+(function(){
+  'use strict';
+  if(!window.Demo) return;
+  var dit = {};
+  function une(cle, texte){ if(dit[cle]) return; dit[cle] = true; Demo.evenement(texte); }
+  document.addEventListener('pointerdown', function(e){
+    var cible = e.target && e.target.closest ? e.target : null;
+    if(!cible) return;
+    var cv = cible.closest('.v3d-cv');
+    if(cv && cv.closest('[data-3d-groupe="fig6"]')) une('fig6', 'Une maille tourne : les cinq autres suivent, sous le même angle (Figure 6).');
+    else if(cv) une('v3d', 'La figure tourne : c’est la même que l’image du cours, calculée à la demande.');
+  }, true);
+  document.addEventListener('click', function(e){
+    var cible = e.target && e.target.closest ? e.target : null;
+    if(!cible) return;
+    if(cible.closest('#tp-ouvrir')) une('tp', 'La classification s’ouvre par-dessus la page : on la consulte sans quitter l’étape.');
+    if(cible.closest('.tpp-svg g.c[data-z]')) une('tp-case', 'Une case touchée : la fiche de l’élément (Z, état à 20 °C), jamais sa provenance.');
+  }, true);
+  var go = document.querySelector('[data-s-go]');
+  if(go && window.MutationObserver){
+    var fins = 0;
+    new MutationObserver(function(){
+      if(go.textContent.indexOf('Relancer') < 0) return;
+      fins++;
+      if(fins === 1) une('simu1', 'Première courbe terminée : changez N₀ ou λ et relancez, elle restera en gris.');
+      else une('simu2', 'Deuxième courbe : la précédente reste en gris, pour comparer.');
+    }).observe(go, { childList: true, characterData: true, subtree: true });
+  }
+})();
+</script>
+</body>
+</html>

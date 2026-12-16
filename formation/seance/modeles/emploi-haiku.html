@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emploi du temps — lycée fictif</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f6f9;color:#1d2733;font-size:15px}
+header{padding:12px 16px;background:#24415f;color:#fff}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;font-size:.85rem;opacity:.92}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #d8dee6}
+.onglets{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.onglets button,.sec{padding:10px 14px;min-height:44px;border:1px solid #9aa8b8;background:#fff;border-radius:8px;font-size:15px;color:#1d2733}
+.onglets button.on{background:#24415f;color:#fff;border-color:#24415f}
+select{min-height:44px;font-size:15px;padding:6px 10px;border-radius:8px;border:1px solid #9aa8b8;background:#fff;max-width:100%}
+main{display:grid;gap:14px;padding:12px 16px}
+@media (min-width:1000px){main{grid-template-columns:1fr 300px;align-items:start}}
+.grille{display:grid;grid-template-columns:86px repeat(5,minmax(120px,1fr));background:#fff;border:1px solid #d8dee6;border-radius:10px;overflow:hidden}
+.entete{padding:8px 6px;font-weight:600;background:#eef2f7;text-align:center;font-size:.9rem;border-bottom:1px solid #d8dee6}
+.heure{padding:6px;font-size:.78rem;color:#3b4756;background:#eef2f7;display:flex;align-items:center;justify-content:center;text-align:center;border-bottom:1px solid #e4e9ef}
+.cell{min-height:74px;border-right:1px solid #e4e9ef;border-bottom:1px solid #e4e9ef;padding:4px;position:relative}
+.cell.trou{background:repeating-linear-gradient(45deg,#fff8e6 0 8px,#fdf0c8 8px 16px)}
+.cell.survol{outline:3px dashed #24415f;outline-offset:-3px;background:#e7f0fa}
+.bloc{touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px;padding:6px 8px;min-height:60px;border-left:6px solid hsl(var(--h) 55% 38%);background:hsl(var(--h) 60% 92%);cursor:grab;display:flex;flex-direction:column;justify-content:center;font-size:.85rem;line-height:1.25}
+.bloc b{font-size:.92rem}
+.bloc span{color:#3b4756}
+.bloc.conf{box-shadow:0 0 0 3px #d64545 inset;background:#fde3e3}
+.bloc.sel{outline:3px solid #1d2733;outline-offset:2px}
+.bloc.origine{opacity:.35}
+.bloc.ghost{position:fixed;left:0;top:0;width:150px;opacity:.92;pointer-events:none;z-index:10;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.aide{font-size:.85rem;color:#5b6878;margin:8px 2px}
+.panneau{background:#fff;border:1px solid #d8dee6;border-radius:10px;padding:12px 14px}
+.panneau h2{font-size:1rem;margin:14px 0 6px}
+.panneau ul{margin:0;padding-left:18px;font-size:.9rem}
+.panneau li{margin:4px 0;cursor:pointer}
+.bilan{font-weight:600;margin:0}
+.prop button{margin:3px 4px 3px 0;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid #24415f;background:#e7f0fa;font-size:.88rem}
+footer{padding:10px 16px 22px;font-size:.8rem;color:#5b6878}
+</style>
+</head>
+<body>
+<header>
+  <h1>Emploi du temps — lycée fictif</h1>
+  <p>Tout est inventé : le lycée, les 5 classes, les 8 enseignants et les 6 salles. Les personnes citées sont fictives.</p>
+</header>
+
+<div class="barre">
+  <div class="onglets">
+    <button data-mode="cl" class="on">Par classe</button>
+    <button data-mode="pr">Par enseignant</button>
+    <button data-mode="sa">Par salle</button>
+  </div>
+  <select id="ent" aria-label="Choisir une classe, un enseignant ou une salle"></select>
+  <button id="reset" class="sec">Réinitialiser</button>
+</div>
+
+<main>
+  <div>
+    <div class="grille" id="grille"></div>
+    <p class="aide">Glisser un cours vers une autre case (doigt ou souris). Toucher un cours pour voir ses créneaux libres. Hachures jaunes : trous dans la vue choisie. Cadre rouge : cours en conflit.</p>
+  </div>
+  <aside class="panneau" id="panneau">
+    <p class="bilan" id="bilan"></p>
+    <h2>Conflits</h2>
+    <ul id="conf"></ul>
+    <h2>Trous</h2>
+    <ul id="trous"></ul>
+    <h2>Proposition</h2>
+    <div id="prop"></div>
+  </aside>
+</main>
+
+<footer>Données de démonstration, sans lien avec un établissement réel. Rien n'est enregistré : un rechargement remet l'emploi du temps de départ.</footer>
+
+<script>
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+const CRE=['8h–9h','9h–10h','10h–11h','11h–12h','13h30–14h30','14h30–15h30','15h30–16h30','16h30–17h30'];
+const CLASSES=['6e A','5e B','4e C','3e D','2de E'];
+const PROFS=[
+  {id:'DUR',nom:'M. Durand'},{id:'LEF',nom:'Mme Lefèvre'},{id:'ROU',nom:'M. Roux'},{id:'GIR',nom:'Mme Girard'},
+  {id:'BON',nom:'M. Bonnet'},{id:'PET',nom:'Mme Petit'},{id:'MOR',nom:'M. Morel'},{id:'VID',nom:'Mme Vidal'}
+];
+const SALLES=['Salle 101','Salle 102','Salle 103','Labo 1','Gymnase',"Salle d'arts"];
+const MATIERES=[
+  {mat:'Mathématiques',pr:'DUR',sa:'Salle 101',h:4},
+  {mat:'Français',pr:'LEF',sa:'Salle 102',h:4},
+  {mat:'Histoire-géographie',pr:'ROU',sa:'Salle 103',h:2},
+  {mat:'Anglais',pr:'GIR',sa:'Salle 103',h:2},
+  {mat:'SVT',pr:'BON',sa:'Labo 1',h:2},
+  {mat:'Physique-chimie',pr:'PET',sa:'Labo 1',h:2},
+  {mat:'EPS',pr:'MOR',sa:'Gymnase',h:2},
+  {mat:'Arts plastiques',pr:'VID',sa:"Salle d'arts",h:2}
+];
+
+let courses=[], nonPlaces=0, mode='cl', key=CLASSES[0], sel=null;
+
+// Un cours est en conflit s'il partage créneau + classe, enseignant ou salle avec un autre
+function libre(o,j,c){
+  return !courses.some(x=>x!==o && x.j===j && x.c===c && (x.cl===o.cl || x.pr===o.pr || x.sa===o.sa));
+}
+
+function construire(){
+  courses=[]; nonPlaces=0; let id=1;
+  CLASSES.forEach((cl,ci)=>MATIERES.forEach(m=>{
+    for(let n=0;n<m.h;n++){
+      let ok=false;
+      for(let t=0;t<40&&!ok;t++){
+        const idx=(t+ci*5)%40, j=Math.floor(idx/8), c=idx%8;
+        const cand={id:id,cl:cl,pr:m.pr,sa:m.sa,mat:m.mat,j:j,c:c};
+        if(libre(cand,j,c)){courses.push(cand); id++; ok=true;}
+      }
+      if(!ok) nonPlaces++;
+    }
+  }));
+}
+
+function nomProf(id){return PROFS.find(p=>p.id===id).nom;}
+function teinte(pr){return (PROFS.findIndex(p=>p.id===pr)*47)%360;}
+function entites(m){
+  if(m==='cl') return CLASSES.map(x=>({v:x,t:x}));
+  if(m==='pr') return PROFS.map(p=>({v:p.id,t:p.nom}));
+  return SALLES.map(s=>({v:s,t:s}));
+}
+function concerne(o,m,k){return m==='cl'?o.cl===k:m==='pr'?o.pr===k:o.sa===k;}
+
+function conflits(){
+  const out=[];
+  for(let i=0;i<courses.length;i++) for(let k=i+1;k<courses.length;k++){
+    const a=courses[i], b=courses[k];
+    if(a.j!==b.j || a.c!==b.c) continue;
+    const quand=JOURS[a.j]+' '+CRE[a.c];
+    if(a.cl===b.cl) out.push({txt:`${a.cl} a deux cours à la fois (${quand})`,ids:[a.id,b.id]});
+    if(a.pr===b.pr) out.push({txt:`${nomProf(a.pr)} attendu(e) en deux endroits (${quand})`,ids:[a.id,b.id]});
+    if(a.sa===b.sa) out.push({txt:`${a.sa} occupée deux fois (${quand})`,ids:[a.id,b.id]});
+  }
+  return out;
+}
+
+// Cases vides entre le premier et le dernier cours d'une journée, pour une entité
+function trousDe(m,k){
+  const res=[];
+  for(let j=0;j<5;j++){
+    const cs=courses.filter(o=>o.j===j && concerne(o,m,k)).map(o=>o.c).sort((a,b)=>a-b);
+    if(cs.length<2) continue;
+    for(let c=cs[0]+1;c<cs[cs.length-1];c++) if(!cs.includes(c)) res.push({j:j,c:c});
+  }
+  return res;
+}
+
+function listeTrous(){
+  const out=[];
+  entites(mode).forEach(e=>{
+    for(let j=0;j<5;j++){
+      const n=trousDe(mode,e.v).filter(t=>t.j===j).length;
+      if(n) out.push({t:e.t,j:j,n:n});
+    }
+  });
+  return out;
+}
+
+function deplacer(id,j,c){
+  const o=courses.find(x=>x.id===id); if(!o) return;
+  o.j=j; o.c=c; sel=id; rendre();
+}
+
+function rendre(){
+  const cf=conflits();
+  const bad=new Set(); cf.forEach(x=>x.ids.forEach(i=>bad.add(i)));
+  const trous=new Set(trousDe(mode,key).map(t=>t.j+'-'+t.c));
+
+  let h='<div></div>';
+  h+=JOURS.map(j=>`<div class="entete">${j}</div>`).join('');
+  for(let c=0;c<8;c++){
+    h+=`<div class="heure">${CRE[c]}</div>`;
+    for(let j=0;j<5;j++){
+      h+=`<div class="cell${trous.has(j+'-'+c)?' trou':''}" data-j="${j}" data-c="${c}">`;
+      courses.filter(o=>o.j===j && o.c===c && concerne(o,mode,key)).forEach(o=>{
+        const l2=mode==='cl'?`${nomProf(o.pr)} · ${o.sa}`:mode==='pr'?`${o.cl} · ${o.sa}`:`${o.cl} · ${nomProf(o.pr)}`;
+        h+=`<div class="bloc${bad.has(o.id)?' conf':''}${sel===o.id?' sel':''}" data-id="${o.id}" style="--h:${teinte(o.pr)}"><b>${o.mat}</b><span>${l2}</span></div>`;
+      });
+      h+='</div>';
+    }
+  }
+  document.getElementById('grille').innerHTML=h;
+
+  const tr=listeTrous();
+  document.getElementById('bilan').textContent=
+    `${courses.length} cours · ${cf.length} conflit(s) · ${tr.length} trou(s)`+(nonPlaces?` · ${nonPlaces} non placé(s)`:'');
+  document.getElementById('conf').innerHTML=cf.length
+    ? cf.map(x=>`<li data-id="${x.ids[0]}">${x.txt}</li>`).join('')
+    : '<li style="cursor:default">Aucun conflit.</li>';
+  document.getElementById('trous').innerHTML=tr.length
+    ? tr.slice(0,14).map(x=>`<li style="cursor:default">${x.t} : ${JOURS[x.j]}, ${x.n} case(s) vide(s) entre deux cours</li>`).join('')
+    : '<li style="cursor:default">Aucun trou.</li>';
+
+  const o=sel!==null?courses.find(x=>x.id===sel):null;
+  let p;
+  if(!o){
+    p='<p>Touchez un cours pour voir ses créneaux libres.</p>';
+  } else {
+    const libres=[];
+    for(let j=0;j<5;j++) for(let c=0;c<8;c++) if((j!==o.j||c!==o.c) && libre(o,j,c)) libres.push([j,c]);
+    p=`<p><b>${o.mat}</b> · ${o.cl} · ${nomProf(o.pr)} · ${o.sa}<br>${bad.has(o.id)?'En conflit.':'Pas de conflit.'}</p>`;
+    p+= libres.length
+      ? '<p>Créneaux libres proposés :</p><div class="prop">'+libres.slice(0,6).map(([j,c])=>`<button data-go="${o.id}" data-j="${j}" data-c="${c}">${JOURS[j]} ${CRE[c]}</button>`).join('')+'</div>'
+      : '<p>Aucun créneau libre pour ce cours.</p>';
+  }
+  document.getElementById('prop').innerHTML=p;
+}
+
+function majSelect(){
+  const ent=document.getElementById('ent');
+  ent.innerHTML=entites(mode).map(e=>`<option value="${e.v}">${e.t}</option>`).join('');
+  ent.value=key;
+}
+function majTabs(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+}
+
+// Glisser au doigt ou à la souris
+let drag=null, survol=null;
+const grille=document.getElementById('grille');
+function cibleEn(x,y){const el=document.elementFromPoint(x,y); return el?el.closest('.cell'):null;}
+
+grille.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.bloc'); if(!b) return;
+  drag={id:+b.dataset.id,x:e.clientX,y:e.clientY,moved:false,src:b,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+    drag.moved=true;
+    const g=drag.src.cloneNode(true);
+    g.classList.add('ghost'); g.classList.remove('sel','conf');
+    document.body.appendChild(g);
+    drag.ghost=g;
+    drag.src.classList.add('origine');
+  }
+  if(drag.moved){
+    drag.ghost.style.transform=`translate(${e.clientX-75}px,${e.clientY-30}px)`;
+    const t=cibleEn(e.clientX,e.clientY);
+    if(survol && survol!==t) survol.classList.remove('survol');
+    if(t) t.classList.add('survol');
+    survol=t;
+    e.preventDefault();
+  }
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+  if(!drag) return;
+  const d=drag; drag=null;
+  if(survol){survol.classList.remove('survol'); survol=null;}
+  if(d.ghost){
+    d.ghost.remove();
+    d.src.classList.remove('origine');
+    const t=cibleEn(e.clientX,e.clientY);
+    if(t) deplacer(d.id,+t.dataset.j,+t.dataset.c);
+    else rendre();
+  } else {
+    sel=d.id; rendre();
+  }
+});
+document.addEventListener('pointercancel',()=>{
+  if(!drag) return;
+  if(drag.ghost) drag.ghost.remove();
+  drag=null;
+  if(survol){survol.classList.remove('survol'); survol=null;}
+  rendre();
+});
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+  mode=b.dataset.mode; key=entites(mode)[0].v; sel=null;
+  majTabs(); majSelect(); rendre();
+}));
+document.getElementById('ent').addEventListener('change',e=>{
+  key=e.target.value; sel=null; rendre();
+});
+document.getElementById('panneau').addEventListener('click',e=>{
+  const li=e.target.closest('li[data-id]');
+  if(li){sel=+li.dataset.id; rendre(); return;}
+  const bt=e.target.closest('button[data-go]');
+  if(bt) deplacer(+bt.dataset.go,+bt.dataset.j,+bt.dataset.c);
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  construire(); sel=null; rendre();
+});
+
+construire();
+majTabs();
+majSelect();
+rendre();
+</script>
+</body>
+</html>

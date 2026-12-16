@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oral B1 : anglais et espagnol, interlocuteur simulé</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1d2433;--muted:#5b6478;--accent:#2563eb;--ok:#15803d;--ko:#b45309;--line:#d9dee8}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+main{max-width:1000px;margin:0 auto;padding:24px}
+h1{font-size:30px;margin:8px 0 4px}
+h2{font-size:26px;margin:0 0 10px}
+h3{font-size:22px;margin:18px 0 8px}
+.sub{color:var(--muted);margin:0 0 20px}
+button{font:inherit;min-height:64px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 18px;cursor:pointer;touch-action:manipulation;text-align:left;width:100%}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);text-align:center;font-weight:600}
+button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+button.ghost{min-height:52px;font-size:18px;text-align:center;width:auto;padding:10px 20px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.row button{flex:0 0 auto;width:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card p{margin:0;color:var(--muted);font-size:18px;flex:1}
+.card button{width:100%}
+.bubble{background:var(--card);border-radius:20px;padding:22px;border:2px solid var(--line);margin:16px 0}
+.who{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.say{font-size:27px;font-weight:600;margin-bottom:10px}
+.opts{display:grid;gap:12px;margin-top:10px}
+.opt.good{border-color:var(--ok);background:#ecfdf3}
+.opt.bad{border-color:var(--ko);background:#fff7ed}
+.fb{border-radius:16px;padding:16px 18px;margin:16px 0;background:#eef4ff;border:2px solid #c7d7fe}
+.fb.good{background:#ecfdf3;border-color:#86efac}
+.fb.bad{background:#fff7ed;border-color:#fdba74}
+.fb p{margin:6px 0}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-size:18px;padding:8px 0;min-height:44px}
+.note{font-size:17px;color:var(--muted);margin:8px 0}
+.heard{font-size:21px;min-height:30px;margin:8px 0}
+.tag{display:inline-block;background:#eef4ff;color:#1e40af;border-radius:999px;padding:2px 12px;font-size:16px;vertical-align:middle}
+.marks li{margin:6px 0}
+footer{color:var(--muted);font-size:15px;margin:30px 0 10px;text-align:center}
+@media (max-width:900px){body{font-size:19px}.say{font-size:24px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer>Personnages et situations inventés. Rien n'est enregistré ni envoyé : tout reste sur cet appareil.</footer>
+
+<script>
+var SC = {
+  gare: {titre: "À la gare", desc: "Acheter un billet au guichet d'une gare."},
+  marche: {titre: "Au marché", desc: "Acheter des fruits et du pain au stand d'un marché."},
+  entretien: {titre: "Entretien pour un petit travail", desc: "Répondre à la responsable d'un magasin qui recrute pour l'été."}
+};
+
+var UI = {
+  en: {nom: "Anglais", voix: "en-GB"},
+  es: {nom: "Espagnol", voix: "es-ES"}
+};
+
+// Chaque étape : s = ce que dit l'interlocuteur, f = traduction, o = options [texte, 1 si bonne réponse, conseil]
+var DATA = {
+  en: {
+    gare: {pers: "Le guichetier (personnage inventé)", steps: [
+      {s: "Good morning. Where would you like to go?", f: "Bonjour. Où voulez-vous aller ?", o: [
+        ["I'd like a return ticket to Bordeaux, please.", 1, "Formule polie et complète : destination et type de billet."],
+        ["Bordeaux. Yes.", 0, "Trop court : au guichet, une phrase complète est attendue."],
+        ["I want Bordeaux now!", 0, "Ton trop direct : préfère « I'd like… »."]]},
+      {s: "Single or return? And would you like first or second class?", f: "Aller simple ou aller-retour ? Première ou seconde classe ?", o: [
+        ["Return, please. Second class is fine.", 1, "Tu réponds aux deux questions en une seule phrase."],
+        ["Yes.", 0, "Ce n'est pas une réponse à la question : il faut choisir."],
+        ["I don't know, what do you think?", 0, "Possible, mais l'échange se bloque. Décide : « Second class, please. »"]]},
+      {s: "That's twelve pounds forty. Would you like to pay by card?", f: "Ça fait 12,40 livres. Vous payez par carte ?", o: [
+        ["Yes, by card, please. Here you are.", 1, "« Here you are » accompagne la remise de la carte."],
+        ["Card.", 0, "Trop bref : une phrase complète est attendue."],
+        ["No money, sorry.", 0, "Phrase compréhensible, mais elle ferme la transaction. Propose une autre solution."]]},
+      {s: "Platform four. The train leaves at ten past nine. Have a nice journey!", f: "Quai 4. Le train part à 9 h 10. Bon voyage !", o: [
+        ["Thank you. Could you repeat the platform, please?", 1, "Demander de répéter est une stratégie utile à l'oral."],
+        ["Ok.", 0, "Correct, mais ne montre pas que tu as compris."],
+        ["Where is the toilet?", 0, "Question hors contexte à ce moment-là."]]}
+    ]},
+    marche: {pers: "Le marchand (personnage inventé)", steps: [
+      {s: "Hello! What can I get for you today?", f: "Bonjour ! Que puis-je vous donner aujourd'hui ?", o: [
+        ["Hello. I'd like a kilo of apples, please.", 1, "Quantité, produit, « please » : c'est complet."],
+        ["Apples.", 0, "Trop bref."],
+        ["Give me apples, now!", 0, "Ton brusque : ajoute « I'd like » et « please »."]]},
+      {s: "Would you like red or green? They're very sweet.", f: "Vous les voulez rouges ou vertes ? Elles sont très sucrées.", o: [
+        ["Green ones, please. I like them a bit sour.", 1, "Tu choisis et tu précises ton goût avec un adjectif."],
+        ["Yes.", 0, "Ne répond pas au choix proposé."],
+        ["I don't like apples.", 0, "Sincère, mais contredit ta demande. Reformule pour garder l'achat."]]},
+      {s: "Anything else? We have fresh bread and cheese today.", f: "Autre chose ? Nous avons du pain frais et du fromage aujourd'hui.", o: [
+        ["No, thanks. That's all. How much is it?", 1, "Tu clos la commande et tu demandes le prix."],
+        ["Bread.", 0, "Incomplet : « a loaf of bread, please » est plus clair."],
+        ["I'm hungry.", 0, "Hors sujet à cette étape."]]},
+      {s: "That's four pounds fifty, please.", f: "Ça fait 4,50 livres, s'il vous plaît.", o: [
+        ["Here you are. Thank you, have a nice day!", 1, "Formule de fin de transaction, polie et naturelle."],
+        ["Here.", 0, "Trop court."],
+        ["Four pounds fifty? It's too expensive!", 0, "Réaction négative sans justification : ton déplaisant dans un échange réel."]]}
+    ]},
+    entretien: {pers: "La responsable du magasin (personne inventée)", steps: [
+      {s: "Hello, come in and take a seat. Can you tell me a little about yourself?", f: "Bonjour, entrez et asseyez-vous. Pouvez-vous me parler un peu de vous ?", o: [
+        ["Hello. My name is Nina. I'm sixteen and I'm looking for a summer job.", 1, "Tu te présentes, tu donnes ton âge et ton objectif."],
+        ["I am Nina. Yes.", 0, "Il manque l'information utile : pourquoi tu es là."],
+        ["I don't know.", 0, "Bloque l'entretien. Dis au moins une phrase sur toi."]]},
+      {s: "Why do you want this job?", f: "Pourquoi voulez-vous ce travail ?", o: [
+        ["I want to earn some money and I like working with people.", 1, "Une raison, puis ce que tu aimes."],
+        ["Because.", 0, "Il manque la raison."],
+        ["Money.", 0, "Trop bref : donne une phrase complète."]]},
+      {s: "Do you have any experience?", f: "Vous avez déjà de l'expérience ?", o: [
+        ["Yes, I helped in my family's shop on Saturdays.", 1, "Tu donnes un exemple concret."],
+        ["No, never.", 0, "Possible. Ajoute ce que tu sais faire : « I'm reliable. »"],
+        ["Yes.", 0, "Trop court, sans exemple."]]},
+      {s: "When could you start?", f: "Quand pourriez-vous commencer ?", o: [
+        ["I could start next Monday, if that suits you.", 1, "Une date, et une formule polie qui laisse la décision à l'autre."],
+        ["Monday.", 0, "Correct, mais sans la politesse « if that suits you »."],
+        ["I don't really know.", 0, "Réponse floue : propose une date."]]},
+      {s: "Do you have any questions for me?", f: "Vous avez une question pour moi ?", o: [
+        ["Yes, what are the working hours?", 1, "Poser une question montre ton intérêt."],
+        ["No.", 0, "Possible, mais une question montre de l'intérêt."],
+        ["How much do I earn?", 0, "Question légitime, mais commence plutôt par les horaires."]]}
+    ]}
+  },
+  es: {
+    gare: {pers: "El taquillero (personaje inventado)", steps: [
+      {s: "Buenos días. ¿Adónde quiere viajar?", f: "Bonjour. Où voulez-vous voyager ?", o: [
+        ["Buenos días. Quisiera un billete de ida y vuelta a Sevilla, por favor.", 1, "« Quisiera » est la forme polie, et la phrase est complète."],
+        ["Sevilla.", 0, "Trop bref : une phrase complète est attendue au guichet."],
+        ["¡Quiero ir a Sevilla ya!", 0, "Ton trop direct : « quisiera » adoucit la demande."]]},
+      {s: "¿Prefiere el tren de alta velocidad o el regional?", f: "Vous préférez le train à grande vitesse ou le TER ?", o: [
+        ["Alta velocidad, por favor. Es más rápido.", 1, "Tu choisis et tu justifies."],
+        ["Sí.", 0, "Ce n'est pas un choix : il fallait répondre à la question."],
+        ["No sé.", 0, "Possible, mais l'échange se bloque. Choisis et explique."]]},
+      {s: "Son cuarenta y dos euros. ¿Paga con tarjeta o en efectivo?", f: "Ça fait 42 euros. Vous payez par carte ou en espèces ?", o: [
+        ["Con tarjeta, por favor. Aquí tiene.", 1, "« Aquí tiene » accompagne la remise de la carte."],
+        ["Tarjeta.", 0, "Trop bref."],
+        ["No tengo dinero.", 0, "Phrase exacte, mais elle ferme la transaction. Propose une solution."]]},
+      {s: "El tren sale del andén dos a las nueve y cuarto. ¡Buen viaje!", f: "Le train part du quai 2 à 9 h 15. Bon voyage !", o: [
+        ["Muchas gracias. ¿Me repite el andén, por favor?", 1, "Demander de répéter : « ¿Me repite…? » est utile à l'oral."],
+        ["Vale.", 0, "Correct, mais ne montre pas que tu as compris."],
+        ["¿Dónde están los baños?", 0, "Question hors contexte à ce moment-là."]]}
+    ]},
+    marche: {pers: "El frutero (personaje inventado)", steps: [
+      {s: "¡Buenos días! ¿Qué le pongo?", f: "Bonjour ! Qu'est-ce que je vous mets ?", o: [
+        ["Buenos días. Un kilo de manzanas, por favor.", 1, "Quantité, produit, « por favor » : c'est complet."],
+        ["Manzanas.", 0, "Trop bref."],
+        ["¡Dame manzanas ya!", 0, "Ton trop direct : « Quisiera… » est plus poli."]]},
+      {s: "¿Las quiere dulces o ácidas?", f: "Vous les voulez sucrées ou acides ?", o: [
+        ["Dulces, por favor. Me gustan mucho.", 1, "Tu choisis et tu exprimes ton goût."],
+        ["Sí.", 0, "Ne répond pas au choix proposé."],
+        ["No sé nada de manzanas.", 0, "Hors sujet : réponds au choix."]]},
+      {s: "¿Algo más? Tenemos pan recién hecho y queso.", f: "Autre chose ? Nous avons du pain frais et du fromage.", o: [
+        ["No, gracias. Eso es todo. ¿Cuánto es?", 1, "Tu clos la commande et tu demandes le prix."],
+        ["Pan.", 0, "Incomplet : « Un pan, por favor » est plus clair."],
+        ["Tengo hambre.", 0, "Hors sujet à cette étape."]]},
+      {s: "Son cuatro con cincuenta. ¡Hasta luego!", f: "Ça fait 4,50. Au revoir !", o: [
+        ["Aquí tiene. ¡Hasta luego, que tenga buen día!", 1, "Formule de fin, polie et naturelle."],
+        ["Toma.", 0, "Trop court."],
+        ["¡Es muy caro!", 0, "Réaction sans justification : ton déplaisant dans un échange réel."]]}
+    ]},
+    entretien: {pers: "La responsable de la tienda (persona inventada)", steps: [
+      {s: "Buenos días, pase y siéntese. ¿Puede contarme algo sobre usted?", f: "Bonjour, entrez et asseyez-vous. Pouvez-vous me parler de vous ?", o: [
+        ["Buenos días. Me llamo Nina, tengo dieciséis años y busco un trabajo de verano.", 1, "Tu te présentes, tu donnes ton âge et ton objectif."],
+        ["Soy Nina. Sí.", 0, "Il manque l'information utile : pourquoi tu es là."],
+        ["No sé.", 0, "Bloque l'entretien. Dis au moins une phrase sur toi."]]},
+      {s: "¿Por qué quiere este trabajo?", f: "Pourquoi voulez-vous ce travail ?", o: [
+        ["Quiero ganar un poco de dinero y me gusta trabajar con gente.", 1, "Une raison, puis ce que tu aimes."],
+        ["Porque sí.", 0, "Raison trop vague."],
+        ["Dinero.", 0, "Trop bref : donne une phrase complète."]]},
+      {s: "¿Tiene alguna experiencia?", f: "Vous avez déjà une expérience ?", o: [
+        ["Sí, ayudaba en la tienda de mi familia los sábados.", 1, "Tu donnes un exemple concret."],
+        ["No, nunca.", 0, "Possible. Ajoute ce que tu sais faire."],
+        ["Sí.", 0, "Trop court, sans exemple."]]},
+      {s: "¿Cuándo podría empezar?", f: "Quand pourriez-vous commencer ?", o: [
+        ["Podría empezar el próximo lunes, si le parece bien.", 1, "Une date, et une formule polie qui laisse la décision à l'autre."],
+        ["El lunes.", 0, "Correct, mais sans la politesse « si le parece bien »."],
+        ["No sé muy bien.", 0, "Réponse floue : propose une date."]]},
+      {s: "¿Tiene alguna pregunta para mí?", f: "Vous avez une question pour moi ?", o: [
+        ["Sí, ¿cuál es el horario de trabajo?", 1, "Poser une question montre ton intérêt."],
+        ["No.", 0, "Possible, mais une question montre de l'intérêt."],
+        ["¿Cuánto cobro?", 0, "Question légitime, mais commence plutôt par les horaires."]]}
+    ]}
+  }
+};
+
+var st = {lang: "en", k: "gare", i: 0, res: null, marks: [], heard: ""};
+
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+function app() { return document.getElementById("app"); }
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = UI[st.lang].voix;
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function setLang(l) { st.lang = l; home(); }
+
+function home() {
+  var cards = "";
+  Object.keys(SC).forEach(function (k) {
+    cards += '<div class="card"><h2>' + SC[k].titre + '</h2><p>' + SC[k].desc +
+      '</p><button class="primary" onclick="start(\'' + k + '\')">Commencer</button></div>';
+  });
+  app().innerHTML =
+    '<h1>Parler anglais ou espagnol, niveau B1</h1>' +
+    '<p class="sub">Un interlocuteur simulé te parle à voix haute. Tu réponds à voix haute, ou tu choisis une réponse, puis tu reçois un conseil et tu peux recommencer.</p>' +
+    '<div class="row">' +
+    '<button class="ghost' + (st.lang === "en" ? " sel primary" : "") + '" onclick="setLang(\'en\')">Anglais</button>' +
+    '<button class="ghost' + (st.lang === "es" ? " sel primary" : "") + '" onclick="setLang(\'es\')">Espagnol</button>' +
+    '</div>' +
+    '<div class="cards">' + cards + '</div>' +
+    '<p class="note">Pour répondre à voix haute, le micro de l\'appareil doit être autorisé. Sans micro, tu peux toujours choisir la réponse.</p>';
+}
+
+function start(k) {
+  st.k = k; st.i = 0; st.res = null; st.marks = []; st.heard = "";
+  var n = DATA[st.lang][k].steps.length;
+  for (var j = 0; j < n; j++) st.marks.push(null);
+  render(true);
+}
+
+function render(speakNow) {
+  var D = DATA[st.lang][st.k];
+  var steps = D.steps;
+  var S = steps[st.i];
+  var h = '<div class="row"><button class="ghost" onclick="home()">← Accueil</button></div>';
+  h += '<h2>' + SC[st.k].titre + ' <span class="tag">' + UI[st.lang].nom + '</span></h2>';
+  h += '<div class="bar"><i style="width:' + (st.i / steps.length * 100) + '%"></i></div>';
+  h += '<p class="note">Étape ' + (st.i + 1) + ' sur ' + steps.length + '</p>';
+  h += '<div class="bubble"><div class="who">' + esc(D.pers) + '</div>' +
+       '<div class="say">' + esc(S.s) + '</div>' +
+       '<div class="row"><button class="ghost" onclick="speak(DATA[st.lang][st.k].steps[st.i].s)">Réécouter</button></div>' +
+       '<details><summary>Traduction en français</summary><p>' + esc(S.f) + '</p></details></div>';
+
+  var model = null;
+  S.o.forEach(function (o) { if (o[1] === 1) model = o[0]; });
+
+  if (st.res === null) {
+    h += '<h3>À toi</h3>';
+    h += '<div class="row"><button class="primary" onclick="listen()">Répondre à voix haute</button></div>';
+    h += '<p class="heard" id="heard">' + (st.heard ? 'Tu as dit : « ' + esc(st.heard) + ' »' : '') + '</p>';
+    h += '<div class="row"><button class="ghost" onclick="voiceDone()">Voir la réponse modèle</button></div>';
+    h += '<p class="note">Ou choisis la réponse la plus adaptée :</p><div class="opts">';
+    S.o.forEach(function (o, j) {
+      h += '<button onclick="choose(' + j + ')">' + esc(o[0]) + '</button>';
+    });
+    h += '</div>';
+  } else if (st.res.kind === "choice") {
+    h += '<h3>Ta réponse</h3><div class="opts">';
+    S.o.forEach(function (o, j) {
+      var cls = "";
+      if (o[1] === 1) cls = " good";
+      else if (j === st.res.picked) cls = " bad";
+      h += '<button class="opt' + cls + '" disabled>' + esc(o[0]) + '</button>';
+    });
+    h += '</div>';
+    h += '<div class="fb ' + (st.res.ok ? "good" : "bad") + '"><p><strong>' +
+         (st.res.ok ? "Bien vu." : "À améliorer.") + '</strong> ' + esc(st.res.tip) + '</p>' +
+         '<p>Réponse modèle : <em>' + esc(model) + '</em></p></div>';
+    h += '<div class="row">';
+    if (!st.res.ok) h += '<button class="ghost" onclick="retry()">Recommencer cette étape</button>';
+    h += '<button class="primary" onclick="nextStep()">' + (st.i === steps.length - 1 ? "Voir le bilan" : "Étape suivante") + '</button></div>';
+  } else {
+    h += '<h3>Ta réponse à voix haute</h3>';
+    h += '<p class="heard">' + (st.heard ? 'Tu as dit : « ' + esc(st.heard) + ' »' : "Tu n'as pas pu saisir ta phrase : c'est noté.") + '</p>';
+    h += '<div class="fb"><p>Réponse modèle : <em>' + esc(model) + '</em></p>' +
+         '<p>' + esc(S.o.filter(function (o) { return o[1] === 1; })[0][2]) + '</p></div>';
+    h += '<p class="note">Compare avec ce que tu as dit, puis auto-évalue-toi :</p>';
+    h += '<div class="row"><button class="primary" onclick="selfOk(true)">J\'ai bien dit l\'essentiel</button>' +
+         '<button class="ghost" onclick="selfOk(false)">Je recommence</button></div>';
+    h += '<div class="row"><button class="ghost" onclick="speak(' + JSON.stringify(model).replace(/"/g, "&quot;") + ')">Écouter la réponse modèle</button></div>';
+  }
+  app().innerHTML = h;
+  if (speakNow) speak(S.s);
+}
+
+function listen() {
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var out = document.getElementById("heard");
+  if (!R) {
+    out.textContent = "Micro indisponible sur cet appareil : parle à voix haute, puis appuie sur « Voir la réponse modèle ».";
+    return;
+  }
+  var r = new R();
+  r.lang = UI[st.lang].voix;
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+  out.textContent = "Je t'écoute…";
+  r.onresult = function (e) {
+    st.heard = e.results[0][0].transcript;
+    out.textContent = "Tu as dit : « " + st.heard + " »";
+  };
+  r.onerror = function () {
+    out.textContent = "Je n'ai pas bien entendu. Réessaie, ou choisis une réponse.";
+  };
+  try { r.start(); } catch (err) {
+    out.textContent = "Le micro ne démarre pas. Choisis une réponse ci-dessous.";
+  }
+}
+
+function voiceDone() {
+  st.res = {kind: "voice", ok: false};
+  render(false);
+}
+
+function selfOk(ok) {
+  st.marks[st.i] = ok;
+  if (ok) { nextStep(); return; }
+  st.res = null;
+  st.heard = "";
+  render(false);
+}
+
+function choose(j) {
+  var o = DATA[st.lang][st.k].steps[st.i].o[j];
+  st.marks[st.i] = o[1] === 1;
+  st.res = {kind: "choice", picked: j, ok: o[1] === 1};
+  render(false);
+}
+
+function retry() {
+  st.res = null;
+  st.heard = "";
+  render(false);
+}
+
+function nextStep() {
+  st.res = null;
+  st.heard = "";
+  st.i++;
+  if (st.i >= DATA[st.lang][st.k].steps.length) { bilan(); return; }
+  render(true);
+}
+
+function bilan() {
+  var steps = DATA[st.lang][st.k].steps;
+  var good = 0;
+  var list = "";
+  steps.forEach(function (s, j) {
+    var m = st.marks[j];
+    if (m === true) good++;
+    list += '<li>Étape ' + (j + 1) + " : " + (m === true ? "bien" : "à reprendre") + "</li>";
+  });
+  var pct = Math.round(good / steps.length * 100);
+  var msg;
+  if (pct >= 80) msg = "Très bien : tu tiens la conversation. Essaie une autre situation pour élargir ton vocabulaire.";
+  else if (pct >= 50) msg = "Bien. Reprends les étapes à améliorer : relis la réponse modèle, puis recommence.";
+  else msg = "Recommence ce scénario en lisant d'abord la réponse modèle de chaque étape, puis en la disant à voix haute.";
+  app().innerHTML =
+    '<h2>Bilan : ' + SC[st.k].titre + ' (' + UI[st.lang].nom + ')</h2>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<p>' + good + ' étape(s) sur ' + steps.length + ' réussie(s).</p>' +
+    '<p>' + msg + '</p>' +
+    '<ul class="marks">' + list + '</ul>' +
+    '<div class="row"><button class="primary" onclick="start(\'' + st.k + '\')">Recommencer ce scénario</button>' +
+    '<button class="ghost" onclick="home()">Autre situation</button></div>';
+}
+
+home();
+</script>
+</body>
+</html>

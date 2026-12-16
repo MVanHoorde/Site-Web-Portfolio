@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="32-tutorat" data-vues="prof,eleve">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Résonance, le tutorat entre pairs</title>
+<!-- ============================================================
+     Démo 32 : Résonance, le tutorat entre pairs. Une seule page, deux vues
+     (?vue=prof à gauche, ?vue=eleve à droite), comme le vrai site qui est
+     une page unique pour les élèves et les enseignants.
+     Repris de Tutorat/index.html (le site Résonance) : feuille de style,
+     construireSpectre, spectreReel, grille, grilleLecture, libCreneau,
+     remplirNiveau, lireDemande, afficherDemandes, chargerAppariements,
+     ouvrirValidation, chargerMesSeances, chargerMesDemandes, nomAffiche.
+     Branché sur une fausse base (Demo.lire / Demo.ecrire) au lieu de Supabase ;
+     les règles du serveur (demandes_ouvertes, déclencheur positionnement_statut,
+     Tutorat/supabase/schema.sql) sont reproduites en JavaScript.
+     Exemples de demandes : maquette du 19/09/2026 (commit 2a26f9e,
+     DEMO_DEMANDES), mis au « je » et aux horaires actuels du CDI.
+     Pas simulé : les notifications sur tablette (écrites, mise en service
+     non confirmée) ; elles ne sont ni envoyées ni annoncées ici.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<style>
+/* repris de Tutorat/index.html (feuille de style). Seule différence : la police
+   de titre Bricolage Grotesque n'est pas dans ce dépôt ; Space Grotesk la remplace. */
+:root{
+  --bg:#EDF0F3; --ink:#151B2B; --muted:#5C6679; --sheet:#FFFFFF; --rule:#D6DCE4; --soft:#F4F6F9;
+  --deep:#131A2E; --premiere:#35C4C9; --terminale:#9B6BFF; --match:#FF5FA2; --vert:#2E9E6B; --ambre:#C98A12;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --disp:"Bricolage Grotesque","Space Grotesk","IBM Plex Sans",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+@media(max-width:600px){.wrap{padding:0 14px 48px}}
+
+.hero{background:var(--deep);color:#fff;padding:18px 0 0}
+.hero .wrap{padding-bottom:0}
+.brandline{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:700;font-size:28px;letter-spacing:-.02em;margin:0}
+.tag{color:#9AA6C0;font-size:14.5px;margin:0}
+.spectrum{position:relative;height:96px;margin:14px 0 0;background:linear-gradient(180deg,#0D1424,#1B2440);
+  border:1px solid #26304C;border-bottom:none;border-radius:4px 4px 0 0;overflow:hidden}
+.raie{position:absolute;bottom:26px;width:3px;border:0;padding:0;background:currentColor;cursor:pointer;
+  box-shadow:0 0 10px currentColor;transition:height .35s ease,box-shadow .35s ease,transform .35s ease}
+.raie::before{content:"";position:absolute;left:-6px;right:-6px;top:-8px;bottom:0} /* démo : zone de toucher un peu élargie */
+.raie:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.raie.n1{color:var(--premiere)}
+.raie.n0{color:var(--terminale)}
+.baseline{position:absolute;left:0;right:0;bottom:25px;height:1px;background:#2E3959}
+.axis{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:space-between;padding:0 10px;
+  font-family:var(--mono);font-size:11px;color:#8C98B4}
+.tip{position:absolute;bottom:44px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:7px 10px;
+  font-size:13px;line-height:1.35;border-radius:3px;white-space:nowrap;pointer-events:none;opacity:0;
+  transition:opacity .15s;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:5}
+.tip.on{opacity:1}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:10px 0 12px;font-size:13.5px;color:#9AA6C0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+
+nav{background:var(--deep);position:sticky;top:0;z-index:20;border-bottom:1px solid #26304C}
+nav .wrap{display:flex;gap:2px;padding-bottom:0;overflow-x:auto;align-items:center}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;color:#9AA6C0;
+  font-family:var(--sans);font-size:15px;font-weight:500;padding:13px 14px;cursor:pointer;white-space:nowrap;min-height:44px}
+.tab:hover{color:#fff}
+.tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--match)}
+.tab:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.tab[disabled]{cursor:not-allowed;opacity:.55}
+.tab.prof::after{content:"prof";font-size:10.5px;font-family:var(--mono);margin-left:6px;padding:1px 5px;
+  border:1px solid #3A4666;border-radius:3px;color:#8C98B4;vertical-align:1px}
+.who-btn{margin-left:auto;border:1px solid #3A4666;color:#C9D1E3;border-radius:16px;
+  font-family:var(--mono);font-size:13px;padding:6px 13px;white-space:nowrap;margin-right:2px}
+
+.view{display:none;padding-top:28px}
+.view.on{display:block}
+.center{max-width:720px;margin:0 auto}
+h2{font-family:var(--disp);font-weight:600;font-size:26px;letter-spacing:-.015em;margin:0 0 6px}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 22px}
+h3{font-family:var(--disp);font-weight:600;font-size:18px;margin:34px 0 6px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:26px 28px;
+  box-shadow:0 14px 36px rgba(21,27,43,.07)}
+@media(max-width:600px){.card{padding:20px 16px}}
+.step{margin:0 0 22px}
+.step:last-child{margin-bottom:0}
+.hint{font-size:12.5px;color:var(--muted);font-weight:400}
+
+.seg{display:flex;background:#E7EAEF;border-radius:8px;padding:3px}
+.seg button{flex:1;appearance:none;border:0;background:none;padding:8px 6px;border-radius:6px;min-height:40px;
+  font-family:var(--sans);font-size:14px;font-weight:500;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label.f,.f{display:block;font-size:14px;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--ink);font-family:var(--sans);
+  font-size:14px;padding:7px 13px;border-radius:20px;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.choix{grid-template-columns:1fr}}
+.choix label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--rule);border-radius:10px;
+  padding:12px 13px;cursor:pointer;font-size:14px;line-height:1.4}
+.choix label:has(input:checked){border-color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1px var(--ink)}
+.choix input{margin-top:3px;accent-color:var(--ink)}
+.choix b{display:block;font-weight:600}
+.choix span{color:var(--muted);font-size:13px}
+.coche{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:0 0 9px;cursor:pointer;min-height:28px}
+.coche input{margin-top:4px;accent-color:var(--ink);width:18px;height:18px;flex:none}
+.urgent{border:1px solid #EBD3A0;background:#FFF8EA;border-radius:10px;padding:12px 14px}
+.urgent .coche{margin:0}
+.urgent .sous{margin:10px 0 0 26px;display:none;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.urgent.on .sous{display:flex}
+.urgent input[type=date]{width:auto}
+select,textarea,input[type=text],input[type=date]{width:100%;font-family:var(--sans);font-size:15px;min-height:42px;
+  color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:7px;padding:10px 11px}
+select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+textarea{resize:vertical;min-height:110px;line-height:1.5}
+.count{font-size:12.5px;color:var(--muted);text-align:right;margin:5px 0 0}
+.cta{width:100%;appearance:none;border:0;border-radius:9px;background:var(--ink);color:#fff;font-family:var(--sans);
+  font-size:16px;font-weight:600;padding:14px;cursor:pointer}
+.cta:hover{background:#26304C}
+.cta:focus-visible{outline:2px solid var(--match);outline-offset:2px}
+.cta.sent{background:var(--vert)}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+
+.slots{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px;margin:0 -4px}
+.slots th{font-weight:600;color:var(--muted);font-size:12px;text-align:center;padding:0 0 2px}
+.slots th.l{text-align:left;font-weight:500;color:var(--ink);font-size:13px;white-space:nowrap;padding-right:6px}
+.slots th.l small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.slots td{padding:0}
+.slot{display:block;width:100%;height:40px;border:1px solid var(--rule);border-radius:6px;background:#fff;cursor:pointer;position:relative}
+.slot input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.slot:has(input:checked){background:var(--ink);border-color:var(--ink)}
+.slot:has(input:checked)::after{content:"✓";color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-size:14px}
+.slot:has(input:focus-visible){outline:2px solid var(--match);outline-offset:1px}
+.slots.ro .slot{cursor:default;height:26px}
+.slots.ro .slot.on{background:var(--premiere);border-color:var(--premiere)}
+.slots.ro.tle .slot.on{background:var(--terminale);border-color:var(--terminale)}
+.slots.ro .slot.moi{box-shadow:inset 0 0 0 2px var(--match)}
+.slot.ferme,.slots.ro .slot.ferme{background:var(--soft);border-style:dashed;cursor:default}
+@media(max-width:600px){.slots th.l{white-space:normal;font-size:12px}}
+
+details.info{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+details.info summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;
+  font-size:14px;color:var(--muted);font-weight:500}
+details.info summary::-webkit-details-marker{display:none}
+details.info summary::before{content:"i";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  border:1.5px solid currentColor;font-family:var(--mono);font-size:12px;font-weight:500}
+details.info summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+details.info[open] summary{color:var(--ink);margin-bottom:6px}
+details.info h4{font-size:14px;margin:10px 0 2px}
+details.info p{font-size:13.5px;color:var(--muted);margin:0 0 6px}
+
+.filtres{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.dem{background:#fff;border:1px solid var(--rule);border-top:4px solid var(--premiere);border-radius:10px;padding:16px 17px}
+.dem.tle{border-top-color:var(--terminale)}
+.dem .h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.dem .c{font-family:var(--disp);font-size:17.5px;font-weight:600;margin:0 0 5px;line-height:1.3}
+.dem .q{font-size:14px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+.dem .acts{display:flex;gap:8px;flex-wrap:wrap}
+.dem .horaires{margin:0 0 14px}
+.dem.pris{opacity:.6}
+.anon{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:auto}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:3px;background:#E7EAEF;color:var(--muted);white-space:nowrap}
+.badge.wait{background:#FDF0D8;color:#8A5D08}
+.badge.live{background:#FFE6F0;color:#A81E5C}
+.badge.vert{background:#E2F3EA;color:#1E6E48}
+.badge.p1{background:#DDF6F7;color:#11777B}
+.badge.p0{background:#EEE6FF;color:#5B34C2}
+.mini{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#fff;font-family:var(--sans);
+  font-size:14px;font-weight:500;padding:8px 14px;border-radius:7px;cursor:pointer;min-height:40px}
+.mini.ghost{background:#fff;color:var(--ink)}
+.mini:focus-visible{outline:2px solid var(--match);outline-offset:2px}
+.cta:disabled,.mini:disabled{background:#B7BECB;border-color:#B7BECB;color:#fff;cursor:not-allowed}
+.mini.ghost:disabled{background:#fff;color:#9AA3B2;border-color:var(--rule)}
+.calhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.calhead .sem{font-family:var(--disp);font-weight:600;font-size:22px;margin-right:auto}
+.tscroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+table.t th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:0 10px 8px 0;border-bottom:1px solid var(--rule)}
+table.t td{padding:10px 10px 10px 0;border-bottom:1px solid #E7EAEF;vertical-align:top}
+.appar{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--premiere);border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:12px}
+.appar.tle{border-left-color:var(--terminale)}
+.appar .t1{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px;font-size:15px}
+.appar .t1 b{font-weight:600}
+.appar .ligne{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.appar .ligne b{color:var(--ink);font-weight:600}
+.appar .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cren{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#E7EAEF;color:var(--ink);margin:2px 3px 2px 0}
+.cren.commun{background:#E2F3EA;color:#1E6E48;font-weight:600}
+.tut{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 0}
+.tut .mini{padding:4px 10px;font-size:13px}
+.choixcren{margin:0 0 12px;padding:12px 14px;background:var(--soft);border-radius:10px}
+.choixcren .f{font-size:13.5px}
+.mesdem{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:10px 0;font-size:14.5px}
+.mesdem:first-child{border-top:0}
+.mesdem small{display:block;color:var(--muted);font-size:12.5px}
+.valider{margin:12px 0 0;padding:12px 14px;background:var(--soft);border-radius:10px}
+.valider .champs{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.valider .champs label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.valider select,.valider input{width:auto;min-width:160px;padding:7px 9px;font-size:14px}
+.notif{border-radius:12px;padding:14px 16px;margin:24px 0 -12px;background:#FFE6F0;border:1px solid #F7B5D0;color:#5E0E33;font-size:14.5px}
+.notif b{font-weight:600}
+.notif .s{display:flex;gap:10px;align-items:baseline;padding:4px 0}
+.notif .note{color:#7A3A58;margin:6px 0 0}
+.barre{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* propre à la démo */
+.etat-demo{border-radius:10px;padding:11px 14px;margin:0 0 14px;font-size:14px;line-height:1.45;
+  background:#E2F3EA;border:1px solid #B5DEC8;color:#1E6E48}
+.etat-demo i{color:#3d6b55}
+.demo-note{font-style:italic;color:#7a5a00}
+.neuf{animation:arrivee 1.6s ease-out}
+@keyframes arrivee{from{box-shadow:0 0 0 5px #ffd27a}to{box-shadow:0 0 0 0 transparent}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <h1 class="brand">Résonance</h1>
+      <p class="tag">tutorat en physique-chimie — première et terminale spécialité — au CDI</p>
+    </div>
+    <div class="spectrum" id="spectrum">
+      <div class="baseline"></div>
+      <div class="axis"><span>première spécialité</span><span>terminale spécialité</span></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--premiere)"></i>première</span>
+      <span><i class="dot" style="background:var(--terminale)"></i>terminale</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap" role="tablist" aria-label="Rubriques">
+    <button class="tab" role="tab" aria-selected="true" data-view="demande" data-seulement="eleve">Demander de l'aide</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="offre" data-seulement="eleve">Proposer son aide</button>
+    <button class="tab" role="tab" aria-selected="false" disabled title="L'élève est à droite" data-seulement="prof">Demander de l'aide</button>
+    <button class="tab" role="tab" aria-selected="false" disabled title="L'élève est à droite" data-seulement="prof">Proposer son aide</button>
+    <button class="tab prof" role="tab" aria-selected="true" data-view="prof" data-seulement="prof">Tableau de bord</button>
+    <span class="who-btn" id="qui"></span>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<div class="notif" id="mesSeances" role="status" aria-live="polite" hidden data-seulement="eleve"></div>
+
+<!-- ================= DEMANDE (élève) ================= -->
+<section class="view" id="v-demande" data-seulement="eleve">
+  <div class="center">
+    <h2>Demander de l'aide</h2>
+    <p class="lede">Ta demande arrive chez ton professeur. Elle n'est proposée aux tuteurs que sans ton nom.</p>
+
+    <div class="card">
+      <div class="step">
+        <span class="f">Ma classe</span>
+        <div class="seg" role="group" aria-label="Niveau">
+          <button id="nivP" aria-pressed="true">Première spé</button>
+          <button id="nivT" aria-pressed="false">Terminale spé</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <label class="f" for="chap">Sur quel chapitre</label>
+        <select id="chap"></select>
+      </div>
+
+      <div class="step">
+        <span class="f">Où ça coince <span class="hint">— plusieurs choix possibles</span></span>
+        <div class="chips" role="group" aria-label="Où ça coince">
+          <button class="chip" aria-pressed="false">Le cours</button>
+          <button class="chip" aria-pressed="false">Un exercice</button>
+          <button class="chip" aria-pressed="false">La méthode</button>
+          <button class="chip" aria-pressed="false">Le TP</button>
+          <button class="chip" aria-pressed="false">Préparer une évaluation</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="f">Mon besoin</span>
+        <div class="choix">
+          <label><input type="radio" name="besoin" value="ponctuel" checked><span><b>Ponctuel</b><span>Une question précise, une fois.</span></span></label>
+          <label><input type="radio" name="besoin" value="duree"><span><b>Sur la durée</b><span>Plusieurs séances sur ce chapitre.</span></span></label>
+          <label><input type="radio" name="duree" value="min" checked><span><b>Quelques minutes</b><span>Ça peut se régler pendant une récré.</span></span></label>
+          <label><input type="radio" name="duree" value="heure"><span><b>Une heure</b><span>Une vraie séance, de 15&nbsp;h&nbsp;15 à 16&nbsp;h&nbsp;20, le lundi, le jeudi ou le vendredi.</span></span></label>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="urgent" id="urgent">
+          <label class="coche"><input type="checkbox" id="urgentBox"> <span><b style="font-weight:600">C'est pressant</b> — j'ai une évaluation bientôt</span></label>
+          <div class="sous"><label for="dateEval">Évaluation le</label><input type="date" id="dateEval"></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <label class="f" for="txtA">Le point précis</label>
+        <textarea id="txtA" maxlength="400" placeholder="Par exemple&nbsp;: je ne comprends pas ce qui se passe à l'équivalence, et je bloque sur l'exercice 12 pour trouver la quantité de matière titrée."></textarea>
+        <p class="count"><span id="cA">0</span> sur 400 caractères</p>
+      </div>
+
+      <div class="step">
+        <span class="f">Quand je peux venir <span class="hint">— coche tous les moments possibles</span></span>
+        <div id="slotsDemande"></div>
+      </div>
+
+      <button class="cta" id="envoiDemande">Envoyer ma demande</button>
+      <p class="note">Parle du chapitre, pas de toi : ta demande sera montrée aux tuteurs sans ton nom ni ta classe exacte.</p>
+
+      <details class="info">
+        <summary>Comment ça marche</summary>
+        <h4>Pourquoi 400 caractères</h4>
+        <p>Assez pour décrire le blocage, pas assez pour se livrer. Le texte est effacé quinze jours après la séance.
+        <span class="demo-note">(Démo : en vrai, cet effacement automatique est prévu mais pas encore programmé.)</span></p>
+      </details>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <span class="f">Mes demandes</span>
+      <div id="mesDemandes"><p class="note" style="margin:0">Chargement…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OFFRE (élève) ================= -->
+<section class="view" id="v-offre" data-seulement="eleve">
+  <div class="center" style="max-width:900px">
+    <h2>Proposer son aide</h2>
+    <p class="lede">Tu choisis une demande, pas une personne. Ton professeur valide ensuite le binôme
+    et vous prévient tous les deux.</p>
+
+    <div class="filtres" role="group" aria-label="Filtrer les demandes">
+      <button class="chip filtre" aria-pressed="true" data-f="tous">Toutes</button>
+      <button class="chip filtre" aria-pressed="false" data-f="1">Première</button>
+      <button class="chip filtre" aria-pressed="false" data-f="0">Terminale</button>
+      <button class="chip filtre" aria-pressed="false" data-f="urgent">Pressantes</button>
+      <button class="chip filtre" aria-pressed="false" data-f="dispo">Sur mes créneaux</button>
+    </div>
+
+    <div class="grid2" id="listeDemandes"></div>
+
+    <div class="card" style="margin-top:22px">
+      <span class="f">Mes disponibilités de tuteur <span class="hint">— ton professeur s'en sert pour former les binômes</span></span>
+      <div id="slotsTuteur"></div>
+      <details class="info">
+        <summary>Comment ça marche</summary>
+        <h4>Pourquoi les demandes sont anonymes</h4>
+        <p>Une liste nominative d'élèves en difficulté, lue par d'autres élèves, blesse et décourage les plus fragiles
+        de s'inscrire. Ici, tu choisis un chapitre et une difficulté.</p>
+        <h4>Rien n'est demandé au tuteur</h4>
+        <p>Pas de profil, pas de moyenne affichée. Tu te positionnes sur ce que tu te sens capable d'expliquer ;
+        le professeur arbitre.</p>
+        <h4>Si personne ne se positionne</h4>
+        <p>Le professeur peut créer le binôme lui-même : se déclarer disponible sur un créneau vaut accord.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TABLEAU DE BORD (enseignant) ================= -->
+<section class="view" id="v-prof" data-seulement="prof">
+  <div class="calhead" style="margin-bottom:6px">
+    <h2 class="sem" style="margin:0">Demandes à apparier</h2>
+    <button class="mini ghost" id="actualiser">Actualiser</button>
+  </div>
+  <p class="lede">Pour chaque demande ouverte : les tuteurs qui se sont positionnés, et ceux qui sont disponibles sur les
+  mêmes créneaux. Les créneaux en vert sont communs à l'élève et au tuteur.</p>
+  <div class="etat-demo" id="etatProf" role="status" aria-live="polite" hidden></div>
+  <div id="appariements"><p class="note">Chargement…</p></div>
+  <datalist id="listeEleves"></datalist>
+
+  <h3>Séances validées à venir</h3>
+  <p class="lede" style="margin-bottom:8px">Les deux élèves les voient en haut de leur page à leur prochaine connexion
+  (date, horaire, chapitre, rôle), sans le nom de l'autre : c'est à vous de leur dire avec qui.</p>
+  <div id="seancesProf"><p class="note">Chargement…</p></div>
+
+  <h3>Disponibilités déclarées par les tuteurs</h3>
+  <div id="dispoTuteurs"><p class="note">Chargement…</p></div>
+
+  <div class="card" id="corresp" style="margin-top:34px">
+    <span class="f">Correspondance identifiants ↔ noms</span>
+    <p class="note" id="correspEtat" style="margin:0 0 12px"></p>
+    <div class="barre">
+      <button class="mini" id="correspCharger">Charger mon fichier (fictif)</button>
+      <button class="mini ghost" id="correspOublier" hidden>Oublier sur cet appareil</button>
+    </div>
+    <p class="note">Le fichier est lu sur cet appareil et n'est jamais envoyé sur Internet.
+    <span class="demo-note">(Démo : en vrai, on choisit un fichier Excel ou CSV ; ici, une liste de noms inventés.)</span></p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+const VUE = Demo.vue;                 // 'prof' (moitié gauche) ou 'eleve' (moitié droite)
+const MOI = 'PC-DEMO1';               // l'élève de la démo
+const UID = VUE === 'prof' ? 'PR-DEMO1' : MOI;   // « auth.uid() » de la fausse base
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NB = ' ';
+$('qui').textContent = UID;
+
+/* ---------- la fausse base : quatre « tables » partagées par les deux moitiés ----------
+   En vrai : Supabase (projet propre à Résonance). Le serveur ne connaît que l'identifiant
+   et la classe ; les noms restent sur l'appareil du professeur. */
+const PROFILS = [
+  {id:'PC-DEMO1', classe:'1re démo'}, {id:'PC-FICTA', classe:'1re démo'}, {id:'PC-FICTB', classe:'Tle démo'},
+  {id:'PC-FICTC', classe:'Tle démo'}, {id:'PC-FICTD', classe:'1re démo'}, {id:'PC-FICTE', classe:'1re démo'},
+  {id:'PC-FICTF', classe:'Tle démo'}, {id:'PC-FICTG', classe:'Tle démo'}
+].map(p => ({...p, identifiant:p.id}));
+const NOMS_FICTIFS = {'PC-DEMO1':'Élève de la démo', 'PC-FICTA':'Élève fictif A', 'PC-FICTB':'Élève fictif B',
+  'PC-FICTC':'Élève fictif C', 'PC-FICTD':'Élève fictif D', 'PC-FICTE':'Élève fictif E',
+  'PC-FICTF':'Élève fictif F', 'PC-FICTG':'Élève fictif G'};
+const lire = cle => Demo.lire(cle, []);
+const isoLocal = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const aujourdhui = () => isoLocal(new Date());
+const dansJours = n => { const d = new Date(); d.setDate(d.getDate()+n); return isoLocal(d); };
+
+/* Exemples repris de la maquette du 19/09/2026 (DEMO_DEMANDES), mis au « je ». */
+function semer(){
+  if(Demo.lire('demandes', null)) return;
+  const t = Date.now(), H = 3600e3, iso = ms => new Date(ms).toISOString();
+  Demo.ecrire('demandes', [
+    {id:214, niveau:1, chapitre:'Titrage colorimétrique', natures:['Le cours','La méthode'], besoin:'ponctuel', duree:'heure',
+     urgent:true, date_eval:dansJours(6), creneaux:['s-0','s-3','r1-1'], statut:'positionnee', auteur:'PC-FICTA', cree_le:iso(t-50*H),
+     texte:"Je ne comprends pas ce qui se passe à l'équivalence ni le changement de couleur ; je bloque sur la quantité de réactif titré."},
+    {id:217, niveau:1, chapitre:'Aspects énergétiques des phénomènes mécaniques', natures:['Un exercice','La méthode'], besoin:'duree', duree:'heure',
+     urgent:false, date_eval:null, creneaux:['s-3','s-4'], statut:'ouverte', auteur:'PC-FICTD', cree_le:iso(t-30*H),
+     texte:"Je bloque sur les exercices avec frottements : je ne sais pas quoi poser au départ."},
+    {id:219, niveau:0, chapitre:'2.3 - Mouvement dans un champ uniforme', natures:['Un exercice'], besoin:'ponctuel', duree:'min',
+     urgent:true, date_eval:dansJours(3), creneaux:['r1-2','r2-3'], statut:'ouverte', auteur:'PC-FICTB', cree_le:iso(t-20*H),
+     texte:"Je n'arrive pas à projeter sur les deux axes avant d'intégrer."},
+    {id:221, niveau:1, chapitre:'Ondes mécaniques', natures:['Le cours'], besoin:'ponctuel', duree:'min',
+     urgent:false, date_eval:null, creneaux:['r1-0','r1-3','r2-4'], statut:'ouverte', auteur:'PC-FICTE', cree_le:iso(t-8*H),
+     texte:"Je confonds la période et la longueur d'onde sur les graphiques."},
+    {id:223, niveau:0, chapitre:'1.5 - Cinétique chimique', natures:['Le TP'], besoin:'duree', duree:'heure',
+     urgent:false, date_eval:null, creneaux:['s-0','s-4'], statut:'ouverte', auteur:'PC-FICTF', cree_le:iso(t-3*H),
+     texte:"Je ne sais pas exploiter la courbe pour trouver le temps de demi-réaction."}
+  ]);
+  Demo.ecrire('positionnements', [{demande_id:214, tuteur:'PC-FICTC', creneaux:['s-3']}]);
+  Demo.ecrire('disponibilites', [
+    {eleve:'PC-FICTC', creneaux:['s-0','s-3','r1-1'], maj_le:iso(t-70*H)},
+    {eleve:'PC-FICTG', creneaux:['r1-0','r1-3','r2-3','s-4'], maj_le:iso(t-26*H)}
+  ]);
+  Demo.ecrire('seances', []);
+}
+semer();
+
+/* repris de Tutorat/supabase/schema.sql (demandes_ouvertes) : les demandes ouvertes,
+   SANS leur auteur, et jamais les siennes. C'est ce que voient les tuteurs. */
+function demandesOuvertes(){
+  const pos = lire('positionnements');
+  return lire('demandes').filter(d => (d.statut === 'ouverte' || d.statut === 'positionnee') && d.auteur !== UID)
+    .sort((a, b) => (b.urgent - a.urgent) || (a.cree_le < b.cree_le ? -1 : 1))
+    .map(d => ({id:d.id, niveau:d.niveau, chapitre:d.chapitre, natures:d.natures, besoin:d.besoin, duree:d.duree,
+      urgent:d.urgent, date_eval:d.date_eval, texte:d.texte, creneaux:d.creneaux, statut:d.statut,
+      deja_positionne: pos.some(p => p.demande_id === d.id && p.tuteur === UID)}));
+}
+
+/* ---------- programmes : repris de Tutorat/index.html (CHAPITRES) ---------- */
+const CHAPITRES = {
+  1: [
+    ["Constitution et transformations de la matière", ["Composition d'un système initial",
+      "Suivi et modélisation d'une transformation chimique", "Titrage colorimétrique",
+      "De la structure des entités à la cohésion et à la solubilité", "Structure des entités organiques",
+      "Synthèses d'espèces chimiques organiques", "Conversion de l'énergie stockée dans la matière organique"]],
+    ["Mouvement et interactions", ["Interactions fondamentales et notion de champ", "Description d'un fluide au repos", "Mouvement d'un système"]],
+    ["L'énergie : conversions et transferts", ["Aspects énergétiques des phénomènes électriques", "Aspects énergétiques des phénomènes mécaniques"]],
+    ["Ondes et signaux", ["Ondes mécaniques", "La lumière : images et couleurs", "La lumière : modèles ondulatoire et particulaire"]]
+  ],
+  0: [
+    ["T - Compétences transversales (Incertitudes)", ["T.1 - Incertitudes"]],
+    ["Thème 1 - Constitution et transformations de la matière", ["1.1 - Équilibres chimiques", "1.2 - Transformations acide-base (II)",
+      "1.3 - Analyser un système chimique par des méthodes physiques", "1.4 - Méthodes d'analyse chimique, les titrages",
+      "1.5 - Cinétique chimique", "1.6 - Piles et électrolyse", "1.7 - Transformations nucléaires",
+      "1.8 - Structure et propriétés des molécules organiques", "1.9 - Synthèse organique et écoresponsabilité"]],
+    ["Thème 2 - Mouvement et interactions", ["2.1 - Décrire un mouvement", "2.2 - Forces et deuxième loi de Newton",
+      "2.3 - Mouvement dans un champ uniforme", "2.4 - Gravitation et satellites", "2.5 - Écoulement d'un fluide"]],
+    ["Thème 3 - L'énergie : conversions et transferts", ["3.1 - Gaz parfaits et modèle microscopique", "3.2 - Bilan énergétique d'un système",
+      "3.3 - Transferts thermiques", "3.4 - Modélisation de l'évolution thermique"]],
+    ["Thème 4 - Ondes et signaux", ["4.1 - Propriétés des ondes sonores", "4.2 - Diffraction et interférences", "4.3 - Effet Doppler",
+      "4.4 - Optique géométrique et formation d'images", "4.5 - Interactions lumière/matière", "4.6 - Dynamique d'un système électrique"]]
+  ]
+};
+
+/* ---------- spectre : repris de Tutorat/index.html (construireSpectre, spectreReel) ---------- */
+const spec = $('spectrum'), tip = $('tip');
+function construireSpectre(liste){
+  spec.querySelectorAll('.raie').forEach(b => b.remove());
+  liste.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'raie n'+r.n+(r.paire ? ' paired' : ''); b.dataset.i = i;
+    b.style.left = r.x+'%'; b.style.height = r.h+'px';
+    b.setAttribute('aria-label', r.t+' — '+r.d);
+    const show = () => { tip.innerHTML = '<b>'+esc(r.t)+'</b><br>'+esc(r.d); tip.style.left = Math.min(Math.max(r.x, 12), 88)+'%'; tip.classList.add('on'); };
+    const hide = () => tip.classList.remove('on');
+    b.addEventListener('mouseenter', show); b.addEventListener('focus', show);
+    b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide);
+    spec.appendChild(b);
+  });
+}
+/* Une raie par chapitre du programme, hauteur selon le nombre de demandes ouvertes. */
+function spectreReel(demandes){
+  const liste = [];
+  [[1, 3, 48], [0, 53, 97]].forEach(([n, x0, x1]) => {
+    const chs = CHAPITRES[n].flatMap(([, c]) => c);
+    chs.forEach((c, i) => {
+      const nb = demandes.filter(d => d.n === n && d.chap === c).length;
+      liste.push({n, x:x0+(x1-x0)*i/(chs.length-1), h:8+Math.min(nb, 5)*12, paire:false,
+        t:(n ? '1re — ' : 'Tle — ')+c, d:nb ? nb+' demande'+(nb > 1 ? 's' : '')+' ouverte'+(nb > 1 ? 's' : '') : 'aucune demande ouverte'});
+    });
+  });
+  construireSpectre(liste);
+}
+
+/* ---------- grilles de créneaux : repris de Tutorat/index.html ---------- */
+const JOURS = ["Lun","Mar","Mer","Jeu","Ven"];
+/* Horaires du CDI (septembre 2026) : pas de récré le mercredi après-midi,
+   séances d'une heure le lundi, le jeudi et le vendredi seulement. */
+const LIGNES = [
+  {k:"r1", l:"Récré 9 h 55", s:"quelques minutes", jours:[0,1,2,3,4]},
+  {k:"r2", l:"Récré 15 h 15", s:"quelques minutes", jours:[0,1,3,4]},
+  {k:"s",  l:"Séance 15 h 15 – 16 h 20", s:"une heure", jours:[0,3,4]}
+];
+function grille(conteneur, nom, coches){
+  let h = '<table class="slots"><thead><tr><th></th>'+JOURS.map(j => '<th>'+j+'</th>').join('')+'</tr></thead><tbody>';
+  LIGNES.forEach(L => {
+    h += '<tr><th class="l">'+L.l+'<small>'+L.s+'</small></th>';
+    JOURS.forEach((j, i) => {
+      const k = L.k+'-'+i;
+      if(!L.jours.includes(i)){ h += '<td><span class="slot ferme" title="'+L.l+', '+j+' : pas de créneau"></span></td>'; return; }
+      h += '<td><label class="slot"><input type="checkbox" name="'+nom+'" value="'+k+'"'+(coches.includes(k) ? ' checked' : '')+
+        ' aria-label="'+L.l+', '+j+'"></label></td>';
+    });
+    h += '</tr>';
+  });
+  conteneur.innerHTML = h+'</tbody></table>';
+}
+function grilleLecture(slots, tle, mesCren){
+  let h = '<table class="slots ro'+(tle ? ' tle' : '')+'"><thead><tr><th></th>'+JOURS.map(j => '<th>'+j+'</th>').join('')+'</tr></thead><tbody>';
+  LIGNES.forEach(L => {
+    h += '<tr><th class="l">'+L.l+'</th>';
+    JOURS.forEach((j, i) => {
+      const k = L.k+'-'+i, on = slots.includes(k), moi = on && mesCren.includes(k);
+      if(!on && !L.jours.includes(i)){ h += '<td><span class="slot ferme"></span></td>'; return; }
+      h += '<td><span class="slot'+(on ? ' on' : '')+(moi ? ' moi' : '')+'" title="'+L.l+', '+j+(on ? ' — demandé' : '')+'"></span></td>';
+    });
+    h += '</tr>';
+  });
+  return h+'</tbody></table><p class="note" style="margin-top:6px">Case colorée : moment demandé. Contour rose : tu es aussi disponible.</p>';
+}
+/* « s-3 » → « Jeu. · séance 15 h 15 – 16 h 20 » */
+function libCreneau(k){
+  const [l, j] = String(k).split('-'), L = LIGNES.find(x => x.k === l);
+  return (JOURS[+j] || '?')+'. · '+(L ? L.l.replace(/^Récré/, 'récré').replace(/^Séance/, 'séance') : k);
+}
+const LIB_BESOIN = {ponctuel:'Ponctuel', duree:'Sur la durée'}, LIB_DUREE = {min:'Quelques minutes', heure:'Une heure'};
+const LIB_STATUT = {ouverte:['wait','sans tuteur'], positionnee:['live','tuteur positionné'], binome:['vert','binôme validé'], close:['','close']};
+const dateCourte = s => s ? new Date(s.length === 10 ? s+'T12:00' : s).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) : '';
+const horaireCreneau = k => { const L = LIGNES.find(x => x.k === String(k).split('-')[0]); return L ? L.l : k; };
+const dateLongue = s => new Date(s+'T12:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+
+/* « DEMANDES » : ce que renvoie demandes_ouvertes, mis en forme (repris de chargerDonneesReelles). */
+let DEMANDES = [];
+function lireOuvertes(){
+  DEMANDES = demandesOuvertes().map(d => ({
+    id:d.id, n:d.niveau, chap:d.chapitre, nat:(d.natures || []).join(' · '),
+    besoin:LIB_BESOIN[d.besoin] || d.besoin, duree:LIB_DUREE[d.duree] || d.duree,
+    urgent:d.urgent ? (d.date_eval ? 'éval. le '+dateCourte(d.date_eval) : 'oui') : '',
+    q:d.texte || '', slots:d.creneaux || [], moi:d.deja_positionne}));
+  spectreReel(DEMANDES);
+}
+
+/* =====================================================================
+   VUE ÉLÈVE
+   ===================================================================== */
+if(VUE === 'eleve'){
+  const vuesEleve = ['demande', 'offre'];
+  function aller(nom){
+    vuesEleve.forEach(v => $('v-'+v).classList.toggle('on', v === nom));
+    document.querySelectorAll('.tab[data-view]').forEach(t => t.setAttribute('aria-selected', t.dataset.view === nom));
+  }
+  document.querySelectorAll('.tab[data-view]').forEach(t => t.addEventListener('click', () => aller(t.dataset.view)));
+  aller('demande');
+
+  grille($('slotsDemande'), 'dispoDemande', []);
+  const slotsTuteur = $('slotsTuteur');
+  const maDispo = lire('disponibilites').find(x => x.eleve === MOI);
+  grille(slotsTuteur, 'dispoTuteur', maDispo ? maDispo.creneaux : []);
+  const mesCreneaux = () => [...slotsTuteur.querySelectorAll('input:checked')].map(i => i.value);
+
+  /* ---------- formulaire de demande : repris de Tutorat/index.html ---------- */
+  const nivP = $('nivP'), nivT = $('nivT'), selChap = $('chap');
+  function remplirNiveau(n){
+    nivP.setAttribute('aria-pressed', n === 1); nivT.setAttribute('aria-pressed', n === 0);
+    selChap.innerHTML = '<option value="">— choisir un chapitre —</option>'+
+      CHAPITRES[n].map(([theme, chs]) => '<optgroup label="'+esc(theme)+'">'+chs.map(c => '<option>'+esc(c)+'</option>').join('')+'</optgroup>').join('')+
+      '<option>Autre / je ne sais pas</option>';
+  }
+  nivP.addEventListener('click', () => remplirNiveau(1));
+  nivT.addEventListener('click', () => remplirNiveau(0));
+  remplirNiveau(1);   // en vrai : présélectionné d'après la classe du compte (ici, « 1re démo »)
+
+  document.querySelectorAll('#v-demande .chip').forEach(c => c.addEventListener('click', () =>
+    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true')));
+  const txtA = $('txtA'), cA = $('cA');
+  const majCompteur = () => cA.textContent = txtA.value.length;
+  txtA.addEventListener('input', majCompteur); majCompteur();
+  const urgent = $('urgent');
+  $('dateEval').min = aujourdhui();
+  $('urgentBox').addEventListener('change', e => urgent.classList.toggle('on', e.target.checked));
+
+  function confirmer(btn, texte){
+    const avant = btn.textContent;
+    btn.textContent = texte; btn.classList.add('sent');
+    setTimeout(() => { btn.textContent = avant; btn.classList.remove('sent'); }, 2600);
+  }
+  const btnDemande = $('envoiDemande');
+  function lireDemande(){
+    const v = $('v-demande');
+    return {
+      niveau: nivP.getAttribute('aria-pressed') === 'true' ? 1 : 0,
+      chapitre: selChap.value,
+      natures: [...v.querySelectorAll('.chips .chip[aria-pressed="true"]')].map(c => c.textContent.trim()),
+      besoin: v.querySelector('input[name="besoin"]:checked').value,
+      duree: v.querySelector('input[name="duree"]:checked').value,
+      urgent: $('urgentBox').checked,
+      date_eval: $('urgentBox').checked ? ($('dateEval').value || null) : null,
+      texte: txtA.value.trim().slice(0, 400),
+      creneaux: [...document.querySelectorAll('#slotsDemande input:checked')].map(i => i.value)
+    };
+  }
+  btnDemande.addEventListener('click', () => {
+    const d = lireDemande();
+    if(!d.chapitre){ alert("Choisis le chapitre sur lequel tu as besoin d'aide."); return; }
+    if(!d.creneaux.length){ alert("Coche au moins un moment où tu peux venir."); return; }
+    if(!d.texte){ alert("Décris en quelques mots le point précis qui te bloque."); return; }
+    /* fausse base : insert into demandes (auteur = auth.uid(), statut 'ouverte') */
+    const toutes = lire('demandes');
+    const id = Math.max(230, ...toutes.map(x => x.id))+1;
+    toutes.push({...d, id, auteur:MOI, statut:'ouverte', cree_le:new Date().toISOString()});
+    Demo.ecrire('demandes', toutes);
+    confirmer(btnDemande, 'Demande envoyée à ton professeur ✓');
+    txtA.value = ''; majCompteur();
+    chargerMesDemandes();
+    Demo.evenement('Demande n° '+id+' envoyée : le professeur la voit avec l’identifiant de l’élève ; les tuteurs la verront sans nom.');
+  });
+
+  /* ---------- demandes vues par le tuteur : repris de Tutorat/index.html (afficherDemandes) ---------- */
+  const liste = $('listeDemandes');
+  let filtre = 'tous';
+  function afficherDemandes(){
+    const mc = mesCreneaux();
+    liste.innerHTML = '';
+    DEMANDES.filter(d => filtre === 'tous' || (filtre === 'urgent' ? d.urgent : filtre === 'dispo' ? d.slots.some(s => mc.includes(s)) : String(d.n) === filtre))
+    .forEach(d => {
+      const el = document.createElement('article');
+      const ferme = d.pris || d.moi;
+      el.className = 'dem'+(d.n === 0 ? ' tle' : '')+(ferme ? ' pris' : '');
+      el.innerHTML = '<div class="h"><span class="badge p'+d.n+'">'+(d.n ? 'Première spé' : 'Terminale spé')+'</span>'+
+        (d.urgent ? '<span class="badge wait">pressant · '+esc(d.urgent)+'</span>' : '')+
+        '<span class="badge">'+esc(d.besoin)+' · '+esc(d.duree.toLowerCase())+'</span><span class="anon">n° '+esc(d.id)+'</span></div>'+
+        '<p class="c">'+esc(d.chap)+'</p>'+
+        '<p class="q">'+(d.moi ? "Tu t'es positionné. En attente de validation par ton professeur." : d.pris ? "Un tuteur s'est déjà positionné." :
+          (d.nat ? '<b style="font-weight:600;color:var(--ink)">'+esc(d.nat)+'.</b> ' : '')+esc(d.q))+'</p>'+
+        (ferme ? '' : '<div class="horaires" hidden></div>'+
+        '<div class="choixcren" hidden><span class="f">Sur quels créneaux peux-tu venir ?</span>'+
+          d.slots.map(k => '<label class="coche"><input type="checkbox" value="'+esc(k)+'"'+(mc.includes(k) ? ' checked' : '')+'> '+esc(libCreneau(k))+'</label>').join('')+
+          '<div class="acts"><button class="mini confirmer">Confirmer ma proposition</button><button class="mini ghost annuler">Annuler</button></div></div>'+
+        '<div class="acts principal"><button class="mini ghost voir">Voir les horaires</button>'+
+        '<button class="mini offre">Je propose mon aide</button></div>');
+      if(!ferme){
+        const hor = el.querySelector('.horaires'), voir = el.querySelector('.voir');
+        voir.addEventListener('click', () => {
+          hor.hidden = !hor.hidden;
+          if(!hor.hidden) hor.innerHTML = grilleLecture(d.slots, d.n === 0, mesCreneaux());
+          voir.textContent = hor.hidden ? 'Voir les horaires' : 'Masquer les horaires';
+        });
+        const btnOffre = el.querySelector('.offre'), choix = el.querySelector('.choixcren'), principal = el.querySelector('.principal');
+        const btnConfirmer = el.querySelector('.confirmer');
+        const majConfirmer = () => btnConfirmer.disabled = !choix.querySelector('input:checked');
+        choix.addEventListener('change', majConfirmer);
+        btnOffre.addEventListener('click', () => { choix.hidden = false; principal.hidden = true; majConfirmer(); });
+        el.querySelector('.annuler').addEventListener('click', () => { choix.hidden = true; principal.hidden = false; });
+        btnConfirmer.addEventListener('click', () => {
+          const creneaux = [...choix.querySelectorAll('input:checked')].map(i => i.value);
+          /* fausse base : insert into positionnements, puis le déclencheur positionnement_statut
+             (schema.sql) passe la demande de « ouverte » à « positionnee » */
+          const pos = lire('positionnements'); pos.push({demande_id:d.id, tuteur:MOI, creneaux});
+          Demo.ecrire('positionnements', pos);
+          const toutes = lire('demandes'), dd = toutes.find(x => x.id === d.id);
+          if(dd && dd.statut === 'ouverte'){ dd.statut = 'positionnee'; Demo.ecrire('demandes', toutes); }
+          d.moi = true; afficherDemandes();
+          Demo.evenement('Proposition d’aide sur la demande n° '+d.id+' : le professeur la voit dans « Tuteurs positionnés ».');
+        });
+      }
+      liste.appendChild(el);
+    });
+    if(!liste.children.length) liste.innerHTML = '<p class="note">'+(DEMANDES.length ? 'Aucune demande pour ce filtre.' : 'Aucune demande ouverte pour l\'instant. Reviens bientôt !')+'</p>';
+  }
+  document.querySelectorAll('.filtre').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.filtre').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true'); filtre = b.dataset.f; afficherDemandes();
+  }));
+
+  /* disponibilités du tuteur : enregistrées 600 ms après le dernier changement (upsert) */
+  let minuteurDispo = null;
+  slotsTuteur.addEventListener('change', () => {
+    if(filtre === 'dispo') afficherDemandes();
+    clearTimeout(minuteurDispo);
+    minuteurDispo = setTimeout(() => {
+      const dispos = lire('disponibilites').filter(x => x.eleve !== MOI);
+      dispos.push({eleve:MOI, creneaux:mesCreneaux(), maj_le:new Date().toISOString()});
+      Demo.ecrire('disponibilites', dispos);
+    }, 600);
+  });
+
+  /* ---------- « Mes demandes » : repris de Tutorat/index.html (chargerMesDemandes) ---------- */
+  function chargerMesDemandes(){
+    const zone = $('mesDemandes');
+    const data = lire('demandes').filter(d => d.auteur === MOI).sort((a, b) => a.cree_le < b.cree_le ? 1 : -1);
+    if(!data.length){ zone.innerHTML = '<p class="note" style="margin:0">Tu n\'as encore envoyé aucune demande.</p>'; return; }
+    zone.innerHTML = data.map(d => {
+      const st = LIB_STATUT[d.statut] || ['', d.statut];
+      return '<div class="mesdem"><div>'+esc(d.chapitre)+'<small>envoyée le '+dateCourte(d.cree_le)+(d.urgent ? ' · pressante' : '')+'</small></div>'+
+        '<span><span class="badge '+st[0]+'">'+esc(st[1])+'</span> '+
+        (d.statut === 'ouverte' || d.statut === 'positionnee' ? '<button class="mini ghost retirer" data-id="'+d.id+'">Retirer</button>' : '')+'</span></div>';
+    }).join('');
+    zone.querySelectorAll('.retirer').forEach(b => b.addEventListener('click', () => {
+      if(!confirm('Retirer cette demande ?')) return;
+      const id = +b.dataset.id;
+      Demo.ecrire('demandes', lire('demandes').filter(x => x.id !== id));
+      Demo.ecrire('positionnements', lire('positionnements').filter(p => p.demande_id !== id));   // on delete cascade
+      chargerMesDemandes();
+    }));
+  }
+
+  /* ---------- l'avis de séance : repris de Tutorat/index.html (chargerMesSeances) ----------
+     Règle du serveur : un élève ne voit que les séances où il est tuteur ou aidé. */
+  let seancesVues = null;
+  function chargerMesSeances(){
+    const zone = $('mesSeances');
+    const data = lire('seances').filter(s => s.jour >= aujourdhui() && (s.tuteur === MOI || (s.tutores || []).includes(MOI)))
+      .sort((a, b) => a.jour < b.jour ? -1 : 1);
+    const nouvelle = seancesVues && data.some(s => !seancesVues.includes(s.id));
+    seancesVues = data.map(s => s.id);
+    if(!data.length){ zone.hidden = true; zone.innerHTML = ''; return; }
+    zone.innerHTML = '<b>📅 '+(data.length > 1 ? 'Tes séances de tutorat validées' : 'Ta séance de tutorat est validée')+'</b>'+
+      data.map(s => '<div class="s"><span><b>'+esc(dateLongue(s.jour))+'</b>, '+esc(horaireCreneau(s.creneau).toLowerCase())+
+        ' — '+(s.tuteur === MOI ? 'tu aides un camarade' : 'un tuteur t\'aide')+' sur <i>'+esc(s.chapitre)+'</i></span></div>').join('')+
+      '<p class="note">Au CDI, salle CDI 2. Ton professeur te dit avec qui. Si tu ne peux pas venir, préviens-le au plus vite.</p>';
+    zone.hidden = false;
+    /* Démo : en vrai, l'élève découvre l'avis à sa prochaine connexion, en haut de la page. */
+    if(nouvelle){
+      zone.classList.remove('neuf'); void zone.offsetWidth; zone.classList.add('neuf');
+      const doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({top:0, behavior:doux ? 'smooth' : 'auto'});
+    }
+  }
+
+  function rafraichir(){ lireOuvertes(); afficherDemandes(); chargerMesDemandes(); chargerMesSeances(); }
+  ['demandes', 'positionnements', 'seances'].forEach(cle => Demo.ecouter(cle, (v, distant) => { if(distant) rafraichir(); }));
+  rafraichir();
+}
+
+/* =====================================================================
+   VUE ENSEIGNANT
+   ===================================================================== */
+if(VUE === 'prof'){
+  $('v-prof').classList.add('on');
+
+  /* ---------- correspondance identifiants ↔ noms : repris de Tutorat/index.html (nomAffiche, majCorrespEtat) ----------
+     En vrai : un fichier Excel lu sur l'appareil du professeur, gardé dans son navigateur, jamais envoyé. */
+  let corresp = Demo.lire('corresp', null);
+  function nomAffiche(id){
+    const n = corresp && corresp.eleves[id];
+    return n ? esc(n)+' <span class="anon" style="margin:0">'+esc(id)+'</span>'
+             : '<span style="font-family:var(--mono)">'+esc(id || '?')+'</span>';
+  }
+  function majCorrespEtat(){
+    $('correspOublier').hidden = !corresp;
+    $('correspEtat').textContent = corresp
+      ? 'Chargée : '+corresp.fichier+' — '+Object.keys(corresp.eleves).length+' personnes — le '+corresp.charge_le+'. Rechargez-la si le fichier a changé.'
+      : 'Aucune correspondance chargée sur cet appareil : les élèves apparaissent par leur identifiant.';
+  }
+  $('correspCharger').addEventListener('click', () => {
+    corresp = {fichier:'noms-inventes-demo.xlsx', charge_le:new Date().toLocaleString('fr-FR', {dateStyle:'short', timeStyle:'short'}), eleves:NOMS_FICTIFS};
+    Demo.ecrire('corresp', corresp); majCorrespEtat(); chargerAppariements();
+    Demo.evenement('Correspondance chargée sur la tablette du professeur : les noms (inventés) apparaissent chez lui seul. Rien n’est parti en ligne.');
+  });
+  $('correspOublier').addEventListener('click', () => {
+    corresp = null; Demo.ecrire('corresp', null); majCorrespEtat(); chargerAppariements();
+  });
+  majCorrespEtat();
+
+  /* ---------- appariement : repris de Tutorat/index.html (chargerAppariements) ---------- */
+  const chipsCren = (lst, comm = []) => (lst || []).length
+    ? lst.map(k => '<span class="cren'+(comm.includes(k) ? ' commun' : '')+'">'+esc(libCreneau(k))+'</span>').join('')
+    : '<span class="hint">aucun</span>';
+  const communs = (a, b) => (a || []).filter(k => (b || []).includes(k));
+  /* Prochain jour (aujourd'hui compris) correspondant au créneau : « s-0 » → prochain lundi. */
+  function prochaineDate(k){
+    const j = +String(k).split('-')[1], d = new Date();
+    while(d.getDay() !== j+1) d.setDate(d.getDate()+1);
+    return isoLocal(d);
+  }
+  const parId = Object.fromEntries(PROFILS.map(p => [p.id, p]));
+  let APPAR = {demandes:[], positionnements:[], eleves:PROFILS};
+  function chargerAppariements(){
+    const zone = $('appariements'), zoneDispo = $('dispoTuteurs');
+    const rd = lire('demandes').filter(d => d.statut === 'ouverte' || d.statut === 'positionnee')
+      .sort((a, b) => (b.urgent - a.urgent) || (a.cree_le < b.cree_le ? -1 : 1))
+      .map(d => ({...d, profils:parId[d.auteur]}));
+    const rp = lire('positionnements').map(p => ({...p, profils:parId[p.tuteur]}));
+    const dispos = lire('disponibilites').filter(x => x.creneaux && x.creneaux.length).map(x => ({...x, profils:parId[x.eleve]}));
+    const rs = lire('seances').filter(s => s.jour >= aujourdhui()).sort((a, b) => a.jour < b.jour ? -1 : 1);
+    APPAR = {demandes:rd, positionnements:rp, eleves:PROFILS};
+    $('listeEleves').innerHTML = PROFILS.map(p => {
+      const n = corresp && corresp.eleves[p.identifiant];
+      return '<option value="'+esc(p.identifiant)+'">'+esc((n ? n+' — ' : '')+(p.classe || ''))+'</option>';
+    }).join('');
+
+    zone.innerHTML = rd.length ? rd.map(d => {
+      const auteur = d.profils || {};
+      const positionnes = rp.filter(p => p.demande_id === d.id);
+      const idsPos = positionnes.map(p => p.tuteur);
+      const autres = dispos.filter(x => x.eleve !== d.auteur && !idsPos.includes(x.eleve) && communs(x.creneaux, d.creneaux).length);
+      const ligneTuteur = (uuid, profil, cr) => '<div class="tut">'+nomAffiche(profil && profil.identifiant)+
+        ' <span class="hint">'+esc(profil && profil.classe || '')+'</span> '+chipsCren(communs(cr, d.creneaux), communs(cr, d.creneaux))+
+        ' <button class="mini valid" data-d="'+d.id+'" data-t="'+esc(uuid)+'">Valider ce binôme</button></div>';
+      return '<div class="appar'+(d.niveau === 0 ? ' tle' : '')+'" data-d="'+d.id+'">'+
+        '<p class="t1">'+nomAffiche(auteur.identifiant)+' <span class="hint">'+esc(auteur.classe || '')+'</span> · <b>'+esc(d.chapitre)+'</b>'+
+          (d.urgent ? ' <span class="badge wait">pressant'+(d.date_eval ? ' — éval. le '+dateCourte(d.date_eval) : '')+'</span>' : '')+
+          ' <span class="badge">'+esc(((LIB_BESOIN[d.besoin] || '')+' · '+(LIB_DUREE[d.duree] || '')).toLowerCase())+'</span></p>'+
+        '<p class="ligne"><b>Créneaux demandés&nbsp;:</b> '+chipsCren(d.creneaux)+'</p>'+
+        '<p class="ligne"><b>Tuteurs positionnés&nbsp;:</b></p>'+
+          (positionnes.length ? positionnes.map(p => ligneTuteur(p.tuteur, p.profils, p.creneaux)).join('') : '<div class="tut hint">personne pour l\'instant</div>')+
+        '<p class="ligne"><b>Autres tuteurs disponibles sur ces créneaux&nbsp;:</b></p>'+
+          (autres.length ? autres.map(x => ligneTuteur(x.eleve, x.profils, x.creneaux)).join('') : '<div class="tut hint">aucun</div>')+
+        '<div class="acts"><button class="mini ghost manuel" data-d="'+d.id+'">Associer un autre élève…</button></div>'+
+        '<div class="valider" hidden></div>'+
+      '</div>';
+    }).join('') : '<p class="note">Aucune demande ouverte pour l\'instant.</p>';
+
+    const nomDe = uuid => nomAffiche(parId[uuid] && parId[uuid].identifiant);
+    $('seancesProf').innerHTML = rs.length
+      ? '<div class="tscroll"><table class="t"><thead><tr><th>Quand</th><th>Tuteur</th><th>Élève aidé</th><th>Chapitre</th><th></th></tr></thead><tbody>'+
+        rs.map(s => '<tr><td>'+esc(dateLongue(s.jour))+'<br><span class="hint">'+esc(horaireCreneau(s.creneau))+'</span></td><td>'+
+          nomDe(s.tuteur)+'</td><td>'+(s.tutores || []).map(nomDe).join('<br>')+'</td><td>'+esc(s.chapitre)+'</td><td>'+
+          '<button class="mini ghost annulerSeance" data-s="'+s.id+'" data-d="'+(s.demande_id || '')+'">Annuler</button></td></tr>').join('')+
+        '</tbody></table></div>'
+      : '<p class="note">Aucune séance validée à venir.</p>';
+
+    zoneDispo.innerHTML = dispos.length
+      ? '<div class="tscroll"><table class="t"><thead><tr><th>Tuteur</th><th>Classe</th><th>Créneaux</th><th>Mis à jour</th></tr></thead><tbody>'+
+        dispos.map(x => '<tr><td>'+nomAffiche(x.profils && x.profils.identifiant)+'</td><td>'+esc(x.profils && x.profils.classe || '')+'</td><td>'+
+          chipsCren(x.creneaux)+'</td><td>'+dateCourte(x.maj_le)+'</td></tr>').join('')+'</tbody></table></div>'
+      : '<p class="note">Aucun élève n\'a encore déclaré de disponibilités de tuteur.</p>';
+  }
+
+  function etat(html){ const z = $('etatProf'); z.innerHTML = html; z.hidden = !html; }
+
+  /* Validation d'un binôme : repris de Tutorat/index.html (ouvrirValidation). */
+  function ouvrirValidation(carte, d, tuteurUuid){
+    const box = carte.querySelector('.valider');
+    const pos = APPAR.positionnements.find(p => p.demande_id === d.id && p.tuteur === tuteurUuid);
+    const crTuteur = pos ? pos.creneaux : [];
+    const demandes = d.creneaux || [];
+    const tous = LIGNES.flatMap(L => L.jours.map(j => L.k+'-'+j)).filter(k => !demandes.includes(k));
+    const opt = k => '<option value="'+esc(k)+'">'+esc(libCreneau(k))+(crTuteur.includes(k) ? ' ✓ commun' : '')+'</option>';
+    const ordonnes = [...demandes.filter(k => crTuteur.includes(k)), ...demandes.filter(k => !crTuteur.includes(k))];
+    const tuteur = APPAR.eleves.find(p => p.id === tuteurUuid);
+    box.innerHTML = '<div class="champs">'+
+      (tuteur ? '<label>Tuteur<span style="font-weight:400">'+nomAffiche(tuteur.identifiant)+'</span></label>'
+              : '<label>Tuteur (identifiant)<input type="text" class="vTuteur" list="listeEleves" placeholder="PC-XXXXX" style="font-family:var(--mono);text-transform:uppercase" autocapitalize="characters"></label>')+
+      '<label>Créneau<select class="vCren">'+
+        (ordonnes.length ? '<optgroup label="Demandés par l\'élève">'+ordonnes.map(opt).join('')+'</optgroup>' : '')+
+        '<optgroup label="Autres créneaux">'+tous.map(opt).join('')+'</optgroup></select></label>'+
+      '<label>Date<input type="date" class="vJour"></label></div>'+
+      '<div class="acts" style="margin:0"><button class="mini vOk">Confirmer le binôme</button><button class="mini ghost vNon">Annuler</button></div>';
+    box.hidden = false;
+    const sel = box.querySelector('.vCren'), jour = box.querySelector('.vJour');
+    jour.min = aujourdhui();
+    const majJour = () => jour.value = prochaineDate(sel.value);
+    sel.addEventListener('change', majJour); majJour();
+    box.querySelector('.vNon').addEventListener('click', () => { box.hidden = true; box.innerHTML = ''; });
+    const ok = box.querySelector('.vOk');
+    ok.addEventListener('click', () => {
+      let tid = tuteurUuid;
+      if(!tid){
+        const saisi = box.querySelector('.vTuteur').value.trim().toUpperCase();
+        const p = APPAR.eleves.find(x => x.identifiant === saisi);
+        if(!p){ alert("Identifiant inconnu : "+saisi); return; }
+        tid = p.id;
+      }
+      if(tid === d.auteur){ alert("Le tuteur ne peut pas être l'élève qui a fait la demande."); return; }
+      if(!jour.value){ alert("Choisissez une date."); return; }
+      if(new Date(jour.value+'T12:00').getDay() !== +sel.value.split('-')[1]+1 &&
+         !confirm("La date choisie ne tombe pas le jour du créneau. Valider quand même ?")) return;
+      ok.disabled = true;
+      /* fausse base : insert into seances, puis la demande passe à « binome » */
+      const seances = lire('seances');
+      const id = Math.max(0, ...seances.map(s => s.id))+1;
+      seances.push({id, demande_id:d.id, tuteur:tid, tutores:[d.auteur], chapitre:d.chapitre, creneau:sel.value, jour:jour.value});
+      Demo.ecrire('seances', seances);
+      const toutes = lire('demandes'), dd = toutes.find(x => x.id === d.id);
+      if(dd){ dd.statut = 'binome'; Demo.ecrire('demandes', toutes); }
+      /* En vrai, une fenêtre d'alerte dit ici qui a reçu la notification sur sa tablette.
+         Les notifications sont écrites mais leur mise en service n'est pas confirmée : la démo n'en parle pas. */
+      etat('<b>Binôme validé.</b> Les deux élèves verront la séance à leur prochaine connexion. Pensez à leur dire avec qui (EcoleDirecte).');
+      const moi = tid === MOI || d.auteur === MOI;
+      Demo.evenement(moi
+        ? 'Binôme validé : à droite, l’élève voit « Ta séance de tutorat est validée », avec la date et le chapitre, sans le nom de l’autre.'
+        : 'Binôme validé entre deux élèves fictifs : la demande quitte la liste des tuteurs, à droite.');
+      rafraichir();
+    });
+  }
+  $('appariements').addEventListener('click', e => {
+    const b = e.target.closest('.valid,.manuel'); if(!b) return;
+    const d = APPAR.demandes.find(x => x.id === +b.dataset.d); if(!d) return;
+    ouvrirValidation(b.closest('.appar'), d, b.dataset.t || null);
+  });
+  $('seancesProf').addEventListener('click', e => {
+    const b = e.target.closest('.annulerSeance'); if(!b) return;
+    if(!confirm("Annuler cette séance ? Les deux élèves ne la verront plus, et la demande redevient à apparier.")) return;
+    Demo.ecrire('seances', lire('seances').filter(s => s.id !== +b.dataset.s));
+    if(b.dataset.d){
+      const n = lire('positionnements').filter(p => p.demande_id === +b.dataset.d).length;
+      const toutes = lire('demandes'), dd = toutes.find(x => x.id === +b.dataset.d && x.statut === 'binome');
+      if(dd){ dd.statut = n ? 'positionnee' : 'ouverte'; Demo.ecrire('demandes', toutes); }
+    }
+    etat('');
+    Demo.evenement('Séance annulée : elle disparaît chez les deux élèves, et la demande redevient à apparier.');
+    rafraichir();
+  });
+  $('actualiser').addEventListener('click', () => { etat(''); rafraichir(); });
+
+  function rafraichir(){ lireOuvertes(); chargerAppariements(); }
+  ['demandes', 'positionnements', 'disponibilites', 'seances'].forEach(cle => Demo.ecouter(cle, (v, distant) => { if(distant) rafraichir(); }));
+  rafraichir();
+}
+
+/* Démo seulement : espaces insécables de la typographie française (avant : ; ! ? » et après «),
+   posés sur le texte affiché, y compris celui que les fonctions ci-dessus réécrivent. */
+const typoTexte = t => t.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+function typo(racine){
+  const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  for(let n = w.nextNode(); n; n = w.nextNode()){
+    const parent = n.parentNode && n.parentNode.nodeName;
+    if(parent === 'SCRIPT' || parent === 'STYLE' || parent === 'TEXTAREA') continue;
+    const t = typoTexte(n.data); if(t !== n.data) n.data = t;
+  }
+}
+typo(document.body);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+  const r = n.nodeType === 3 ? n.parentNode : n;
+  if(r && (n.nodeType === 1 || n.nodeType === 3)) typo(r);
+}))).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+</body>
+</html>

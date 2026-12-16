@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="26-emc-labyrinthe" data-vues="prof,eleve,projection" data-fichiers="eleve:eleve.html,projection:projection.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Démo · EMC, le Labyrinthe de Nina — projection</title>
+<!-- ============================================================
+     Démo 26, projection : ce que voit toute la classe au tableau.
+     Repris de prof/emc-projection.html : styles (styles-projection.css),
+     les blocs (BLOCS), principaux, rappels, tuile, dessiner, construire,
+     rendreVivant, en disposition « Rappel » (« Étape seule » sur un
+     écran étroit). Branché sur faux-emc.js ; les dessins (nuage,
+     émotions, jauge, loi, numéros) sont le vrai emc-vues.js, la carte
+     le vrai emc-carte.js.
+     🔴 Comme la vraie : elle ne lit jamais emc_aide (« J'ai besoin
+     d'en parler ») ni aucun identifiant ; seulement des agrégats.
+     Pas dans la démo : le QR code, les boutons agrandir et masquer,
+     la vignette de la carte en rappel, la vidéo (une vignette fixe).
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/emc.css?v=2">
+<link rel="stylesheet" href="styles-projection.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<style>
+  /* propre à la démo */
+  .demo-video{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.6rem;border:2px dashed #3a5784;border-radius:12px;padding:1rem;text-align:center;min-height:0}
+  .demo-video .ic{font-size:3rem;line-height:1}
+  .demo-video p{margin:0;color:#b7c6dd}
+  @media (max-width: 760px) {
+    .p-video, .accueil { grid-template-columns: 1fr; gap: 1rem; }
+    .tuile-tete h2 { font-size: 1.15rem; }
+  }
+</style>
+<script src="../../assets/demo.js"></script>
+</head>
+<body class="projection">
+
+<header class="p-tete">
+  <span class="titre" id="titre">EMC seconde — Le Labyrinthe de Nina</span>
+  <span class="p-code" id="code">DEMO26</span>
+  <span class="pastille direct-etat" id="direct" style="background:rgba(255,255,255,.1);color:#fff;border-color:transparent">…</span>
+  <span class="espace"></span>
+</header>
+
+<main class="p-scene rappel" id="scene"></main>
+
+<footer class="p-pied" id="pied"></footer>
+
+<script src="../../../assets/js/emc-commun.js?v=4"></script>
+<script src="contenus-demo.js"></script>
+<script src="faux-emc.js"></script>
+<script src="../../../assets/js/emc-vues.js?v=5"></script>
+<script src="../../../assets/js/vendor/konva-9.3.6.min.js"></script>
+<script src="../../../assets/js/emc-carte.js?v=2"></script>
+<script>
+/* repris de prof/emc-projection.html (script de la projection), réduit,
+   branché sur faux-emc.js */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var el = EMC.el, V = EMC.Vues;
+  var P = { classe: { id: FauxEMC.CLASSE, code: 'DEMO26' }, seance: null, contenus: null, participants: [], mots: [], masques: [],
+            votes: [], nEnquete: 0, carteLignes: {}, carte: null, montes: {}, cleRendue: null };
+  var MODE = function () { return window.innerWidth < 800 ? 'seul' : 'rappel'; };
+
+  EMC.demarrer('prof');
+  EMC.contenus().then(lancer);
+
+  function lancer(c) {
+    P.contenus = c;
+    var id = P.classe.id, f = 'classe_id=eq.' + id;
+    $('#direct').textContent = EMC.etatDirect() === 'direct' ? 'en direct' : 'relecture';
+    EMC.ecouter('emc_seances', f, function (s) { if (s && s.classe_id) { P.seance = s; rendre(); } }, function () {
+      return EMC.lire('emc_seances?select=*&classe_id=eq.' + id).then(function (l) { if (l[0]) { P.seance = l[0]; rendre(); } });
+    });
+    var relirePart = function () {
+      return EMC.lire('emc_participants?select=table_num,pret&classe_id=eq.' + id).then(function (l) { P.participants = l; rendreVivant(); });
+    };
+    EMC.ecouter('emc_participants', f, null, relirePart);
+    var relireMots = function () {
+      return EMC.lire('emc_mots?select=mots,emojis&classe_id=eq.' + id).then(function (l) { P.mots = l; rendreVivant(); });
+    };
+    EMC.ecouter('emc_mots', f, null, relireMots);
+    var relireVotes = function () {
+      return EMC.lire('emc_votes?select=situation,valeur&classe_id=eq.' + id).then(function (l) { P.votes = l; rendreVivant(); });
+    };
+    EMC.ecouter('emc_votes', f, null, relireVotes);
+    EMC.ecouter('emc_enquete', null, null, function () {
+      return EMC.lire('emc_enquete?select=id&classe_id=eq.' + id).then(function (l) { P.nEnquete = l.length; rendreVivant(); });
+    });
+    EMC.ecouter('emc_carte', f, function (l) { if (l && l.id) recevoirCarte(l); }, null);
+    EMC.lire('emc_carte?select=*&classe_id=eq.' + id + '&order=maj_le').then(function (l) { l.forEach(recevoirCarte); });
+    V.numeros($('#pied'), c.numeros);
+    window.addEventListener('resize', function () { rendre(true); });
+  }
+
+  function recevoirCarte(l) {
+    P.carteLignes[l.id] = l;
+    if (P.carte) P.carte.appliquer(l);
+  }
+
+  function etape() { return P.seance ? P.seance.etape : 0; }
+  function titreEtape(n) { var e = (P.contenus.etapes || [])[n]; return e ? e.titre : 'Étape ' + n; }
+  function prets() { return P.participants.filter(function (p) { return p.pret; }).length; }
+  function situation(sid) { return ((P.contenus.harcelometre || {}).situations || []).filter(function (s) { return s.id === sid; })[0]; }
+  function votesAutres() {
+    var vus = {}; P.votes.forEach(function (x) { vus[x.situation] = true; });
+    var n = etape();
+    return ((P.contenus.harcelometre || {}).situations || []).filter(function (s) { return vus[s.id] && (n > 6 || s.id !== P.seance.situation_courante); });
+  }
+
+  /* Les blocs. rendre(corps, petit) dessine ; vivant : redessiné à
+     chaque nouvelle donnée (mots, votes, prêts). */
+  var BLOCS = {
+    accueil: {
+      titre: function () { return 'Installe le jeu, connecte-toi, puis « Je suis prêt »'; }, vivant: true,
+      rendre: function (z) {
+        /* en vrai, le QR code de la séance est à gauche */
+        z.appendChild(el('div', { class: 'accueil' },
+          el('div', null, el('div', { style: 'color:#b7c6dd;font-size:1.3rem' }, 'Code de la séance'),
+            el('div', { class: 'code' }, P.classe.code),
+            el('div', { class: 'grand-chiffre' }, String(prets()), el('small', null, ' / ' + P.participants.length + ' prêts')))));
+      }
+    },
+    nuage: {
+      titre: function () { return (P.contenus.mots || {}).question_mots || 'Nuage de mots'; }, vivant: true,
+      sous: function () { return P.mots.length + ' réponse(s)'; },
+      rendre: function (z, petit) {
+        var c = el('div', { class: 'nuage-corps' }); z.appendChild(c);
+        V.nuage(c, V.agregerMots(P.mots, P.masques), { max: petit ? 20 : 50, vide: 'Les mots arrivent…', spirale: true, agrandirMax: 1.25 });
+      }
+    },
+    emotions: {
+      titre: function () { return (P.contenus.mots || {}).question_emojis || 'Émotions'; }, vivant: true,
+      rendre: function (z, petit) {
+        var c = el('div', { class: 'emo-corps' }), b = el('div', { style: 'width:100%;height:100%' }); c.appendChild(b); z.appendChild(c);
+        var items = V.compterEmojis(P.mots, (P.contenus.mots || {}).emojis).filter(function (x) { return x.n > 0; });
+        if (petit) items = items.slice(0, 5);
+        if (!items.length) { b.appendChild(el('p', { class: 'vide-proj' }, 'Les émotions arrivent…')); return; }
+        V.barres(b, items, { ajuster: true });
+      }
+    },
+    missions: {
+      titre: function () { return 'Les missions'; },
+      sous: function () { return etape() === 2 ? 'Chaque table a la sienne : regarde ta tablette.' : etape() === 3 ? 'Joue, et prends des notes pour ta mission sur ta tablette.' : ''; },
+      rendre: function (z, petit) {
+        var ms = P.contenus.missions || [];
+        if (petit) {
+          z.appendChild(el('div', { class: 'missions-liste' }, ms.map(function (m) { return el('div', null, EMC.iconeMission(m) + ' T' + m.table + ' · ', el('b', null, m.verbe)); })));
+          return;
+        }
+        /* en vrai, toucher une mission affiche ses questions en grand */
+        var g = el('div', { class: 'missions-proj' });
+        ms.forEach(function (mi) {
+          g.appendChild(el('div', { class: 'm' },
+            el('div', { class: 'm-tete' }, el('span', { class: 'ic', 'aria-hidden': 'true' }, EMC.iconeMission(mi)), el('span', { class: 'z' }, 'Table ' + mi.table)),
+            el('div', { class: 't' }, el('b', null, mi.verbe), ' ' + (mi.texte || ''))));
+        });
+        z.appendChild(g);
+      }
+    },
+    carte: {
+      titre: function () { return ((P.contenus.carte || {}).titre) || 'Carte mentale'; },
+      rendre: function (z) {
+        var cz = el('div', { id: 'p-carte' }); z.appendChild(cz);
+        if (!EMC.Carte) { cz.appendChild(el('p', { class: 'vide-proj', style: 'color:var(--ink);padding:1rem' }, 'La carte n\'a pas pu se charger.')); return; }
+        P.carte = EMC.Carte.monter(cz, { mode: 'projection', contenus: { carte: P.contenus.carte, missions: P.contenus.missions } });
+        P.carte.charger(Object.keys(P.carteLignes).map(function (k) { return P.carteLignes[k]; }));
+        P.carte.etat({ ouverte: false, figee: true, zonesVerrouillees: [] });
+        P.carte.vueEnsemble();
+        setTimeout(function () { if (P.carte) P.carte.vueEnsemble(); }, 120);
+      }
+    },
+    video: {
+      titre: function () { return 'À retenir : à qui en parler'; },
+      rendre: function (z) {
+        var vids = P.contenus.videos || [], v = vids[0] || {};
+        var nz = el('div');
+        z.appendChild(el('div', { class: 'p-video' },
+          el('div', { class: 'demo-video' }, el('div', { class: 'ic', 'aria-hidden': 'true' }, '🎬'),
+            el('b', null, v.titre || 'Vidéo'), el('p', null, v.credits || ''),
+            el('p', null, 'Dans la démo, une vignette fixe : en vrai, la vidéo se lance ici, au tableau.')),
+          nz));
+        V.numerosDetailles(nz, P.contenus.numeros);
+      }
+    },
+    harcelometre: {
+      titre: function () { return 'Harcèlomètre'; }, vivant: true,
+      sous: function () {
+        var hm = P.contenus.harcelometre || {}, s = situation(P.seance.situation_courante);
+        var actives = (hm.situations || []).filter(function (x) { return x.actif; });
+        var rang = s ? actives.map(function (x) { return x.id; }).indexOf(s.id) : -1;
+        return s ? 'Situation ' + (rang + 1) + ' sur ' + actives.length + ' · place ton curseur de 0 à 10' : 'La première situation arrive…';
+      },
+      rendre: function (z) {
+        var sid = P.seance.situation_courante, s = situation(sid), hm = P.contenus.harcelometre || {};
+        var b = el('div', { class: 'hm-proj' }, el('div', { class: 'situation' }, s ? s.texte : '')); z.appendChild(b);
+        if (!s) return;
+        var t = el('div'); b.appendChild(t);
+        var st = V.statsVotes(P.votes.filter(function (v) { return v.situation === sid; }).map(function (v) { return v.valeur; }));
+        V.harcelometre(t, st, hm.echelle, { prets: prets() });
+        if (P.seance.situation_revelee) {
+          b.appendChild(el('div', { class: 'revele' }, el('b', null, 'Zone attendue : '), s.attendu || '—',
+            el('ul', { style: 'margin:.4rem 0 0' }, (hm.criteres || []).map(function (c) { return el('li', null, c); }))));
+        }
+      }
+    },
+    'hm-loi': {
+      titre: function () { var s = situation(P.seance.situation_courante); return s && s.loi && s.loi.titre ? '⚖️ ' + s.loi.titre : '⚖️ Ce que dit la loi'; },
+      rendre: function (z) {
+        var s = situation(P.seance.situation_courante), d = el('div', { class: 'hm-loi' }); z.appendChild(d);
+        V.loi(d, s, P.contenus.harcelometre || {}, { titre: false });
+      }
+    },
+    'hm-reperes': {
+      titre: function () { return '📚 La loi en bref, et les chiffres en France'; },
+      rendre: function (z, petit) {
+        var d = el('div', { class: 'hm-loi' }); z.appendChild(d);
+        V.reperesLoi(d, P.contenus.harcelometre || {}, { chiffresSeuls: !!petit });
+      }
+    },
+    'hm-bilan': {
+      titre: function () { return 'Harcèlomètre : les moyennes'; }, vivant: true,
+      rendre: function (z, petit) {
+        var w = el('div', { class: 'hm-bilan' }); z.appendChild(w);
+        votesAutres().forEach(function (s) {
+          var st = V.statsVotes(P.votes.filter(function (v) { return v.situation === s.id; }).map(function (v) { return v.valeur; }));
+          var lim = petit ? 46 : 120;
+          w.appendChild(el('div', null, el('span', null, s.texte.length > lim ? s.texte.slice(0, lim - 2) + '…' : s.texte), el('b', null, V.fmt(st.moyenne))));
+        });
+      }
+    },
+    enquete: {
+      titre: function () { return 'Enquête anonyme'; }, vivant: true,
+      sous: function () { return 'Réponds sur ta tablette. Personne ne saura ce que tu as répondu.'; },
+      rendre: function (z) {
+        z.appendChild(el('div', { class: 'grand-chiffre' }, String(P.nEnquete), el('small', null, ' / ' + P.participants.length + ' réponses')));
+        z.appendChild(el('div', { class: 'encadre', style: 'background:#183766;color:#fff;font-size:1.15rem;margin-top:1rem' },
+          'Si tu veux qu\'un adulte vienne te voir, utilise le cadre « J\'ai besoin d\'en parler », en bas de ta tablette : ce message-là n\'est pas anonyme.'));
+        var nz = el('div', { style: 'margin-top:1.2rem' }); z.appendChild(nz);
+        V.numeros(nz, P.contenus.numeros, { grand: true });
+      }
+    },
+    fin: {
+      titre: function () { return 'Merci pour cette séance'; },
+      rendre: function (z) { var n = el('div'); z.appendChild(n); V.numeros(n, P.contenus.numeros, { grand: true }); }
+    }
+  };
+
+  /* Ce qui est au programme de l'étape n, et ce qui reste en rappel. */
+  function principaux(n) {
+    if (P.seance.cloturee_le) return ['fin'];
+    if (n === 6 && P.seance.situation_revelee && V.aLoi(situation(P.seance.situation_courante))) return ['harcelometre', 'hm-loi'];
+    return [['accueil'], ['nuage', 'emotions'], ['missions'], ['missions'], ['carte'], ['video'], ['harcelometre'], ['enquete']][n] || [];
+  }
+  function rappels(n) {
+    var r = [];
+    if (n > 1 || P.seance.cloturee_le) { if (P.mots.length) r.push('nuage', 'emotions'); }
+    if (n > 3 || P.seance.cloturee_le) r.push('missions');
+    /* en vrai : la carte, en vignette, après l'étape 4 (pas dans la démo) */
+    if (n > 6 || P.seance.cloturee_le || (n === 6 && votesAutres().length)) r.push('hm-bilan');
+    var hmc = P.contenus.harcelometre || {};
+    if (((hmc.chiffres || []).length || (hmc.loi_reperes || []).length) && (n > 6 || P.seance.cloturee_le || (n === 6 && (P.seance.situation_revelee || votesAutres().length)))) r.push('hm-reperes');
+    var pr = principaux(n);
+    return r.filter(function (id) { return pr.indexOf(id) < 0; });
+  }
+
+  /* ---------- la mise en page ---------- */
+  function rendre(force) {
+    if (!P.seance || !P.contenus) return;
+    var n = etape();
+    $('#titre').textContent = P.seance.cloturee_le ? 'EMC seconde — séance terminée' : 'Étape ' + n + ' · ' + titreEtape(n);
+    var cle = [n, MODE(), P.seance.situation_courante, P.seance.situation_revelee, P.seance.cloturee_le, rappels(n).join(',')].join(';');
+    if (!force && cle === P.cleRendue) { rendreVivant(); return; }
+    P.cleRendue = cle;
+    construire();
+  }
+
+  function liberer() {
+    if (P.carte) { try { P.carte.detruire(); } catch (e) { /* rien */ } P.carte = null; }
+    P.montes = {};
+  }
+
+  function tuile(id, petit) {
+    var b = BLOCS[id], corps = el('div', { class: 'tuile-corps' });
+    var t = el('section', { class: 'tuile' + (petit ? ' petite' : ''), 'data-bloc': id, 'aria-label': b.titre() },
+      el('div', { class: 'tuile-tete' }, el('h2', null, b.titre())));
+    var sous = !petit && b.sous ? el('p', { class: 'tuile-sous' }) : null;
+    if (sous) t.appendChild(sous);
+    t.appendChild(corps);
+    P.montes[id] = { corps: corps, petit: !!petit, sous: sous };
+    return t;
+  }
+  function dessiner(id) {
+    var m = P.montes[id], b = BLOCS[id];
+    if (!m) return;
+    if (m.sous) m.sous.textContent = b.sous() || '';
+    if (m.sous) m.sous.hidden = !m.sous.textContent;
+    m.corps.innerHTML = '';
+    try { b.rendre(m.corps, m.petit); } catch (e) { m.corps.appendChild(el('p', { class: 'vide-proj' }, 'Ce bloc n\'a pas pu s\'afficher.')); if (window.console) console.error(e); }
+  }
+
+  function construire() {
+    liberer();
+    var z = $('#scene'), n = etape();
+    z.innerHTML = '';
+    var pr = principaux(n), ra = rappels(n), mode = MODE();
+    var aDessiner = [];
+    z.className = 'p-scene ' + (mode === 'seul' || !ra.length ? 'seul' : 'rappel');
+    var zp = el('div', { class: 'p-zone principal' + (pr.length === 2 ? ' deux' : '') });
+    pr.forEach(function (id) { zp.appendChild(tuile(id, false)); aDessiner.push(id); });
+    z.appendChild(zp);
+    if (mode === 'rappel' && ra.length) {
+      var zr = el('aside', { class: 'p-zone rappels', 'aria-label': 'Étapes précédentes' });
+      ra.forEach(function (id) { zr.appendChild(tuile(id, true)); aDessiner.push(id); });
+      z.appendChild(zr);
+    }
+    /* les blocs se dessinent une fois en place : le nuage et la carte
+       mesurent leur cadre */
+    aDessiner.forEach(dessiner);
+  }
+
+  var tVivant = null;
+  function rendreVivant() {
+    if (!P.seance || !P.contenus) return;
+    var cle = [etape(), MODE(), P.seance.situation_courante, P.seance.situation_revelee, P.seance.cloturee_le, rappels(etape()).join(',')].join(';');
+    if (cle !== P.cleRendue) return rendre();
+    clearTimeout(tVivant);
+    tVivant = setTimeout(function () {
+      Object.keys(P.montes).forEach(function (id) { if (BLOCS[id].vivant) dessiner(id); });
+    }, 150);
+  }
+})();
+</script>
+</body>
+</html>

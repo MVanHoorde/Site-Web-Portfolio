@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="33-signalements" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · « J'ai vu un bug » — vue prof</title>
+<!-- ============================================================
+     Démo 33, vue prof : l'onglet « Signalements » du tableau de bord.
+     Repris de prof/index.html (styles .sig, rendreSignalements et son
+     écouteur de clics, quandCourt), branché sur FauxBase au lieu de
+     ProfAPI. Les boutons font ce qu'ils font en vrai : ✓ Traité,
+     +0,5 (qui passe le signalement en traité, comme le déclencheur de
+     bdd/schema/026), Supprimer.
+     🔴 La RÉPONSE à un signalement existe en base (045) mais n'a pas
+     encore d'écran dans le vrai tableau de bord (DECISIONS.md, 15/11/2026 :
+     « Claude l'écrit en base à la demande »). La démo la laisse essayer,
+     et le dit.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+/* repris de prof/index.html (variables, boutons, barre, onglets, .sig) */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --ok:#12805c; --ok-wash:#e0f2ea;
+  --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2,h3{font-family:'Space Grotesk','IBM Plex Sans',sans-serif;font-weight:600;margin:0}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--line);
+       background:var(--surface);color:var(--ink);padding:9px 14px;min-height:40px}
+button:hover{border-color:var(--ink-faint)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button.primaire{background:var(--link);border-color:var(--link);color:#fff}
+button[disabled]{opacity:.45;cursor:not-allowed}
+label{font-size:13.5px;color:var(--ink-soft)}
+.muet{color:var(--ink-soft);font-size:14px}
+header.barre{background:var(--surface);border-bottom:1px solid var(--line);
+    padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.barre .titre{font-family:'Space Grotesk',sans-serif;font-weight:600}
+header.barre .qui{font-size:13.5px;color:var(--ink-soft);margin-left:auto}
+nav.onglets{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap;width:100%;max-width:1120px;margin:0 auto}
+nav.onglets button{border-radius:var(--r) var(--r) 0 0;border-bottom-color:transparent;
+    background:var(--surface-2);color:var(--ink-soft)}
+nav.onglets button.actif{background:var(--surface);color:var(--ink);font-weight:600}
+main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
+.panneau{background:var(--surface);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:20px}
+.vide{text-align:center;padding:34px 16px;color:var(--ink-soft)}
+.vide .g{font-size:15px;color:var(--ink);font-weight:600;margin-bottom:6px}
+.rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.sig-n{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:999px;
+  background:var(--err);color:#fff;font-size:11.5px;font-weight:600;line-height:18px;text-align:center}
+.sig-n[hidden]{display:none}
+.sig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sig.traite .sig-tete,.sig.traite .sig-msg{opacity:.6}
+.sig .sig-tete{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px;color:var(--ink-soft)}
+.sig .sig-tete b{color:var(--ink);font-size:14px}
+.sig .sig-classe{padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600}
+.sig .sig-msg{white-space:pre-wrap;margin:8px 0;font-size:14.5px}
+.sig .sig-act{display:flex;gap:8px;flex-wrap:wrap}
+.sig .sig-act a{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--surface);color:var(--link);text-decoration:none}
+.sig .sig-bonus{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+.sig .sig-bonus b{color:var(--ok)}
+.sig.neuf{animation:arrivee 1.4s ease-out}
+@keyframes arrivee{from{box-shadow:0 0 0 4px #ffd27a}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){ .sig.neuf{animation:none} }
+
+/* propre à la démo : la réponse, qui n'a pas encore d'écran en vrai */
+.sig-rep{margin:8px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2)}
+.sig-rep summary{cursor:pointer;font-size:13.5px;color:var(--ink-soft)}
+.sig-rep textarea{width:100%;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);margin:8px 0 6px;resize:vertical}
+.sig-rep .note{font-size:12.5px;color:var(--ink-faint);margin:0 0 6px}
+.sig-rep-faite{font-size:13px;color:var(--ink-soft);margin:6px 0 0}
+</style>
+</head>
+<body>
+  <header class="barre">
+    <span class="titre">Tableau de bord SNT</span>
+    <span class="qui">2nde démo · données fictives</span>
+  </header>
+  <nav class="onglets" aria-label="Onglets (seul « Signalements » est actif dans la démo)">
+    <button type="button" disabled title="Pas dans cette démo">À corriger</button>
+    <button type="button" disabled title="Pas dans cette démo">Séance</button>
+    <button type="button" disabled title="Pas dans cette démo">Suivi</button>
+    <button type="button" class="actif" aria-current="page">Signalements <span class="sig-n" id="sig-n" hidden></span></button>
+  </nav>
+  <main>
+    <section class="panneau" id="p-signalements">
+      <div class="rangee" style="margin-top:0">
+        <label style="margin:0"><input type="checkbox" id="sig-tout"> montrer aussi les signalements traités</label>
+        <span id="sig-etat" class="muet" aria-live="polite"></span>
+      </div>
+      <p class="muet" style="margin:10px 0 14px">Envoyés par les élèves avec le bouton 🐞 «&nbsp;J'ai vu un bug&nbsp;» de chaque
+        page de cours (élèves connectés seulement). Chacun dit où l'élève était et sur quel appareil.</p>
+      <div id="sig-liste"></div>
+    </section>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  function echapper(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+
+  /* Deux signalements d'autres élèves fictifs, pour que la liste ne soit
+     pas vide : l'un déjà traité avec son +0,5 vu, l'autre à traiter.
+     Les textes sont inventés, sur le modèle de ce que les élèves écrivent. */
+  var H = 3600 * 1000, maintenant = Date.now();
+  function iso(ms){ return new Date(ms).toISOString(); }
+  FauxBase.semer('signalements', [
+    { id: 'demo-a', eleve: 'autre-1', cree_le: iso(maintenant - 26 * H), cle: 'snt-m1',
+      page: '2nde-snt-m1-representer-information', etape: '1.4 L’octet, et le piège du 255',
+      message: '👤 Élève fictif A\nDans le QCM, deux réponses ont l’air justes.', appareil: 'iPad · Safari',
+      traite: true, bonus_le: iso(maintenant - 22 * H), bonus_vu_le: iso(maintenant - 20 * H), reponse: null },
+    { id: 'demo-b', eleve: 'autre-2', cree_le: iso(maintenant - 2 * H), cle: 'snt-m1',
+      page: '2nde-snt-m1-representer-information', etape: '2.2 Pourquoi ton disque de 500 Go n’en fait que 465',
+      message: '👤 Élève fictif B\nLa vidéo ne se lance pas au lycée.', appareil: 'iPad · Safari',
+      traite: false, bonus_le: null, bonus_vu_le: null, reponse: null }
+  ]);
+
+  /* repris de prof/index.html (quandCourt) */
+  function quandCourt(iso){
+    var t = new Date(iso), min = Math.round((Date.now() - t.getTime()) / 60000);
+    if(min < 1)  return 'à l’instant';
+    if(min < 60) return 'il y a ' + min + ' min';
+    var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    var heure = t.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    if(t >= aujourdhui) return 'aujourd’hui ' + heure;
+    return t.toLocaleDateString('fr-FR', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' ' + heure;
+  }
+  function nomSequence(cle){ var m = /^snt-([tm])(\d+)$/.exec(String(cle || '')); return m ? (m[1] === 'm' ? 'Module M' : 'Thème ') + m[2] : cle; }
+  /* En vrai : le nom réel vient de la table des noms, gardée sur l'appareil
+     du professeur (jamais en base). Ici, un nom inventé. */
+  function nomDe(x){ return x.eleve === 'eleve-demo' || !x.eleve ? 'Élève de la démo' : 'Élève ' + (x.eleve === 'autre-1' ? 'fictif A' : 'fictif B'); }
+
+  var vus = {};
+  /* repris de prof/index.html (rendreSignalements), avec FauxBase */
+  function rendreSignalements(){
+    var tout = $('#sig-tout').checked;
+    var miens = FauxBase.signalements().slice().sort(function(a, b){ return a.cree_le < b.cree_le ? 1 : -1; });
+    var aTraiter = miens.filter(function(x){ return !x.traite; }).length;
+    var n = $('#sig-n');
+    n.hidden = !aTraiter; n.textContent = aTraiter;
+    var liste = tout ? miens : miens.filter(function(x){ return !x.traite; });
+    var z = $('#sig-liste');
+    if(!liste.length){
+      z.innerHTML = '<div class="vide"><div class="g">Aucun signalement' + (tout ? '' : ' à traiter') +
+        '.</div>Les élèves en envoient avec le bouton 🐞 de chaque page de cours.</div>';
+      return;
+    }
+    z.innerHTML = liste.map(function(x){
+      var neuf = Object.keys(vus).length && !vus[x.id];
+      return '<div class="sig' + (x.traite ? ' traite' : '') + (x.bonus_le ? ' bonus' : '') + (neuf ? ' neuf' : '') + '" data-id="' + echapper(x.id) + '">' +
+        '<div class="sig-tete"><b>' + echapper(nomDe(x)) + '</b>' +
+        '<span class="sig-classe">2nde démo</span>' +
+        '<span>' + echapper(quandCourt(x.cree_le)) + '</span>' +
+        '<span>' + echapper(nomSequence(x.cle)) + (x.etape ? ' · étape ' + echapper(x.etape) : '') + '</span>' +
+        (x.appareil ? '<span>' + echapper(x.appareil) + '</span>' : '') + '</div>' +
+        '<div class="sig-msg">' + echapper(x.message) + '</div>' +
+        (x.bonus_le ? '<div class="sig-bonus"><b>+0,5 accordé</b> ' + echapper(quandCourt(x.bonus_le)) +
+          ' · ' + (x.bonus_vu_le ? '✓ vu par l’élève ' + echapper(quandCourt(x.bonus_vu_le))
+                                 : 'l’élève le verra à sa prochaine connexion') + '</div>' : '') +
+        '<div class="sig-act">' +
+          '<a href="../../../pages/' + encodeURIComponent(x.page) + '.html" target="_blank" rel="noopener">Ouvrir la page</a>' +
+          '<button data-sig-traite="' + (x.traite ? '0' : '1') + '">' + (x.traite ? 'Remettre à traiter' : '✓ Traité') + '</button>' +
+          (x.bonus_le ? '<button data-sig-bonus="0">Retirer le +0,5</button>'
+                      : '<button data-sig-bonus="1" class="primaire" title="Signalement retenu : +0,5 au prochain contrôle. Le signalement passe en traité ; l’élève est prévenu à sa prochaine connexion.">+0,5</button>') +
+          '<button data-sig-suppr>Supprimer</button>' +
+        '</div>' +
+        (x.reponse
+          ? '<p class="sig-rep-faite">📬 Votre réponse : «&nbsp;' + echapper(x.reponse) + '&nbsp;» · ' +
+            (x.reponse_vu_le ? '✓ lue par l’élève' : 'l’élève la verra à sa prochaine ouverture de page') + '</p>'
+          : '<details class="sig-rep"><summary>📬 Répondre à l’élève <i>(pas encore d’écran dans le vrai tableau de bord)</i></summary>' +
+            '<p class="note">En vrai, la base sait porter une réponse et l’élève la voit une fois, dans la même fenêtre que le +0,5. Mais l’écran pour l’écrire reste à faire : pour l’instant, elle est écrite en base à la demande.</p>' +
+            '<textarea rows="2" maxlength="800" placeholder="Merci, c’est corrigé."></textarea>' +
+            '<button data-sig-repondre>Envoyer la réponse</button></details>') +
+        '</div>';
+    }).join('');
+    miens.forEach(function(x){ vus[x.id] = true; });
+  }
+
+  /* repris de prof/index.html (écouteur de #sig-liste), avec FauxBase */
+  $('#sig-liste').addEventListener('click', function(e){
+    var carte = e.target.closest('.sig'); if(!carte) return;
+    var id = carte.dataset.id;
+    var bt = e.target.closest('[data-sig-traite]');
+    if(bt){
+      if(bt.dataset.sigTraite === '1') FauxBase.traiterSignalement(id); else FauxBase.remettreATraiter(id);
+      rendreSignalements(); return;
+    }
+    var bb = e.target.closest('[data-sig-bonus]');
+    if(bb){
+      var donner = bb.dataset.sigBonus === '1';
+      if(!donner && !confirm('Retirer le +0,5 de ce signalement ?')) return;
+      if(donner){
+        FauxBase.accorderBonus(id);
+        $('#sig-etat').textContent = '+0,5 enregistré — le signalement est passé dans les traités.';
+        Demo.evenement('+0,5 accordé : l’élève le découvre à sa prochaine ouverture de page (ici, tout de suite).');
+      } else FauxBase.retirerBonus(id);
+      rendreSignalements(); return;
+    }
+    var br = e.target.closest('[data-sig-repondre]');
+    if(br){
+      var t = carte.querySelector('textarea'), texte = t ? t.value.trim() : '';
+      if(texte.length < 3){ $('#sig-etat').textContent = 'Écrivez au moins quelques mots.'; if(t) t.focus(); return; }
+      FauxBase.repondreSignalement(id, texte);
+      Demo.evenement('Réponse envoyée : l’élève la lit dans une fenêtre 📬.');
+      rendreSignalements(); return;
+    }
+    if(e.target.closest('[data-sig-suppr]')){
+      var avecBonus = carte.classList.contains('bonus');
+      if(!confirm('Supprimer ce signalement ? Il ne pourra pas être récupéré.'
+                  + (avecBonus ? '\nSon +0,5 disparaît avec lui (l’élève n’en sera pas prévenu s’il ne l’a pas encore vu).' : ''))) return;
+      FauxBase.supprimerSignalement(id);
+      rendreSignalements();
+    }
+  });
+  $('#sig-tout').addEventListener('change', rendreSignalements);
+
+  /* En vrai, la liste se recharge à l'ouverture de l'onglet ou au bouton
+     « Recharger ». Dans la démo, elle suit l'autre moitié de l'écran. */
+  Demo.ecouter('signalements', function(v, distant){ if(distant) rendreSignalements(); });
+  rendreSignalements();
+})();
+</script>
+</body>
+</html>

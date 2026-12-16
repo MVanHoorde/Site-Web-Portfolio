@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2A3058">
+<title>Séance · conducteur</title>
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/css/emc.css">
+<link rel="stylesheet" href="../assets/formation.css">
+<link rel="stylesheet" href="assets/seance.css">
+<link rel="stylesheet" href="assets/idees.css">
+<link rel="stylesheet" href="assets/reactions.css">
+<link rel="stylesheet" href="etapes/accueil.css">
+<link rel="stylesheet" href="etapes/meteo.css">
+<link rel="stylesheet" href="etapes/nuage.css">
+<link rel="stylesheet" href="etapes/donnees.css">
+<link rel="stylesheet" href="etapes/ouverture.css">
+<link rel="stylesheet" href="etapes/ouverture-idees.css">
+<link rel="stylesheet" href="etapes/diapason.css">
+<link rel="stylesheet" href="etapes/mots.css">
+<link rel="stylesheet" href="etapes/balade.css">
+<link rel="stylesheet" href="etapes/stats.css">
+<link rel="stylesheet" href="etapes/avis.css">
+<link rel="stylesheet" href="etapes/comparer.css">
+<link rel="stylesheet" href="etapes/atelier.css">
+<link rel="stylesheet" href="etapes/suite.css">
+<link rel="stylesheet" href="etapes/retours.css">
+</head>
+<body class="s-page s-conducteur">
+<header class="s-cbarre">
+  <span class="s-logo"><img src="../assets/img/logo-court-couleurs-blanc.png" width="900" height="283" alt="Logo de l’établissement"></span>
+  <span class="s-marque"><span class="s-marque-ia">IA</span> &amp; pédagogie · conducteur</span>
+  <span class="s-salle" id="c-salle"></span>
+  <span class="s-pastille-transport" id="c-transport"></span>
+  <span class="s-pastille-simu" id="c-simu-tag" hidden>simulation</span>
+  <span class="s-espace"></span>
+  <span class="s-horloge" id="c-horloge" aria-label="heure"></span>
+  <button type="button" id="c-montrer" aria-pressed="false" title="La projection montre cette page (touche V)">Montrer ma page</button>
+  <button type="button" id="c-ouvrir">Ouvrir la projection ↗</button>
+  <a class="s-cbarre-lien" id="c-mur" href="tablettes.html" target="formation-tablettes" title="Une tablette par étape, vivante : ce que voient les collègues">Voir les tablettes ↗</a>
+  <button type="button" id="c-repet" aria-pressed="false">Répétition</button>
+</header>
+<!-- test, répétition en ligne ou séance réelle : toujours dit, en couleur (lancer.html) -->
+<p class="s-mode" id="c-mode" role="status"></p>
+<p class="s-montre-bandeau" id="c-montre-bandeau" hidden>
+  <span aria-hidden="true">👀</span> La salle voit cette page, exactement, notes 🔒 comprises. Seuls les noms, les idées et les mots non relus sont remplacés par des points. V pour revenir à la scène.
+</p>
+
+<div class="s-cgrille">
+  <!-- le déroulé minuté -->
+  <aside>
+    <section class="s-bloc" aria-labelledby="c-deroule-titre">
+      <h2 id="c-deroule-titre">Déroulé</h2>
+      <label class="s-debut">Début <input type="time" id="c-debut" value="10:00" step="300"></label>
+      <ol class="s-liste" id="c-liste"></ol>
+      <div class="s-bilan"><span>Total <b id="c-total"></b></span><span>Fin prévue <b id="c-fin"></b></span></div>
+      <p class="s-rythme" id="c-rythme" role="status"></p>
+      <button type="button" class="s-durees-init" id="c-durees-init" hidden>Remettre les durées prévues</button>
+    </section>
+  </aside>
+
+  <!-- l'étape en cours -->
+  <main>
+    <section class="s-bloc">
+      <div class="s-courante">
+        <div>
+          <div class="s-courante-num" id="c-num"></div>
+          <h1 id="c-titre">—</h1>
+        </div>
+        <span class="s-courante-chrono" id="c-chrono" title="temps passé sur l’étape"></span>
+        <span class="s-espace"></span>
+        <div class="s-nav">
+          <button type="button" id="c-prec">← Précédent</button>
+          <button type="button" class="primaire" id="c-suiv">Suivant →</button>
+        </div>
+      </div>
+    </section>
+    <section class="s-bloc" aria-labelledby="c-notes-titre">
+      <h2 id="c-notes-titre">Notes <span class="s-prop">proposition</span></h2>
+      <div id="c-notes"></div>
+    </section>
+    <section class="s-bloc" aria-labelledby="c-panneau-titre">
+      <h2 id="c-panneau-titre">Pilotage de l’étape</h2>
+      <div id="s-scene"></div>
+    </section>
+    <section id="s-reactions-conducteur"></section>
+    <section id="s-idees-conducteur"></section>
+    <section class="s-bloc s-repet" id="c-repet-zone" hidden aria-label="Répétition">
+      <div class="s-repet-cadres">
+        <div class="s-repet-proj">
+          <div class="s-boite" id="c-boite-proj"><iframe id="c-if-proj" title="Projection" tabindex="0"></iframe></div>
+          <p class="s-repet-legende">Projection 16:9 · cliquez dedans pour ses touches (→ ← F S V)</p>
+        </div>
+        <div class="s-repet-ipad">
+          <div class="s-boite s-boite-ipad" id="c-boite-ipad"><iframe id="c-if-ipad" title="Tablette"></iframe></div>
+          <p class="s-repet-legende">iPad <button type="button" id="c-tourner">Tourner ⟳</button> <button type="button" id="c-nouvel">Autre tablette</button></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- tablettes, simulation, remise à zéro -->
+  <aside>
+    <section class="s-bloc s-qr-bloc" aria-labelledby="c-qr-titre">
+      <h2 id="c-qr-titre">Les tablettes</h2>
+      <div class="s-qr-grand" id="c-qr"></div>
+      <a class="s-lien-tablette" id="c-lien" target="_blank" rel="noopener"></a>
+    </section>
+    <section class="s-bloc">
+      <div class="s-gros-chiffre" id="c-compteur">0</div>
+      <div class="s-sous">tablettes vues · <span id="c-actifs">0</span> ont répondu</div>
+    </section>
+    <section class="s-bloc" id="c-simu-bloc" aria-labelledby="c-simu-titre">
+      <h2 id="c-simu-titre">Simulation</h2>
+      <div class="s-ligne">
+        <label for="c-simu-n" class="s-sous">Faux participants</label>
+        <input type="number" id="c-simu-n" min="1" max="400" value="150">
+      </div>
+      <div class="s-ligne" style="margin-top:.5rem">
+        <button type="button" id="c-simu">Démarrer</button>
+      </div>
+    </section>
+    <section class="s-bloc">
+      <button type="button" class="danger" id="c-raz">Remise à zéro…</button>
+      <p class="s-sous" style="margin:.4rem 0 0">Efface toutes les réponses de la salle. Les idées reçues : la question est posée à part.</p>
+    </section>
+  </aside>
+</div>
+
+<script src="contenus/deroule.js"></script>
+<script src="contenus/objectif.js"></script>
+<script src="contenus/ouverture.js"></script>
+<script src="contenus/champs-lexicaux.js"></script>
+<script src="contenus/mots.js"></script>
+<script src="contenus/donnees-collegues.js"></script>
+<script src="contenus/atelier.js"></script>
+<script src="contenus/suite.js"></script>
+<script src="../donnees/quelle-ia.js"></script>
+<script src="../donnees/profils.js"></script>
+<script src="../donnees/coups-de-coeur.js"></script>
+<script src="../../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="../donnees/exemples.js"></script>
+<script src="assets/seance.js"></script>
+<script src="assets/seance-supabase.js"></script>
+<script src="assets/tri-mots.js"></script>
+<script src="assets/traces.js"></script>
+<script src="assets/reactions.js"></script>
+<script src="assets/miroir.js"></script>
+<script src="assets/idees.js"></script>
+<script src="etapes/accueil.js"></script>
+<script src="etapes/meteo.js"></script>
+<script src="assets/amphi.js"></script>
+<script src="etapes/nuage.js"></script>
+<script src="etapes/donnees.js"></script>
+<script src="etapes/ouverture-idees.js"></script>
+<script src="etapes/ouverture.js"></script>
+<script src="etapes/diapason.js"></script>
+<script src="etapes/mots.js"></script>
+<script src="etapes/balade.js"></script>
+<script src="etapes/stats.js"></script>
+<script src="etapes/avis.js"></script>
+<script src="../assets/quelle-ia.js"></script>
+<script src="etapes/comparer.js"></script>
+<script src="etapes/retours.js"></script>
+<script src="etapes/atelier.js"></script>
+<script src="etapes/suite.js"></script>
+<script>
+/* le conducteur : déroulé minuté, notes, navigation, tablettes, simulation,
+   répétition, et « Montrer ma page » (la projection affiche la vue conducteur) */
+(function () {
+  if (!window.Seance) return;
+  var P = Seance._page;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = Seance.esc;
+  var hhmm = Seance.hhmm;
+  var CLE_DEBUT = 'formation.seance.' + Seance.salle + '.debut';
+
+  function minutesDebut() {
+    var v = ($('c-debut').value || '10:00').split(':');
+    return (Number(v[0]) || 0) * 60 + (Number(v[1]) || 0);
+  }
+  function duree(min) { return min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60 ? (min % 60 < 10 ? '0' : '') + (min % 60) : '') : min + ' min'; }
+
+  function minutes(e) { return Seance.dureeDe(e); }
+  function dessinerDeroule() {
+    var d = Seance.deroule, e = Seance.etapeCourante(), iCour = -1, t = minutesDebut(), total = 0, change = false;
+    d.forEach(function (x, i) { if (e && x.id === e.id) iCour = i; total += minutes(x); });
+    $('c-liste').innerHTML = d.map(function (x, i) {
+      var m = minutes(x), autre = m !== (Number(x.duree) || 0), depart = t; t += m;
+      if (autre) change = true;
+      var cls = (i === iCour ? 's-en-cours' : (i < iCour ? 's-passee' : '')) + (autre ? ' s-change' : ''), nom = esc(x.titre || x.id);
+      return '<li class="' + cls + '"><button type="button" data-aller="' + esc(x.id) + '"' + (i === iCour ? ' aria-current="step"' : '') + '>' +
+        '<span class="s-h">' + hhmm(depart) + '</span><span class="s-t">' + nom + '</span>' +
+        '<span class="s-d">' + (m ? m + '′' : 'bonus') + '</span></button>' +
+        '<button type="button" class="s-regle" data-regle="-1" data-e="' + esc(x.id) + '" aria-label="Une minute de moins : ' + nom + '">−</button>' +
+        '<button type="button" class="s-regle" data-regle="1" data-e="' + esc(x.id) + '" aria-label="Une minute de plus : ' + nom + '">+</button></li>';
+    }).join('');
+    $('c-total').textContent = duree(total);
+    $('c-fin').textContent = hhmm(minutesDebut() + total);
+    $('c-durees-init').hidden = !change;
+    rythme();
+  }
+  function regler(id, pas) {
+    var d = Seance.deroule, p = {}, n = 0;
+    d.forEach(function (x) {
+      var m = minutes(x); if (x.id === id) m = Math.max(0, Math.min(90, m + pas));
+      if (m !== (Number(x.duree) || 0)) { p[x.id] = m; n++; }
+    });
+    Seance.poserSeance({ durees: n ? p : null });
+    dessinerCourante(Seance.etapeCourante());
+  }
+  /* en avance ou en retard ? L'heure qu'il est, plus ce qui reste à faire,
+     contre la fin prévue par les durées d'origine. Se tait hors de la séance. */
+  function rythme() {
+    var el = $('c-rythme'), d = Seance.deroule, e = Seance.etapeCourante(), i = d.indexOf(e), prevu = 0, reste = 0, n = new Date();
+    d.forEach(function (x, k) { prevu += Number(x.duree) || 0; if (k > i) reste += minutes(x); });
+    var la = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60, debut = minutesDebut(), fin = debut + prevu;
+    var ici = Math.max(0, minutes(e) - (Date.now() - Seance.depuis()) / 60000);
+    if (i < 0 || la < debut - 10 || la > fin + 45) { el.hidden = true; return; }
+    var ecart = Math.round(fin - (la + ici + reste)), r = null;
+    d.forEach(function (x) { if (x.type === 'retours') r = x; });
+    el.hidden = false;
+    el.classList.toggle('s-avance', ecart >= 1); el.classList.toggle('s-retard', ecart <= -2);
+    var t = ecart >= 1 ? 'En avance de ' + ecart + ' min.' : ecart <= -1 ? 'En retard de ' + (-ecart) + ' min.' : 'Pile à l’heure.';
+    if (r && d.indexOf(r) >= i) t += ecart >= 1 ? ' « ' + r.titre + ' » peut durer ' + (minutes(r) + ecart) + ' min.' : ecart <= -2 ? ' Pour finir à l’heure, il faut raccourcir la suite.' : '';
+    t += ' Fin estimée : ' + hhmm(la + ici + reste) + '.';
+    if (el.textContent !== t) el.textContent = t;
+  }
+
+  function dessinerCourante(e) {
+    var d = Seance.deroule, i = -1;
+    d.forEach(function (x, k) { if (e && x.id === e.id) i = k; });
+    $('c-num').textContent = e ? 'Étape ' + (i + 1) + ' sur ' + d.length + ' · ' + (minutes(e) ? minutes(e) + ' min' : 'bonus') : '';
+    $('c-titre').textContent = e ? (e.titre || e.id) : '—';
+    $('c-prec').disabled = i <= 0;
+    $('c-suiv').textContent = i >= d.length - 1 ? 'Fin' : 'Suivant →';
+    var notes = e && e.notes;
+    if (typeof notes === 'string') notes = [notes];
+    $('c-notes').innerHTML = notes && notes.length
+      ? '<ul class="s-notes">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>'
+      : '<p class="s-notes-vides">Pas de notes pour cette étape.</p>';
+    dessinerDeroule();
+    chrono();
+  }
+
+  function chrono() {
+    var e = Seance.etapeCourante();
+    var s = Math.max(0, Math.floor((Date.now() - Seance.depuis()) / 1000));
+    var el = $('c-chrono');
+    el.textContent = '⏱ ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+    el.classList.toggle('s-depasse', !!e && minutes(e) > 0 && s > minutes(e) * 60);
+    if (s % 5 === 0) rythme();
+    var n = new Date();
+    $('c-horloge').textContent = hhmm(n.getHours() * 60 + n.getMinutes());
+  }
+
+  /* local : les tablettes ne reçoivent rien hors de ce navigateur */
+  function pastilleTransport() {
+    var tr = Seance.transport(), el = $('c-transport');
+    var local = !tr.nom || tr.nom === 'local';
+    el.textContent = local ? 'local · ce navigateur' : 'en ligne · ' + tr.nom;
+    el.classList.toggle('s-local', local);
+    el.title = local
+      ? 'Les tablettes ne reçoivent rien hors de ce navigateur. Pour la salle : ajoutez ?base=1 à l’adresse.'
+      : 'Les tablettes passent par la base.';
+  }
+
+  /* le mode, en toutes lettres : on ne confond pas un essai et la séance */
+  var RELECTURE = window.FORMATION_RELECTURE || null;
+  function bandeauMode() {
+    var tr = Seance.transport(), local = !tr.nom || tr.nom === 'local', essai = /^(ESSAI|CHARGE|DEMO)/.test(Seance.salle), hub = Seance.salle === 'HUB';
+    var m = local ? 'test' : essai || hub ? 'essai' : 'reel', n = Seance.simulation.n(), e = Seance.etapeCourante(), t;
+    if (m === 'test') t = '<b>Mode test</b> ' + (n ? n + ' tablettes inventées. ' : '') + 'Aucune réponse de la séance ne sort de ce navigateur.';
+    else if (hub) t = '<b>Salle permanente</b> Les messages et les idées des collègues.';
+    else if (m === 'essai') t = '<b>Répétition en ligne</b> Vraies tablettes, salle à part (« ' + esc(Seance.salle) + ' »).';
+    else t = '<b>Mode réel</b> La séance, avec les vraies tablettes. Les réponses sont gardées.';
+    if (RELECTURE && e && e.type === 'balade') t += ' <span aria-hidden="true">🚧</span> ' + esc(RELECTURE.message);
+    if (!RELECTURE) t += ' <a href="lancer.html">Changer de mode</a>';
+    var el = $('c-mode');
+    if (el.innerHTML !== t && el.getAttribute('data-t') !== t) { el.innerHTML = t; el.setAttribute('data-t', t); }
+    el.setAttribute('data-mode', m);
+    $('c-simu-bloc').hidden = m === 'reel';
+  }
+
+  /* l'heure de début, partagée avec la projection (vue conducteur) */
+  function publierDebut() { Seance.poserSeance({ debut: $('c-debut').value || '10:00' }); }
+
+  P.etape = function (e) { dessinerCourante(e); bandeauMode(); };
+  P.apresRendu = function (etape, ctx, rendu) {
+    if (!rendu) {
+      $('s-scene').innerHTML = '<p class="s-panneau-vide">Rien à piloter ici : → avance, ← recule.</p>';
+    }
+  };
+  P.vue = function (v) {
+    var on = v === 'conducteur';
+    $('c-montrer').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('c-montre-bandeau').hidden = !on;
+    document.body.classList.toggle('s-montre', on);
+  };
+  P.demarrer = function () {
+    $('c-salle').textContent = 'salle ' + Seance.salle;
+    pastilleTransport(); bandeauMode();
+    var url = Seance.adresseTablette();
+    $('c-qr').innerHTML = Seance.qrSvg(url);
+    $('c-lien').href = url;
+    $('c-lien').textContent = Seance.adresseCourte();
+    try { var deb = localStorage.getItem(CLE_DEBUT); if (deb) $('c-debut').value = deb; } catch (e) { /* rien */ }
+    publierDebut();
+  };
+
+  Seance.surChangement(function () {
+    pastilleTransport(); bandeauMode();
+    $('c-compteur').textContent = Seance.tablettes();
+    $('c-actifs').textContent = Seance.participants().length;
+    var actif = Seance.simulation.active();
+    $('c-simu-tag').hidden = !actif;
+    $('c-simu').textContent = actif ? 'Arrêter' : 'Démarrer';
+    $('c-simu').classList.toggle('orange', actif);
+  });
+  Seance.surRemiseAZero(function () { setTimeout(publierDebut, 0); });
+
+  $('c-prec').addEventListener('click', function () { Seance.reculer(); });
+  $('c-suiv').addEventListener('click', function () { Seance.avancer(); });
+  $('c-liste').addEventListener('click', function (ev) {
+    var g = ev.target.closest('[data-regle]');
+    if (g) {
+      var id = g.getAttribute('data-e'), pas = Number(g.getAttribute('data-regle'));
+      regler(id, pas);
+      var re = $('c-liste').querySelector('[data-e="' + id + '"][data-regle="' + pas + '"]'); if (re) re.focus();
+      return;
+    }
+    var b = ev.target.closest('[data-aller]');
+    if (b) Seance.allerA(b.getAttribute('data-aller'));
+  });
+  $('c-debut').addEventListener('change', function () {
+    try { localStorage.setItem(CLE_DEBUT, $('c-debut').value); } catch (e) { /* rien */ }
+    publierDebut();
+    dessinerDeroule();
+  });
+  $('c-durees-init').addEventListener('click', function () { Seance.poserSeance({ durees: null }); dessinerCourante(Seance.etapeCourante()); });
+  $('c-montrer').addEventListener('click', function () {
+    Seance.montrerPage(Seance.vue() !== 'conducteur');
+  });
+  $('c-simu').addEventListener('click', function () {
+    if (Seance.simulation.active()) Seance.simulation.arreter();
+    else Seance.simulation.demarrer($('c-simu-n').value);
+  });
+  $('c-raz').addEventListener('click', function () {
+    if (!confirm('Tout effacer ?\nLes réponses de la salle ' + Seance.salle + ' seront perdues, et la séance repart de l’accueil.')) return;
+    var I = window.SeanceIdees, n = I && I.fiches ? I.fiches().length : 0;
+    var aussi = n > 0 && confirm('Effacer aussi les idées reçues ?\n' + n + (n > 1 ? ' fiches' : ' fiche') + ', avec les noms.\n\nOK : effacées pour de bon.\nAnnuler : elles restent ici.');
+    if (!aussi) { Seance.remettreAZero(); return; }
+    /* en base, d'abord là-bas ; en local, la copie de cette page suffit */
+    var B = window.SeanceBase, enBase = Seance.transport().nom === 'supabase';
+    (enBase ? B.effacerIdees() : Promise.resolve()).then(function () { Seance.remettreAZero(); I.oublier(); },
+      function () { Seance.remettreAZero(); Seance.avis('Les réponses sont effacées, mais pas les idées : la base n’a pas répondu. Réessayez la remise à zéro.'); });
+  });
+  var suffixe = Seance.parametresCommuns();
+  if (RELECTURE) $('c-mur').href = 'tablettes.html?relecture=1';
+  $('c-ouvrir').addEventListener('click', function () {
+    window.open('projeter.html' + suffixe, 'seance-projection', 'popup,width=1280,height=720');
+  });
+
+  /* ---- mode répétition : la projection réduite + un iPad, côte à côte ---- */
+  var paysage = false;
+  function ajuster() {
+    var zone = $('c-repet-zone');
+    if (zone.hidden) return;
+    var bp = $('c-boite-proj'), ip = $('c-if-proj');
+    var w = bp.clientWidth || 640, k = w / 1920;
+    ip.style.width = '1920px'; ip.style.height = '1080px'; ip.style.transform = 'scale(' + k + ')';
+    bp.style.height = Math.round(1080 * k) + 'px';
+    var bi = $('c-boite-ipad'), ii = $('c-if-ipad');
+    var iw = paysage ? 1180 : 820, ih = paysage ? 820 : 1180;
+    var hauteur = Math.max(260, Math.round(1080 * k));
+    var ki = Math.min(hauteur / ih, 360 / iw);
+    ii.style.width = iw + 'px'; ii.style.height = ih + 'px'; ii.style.transform = 'scale(' + ki + ')';
+    bi.style.width = Math.round(iw * ki) + 'px'; bi.style.height = Math.round(ih * ki) + 'px';
+  }
+  function chargerCadres() {
+    $('c-if-proj').src = 'projeter.html' + suffixe;
+    $('c-if-ipad').src = 'participer.html' + suffixe;
+  }
+  $('c-repet').addEventListener('click', function () {
+    var on = $('c-repet').getAttribute('aria-pressed') !== 'true';
+    $('c-repet').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('c-repet-zone').hidden = !on;
+    document.body.classList.toggle('s-repetition', on);
+    if (on) { if (!$('c-if-proj').getAttribute('src')) chargerCadres(); ajuster(); }
+  });
+  /* ?repetition=1 (le mode test) : la projection et une tablette, tout de suite */
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('simu')) $('c-simu-n').value = Math.min(400, Number(qs.get('simu')) || 150);
+  if (qs.get('repetition') === '1') {
+    $('c-notes').closest('section').before($('c-repet-zone'));   // sous le titre de l'étape : on voit l'écran en avançant
+    setTimeout(function () { $('c-repet').click(); }, 0);
+  }
+  $('c-tourner').addEventListener('click', function () { paysage = !paysage; ajuster(); });
+  /* une autre tablette : un nouvel id (sessionStorage commun aux cadres de l'onglet) */
+  $('c-nouvel').addEventListener('click', function () {
+    // l'ancienne s'en va d'abord : en partant, elle range encore ses compteurs
+    var cadre = $('c-if-ipad'), socle = 'formation.seance.' + Seance.salle + '.';
+    cadre.addEventListener('load', function () {
+      try {
+        ['formation.seance.moi', 'formation.seance.pont', 'formation.idees.brouillon'].forEach(function (k) { sessionStorage.removeItem(k); });
+        // « idees-recues » est la copie du conducteur : elle reste
+        Object.keys(sessionStorage).forEach(function (k) {
+          if (/^(mes|profil|traces|idees|atelier|coeurs|dia\..+)$/.test(k.indexOf(socle) ? '' : k.slice(socle.length))) sessionStorage.removeItem(k);
+        });
+      } catch (e) { /* rien */ }
+      cadre.src = 'participer.html' + suffixe;
+    }, { once: true });
+    cadre.src = 'about:blank';
+  });
+  if (window.ResizeObserver) new ResizeObserver(ajuster).observe($('c-repet-zone'));
+  window.addEventListener('resize', ajuster);
+  setInterval(chrono, 1000);
+})();
+if (window.Seance) Seance.demarrer('conducteur');
+</script>
+</body>
+</html>

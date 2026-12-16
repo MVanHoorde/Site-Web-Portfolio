@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="48-rgpd" data-vues="prof,projection">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · La base ne connaît pas les noms</title>
+<!-- ============================================================
+     Démo 48 : ce que la base sait, ce qu'elle ne sait pas, ce qui ne
+     sort jamais de l'appareil.
+     · Vue prof : le tableau de bord avec la table des noms FICTIVE
+       (table-des-noms-FICTIVE.xlsx, fabriquée pour la démo), lue par le
+       VRAI lire-xlsx.js, puis par chargerNoms et nomDe recopiés de
+       assets/js/prof-api.js. Ils ne sont pas chargés tels quels :
+       chargerNoms écrit dans le localStorage du site (clé de session du
+       professeur), que la démo ne doit pas toucher. Ici : Demo.ecrire.
+     · Vue projection : les mêmes écrans, sans la table, donc en
+       pseudonymes (le repli de nomDe).
+     · La correction en ligne (outils/correction/index.html, lireBloc ;
+       bdd/schema/056) : vrai chiffrement AES-GCM du navigateur, sur un
+       contenu fictif ; la fausse base ne reçoit que l'identifiant.
+     · L'effacement au 31 août : la règle de correction_lire et de
+       correction_purger (056), rejouée sur une fausse table.
+     · Les fichiers demandés par cette page, mesurés par le navigateur.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../../assets/js/lire-xlsx.js"></script>
+<script src="../../../assets/js/questions-snt.js"></script>
+<style>
+/* repris de prof/index.html (variables, boutons, barre, panneaux, pastilles, file des copies) */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#6f7b91; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --ok:#12805c; --ok-wash:#e0f2ea;
+  --err:#c33a2f; --err-wash:#fbe6e3;
+  --wait:#9a6a00; --wait-wash:#fbf1d8;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2,h3{font-family:'Space Grotesk','IBM Plex Sans',sans-serif;font-weight:600;margin:0}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--line);
+       background:var(--surface);color:var(--ink);padding:9px 14px;min-height:40px}
+button:hover{border-color:var(--ink-faint)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button.primaire{background:var(--link);border-color:var(--link);color:#fff}
+button[disabled]{opacity:.45;cursor:not-allowed}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.muet{color:var(--ink-soft);font-size:14px}
+.tresmuet{color:var(--ink-faint);font-size:13px}
+header.barre{background:var(--surface);border-bottom:1px solid var(--line);
+    padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.barre .titre{font-family:'Space Grotesk',sans-serif;font-weight:600}
+header.barre .qui{font-size:13.5px;color:var(--ink-soft);margin-left:auto}
+main{padding:14px 16px 28px;width:100%;max-width:1120px;margin:0 auto}
+.panneau{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.rangee{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.pastille{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pastille.ok{background:var(--ok-wash);color:#0c5c42}
+.pastille.att{background:var(--wait-wash);color:#7a5400}
+.encadre{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);
+    padding:12px 14px;font-size:14px;color:var(--ink-soft);margin-top:14px}
+.k-file{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);display:flex;flex-direction:column}
+.k-file-tete{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px}
+.k-file-tete b{color:var(--ink);font-size:14px}
+.k-liste{list-style:none;margin:0;padding:6px;overflow-y:auto;flex:1}
+.k-liste button{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:0 9px;width:100%;
+    text-align:left;padding:7px 9px 7px 7px;border:1px solid transparent;border-radius:8px;
+    background:transparent;margin-bottom:2px;align-items:center}
+.k-liste button:hover{background:var(--surface);border-color:var(--line)}
+.k-liste button:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.k-age{grid-row:1 / span 2;align-self:stretch;border-radius:3px}
+.k-nom{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-sous{grid-column:2;font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.age-frais{background:#3f9a4a}.age-seance{background:#e2b100}
+.age-long{background:#e07a1f}.age-vieux{background:#c33a2f}
+@media (max-width:520px){ main{padding:10px 10px 24px} .panneau{padding:14px} }
+
+/* propre à la démo : la mise en page, les encarts qui expliquent, le circuit des données */
+.vue-dit{margin:0 0 12px;padding:10px 14px;border-radius:var(--r);background:#0b1d39;color:#fff;font-size:14.5px}
+.vue-dit b{color:#ffd9b8}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){ .deux{grid-template-columns:minmax(0,1fr)} }
+.deux > .panneau{margin-bottom:0}
+.panneau h2{font-size:17px}
+.panneau h2 + p{margin-top:6px}
+.explique{border-style:dashed;background:var(--surface-2)}
+.explique h2 .etiq{font:600 11px/1 'Inter',system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-soft);border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 8px;margin-left:8px;vertical-align:3px}
+.circuit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:900px){ .circuit{grid-template-columns:minmax(0,1fr)} }
+.etape-c{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+.etape-c h3{font-size:14.5px;margin-bottom:6px}
+.etape-c.appareil{border-color:#e0a96d;background:#fff8ef}
+pre.flux{margin:0;font:12.5px/1.45 'IBM Plex Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.cle-hash{background:#ffe1c2;border-radius:3px;padding:0 2px}
+.vide-appareil{color:var(--ink-soft);font-size:14px;margin:0}
+table.base{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.base th,table.base td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.base th{background:var(--surface-2);font-weight:600}
+table.base td.mono{font-size:12px;overflow-wrap:anywhere}
+.defile{overflow-x:auto}
+.journal{list-style:none;margin:10px 0 0;padding:0}
+.journal li{display:grid;grid-template-columns:1.8em minmax(0,1fr);gap:6px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.journal li:first-child{border-top:0}
+.journal .q{font-weight:600}
+.erreur-qr{color:var(--err);font-weight:600}
+.choix{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.choix button[aria-pressed="true"]{background:var(--link-wash);border-color:var(--link);font-weight:600}
+.limites{margin:8px 0 0;padding-left:1.2em}
+.limites li{margin:6px 0}
+.etat-l{min-height:1.4em}
+
+/* repris de outils/correction/index.html (.carte, .tete, .note, .appr, .lbl, .pied), limité à la tête de la correction */
+.qr-page{margin-top:12px;background:#f5f7fa;border-radius:12px;padding:12px;font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:#1b2430}
+.qr-page .carte{background:#fff;border:1px solid #e2e7ee;border-radius:12px;padding:16px 18px}
+.qr-page h1{font-size:1.2rem;margin:0}
+.qr-page .sous{color:#5d6b7a;font-size:.92rem;margin-top:2px}
+.qr-page .tete{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.qr-page .note{text-align:center;min-width:76px}
+.qr-page .note .num{font-size:2.1rem;font-weight:800;line-height:1;padding:0 8px 4px;border-bottom:3px solid #1b2430}
+.qr-page .note .den{font-size:1.15rem;font-weight:700;padding-top:3px}
+.qr-page .appr{margin-top:12px;padding:10px 12px;background:#f2f6fb;border-left:4px solid #2563a8;border-radius:4px}
+.qr-page .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:#5d6b7a;margin:10px 0 3px}
+.qr-page .pied{color:#5d6b7a;font-size:.85rem;margin:10px 0 0}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+  <header class="barre">
+    <span class="titre">Tableau de bord SNT</span>
+    <span class="qui">2nde démo · données fictives</span>
+  </header>
+  <main>
+    <p class="vue-dit" data-seulement="prof">📱 <b>L'appareil du professeur.</b> La table des noms peut s'y charger&nbsp;: elle n'en sort pas.</p>
+    <p class="vue-dit" data-seulement="projection">📽️ <b>L'écran que voit la classe.</b> Le même tableau de bord, la même base, mais pas de table des noms sur ce poste.</p>
+
+    <div class="deux">
+      <!-- La file « À corriger » : seuls les pseudonymes viennent de la base -->
+      <section class="panneau" aria-labelledby="t-file">
+        <h2 id="t-file">À corriger</h2>
+        <p class="tresmuet" style="margin:4px 0 10px">Rangée par élève. Extrait&nbsp;: quatre copies fictives.</p>
+        <div class="k-file">
+          <div class="k-file-tete"><b>File</b> <span id="k-compte"></span></div>
+          <ol class="k-liste" id="k-liste"></ol>
+        </div>
+      </section>
+
+      <!-- Réglages : la table des noms (texte repris de prof/index.html) -->
+      <section class="panneau" aria-labelledby="t-noms">
+        <h2 id="t-noms">La table des noms</h2>
+        <p class="muet" style="margin:6px 0 0">
+          La base ne connaît que des identifiants. Charge ton fichier pour voir les vrais
+          noms&nbsp;: il est lu <b>sur cet appareil uniquement</b>, jamais envoyé, jamais
+          enregistré. Il reste chargé le temps de ta session — 12&nbsp;heures, ou jusqu'à ce que tu
+          cliques sur Quitter — puis s'efface avec elle.
+        </p>
+        <div class="rangee" data-seulement="prof">
+          <button type="button" class="primaire" id="btn-charger">Charger la table (fichier fictif)</button>
+          <span id="etat-noms" class="pastille att">aucun nom chargé</span>
+          <button type="button" id="btn-oublier" style="display:none">Oublier</button>
+        </div>
+        <div id="apercu-noms" class="encadre" style="display:none" data-seulement="prof"></div>
+        <div class="rangee" data-seulement="projection">
+          <span class="pastille att">aucun nom chargé</span>
+        </div>
+        <p class="tresmuet" data-seulement="projection" style="margin:0">Sur ce poste, on ne charge pas la table&nbsp;:
+          sans elle, chaque nom affiché est un pseudonyme.</p>
+      </section>
+    </div>
+
+    <!-- Le circuit : ce que la page demande, ce que la base répond, ce qui reste sur l'appareil -->
+    <section class="panneau explique" aria-labelledby="t-circuit" style="margin-top:14px">
+      <h2 id="t-circuit">Ce qui circule <span class="etiq">propre à la démo</span></h2>
+      <p class="muet">La même demande part des deux écrans, et la base fait la même réponse. La différence est sur l'appareil.</p>
+      <div class="circuit">
+        <div class="etape-c">
+          <h3>① La page demande à la base</h3>
+          <pre class="flux" id="c-demande"></pre>
+        </div>
+        <div class="etape-c">
+          <h3>② La base répond</h3>
+          <pre class="flux" id="c-reponse"></pre>
+        </div>
+        <div class="etape-c appareil">
+          <h3>③ Sur cet appareil seulement</h3>
+          <div id="c-appareil"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- La correction en ligne : la clé dans le « # » de l'adresse du QR -->
+    <section class="panneau" aria-labelledby="t-qr">
+      <h2 id="t-qr">🔑 La correction par QR&nbsp;: la clé reste dans l'adresse</h2>
+      <p class="muet">Chaque élève reçoit une fiche papier avec un QR. Le QR ouvre la correction complète de sa copie.
+        Elle est chiffrée avant d'être mise en ligne&nbsp;; la clé n'est que dans le QR, après le «&nbsp;#&nbsp;» de l'adresse.</p>
+      <div class="encadre" style="margin-top:8px">
+        <b>L'adresse du QR</b> (fiche papier fictive)&nbsp;:<br>
+        <code id="qr-adresse" style="overflow-wrap:anywhere">préparation…</code>
+      </div>
+      <div class="choix">
+        <button type="button" class="primaire" id="btn-qr" disabled>Scanner le QR</button>
+        <button type="button" id="btn-qr-faux" disabled>Un QR mal recopié</button>
+      </div>
+      <ol class="journal" id="qr-journal" aria-live="polite"></ol>
+      <div id="qr-rendu"></div>
+    </section>
+
+    <!-- L'effacement au 31 août (056) -->
+    <section class="panneau" aria-labelledby="t-purge">
+      <h2 id="t-purge">🗓️ Effacée après le 31&nbsp;août</h2>
+      <p class="muet">Voici tout ce que la base garde des corrections. Il n'y a pas de colonne pour un nom.</p>
+      <div class="defile"><table class="base" id="purge-table"></table></div>
+      <p class="tresmuet" style="margin:10px 0 0">Date du jour, pour l'essai&nbsp;:</p>
+      <div class="choix" role="group" aria-label="Date du jour, pour l'essai">
+        <button type="button" id="j-auj" aria-pressed="true">Aujourd'hui</button>
+        <button type="button" id="j-sept" aria-pressed="false">1<sup>er</sup>&nbsp;septembre 2027</button>
+      </div>
+      <div class="choix">
+        <button type="button" id="btn-lire">Un élève ouvre sa correction</button>
+        <button type="button" id="btn-purger" title="En vrai&nbsp;: une fonction en base, réservée au gestionnaire, sans écran dans le tableau de bord">Purge à la demande</button>
+      </div>
+      <p class="muet etat-l" id="purge-etat" aria-live="polite"></p>
+      <p class="tresmuet" style="margin:4px 0 0">Il n'y a pas de tâche planifiée&nbsp;: la base efface ce qui a dépassé sa date
+        à la première ouverture d'une correction, ou quand le gestionnaire lance la purge (une fonction en base, sans écran).</p>
+    </section>
+
+    <!-- Tout vient du site : mesuré par le navigateur -->
+    <section class="panneau" aria-labelledby="t-fichiers">
+      <h2 id="t-fichiers">🔤 Les polices et les scripts viennent du site</h2>
+      <p class="muet">Une police ou un script servi par un grand service en ligne lui donnerait l'adresse de chaque élève qui ouvre la page.
+        Le site les sert lui-même. Ce que cette page a demandé, compté par le navigateur&nbsp;:</p>
+      <p id="f-bilan" style="margin:8px 0 4px;font-weight:600"></p>
+      <details><summary class="muet" style="cursor:pointer;min-height:40px;padding:9px 0">Voir la liste des fichiers</summary>
+        <pre class="flux" id="f-liste" style="margin-top:6px"></pre></details>
+      <button type="button" id="btn-recompter" style="margin-top:8px">Recompter</button>
+    </section>
+
+    <!-- Les limites, dites franchement -->
+    <section class="panneau explique" aria-labelledby="t-limites">
+      <h2 id="t-limites">Ce que la démo ne cache pas <span class="etiq">propre à la démo</span></h2>
+      <ul class="limites">
+        <li><b>Deux exceptions choisies&nbsp;:</b> depuis le 11/10, le message «&nbsp;J'ai vu un bug&nbsp;» demande le nom et le prénom de l'élève,
+          pour retrouver celui à qui revient le +0,5&nbsp;; depuis le 12/12, le formulaire «&nbsp;Un retour te pose problème&nbsp;?&nbsp;» de la frise de l'IA (terminale) aussi.
+          Ces noms-là entrent en base, dans ces seuls messages.</li>
+        <li><b>La table des noms n'est pas qu'en mémoire&nbsp;:</b> le navigateur la garde avec la session, pour qu'elle survive à un rechargement de l'iPad.
+          Elle s'efface à «&nbsp;Quitter&nbsp;» ou à «&nbsp;Oublier&nbsp;». Douze heures après la connexion, elle ne sert plus, et elle est effacée à la prochaine ouverture du tableau de bord.</li>
+        <li><b>Diapason, le quiz&nbsp;:</b> l'élève tape son prénom et une initiale. Passé 30&nbsp;jours, ils deviennent #1, #2… à la première ouverture d'un écran enseignant de Diapason (durée encore à confirmer).</li>
+        <li><b>Les vidéos</b> sont, pour l'instant, lues chez YouTube. Dans les séquences de SNT, la page ne contacte YouTube qu'au moment où l'élève lance la vidéo.</li>
+        <li><b>Résonance</b>, l'application de tutorat, charge encore deux bibliothèques depuis un service extérieur&nbsp;: c'est un point ouvert.</li>
+      </ul>
+    </section>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var estProf = Demo.vue === 'prof';
+  function echapper(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  var MIN = 60000, H = 3600000;
+  function iso(ms){ return new Date(ms).toISOString(); }
+
+  /* ============================================================
+     1. La fausse base : des copies en attente, avec des PSEUDONYMES.
+        Rien d'autre ne désigne un élève.
+     ============================================================ */
+  var copies = Demo.lire('base.reponses_libres', null);
+  if(!copies){
+    var t0 = Date.now();
+    copies = [
+      { id:'c1', code_activite:'NET-2c', statut:'en_attente', version:1, envoye_le: iso(t0 - 4 * MIN),  eleves:{ pseudo:'demo-orage' } },
+      { id:'c2', code_activite:'NET-1b', statut:'en_attente', version:2, envoye_le: iso(t0 - 25 * MIN), eleves:{ pseudo:'demo-colibri' } },
+      { id:'c3', code_activite:'NET-R1', statut:'en_attente', version:1, envoye_le: iso(t0 - 2 * H),    eleves:{ pseudo:'demo-tilleul' } },
+      { id:'c4', code_activite:'NET-1a', statut:'en_attente', version:1, envoye_le: iso(t0 - 26 * H),   eleves:{ pseudo:'demo-mangue' } }
+    ];
+    Demo.ecrire('base.reponses_libres', copies);
+  }
+
+  /* ============================================================
+     2. La table des noms — sur l'appareil du professeur seulement.
+        En vrai : dans le stockage du navigateur, avec le jeton de
+        session (prof-api.js). Ici : la mémoire de la démo, sous une clé
+        que seule la vue prof lit. La projection ne la voit jamais.
+     ============================================================ */
+  var CLE_APPAREIL = 'appareil-prof.table-des-noms';
+  var PEREMPTION = 12 * H;   /* repris de prof-api.js */
+  var noms = {}, nomsFichier = '';
+  if(estProf){
+    var stocke = Demo.lire(CLE_APPAREIL, null);
+    if(stocke && stocke.ouverte && (Date.now() - stocke.ouverte) <= PEREMPTION){
+      noms = stocke.noms || {}; nomsFichier = stocke.fichier || '';
+    }
+  }
+  function ecrireStocke(){
+    if(!estProf) return;
+    Demo.ecrire(CLE_APPAREIL, Object.keys(noms).length
+      ? { noms: noms, fichier: nomsFichier, ouverte: (Demo.lire(CLE_APPAREIL, null) || {}).ouverte || Date.now() }
+      : null);
+  }
+
+  /* repris de assets/js/prof-api.js (champsCsv) */
+  function champsCsv(ligne, sep) {
+    var out = [], cour = '', guill = false;
+    for (var i = 0; i < ligne.length; i++) {
+      var c = ligne.charAt(i);
+      if (guill) {
+        if (c !== '"') cour += c;
+        else if (ligne.charAt(i + 1) === '"') { cour += '"'; i++; }
+        else guill = false;
+      }
+      else if (c === '"') guill = true;
+      else if (c === sep) { out.push(cour); cour = ''; }
+      else cour += c;
+    }
+    out.push(cour);
+    return out;
+  }
+  /* repris de assets/js/prof-api.js (clefEntete) */
+  function clefEntete(t) {
+    return String(t || '').replace(/^﻿/, '')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z]/g, '');
+  }
+  /* repris de assets/js/prof-api.js (repererEntete) */
+  function repererEntete(lignes, sep) {
+    for (var i = 0; i < lignes.length && i < 30; i++) {
+      var c = champsCsv(lignes[i], sep).map(clefEntete);
+      var iId = -1, iNom = -1, iPrenom = -1;
+      c.forEach(function (t, k) {
+        if (iId    < 0 && /^(identifiant|pseudo|pseudonyme|login|id)$/.test(t)) iId = k;
+        if (iNom   < 0 && /^(nom|nomdefamille)$/.test(t))                       iNom = k;
+        if (iPrenom < 0 && /^(prenom|prenoms)$/.test(t))                        iPrenom = k;
+      });
+      if (iId >= 0 && (iNom >= 0 || iPrenom >= 0))
+        return { ligne: i, id: iId, nom: iNom, prenom: iPrenom };
+    }
+    return null;
+  }
+  /* repris de assets/js/prof-api.js (chargerNoms) ; la fin écrit dans la
+     mémoire de la démo au lieu du localStorage du site */
+  function chargerNoms(texte, fichier) {
+    nomsFichier = fichier || '';
+    var brut = String(texte || '').replace(/^﻿/, '');
+    var lignes = brut.split(/\r?\n/);
+    var sep = (brut.split(';').length >= brut.split(',').length) ? ';' : ',';
+    var ent = repererEntete(lignes, sep);
+    var table = {}, n = 0, ignorees = 0, sansNom = 0, apercu = [];
+    function inscrire(id, nom) {
+      id  = String(id  || '').trim();
+      nom = String(nom || '').replace(/\s+/g, ' ').trim();
+      if (!id) return;
+      if (!nom) { sansNom++; return; }
+      table[id.toLowerCase()] = nom;
+      n++;
+      if (apercu.length < 3) apercu.push([id, nom]);
+    }
+    lignes.forEach(function (ligne, i) {
+      if (ent && i <= ent.ligne) return;
+      var m = champsCsv(ligne, sep).map(function (t) { return t.trim(); });
+      if (!m.some(function (t) { return t !== ''; })) return;
+      if (ent) {
+        var id = m[ent.id] || '';
+        if (!id) { ignorees++; return; }
+        inscrire(id, [
+          ent.nom    >= 0 ? m[ent.nom]    : '',
+          ent.prenom >= 0 ? m[ent.prenom] : ''
+        ].filter(Boolean).join(' '));
+        return;
+      }
+      if (m.length < 2) { ignorees++; return; }
+      if (/^(identifiant|pseudo|login|id)$/i.test(m[0])) return;
+      inscrire(m[0], m.slice(1).filter(Boolean).join(' '));
+    });
+    noms = table;
+    ecrireStocke();
+    return { n: n, ignorees: ignorees, sansNom: sansNom, apercu: apercu };
+  }
+  /* repris de assets/js/prof-api.js (nomDe) : le vrai nom si la table est
+     chargée, le pseudonyme sinon. « C'est ce repli qui fait le mode projection. » */
+  function nomDe(pseudo) {
+    if (!pseudo) return '';
+    return noms[String(pseudo).toLowerCase()] || pseudo;
+  }
+  function nomsCharges(){ return Object.keys(noms).length; }
+
+  /* ============================================================
+     3. La file « À corriger » — repris de prof/index.html
+        (classeAge, quandCourt, repereCopie, nomSequence, comparerPseudos, rendreListe)
+     ============================================================ */
+  var AGE_FRAIS_MIN = 10, AGE_SEANCE_MIN = 40;
+  function classeAge(c){
+    var t = new Date(c.envoye_le);
+    var min = (Date.now() - t.getTime()) / 60000;
+    if(min < AGE_FRAIS_MIN)  return 'age-frais';
+    if(min < AGE_SEANCE_MIN) return 'age-seance';
+    var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    return t < aujourdhui ? 'age-vieux' : 'age-long';
+  }
+  function quandCourt(iso){
+    var t = new Date(iso), min = Math.round((Date.now() - t.getTime()) / 60000);
+    if(min < 1)  return 'à l’instant';
+    if(min < 60) return 'il y a ' + min + ' min';
+    var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    var heure = t.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    if(t >= aujourdhui) return 'aujourd’hui ' + heure;
+    return t.toLocaleDateString('fr-FR', { weekday:'short', day:'2-digit', month:'2-digit' }) + ' ' + heure;
+  }
+  function nomSequence(cle, court){
+    var m = /^snt-([tm])(\d+)$/.exec(String(cle || ''));
+    if(!m) return String(cle || '');
+    if(m[1] === 'm') return (court ? 'M' : 'Module M') + m[2];
+    return (court ? 'T' : 'Thème ') + m[2];
+  }
+  function repereCourt(c){
+    var q = (window.QUESTIONS_SNT || {})[c.code_activite];
+    if(!q || !q.sequence) return c.code_activite;
+    var transv = /^snt-m/.test(q.sequence);
+    return (transv ? 'Transv.' : nomSequence(q.sequence, true))
+      + (q.seance_num ? ' · S' + q.seance_num : '')
+      + (q.rang ? ' · Q' + q.rang : '')
+      + (q.bonus ? ' +' : '');
+  }
+  var COLLATEUR = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+  function comparerPseudos(pa, pb){
+    var na = nomDe(pa), nb = nomDe(pb);
+    var sansA = (na === pa) ? 1 : 0, sansB = (nb === pb) ? 1 : 0;
+    if(sansA !== sansB) return sansA - sansB;
+    return COLLATEUR.compare(na, nb);
+  }
+  function rendreListe(){
+    var file = copies.slice().sort(function(a, b){ return comparerPseudos(a.eleves.pseudo, b.eleves.pseudo); });
+    $('#k-compte').textContent = file.length + ' copies';
+    var ol = $('#k-liste'); ol.innerHTML = '';
+    file.forEach(function(c){
+      var li = document.createElement('li');
+      var b = document.createElement('button'); b.type = 'button';
+      var age = document.createElement('span'); age.className = 'k-age ' + classeAge(c);
+      var nom = document.createElement('span'); nom.className = 'k-nom'; nom.textContent = nomDe(c.eleves.pseudo);
+      var sous = document.createElement('span'); sous.className = 'k-sous';
+      sous.textContent = repereCourt(c) + (c.version > 1 ? ' · réécr. ' + c.version : '') + ' · ' + quandCourt(c.envoye_le);
+      b.appendChild(age); b.appendChild(nom); b.appendChild(sous);
+      b.title = 'Dans la démo, la copie ne s’ouvre pas\u00a0: seul le nom affiché compte ici.';
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+
+  /* ============================================================
+     4. Les réglages : charger, aperçu, oublier — repris de
+        prof/index.html (majEtatNoms, montrerApercu, btn-oublier)
+     ============================================================ */
+  function majEtatNoms(){
+    if(!estProf) return;
+    var n = nomsCharges();
+    var e = $('#etat-noms');
+    e.textContent = n ? (n + (n > 1 ? ' noms chargés' : ' nom chargé')) : 'aucun nom chargé';
+    e.className = 'pastille ' + (n ? 'ok' : 'att');
+    $('#btn-oublier').style.display = n ? '' : 'none';
+    $('#btn-charger').style.display = n ? 'none' : '';
+    var z = $('#apercu-noms');
+    if(n && z.style.display === 'none'){
+      z.textContent = n + ' nom(s) repris de ta session'
+        + (nomsFichier ? ' (' + nomsFichier + ')' : '') + '. Ils s’effaceront avec elle.';
+      z.style.display = '';
+    }
+  }
+  function montrerApercu(r, nomFichier){
+    var z = $('#apercu-noms');
+    if(!r || !r.n){ z.style.display = 'none'; return; }
+    var h = '<b>Vérifie que c\'est bien ta liste</b> — lu dans <code class="mono">'
+          + echapper(nomFichier) + '</code> :<br>';
+    r.apercu.forEach(function(p){
+      h += '<code class="mono">' + echapper(p[0]) + '</code> → ' + echapper(p[1]) + '<br>';
+    });
+    if(r.n > r.apercu.length) h += '<span class="tresmuet">…et ' + (r.n - r.apercu.length) + ' de plus.</span><br>';
+    if(r.ignorees) h += '<span class="tresmuet">' + r.ignorees + ' ligne(s) sans séparateur, ignorée(s).</span><br>';
+    if(r.sansNom) h += '<span class="tresmuet">' + r.sansNom
+      + (r.sansNom > 1 ? ' identifiants sont sans nom' : ' identifiant est sans nom')
+      + ' dans le fichier\u00a0: il reste affiché sous son pseudonyme.</span>';
+    z.innerHTML = h;
+    z.style.display = '';
+  }
+  if(estProf){
+    $('#btn-charger').addEventListener('click', function(){
+      var bt = this; bt.disabled = true;
+      /* En vrai, le fichier est choisi sur l'appareil (champ « fichier ») et
+         lu par FileReader : rien n'est demandé au serveur. Ici, le fichier
+         fictif est rangé dans la démo. La lecture est celle du site. */
+      fetch('table-des-noms-FICTIVE.xlsx')
+        .then(function(r){ if(!r.ok) throw new Error('fichier fictif introuvable'); return r.arrayBuffer(); })
+        .then(function(tampon){
+          if(!LireXlsx.estXlsx(tampon)) throw new Error('pas un classeur .xlsx');
+          return LireXlsx.enTexte(tampon);
+        })
+        .then(function(texte){
+          var r = chargerNoms(texte, 'table-des-noms-FICTIVE.xlsx');
+          majEtatNoms(); montrerApercu(r, 'table-des-noms-FICTIVE.xlsx');
+          rendreTout();
+          Demo.evenement('Table des noms chargée sur l’appareil du professeur\u00a0: ' + r.n + ' noms. La base n’a rien reçu.');
+        })
+        .catch(function(err){ alert('La table fictive n’a pas pu être lue (' + (err && err.message || err) + ').'); })
+        .then(function(){ bt.disabled = false; });
+    });
+    $('#btn-oublier').addEventListener('click', function(){
+      noms = {}; nomsFichier = ''; ecrireStocke();
+      $('#apercu-noms').style.display = 'none';
+      majEtatNoms(); rendreTout();
+      Demo.evenement('Table oubliée\u00a0: l’écran du professeur repasse en pseudonymes.');
+    });
+  }
+
+  /* ============================================================
+     5. Le circuit (propre à la démo)
+     ============================================================ */
+  function rendreCircuit(){
+    /* la vraie demande de prof/index.html (chargerFile) */
+    $('#c-demande').textContent = 'GET /rest/v1/reponses_libres\n?select=id,code_activite,texte,\nstatut,version,envoye_le,\neleves(pseudo,classe_id,\neleves_classes(classe_id))\n&statut=eq.en_attente';
+    $('#c-reponse').textContent = '[\n' + copies.map(function(c){
+      return '  { "code_activite": "' + c.code_activite + '",\n    "texte": "…", "statut": "en_attente",\n    "eleves": { "pseudo": "' + c.eleves.pseudo + '" } }';
+    }).join(',\n') + '\n]';
+    var z = $('#c-appareil');
+    var n = nomsCharges();
+    if(!n){
+      z.innerHTML = '<p class="vide-appareil">' + (estProf
+        ? 'Rien pour l’instant. Touchez «&nbsp;Charger la table (fichier fictif)&nbsp;».'
+        : 'Rien. Ce poste n’a pas la table des noms&nbsp;: la classe ne voit que des pseudonymes.') + '</p>';
+      return;
+    }
+    var stocke = Demo.lire(CLE_APPAREIL, null) || {};
+    var fin = new Date((stocke.ouverte || Date.now()) + PEREMPTION);
+    var lignes = Object.keys(noms).map(function(k){ return k + ' → ' + noms[k]; }).join('\n');
+    z.innerHTML = '<p class="vide-appareil" style="margin-bottom:6px">Table des noms, lue dans <code>' + echapper(nomsFichier) + '</code>&nbsp;:</p>'
+      + '<pre class="flux">' + echapper(lignes) + '</pre>'
+      + '<p class="tresmuet" style="margin:6px 0 0">Jamais envoyée. Effacée à «&nbsp;Oublier&nbsp;» ou à «&nbsp;Quitter&nbsp;». Après le '
+      + echapper(fin.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit' })) + ' à '
+      + echapper(fin.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })) + ' (12&nbsp;h après la connexion&nbsp;; ici, après le chargement), elle ne sert plus, '
+      + 'et elle est effacée à la prochaine ouverture du tableau de bord.</p>';
+  }
+
+  function rendreTout(){ rendreListe(); rendreCircuit(); }
+
+  /* ============================================================
+     6. La correction par QR — repris de outils/correction/index.html
+        (octets, lireBloc, erreur, tête d'afficher) et de
+        bdd/schema/056 (correction_lire, correction_purger)
+     ============================================================ */
+  function b64url(u){ var s = ''; for(var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64(u){ var s = ''; for(var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+  /* repris de outils/correction/index.html (octets) */
+  function octets(b64) {
+    var s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
+    var u = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u;
+  }
+  function fmt(x) { if (x == null) return "—"; return String(Math.round(x * 100) / 100).replace(".", ","); }
+
+  /* La date du jour, calculée à la main (règle du site : jamais toISOString) */
+  function dateLocale(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function aujourdhui(){ return Demo.lire('horloge', null) || dateLocale(new Date()); }
+
+  /* Ce que fait le PC du professeur (fiches_qr.py) avant l'envoi : il
+     compresse, chiffre, et ne garde la clé que pour le QR. Ici, le
+     navigateur le fait à sa place, sur un contenu FICTIF. */
+  async function chiffrer(objet){
+    var cle = crypto.getRandomValues(new Uint8Array(16));
+    var iv  = crypto.getRandomValues(new Uint8Array(12));
+    var brut = new TextEncoder().encode(JSON.stringify(objet));
+    var comp = new Uint8Array(await new Response(new Blob([brut]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    var k = await crypto.subtle.importKey('raw', cle, 'AES-GCM', false, ['encrypt']);
+    var chiffre = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, comp));
+    var bloc = new Uint8Array(12 + chiffre.length); bloc.set(iv); bloc.set(chiffre, 12);
+    return { contenu: b64(bloc), cle: b64url(cle) };
+  }
+  function identifiant(){ return b64url(crypto.getRandomValues(new Uint8Array(16))); }
+
+  async function preparerCorrections(){
+    if(Demo.lire('base.corrections_en_ligne', null)) return;
+    var lot = 'demo-devoir-fictif', expire = '2027-08-31';
+    var lignes = [], fiche = null;
+    var eleves = [
+      { note: 14.5, appreciation: 'Appréciation fictive, pour la démonstration.' },
+      { note: 11,   appreciation: 'Appréciation fictive.' },
+      { note: 16,   appreciation: 'Appréciation fictive.' }
+    ];
+    for(var i = 0; i < eleves.length; i++){
+      var id = identifiant();
+      var r = await chiffrer({ titre: 'Devoir fictif de la démo', sous_titre: '2nde démo · données fictives',
+        note: eleves[i].note, sur: 20, appreciation: eleves[i].appreciation, efface_le: '31 août 2027' });
+      lignes.push({ id: id, contenu: r.contenu, lot: lot, expire_le: expire });
+      if(i === 0) fiche = id + '.' + r.cle;   /* la fiche papier de l'élève : la clé n'est QUE là */
+    }
+    Demo.ecrire('fiche-papier.qr', fiche);
+    Demo.ecrire('base.corrections_en_ligne', lignes);
+  }
+
+  /* repris de bdd/schema/056 (correction_lire) : la purge passe d'abord,
+     puis un identifiant connu rend son bloc, ou rien. */
+  function correction_lire(p_id){
+    var table = Demo.lire('base.corrections_en_ligne', []), jour = aujourdhui();
+    var restent = table.filter(function(l){ return !(l.expire_le < jour); });
+    var effaces = table.length - restent.length;
+    if(effaces) Demo.ecrire('base.corrections_en_ligne', restent);
+    if(!p_id || !/^[A-Za-z0-9_-]{22}$/.test(p_id)) return { bloc: null, effaces: effaces };
+    var l = restent.filter(function(x){ return x.id === p_id; })[0];
+    return { bloc: l ? l.contenu : null, effaces: effaces };
+  }
+  /* repris de bdd/schema/056 (correction_purger) */
+  function correction_purger(){
+    var table = Demo.lire('base.corrections_en_ligne', []), jour = aujourdhui();
+    var restent = table.filter(function(l){ return !(l.expire_le < jour); });
+    Demo.ecrire('base.corrections_en_ligne', restent);
+    return table.length - restent.length;
+  }
+
+  function adresseQR(){
+    var qr = Demo.lire('fiche-papier.qr', '');
+    return { qr: qr, url: location.origin + location.pathname.replace(/formation\/demos\/48-rgpd\/.*$/, 'outils/correction/') + '#' + qr };
+  }
+  function montrerAdresse(){
+    var a = adresseQR(), i = a.url.indexOf('#');
+    $('#qr-adresse').innerHTML = echapper(a.url.slice(0, i)) + '<span class="cle-hash">' + echapper(a.url.slice(i)) + '</span>';
+  }
+
+  /* repris de outils/correction/index.html (ouvrir, lireBloc), avec la
+     fausse base au lieu de fetch ; chaque étape est racontée. */
+  async function ouvrirQR(hash){
+    var j = $('#qr-journal'), rendu = $('#qr-rendu');
+    j.innerHTML = ''; rendu.innerHTML = '';
+    function etape(ico, html){ var li = document.createElement('li'); li.innerHTML = '<span aria-hidden="true">' + ico + '</span><span>' + html + '</span>'; j.appendChild(li); }
+    var a = adresseQR();
+    var url = new URL(a.url.split('#')[0] + '#' + hash);
+    etape('📄', '<span class="q">Le navigateur ouvre la page</span>&nbsp;: <code>GET ' + echapper(url.pathname) + '</code>. '
+      + 'Le «&nbsp;#&nbsp;» et ce qui le suit ne partent jamais dans une requête&nbsp;: c\'est la règle des navigateurs.');
+    var h = hash.split('.');
+    if (h.length !== 2 || !/^[A-Za-z0-9_-]{22}$/.test(h[0]) || !/^[A-Za-z0-9_-]{22}$/.test(h[1])) {
+      etape('⚠️', '<span class="erreur-qr">Cette adresse est incomplète.</span>'); return;
+    }
+    etape('📨', '<span class="q">La page demande le bloc à la base</span>&nbsp;: <code>POST /rest/v1/rpc/correction_lire</code>, '
+      + 'avec pour seul contenu <code>{"p_id":"' + echapper(h[0]) + '"}</code>. La clé n\'y est pas.');
+    var r = correction_lire(h[0]);
+    if(r.effaces) Demo.evenement('Date dépassée\u00a0: ' + r.effaces + ' correction(s) effacée(s) par la base au passage.');
+    rendreTable();
+    if(!r.bloc){
+      etape('🗑️', '<span class="erreur-qr">Ce document n’existe pas ou n’est plus en ligne.</span>'
+        + (r.effaces ? ' La base vient d\'effacer ' + r.effaces + ' ligne(s) dont la date était passée.' : ''));
+      Demo.evenement('Correction introuvable\u00a0: elle a été effacée après sa date.');
+      return;
+    }
+    etape('🔒', '<span class="q">La base répond un bloc illisible</span>&nbsp;: <code style="overflow-wrap:anywhere">' + echapper(r.bloc.slice(0, 48)) + '…</code> ('
+      + Math.round(r.bloc.length * 3 / 4) + '&nbsp;octets). Elle ne peut pas le lire non plus.');
+    try {
+      var brut = octets(r.bloc);
+      var cle = await crypto.subtle.importKey("raw", octets(h[1]), "AES-GCM", false, ["decrypt"]);
+      var clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: brut.slice(0, 12) }, cle, brut.slice(12));
+      var flux = new Blob([clair]).stream().pipeThrough(new DecompressionStream("deflate"));
+      var d = JSON.parse(new TextDecoder().decode(new Uint8Array(await new Response(flux).arrayBuffer())));
+      etape('🔓', '<span class="q">Le navigateur déchiffre avec la clé du «&nbsp;#&nbsp;»</span>, sur l\'appareil de l\'élève.');
+      /* repris de outils/correction/index.html (afficher : la tête et le pied seulement) */
+      rendu.innerHTML = '<div class="qr-page"><div class="carte"><div class="tete"><div><h1>' + echapper(d.titre) + '</h1><div class="sous">' + echapper(d.sous_titre) + '</div></div>'
+        + '<div class="note"><div class="num">' + fmt(d.note) + '</div><div class="den">' + fmt(d.sur) + '</div></div></div>'
+        + '<div class="appr"><div class="lbl" style="margin-top:0">Appréciation</div>' + echapper(d.appreciation) + '</div>'
+        + '<p class="pied">Cette correction reste en ligne jusqu’au ' + echapper(d.efface_le)
+        + ', puis elle est effacée. Seul ton QR code permet de l’ouvrir\u00a0: ton nom n’est enregistré nulle part en ligne.</p></div></div>';
+      Demo.evenement('Correction ouverte\u00a0: la base n’a reçu que l’identifiant\u00a0; la clé est restée dans l’adresse.');
+    } catch (e) {
+      etape('⛔', '<span class="erreur-qr">Ce document ne peut pas être ouvert avec ce QR code.</span> Sans la bonne clé, le bloc reste illisible.');
+      Demo.evenement('Mauvaise clé\u00a0: le bloc reste illisible, même pour qui l’a reçu.');
+    }
+  }
+
+  function rendreTable(){
+    var table = Demo.lire('base.corrections_en_ligne', []);
+    var t = $('#purge-table');
+    var h = '<thead><tr><th>id</th><th>contenu</th><th>lot</th><th>expire_le</th></tr></thead><tbody>';
+    if(!table.length) h += '<tr><td colspan="4" class="muet">Aucune ligne&nbsp;: tout ce qui avait dépassé sa date est effacé.</td></tr>';
+    table.forEach(function(l){
+      h += '<tr><td class="mono">' + echapper(l.id.slice(0, 8)) + '…</td>'
+        + '<td class="mono">' + echapper(l.contenu.slice(0, 18)) + '… <span class="tresmuet">(chiffré)</span></td>'
+        + '<td class="mono">' + echapper(l.lot) + '</td>'
+        + '<td class="mono">' + echapper(l.expire_le) + '</td></tr>';
+    });
+    t.innerHTML = h + '</tbody>';
+  }
+  function majJour(){
+    var sept = Demo.lire('horloge', null) === '2027-09-01';
+    $('#j-auj').setAttribute('aria-pressed', String(!sept));
+    $('#j-sept').setAttribute('aria-pressed', String(sept));
+  }
+  $('#j-auj').addEventListener('click', function(){ Demo.ecrire('horloge', null); majJour(); $('#purge-etat').textContent = 'Nous sommes aujourd’hui\u00a0: les corrections de l’année sont en ligne.'; });
+  $('#j-sept').addEventListener('click', function(){ Demo.ecrire('horloge', '2027-09-01'); majJour();
+    $('#purge-etat').textContent = 'Nous sommes le 1ᵉʳ septembre 2027. Rien n’est encore effacé\u00a0: la base attend la prochaine lecture.'; });
+  $('#btn-lire').addEventListener('click', function(){ ouvrirQR(adresseQR().qr); $('#purge-etat').textContent = ''; });
+  $('#btn-purger').addEventListener('click', function(){
+    var n = correction_purger(); rendreTable();
+    $('#purge-etat').textContent = n ? n + ' ligne(s) effacée(s).' : 'Rien à effacer\u00a0: aucune ligne n’a dépassé sa date.';
+    if(n) Demo.evenement('Purge à la demande\u00a0: ' + n + ' correction(s) effacée(s).');
+  });
+  $('#btn-qr').addEventListener('click', function(){ ouvrirQR(adresseQR().qr); });
+  $('#btn-qr-faux').addEventListener('click', function(){
+    var qr = adresseQR().qr, p = qr.split('.');
+    /* le PREMIER caractère de la clé : le dernier ne porte que des bits de remplissage */
+    var c = p[1], premier = c.charAt(0) === 'A' ? 'g' : 'A';
+    ouvrirQR(p[0] + '.' + premier + c.slice(1));
+  });
+
+  /* ============================================================
+     7. Les fichiers demandés par cette page, comptés par le navigateur
+     ============================================================ */
+  function compterFichiers(){
+    var entrees = (performance.getEntriesByType ? performance.getEntriesByType('resource') : []);
+    var ici = location.origin, dehors = [], liste = [];
+    entrees.forEach(function(e){
+      var u; try { u = new URL(e.name); } catch(x){ return; }
+      if(u.protocol === 'data:' || u.protocol === 'blob:') return;
+      if(u.origin !== ici) dehors.push(u.origin);
+      liste.push((u.origin === ici ? '' : u.origin) + u.pathname.replace(/^.*\/(assets|formation|outils)\//, '…/$1/'));
+    });
+    var polices = liste.filter(function(n){ return /\.woff2?$/.test(n); }).length;
+    $('#f-bilan').textContent = (liste.length + 1) + ' fichiers demandés, page comprise, dont ' + polices + ' polices\u00a0: '
+      + (dehors.length ? dehors.length + ' hors du site.' : 'tous servis par le site lui-même, aucun ailleurs.');
+    $('#f-liste').textContent = liste.join('\n');
+  }
+  $('#btn-recompter').addEventListener('click', compterFichiers);
+
+  /* ============================================================
+     Démarrage
+     ============================================================ */
+  majEtatNoms();
+  rendreTout();
+  rendreTable();
+  majJour();
+  preparerCorrections().then(function(){
+    montrerAdresse(); rendreTable();
+    $('#btn-qr').disabled = false; $('#btn-qr-faux').disabled = false;
+  }).catch(function(){
+    $('#qr-adresse').textContent = 'Ce navigateur ne sait pas chiffrer ici (il faut une page sécurisée).';
+  });
+  setTimeout(compterFichiers, 1200);
+
+  if(!estProf){
+    var chezLeProf = Demo.lire(CLE_APPAREIL, null);
+    if(chezLeProf && chezLeProf.noms && Object.keys(chezLeProf.noms).length)
+      Demo.evenement('Projection\u00a0: les mêmes copies, en pseudonymes. La table des noms est restée sur l’appareil du professeur.');
+  }
+  /* Dans la démo, la file suit l'autre vue (en vrai : au rechargement). */
+  Demo.ecouter('base.corrections_en_ligne', function(v, distant){ if(distant) rendreTable(); });
+  Demo.ecouter('horloge', function(v, distant){ if(distant) majJour(); });
+  Demo.ecouter('fiche-papier.qr', function(v, distant){ if(distant) montrerAdresse(); });
+})();
+</script>
+</body>
+</html>

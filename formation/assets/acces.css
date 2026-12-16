@@ -1,0 +1,116 @@
+/* ============================================================
+ *  acces.css — « Affichage et lecture » (acces.js). À L'ESSAI.
+ *  1. couleurs distinctes   2. texte aéré   3. taille   4. voix
+ *  5. le bouton et le panneau
+ *  Rien ici ne s'applique tant qu'un réglage n'est pas choisi.
+ * ============================================================ */
+
+/* ---------- 1. Couleurs distinctes ----------
+   Le couple rouge et vert de la charte est celui que le daltonisme le
+   plus courant confond : il devient bleu et vermillon, deux teintes de la
+   palette d'Okabe et Ito, écartées aussi en clarté. Les marques ne
+   reposent plus sur la couleur seule : ✓ et soulignés. */
+html[data-acc-couleurs="distinctes"] {
+  --ch-vert: #0072B2;        --ch-vert-fort: #005A8E;   --ch-vert-pale: #DDEDF7;
+  --ch-rouge: #D55E00;       --ch-rouge-fort: #A34700;  --ch-rouge-pale: #FBE7D6;
+  --ch-saumon: #E6B3CF;      --ch-saumon-fort: #8A3A6B; --ch-saumon-pale: #F9EBF3;
+  --ch-jaune: #F0D84A;       --ch-jaune-fort: #5E5200;  --ch-jaune-pale: #FCF7D9;
+  --p-adapter: #005A8E;      --p-corriger: #A34700;     --p-animer: #8A3A6B;
+}
+html[data-acc-couleurs="distinctes"] main p a, html[data-acc-couleurs="distinctes"] main li a { text-decoration: underline; text-underline-offset: .15em; }
+html[data-acc-couleurs="distinctes"] .h-puce[aria-pressed="true"]::before,
+html[data-acc-couleurs="distinctes"] .h-puce[aria-current="true"]::before { content: '✓ '; }
+html[data-acc-couleurs="distinctes"] .h-coeur[aria-pressed="true"],
+html[data-acc-couleurs="distinctes"] .f-coeur[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ch-marine, #2A3058); }
+
+/* ---------- 2. Texte aéré ----------
+   Ce que la recherche soutient, c'est l'espacement, pas une police
+   spéciale : lettres et mots écartés, lignes à 1,65, aligné à gauche,
+   ni italique ni tout-capitales, fond crème. Inter est déjà hébergée. */
+html[data-acc-texte="aere"] body { --ch-gris: #F7F1E1; }
+html[data-acc-texte="aere"] body.f-page { --bg: #F7F1E1; --surface: #FFFDF6; --surface-2: #F7F1E1; }
+html[data-acc-texte="aere"] body.s-participer { background: #F7F1E1; }
+html[data-acc-texte="aere"] main :is(h1, h2, h3, h4, p, li, dt, dd, blockquote, figcaption, a, button, label, span, b, small) {
+  font-style: normal !important; text-transform: none !important;
+}
+html[data-acc-texte="aere"] main :is(h1, h2, h3, h4) { font-family: 'Inter', sans-serif !important; letter-spacing: .02em !important; line-height: 1.3 !important; }
+html[data-acc-texte="aere"] main :is(p, dd, blockquote, figcaption, li) {
+  font-family: 'Inter', sans-serif; letter-spacing: .07em; word-spacing: .2em; line-height: 1.65; text-align: left;
+}
+html[data-acc-texte="aere"] main :is(button, label) { letter-spacing: .03em; word-spacing: .1em; }
+html[data-acc-texte="aere"] .f-chapo { max-width: 62ch; }
+/* les textes centrés par choix d'écran restent centrés : une seule ligne */
+html[data-acc-texte="aere"] main :is(.s-regardez, .s-attente, .s-acc, .s-dia-tab-scene) p { text-align: center; }
+
+/* ---------- 3. Taille ---------- */
+html[data-acc-taille="2"] { --acc-z: 1.15; }
+html[data-acc-taille="3"] { --acc-z: 1.3; }
+html[data-acc-taille] .f-contenu, html[data-acc-taille] .s-tablette { zoom: var(--acc-z); }
+/* les deux fenêtres (« Mon idée », 🙋) vivent hors de la page : même taille, même air */
+html[data-acc-taille] :is(.s-idees-boite, .f-q) { zoom: var(--acc-z); }
+html[data-acc-taille] .s-idees-boite { max-width: calc(min(760px, 100vw - 32px) / var(--acc-z)); }
+html[data-acc-taille] .f-q { width: min(520px, calc((100vw - 24px) / var(--acc-z))); max-height: calc((100dvh - 24px) / var(--acc-z)); }
+html[data-acc-texte="aere"] :is(.s-idees-boite, .f-q) :is(p, li, label, legend, input, textarea, button, h2) {
+  font-family: 'Inter', sans-serif; font-style: normal; text-transform: none; letter-spacing: .05em; word-spacing: .15em; line-height: 1.55;
+}
+html[data-acc-taille] .s-ouv-fiche { max-height: calc((100dvh - 40px) / var(--acc-z)); }
+
+/* ---------- 4. La voix ---------- */
+.acc-lu { outline: 4px solid var(--ch-jaune, #FFCE44) !important; outline-offset: 4px; border-radius: 6px; background-color: var(--ch-jaune-pale, #FFF5D6); }
+html.acc-toucher main :is(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption) { cursor: help; }
+.acc-lecteur { position: fixed; z-index: 75; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); }
+.acc-lecteur[hidden] { display: none; }
+.acc-lecteur button {
+  min-height: 56px; padding: 0 1.3rem; border-radius: 999px; border: 3px solid #fff; cursor: pointer;
+  background: var(--ch-marine, #2A3058); color: #fff; font: 700 1.05rem 'Inter', sans-serif; box-shadow: 0 6px 18px rgba(42, 48, 88, .35);
+}
+
+/* ---------- 5. Le bouton et le panneau ---------- */
+.acc-bouton {
+  flex: none; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; min-width: 44px; padding: 0 .8rem;
+  border-radius: 999px; border: 2px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; cursor: pointer;
+  font: 700 1.1rem 'Space Grotesk', 'Inter', sans-serif;
+}
+.acc-bouton:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
+.acc-bouton.acc-regle { background: #fff; color: var(--ch-marine, #2A3058); border-color: #fff; }
+.acc-bouton-son { font-size: .95rem; }
+.acc-voile {
+  position: fixed; inset: 0; z-index: 90; display: flex; justify-content: flex-end; align-items: stretch;
+  background: rgba(42, 48, 88, .5);
+}
+.acc-panneau {
+  width: min(430px, 100%); box-sizing: border-box; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 1rem; padding: 1.2rem 1.3rem max(1.2rem, env(safe-area-inset-bottom));
+  background: #fff; color: var(--ch-marine, #2A3058); font: 400 1.05rem/1.45 'Inter', sans-serif; outline: none;
+  border-top: 6px solid transparent; border-image: var(--ch-lisere, #2A3058) 1;
+}
+.acc-tete { display: flex; align-items: center; gap: .6rem; }
+.acc-tete h2 { margin: 0; font: 700 1.4rem/1.2 'Space Grotesk', 'Inter', sans-serif; color: inherit; }
+.acc-essai { padding: .1rem .6rem; border-radius: 999px; background: var(--ch-jaune, #FFCE44); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.acc-fermer { margin-left: auto; flex: none; width: 48px; height: 48px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ch-marine-pale, #E7E9F2); color: inherit; font-size: 1.2rem; cursor: pointer; }
+.acc-choix { margin: 0; padding: 0; border: 0; min-width: 0; }
+.acc-choix legend { padding: 0; margin: 0 0 .4rem; font-weight: 700; }
+.acc-options { display: flex; gap: .5rem; flex-wrap: wrap; }
+.acc-options button, .acc-ecran, .acc-raz {
+  flex: 1 1 auto; min-height: 52px; padding: .4rem .9rem; border-radius: 12px; cursor: pointer; text-align: center;
+  border: 2px solid #CDD1E1; background: #fff; color: inherit; font: 600 1.02rem/1.25 'Inter', sans-serif;
+}
+.acc-options button small { font-weight: 400; font-size: .85em; display: block; }
+.acc-options button[aria-pressed="true"] { background: var(--ch-marine, #2A3058); border-color: var(--ch-marine, #2A3058); color: #fff; }
+.acc-options button[aria-pressed="true"]::before { content: '✓ '; }
+.acc-options button:disabled { opacity: .45; cursor: default; }
+.acc-a1 { font-size: 1.05rem; } .acc-a2 { font-size: 1.4rem; } .acc-a3 { font-size: 1.8rem; }
+.acc-voix { display: grid; gap: .5rem; }
+.acc-ecran { width: 100%; background: var(--ch-jaune-pale, #FFF5D6); border-color: var(--ch-jaune, #FFCE44); }
+.acc-description { margin: 0; padding: .8rem 1rem; border-radius: 12px; background: var(--ch-marine-pale, #E7E9F2); }
+.acc-vitesse button { min-height: 44px; font-size: .95rem; }
+.acc-sans-voix { margin: .5rem 0 0; font-size: .95rem; color: var(--ch-rouge-fort, #BE3B45); }
+.acc-nuancier { display: flex; margin: -.4rem 0 0; height: 12px; border-radius: 6px; overflow: hidden; }
+.acc-nuancier i { flex: 1; } .acc-nuancier i:nth-child(1) { background: var(--ch-vert, #038C75); } .acc-nuancier i:nth-child(2) { background: var(--ch-jaune, #FFCE44); }
+.acc-nuancier i:nth-child(3) { background: var(--ch-saumon, #F5A590); } .acc-nuancier i:nth-child(4) { background: var(--ch-rouge, #D2555E); }
+.acc-pied { display: flex; gap: .8rem; align-items: center; margin-top: auto; padding-top: .8rem; border-top: 1px solid #D9DBE4; }
+.acc-pied p { margin: 0; flex: 1; font-size: .9rem; color: var(--ch-marine-doux, #565C7D); }
+.acc-raz { flex: none; min-height: 44px; font-size: .95rem; }
+.acc-panneau :focus-visible, .acc-bouton:focus-visible, .acc-lecteur button:focus-visible { outline: 3px solid var(--ch-jaune, #FFCE44); outline-offset: 3px; }
+.acc-voile [hidden] { display: none !important; }
+@media print { .acc-bouton, .acc-voile, .acc-lecteur { display: none !important; } }

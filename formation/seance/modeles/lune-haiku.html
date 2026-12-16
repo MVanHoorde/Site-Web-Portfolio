@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les phases de la Lune</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #eef3fa;
+    color: #1d2433;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 4px 0 6px; }
+  .intro { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.45; }
+  .panels {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(20, 40, 80, .12);
+    padding: 12px;
+  }
+  .card h2 { font-size: 1.05rem; margin: 2px 0 8px; }
+  svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+  #sky1 { touch-action: none; cursor: grab; user-select: none; }
+  #sky1.dragging { cursor: grabbing; }
+  .hint { font-size: .9rem; color: #4a5568; margin: 8px 2px 0; }
+
+  .info {
+    margin-top: 12px;
+    background: #f7f9fc;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .phase-name { font-size: 1.4rem; font-weight: 700; margin: 0 0 6px; color: #1f3a7a; }
+  .stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 1rem; }
+  .stats b { color: #1d2433; }
+
+  .controls { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #2f5bd3;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary { background: #dfe7f5; color: #1f3a7a; }
+  button[aria-pressed="true"] { background: #e8a317; color: #1d2433; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #e8a317; outline-offset: 2px; }
+  input[type=range] { width: 100%; height: 36px; }
+  label.slider-label { font-size: .95rem; }
+
+  .lesson { margin-top: 16px; }
+  .lesson ul { margin: 6px 0 0; padding-left: 1.2em; line-height: 1.55; font-size: 1.02rem; }
+  .lesson li { margin-bottom: 4px; }
+  .caption { font-size: .95rem; color: #4a5568; margin: 8px 2px 0; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pourquoi la Lune change-t-elle de forme ?</h1>
+  <p class="intro">Fais glisser la Lune autour de la Terre avec ton doigt. À droite, tu vois ce qu'on voit depuis la France.</p>
+
+  <div class="panels">
+    <section class="card" aria-label="Vue de l'espace">
+      <h2>Vue de l'espace (le Soleil est à droite)</h2>
+      <svg id="sky1" viewBox="0 0 500 380" role="application" aria-label="Glisse la Lune sur son orbite autour de la Terre">
+        <defs>
+          <clipPath id="earthClip"><circle cx="250" cy="190" r="42"/></clipPath>
+          <radialGradient id="sunGlow">
+            <stop offset="0" stop-color="#ffe27a" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#ffe27a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="500" height="380" fill="#0b1233"/>
+        <g fill="#fff" opacity=".7">
+          <circle cx="40" cy="40" r="1.6"/><circle cx="90" cy="320" r="1.3"/>
+          <circle cx="150" cy="60" r="1.2"/><circle cx="330" cy="30" r="1.5"/>
+          <circle cx="410" cy="330" r="1.4"/><circle cx="60" cy="200" r="1.1"/>
+          <circle cx="210" cy="355" r="1.3"/><circle cx="470" cy="90" r="1.2"/>
+        </g>
+
+        <!-- Orbite -->
+        <circle cx="250" cy="190" r="150" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+        <!-- Soleil et rayons -->
+        <circle cx="480" cy="190" r="62" fill="url(#sunGlow)"/>
+        <circle cx="480" cy="190" r="34" fill="#ffd23f"/>
+        <line x1="446" y1="190" x2="298" y2="190" stroke="rgba(255,210,63,.45)" stroke-width="2" stroke-dasharray="4 6"/>
+        <text x="480" y="250" fill="#ffe27a" font-size="15" text-anchor="middle">Soleil</text>
+
+        <!-- Terre -->
+        <circle cx="250" cy="190" r="42" fill="#2e86de"/>
+        <g clip-path="url(#earthClip)">
+          <ellipse cx="236" cy="178" rx="16" ry="11" fill="#55b36a"/>
+          <ellipse cx="264" cy="200" rx="10" ry="16" fill="#55b36a"/>
+          <ellipse cx="226" cy="210" rx="9" ry="6" fill="#55b36a"/>
+        </g>
+        <circle cx="250" cy="190" r="42" fill="none" stroke="rgba(255,255,255,.25)"/>
+        <text x="250" y="255" fill="#cfe3ff" font-size="15" text-anchor="middle">Terre</text>
+
+        <!-- Lune (groupe déplacé par le script) -->
+        <g id="moon1">
+          <circle r="22" fill="#f5ecc8"/>
+          <g fill="#c9bf9c">
+            <circle cx="-6.6" cy="-4.4" r="4.4"/>
+            <circle cx="5.5" cy="2.2" r="3.3"/>
+            <circle cx="-2.2" cy="7.7" r="2.6"/>
+            <circle cx="8.8" cy="-8.8" r="2.2"/>
+            <circle cx="-9.9" cy="6.6" r="1.8"/>
+          </g>
+          <path id="dark1" fill="#1c2140"/>
+          <circle r="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+        </g>
+        <!-- Zone de saisie invisible autour de la Lune et de l'orbite -->
+        <circle id="grab1" r="40" fill="transparent"/>
+      </svg>
+      <p class="hint">Glisse la Lune sur son orbite, ou utilise la barre ci-dessous.</p>
+    </section>
+
+    <section class="card" aria-label="Vue depuis la France">
+      <h2>Ce qu'on voit depuis la France</h2>
+      <svg viewBox="0 0 400 300" aria-label="Aspect de la Lune dans le ciel de France">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#050a22"/>
+            <stop offset="1" stop-color="#1b2d6b"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#skyGrad)"/>
+        <g fill="#fff" opacity=".75">
+          <circle cx="30" cy="30" r="1.4"/><circle cx="90" cy="70" r="1.1"/>
+          <circle cx="350" cy="40" r="1.5"/><circle cx="310" cy="95" r="1.1"/>
+          <circle cx="60" cy="150" r="1.2"/><circle cx="370" cy="170" r="1.3"/>
+          <circle cx="150" cy="30" r="1.0"/><circle cx="25" cy="110" r="1.0"/>
+        </g>
+        <path d="M0 250 Q100 225 200 245 T400 240 L400 300 L0 300 Z" fill="#0d1a1f"/>
+        <g id="moon2" transform="translate(200,120)">
+          <circle r="85" fill="#f5ecc8"/>
+          <g fill="#c9bf9c">
+            <circle cx="-25.5" cy="-17" r="17"/>
+            <circle cx="21.25" cy="8.5" r="12.75"/>
+            <circle cx="-8.5" cy="29.75" r="10.2"/>
+            <circle cx="34" cy="-34" r="8.5"/>
+            <circle cx="-38.25" cy="25.5" r="6.8"/>
+          </g>
+          <path id="dark2" fill="#1c2140"/>
+          <circle r="85" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+        </g>
+        <text x="14" y="26" fill="#fff" font-size="15">Vue depuis la France</text>
+        <text x="14" y="44" fill="#b8c7ee" font-size="12">Ciel de nuit, hémisphère Nord</text>
+      </svg>
+      <p class="caption">Dans l'hémisphère Nord, la partie éclairée est à <b>droite</b> quand la Lune grossit, et à <b>gauche</b> quand elle diminue.</p>
+    </section>
+  </div>
+
+  <section class="card info" aria-live="polite">
+    <p class="phase-name" id="phaseName">—</p>
+    <div class="stats">
+      <span>Jour du cycle : <b id="dayVal">0</b> sur 29,5</span>
+      <span>Partie éclairée : <b id="litVal">0</b> %</span>
+    </div>
+  </section>
+
+  <section class="card controls">
+    <label class="slider-label" for="slider">Position de la Lune sur son orbite</label>
+    <input type="range" id="slider" min="0" max="359" step="1" value="60">
+    <div class="presets">
+      <button class="secondary" data-angle="0">Nouvelle Lune</button>
+      <button class="secondary" data-angle="90">Premier quartier</button>
+      <button class="secondary" data-angle="180">Pleine Lune</button>
+      <button class="secondary" data-angle="270">Dernier quartier</button>
+      <button id="animBtn" aria-pressed="false">▶ Animer</button>
+    </div>
+  </section>
+
+  <section class="card lesson">
+    <h2>À retenir</h2>
+    <ul>
+      <li>La Lune n'a pas de lumière propre : c'est le <b>Soleil</b> qui l'éclaire.</li>
+      <li>Il fait toujours jour sur une moitié de la Lune, mais nous ne voyons pas toujours cette moitié en entier.</li>
+      <li>Quand la Lune est entre la Terre et le Soleil, sa face éclairée est tournée loin de nous : c'est la <b>Nouvelle Lune</b>.</li>
+      <li>Quand la Terre est entre le Soleil et la Lune, toute la face éclairée nous est tournée : c'est la <b>Pleine Lune</b>.</li>
+      <li>Un cycle complet dure environ <b>29,5 jours</b>.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var CX = 250, CY = 190, D = 150;      // Terre et orbite (vue de l'espace)
+  var R1 = 22, R2 = 85;                 // rayons des deux Lunes
+  var theta = 60;                       // angle en degrés (0 = Nouvelle Lune, 90 = premier quartier)
+  var animating = false, lastT = 0, dragging = false;
+
+  var sky1 = document.getElementById('sky1');
+  var moon1 = document.getElementById('moon1');
+  var moon2 = document.getElementById('moon2');
+  var dark1 = document.getElementById('dark1');
+  var dark2 = document.getElementById('dark2');
+  var grab1 = document.getElementById('grab1');
+  var slider = document.getElementById('slider');
+  var animBtn = document.getElementById('animBtn');
+  var phaseName = document.getElementById('phaseName');
+  var dayVal = document.getElementById('dayVal');
+  var litVal = document.getElementById('litVal');
+
+  var NAMES = [
+    'Nouvelle Lune',
+    'Premier croissant',
+    'Premier quartier',
+    'Lune gibbeuse croissante',
+    'Pleine Lune',
+    'Lune gibbeuse décroissante',
+    'Dernier quartier',
+    'Dernier croissant'
+  ];
+
+  // Chemin de la partie sombre, centré sur (0,0).
+  // s = cos(angle) : 1 = Nouvelle Lune, 0 = quartier, -1 = Pleine Lune.
+  function darkPath(r, s) {
+    if (s >= 0) {
+      return 'M0,' + (-r) + ' A' + r + ',' + r + ' 0 0 0 0,' + r +
+             ' A' + (r * s) + ',' + r + ' 0 0 0 0,' + (-r) + ' Z';
+    }
+    return 'M0,' + (-r) + ' A' + r + ',' + r + ' 0 0 0 0,' + r +
+           ' A' + (-r * s) + ',' + r + ' 0 0 1 0,' + (-r) + ' Z';
+  }
+
+  function render() {
+    var rad = theta * Math.PI / 180;
+    var s = Math.cos(rad);
+
+    var mx = CX + D * Math.cos(rad);
+    var my = CY - D * Math.sin(rad);
+    moon1.setAttribute('transform', 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')');
+    grab1.setAttribute('cx', mx.toFixed(1));
+    grab1.setAttribute('cy', my.toFixed(1));
+
+    dark1.setAttribute('d', darkPath(R1, s));
+    dark2.setAttribute('d', darkPath(R2, s));
+
+    var deg = Math.round(theta) % 360;
+    slider.value = deg;
+
+    var idx = Math.round(theta / 45) % 8;
+    phaseName.textContent = NAMES[idx];
+
+    var day = Math.round(theta / 360 * 29.5);
+    dayVal.textContent = day;
+
+    var lit = Math.round((1 - s) / 2 * 100);
+    litVal.textContent = lit;
+  }
+
+  function norm(a) { return ((a % 360) + 360) % 360; }
+
+  function pointToSvg(e) {
+    var pt = sky1.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(sky1.getScreenCTM().inverse());
+  }
+
+  function angleFromPointer(e) {
+    var p = pointToSvg(e);
+    var dx = p.x - CX, dy = p.y - CY;
+    return norm(Math.atan2(-dy, dx) * 180 / Math.PI);
+  }
+
+  sky1.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    animating = false;
+    animBtn.setAttribute('aria-pressed', 'false');
+    animBtn.textContent = '▶ Animer';
+    sky1.classList.add('dragging');
+    sky1.setPointerCapture(e.pointerId);
+    theta = angleFromPointer(e);
+    render();
+  });
+  sky1.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    theta = angleFromPointer(e);
+    render();
+  });
+  function endDrag() {
+    dragging = false;
+    sky1.classList.remove('dragging');
+  }
+  sky1.addEventListener('pointerup', endDrag);
+  sky1.addEventListener('pointercancel', endDrag);
+
+  slider.addEventListener('input', function () {
+    theta = +slider.value;
+    render();
+  });
+
+  var presets = document.querySelectorAll('[data-angle]');
+  for (var i = 0; i < presets.length; i++) {
+    presets[i].addEventListener('click', function () {
+      theta = +this.getAttribute('data-angle');
+      animating = false;
+      animBtn.setAttribute('aria-pressed', 'false');
+      animBtn.textContent = '▶ Animer';
+      render();
+    });
+  }
+
+  animBtn.addEventListener('click', function () {
+    animating = !animating;
+    animBtn.setAttribute('aria-pressed', String(animating));
+    animBtn.textContent = animating ? '❚❚ Pause' : '▶ Animer';
+    lastT = 0;
+  });
+
+  function frame(t) {
+    if (animating && !dragging) {
+      if (lastT) {
+        var dt = (t - lastT) / 1000;
+        theta = norm(theta + 18 * dt); // un cycle complet en 20 secondes
+        render();
+      }
+      lastT = t;
+    } else {
+      lastT = 0;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

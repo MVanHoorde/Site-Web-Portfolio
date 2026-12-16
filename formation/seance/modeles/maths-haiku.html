@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer la parabole : f(x) = ax² + bx + c</title>
+<style>
+:root{--bleu:#1d4e89;--orange:#e07a1f;--vert:#2e7d4f;--violet:#7b5ea7;--gris:#5b6470;--fond:#f3f6fa;--carte:#ffffff;--texte:#1c2330;--bord:#dde3ec}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:var(--texte);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+header{background:var(--bleu);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:1.65rem;font-weight:700}
+header p{margin:6px 0 0;opacity:.92}
+main{display:grid;gap:18px;padding:18px;max-width:1180px;margin:0 auto;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.colonne{display:grid;gap:18px;align-content:start;min-width:0}
+.carte{background:var(--carte);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);min-width:0}
+h2{margin:0 0 10px;font-size:1.25rem;color:var(--bleu)}
+h3{margin:0 0 6px;font-size:1.1rem}
+p{margin:8px 0}
+.formule{font-size:1.5rem;font-weight:700;margin:6px 0 2px;overflow-wrap:anywhere}
+.petit{color:var(--gris);font-size:.95rem}
+svg#graphe{width:100%;height:auto;display:block;background:#fbfcfe;border-radius:10px;border:1px solid var(--bord)}
+.resultats{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:14px}
+.resultats dt{color:var(--gris);font-weight:600}
+.resultats dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.delta{background:#f6f1fb;border-left:6px solid var(--violet);padding:10px 14px;border-radius:8px;margin-top:14px}
+.delta .calcul{font-variant-numeric:tabular-nums;font-weight:600}
+.ligne{display:grid;grid-template-columns:3.4rem 1fr 4.6rem;align-items:center;gap:10px;margin:14px 0}
+.ligne label{font-size:1.4rem;font-weight:800}
+.ligne output{font-size:1.25rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--bleu);touch-action:pan-y}
+#note-a{color:#9a4b00;background:#fff4e6;border-radius:8px;padding:6px 10px;min-height:1.6em;font-size:.95rem;visibility:hidden}
+button{min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--bleu);color:#fff;font-size:1rem;font-family:inherit;font-weight:600;cursor:pointer}
+button.secondaire{background:#e8edf5;color:var(--bleu)}
+.boutons{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.defi{border-left:6px solid #c3ccd9;background:#fafbfd;border-radius:10px;padding:12px 14px;margin:12px 0}
+.defi.reussi{border-left-color:var(--vert);background:#f1f9f4}
+.statut{display:inline-block;font-size:.9rem;font-weight:700;border-radius:999px;padding:2px 10px;background:#e4e9f1;color:var(--gris);margin-left:6px;vertical-align:middle}
+.defi.reussi .statut{background:var(--vert);color:#fff}
+.message{min-height:1.5em;margin:6px 0 4px;font-weight:600}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--bleu);font-weight:600;min-height:44px;display:flex;align-items:center}
+.score{font-weight:700;color:var(--bleu);margin:4px 0 0}
+.faire{background:#fbfbf3;border-radius:10px;padding:10px 14px}
+ul{margin:6px 0 0;padding-left:1.2em}
+li{margin:4px 0}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Explorer la parabole f(x) = ax² + bx + c</h1>
+  <p>Fais glisser les curseurs au doigt : la courbe bouge en direct. Trois défis t’attendent à droite.</p>
+</header>
+
+<main>
+  <div class="colonne">
+    <section class="carte" aria-labelledby="t-graphe">
+      <h2 id="t-graphe">1. La courbe</h2>
+      <p class="formule" id="formule"></p>
+      <p class="petit" id="canon"></p>
+
+      <svg id="graphe" viewBox="-6.5 -6.5 13 13" role="img" aria-label="Représentation graphique de la parabole">
+        <g id="grille"></g>
+        <line id="axeSym" x1="0" y1="-6.5" x2="0" y2="6.5" stroke="#7b5ea7" stroke-width="0.06" stroke-dasharray="0.3 0.2"/>
+        <path id="courbe" fill="none" stroke="#e07a1f" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="racines"></g>
+        <circle id="sommet" cx="0" cy="0" r="0.2" fill="#1d4e89" stroke="#ffffff" stroke-width="0.05"/>
+      </svg>
+      <p class="petit">Bleu : le sommet. Violet pointillé : l’axe de symétrie. Vert : les racines (points où la courbe coupe l’axe des abscisses).</p>
+
+      <dl class="resultats">
+        <dt>Sommet</dt><dd id="r-sommet"></dd>
+        <dt>Axe de symétrie</dt><dd id="r-axe"></dd>
+        <dt>Racines</dt><dd id="r-racines"></dd>
+        <dt>Discriminant</dt><dd id="r-delta"></dd>
+      </dl>
+
+      <div class="delta">
+        <h3>Le discriminant Δ = b² − 4ac</h3>
+        <p class="calcul" id="calcul-delta"></p>
+        <p id="t-delta"></p>
+      </div>
+      <p id="t-sens"></p>
+    </section>
+
+    <section class="carte">
+      <h2>Ce qu’il faut retenir</h2>
+      <ul>
+        <li>Le <strong>signe de a</strong> dit si la courbe est tournée vers le haut (a &gt; 0) ou vers le bas (a &lt; 0).</li>
+        <li>L’<strong>axe de symétrie</strong> est la droite verticale x = −b/(2a). Le sommet est sur cet axe.</li>
+        <li>Les <strong>racines</strong> sont les solutions de f(x) = 0. Leur nombre dépend du signe de Δ.</li>
+        <li>La forme <strong>a(x − α)² + β</strong> montre directement le sommet (α ; β).</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="colonne">
+    <section class="carte" aria-labelledby="t-reglages">
+      <h2 id="t-reglages">2. Les coefficients</h2>
+      <p class="petit">a ne peut pas valoir 0 (sinon ce n’est plus une parabole).</p>
+
+      <div class="ligne">
+        <label for="sa">a</label>
+        <input type="range" id="sa" min="-4" max="4" step="0.5" value="1" aria-label="coefficient a">
+        <output id="va" for="sa">1</output>
+      </div>
+      <p id="note-a" role="status"></p>
+
+      <div class="ligne">
+        <label for="sb">b</label>
+        <input type="range" id="sb" min="-6" max="6" step="1" value="0" aria-label="coefficient b">
+        <output id="vb" for="sb">0</output>
+      </div>
+
+      <div class="ligne">
+        <label for="sc">c</label>
+        <input type="range" id="sc" min="-6" max="6" step="1" value="-4" aria-label="coefficient c">
+        <output id="vc" for="sc">-4</output>
+      </div>
+
+      <div class="boutons">
+        <button type="button" class="secondaire" id="reset">Revenir à y = x² − 4</button>
+      </div>
+    </section>
+
+    <section class="carte" aria-labelledby="t-defis">
+      <h2 id="t-defis">3. Trois défis</h2>
+      <p class="score" id="score">Défis réussis : 0 / 3</p>
+      <div id="defis"></div>
+      <div class="boutons">
+        <button type="button" class="secondaire" id="tout-reset">Tout remettre à zéro</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { a: 1, b: 0, c: -4 };
+  var LIM = 6.5;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function ok(v) { return Math.abs(v) < 1e-9; }
+
+  function fmt(x) {
+    var r = Math.round(x * 100) / 100;
+    if (r === 0) r = 0;
+    return r.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  }
+
+  function f(x) { return S.a * x * x + S.b * x + S.c; }
+
+  function terme(k, lettre) {
+    if (k === 0) return '';
+    var v = Math.abs(k);
+    return ' ' + (k < 0 ? '−' : '+') + ' ' + ((v === 1 && lettre) ? '' : fmt(v)) + lettre;
+  }
+
+  /* ---------- Grille et axes (construits une fois) ---------- */
+  function construireGrille() {
+    var g = '';
+    var k;
+    for (k = -6; k <= 6; k++) {
+      g += '<line x1="' + k + '" y1="-6.5" x2="' + k + '" y2="6.5" stroke="#e4e9f1" stroke-width="0.03"/>';
+      g += '<line x1="-6.5" y1="' + k + '" x2="6.5" y2="' + k + '" stroke="#e4e9f1" stroke-width="0.03"/>';
+    }
+    g += '<line x1="-6.5" y1="0" x2="6.5" y2="0" stroke="#3a4250" stroke-width="0.06"/>';
+    g += '<line x1="0" y1="-6.5" x2="0" y2="6.5" stroke="#3a4250" stroke-width="0.06"/>';
+    for (k = -6; k <= 6; k++) {
+      if (k === 0) continue;
+      g += '<text x="' + k + '" y="0.6" font-size="0.4" text-anchor="middle" fill="#5b6470">' + k + '</text>';
+      g += '<text x="0.25" y="' + (-k + 0.14) + '" font-size="0.4" fill="#5b6470">' + k + '</text>';
+    }
+    $('grille').innerHTML = g;
+  }
+
+  function tracerCourbe() {
+    var pts = [];
+    var x;
+    for (x = -6.5; x <= 6.5001; x += 0.05) {
+      pts.push((pts.length ? 'L' : 'M') + x.toFixed(3) + ' ' + (-f(x)).toFixed(3));
+    }
+    $('courbe').setAttribute('d', pts.join(' '));
+  }
+
+  /* ---------- Calculs et affichage ---------- */
+  function calculer() {
+    var a = S.a, b = S.b, c = S.c;
+    var d = b * b - 4 * a * c;
+    var xs = -b / (2 * a);
+    var ys = -d / (4 * a);
+    var racines = [];
+    if (d === 0) racines = [xs];
+    else if (d > 0) {
+      racines = [(-b - Math.sqrt(d)) / (2 * a), (-b + Math.sqrt(d)) / (2 * a)].sort(function (p, q) { return p - q; });
+    }
+    return { a: a, b: b, c: c, d: d, xs: xs, ys: ys, racines: racines, f: f };
+  }
+
+  function afficher(p) {
+    var a = p.a, b = p.b, c = p.c, d = p.d, xs = p.xs, ys = p.ys;
+
+    var pa = (a < 0 ? '−' : '') + (Math.abs(a) === 1 ? '' : fmt(Math.abs(a))) + 'x²';
+    $('formule').textContent = 'f(x) = ' + pa + terme(b, 'x') + terme(c, '');
+    $('canon').textContent = 'Forme canonique : f(x) = ' + fmt(a) + '(x ' + (xs < 0 ? '+ ' : '− ') + fmt(Math.abs(xs)) +
+      ')² ' + (ys < 0 ? '− ' : '+ ') + fmt(Math.abs(ys));
+
+    $('r-sommet').textContent = '(' + fmt(xs) + ' ; ' + fmt(ys) + ')';
+    $('r-axe').textContent = 'x = ' + fmt(xs);
+    if (d < 0) $('r-racines').textContent = 'aucune réelle';
+    else if (d === 0) $('r-racines').textContent = 'une seule (racine double) : x = ' + fmt(xs);
+    else $('r-racines').textContent = 'x = ' + fmt(p.racines[0]) + ' et x = ' + fmt(p.racines[1]);
+    $('r-delta').textContent = 'Δ = ' + fmt(d);
+
+    $('calcul-delta').textContent = 'Δ = (' + fmt(b) + ')² − 4 × ' + fmt(a) + ' × ' + fmt(c) + ' = ' + fmt(d);
+    if (d > 0) $('t-delta').textContent = 'Δ > 0 : deux racines distinctes. La courbe coupe l’axe des abscisses en deux points.';
+    else if (d === 0) $('t-delta').textContent = 'Δ = 0 : une racine double. Le sommet est sur l’axe des abscisses, la courbe le touche en un seul point.';
+    else $('t-delta').textContent = 'Δ < 0 : aucune racine réelle. La courbe ne coupe jamais l’axe des abscisses.';
+
+    $('t-sens').textContent = a > 0
+      ? 'a > 0 : la parabole est tournée vers le haut. Le sommet est son point le plus bas.'
+      : 'a < 0 : la parabole est tournée vers le bas. Le sommet est son point le plus haut.';
+
+    $('va').textContent = fmt(a);
+    $('vb').textContent = fmt(b);
+    $('vc').textContent = fmt(c);
+
+    // Graphique
+    tracerCourbe();
+    var ax = $('axeSym');
+    if (Math.abs(xs) <= LIM) {
+      ax.setAttribute('x1', xs); ax.setAttribute('x2', xs);
+      ax.setAttribute('y1', -LIM); ax.setAttribute('y2', LIM);
+      ax.style.display = '';
+    } else ax.style.display = 'none';
+
+    var sm = $('sommet');
+    if (Math.abs(xs) <= LIM && Math.abs(ys) <= LIM) {
+      sm.setAttribute('cx', xs); sm.setAttribute('cy', -ys); sm.style.display = '';
+    } else sm.style.display = 'none';
+
+    var html = '';
+    p.racines.forEach(function (r) {
+      if (Math.abs(r) <= LIM) {
+        html += '<circle cx="' + r + '" cy="0" r="0.17" fill="#2e7d4f" stroke="#ffffff" stroke-width="0.05"/>';
+      }
+    });
+    $('racines').innerHTML = html;
+
+    verifierDefis(p);
+  }
+
+  function maj() { afficher(calculer()); }
+
+  /* ---------- Défis ---------- */
+  var DEFIS = [
+    {
+      titre: 'Deux racines imposées',
+      consigne: 'Faire couper l’axe des abscisses en x = −1 et en x = 3.',
+      indice: 'Si −1 et 3 sont les racines, la fonction s’écrit a(x + 1)(x − 3). Développe ce produit et compare les coefficients avec b et c.',
+      verifier: function (p) {
+        var r1 = ok(p.f(-1)), r3 = ok(p.f(3));
+        if (r1 && r3) return { ok: true, msg: 'Réussi ! Les racines sont −1 et 3.' };
+        if (r1) return { ok: false, msg: '−1 est bien racine. Il reste à obtenir 3.' };
+        if (r3) return { ok: false, msg: '3 est bien racine. Il reste à obtenir −1.' };
+        return { ok: false, msg: 'Aucune des deux racines n’est atteinte pour l’instant.' };
+      }
+    },
+    {
+      titre: 'Une seule racine',
+      consigne: 'Faire toucher l’axe des abscisses en un seul point, c’est-à-dire Δ = 0.',
+      indice: 'Δ = b² − 4ac. Choisis une valeur de a, puis cherche b et c pour que b² soit égal à 4ac.',
+      verifier: function (p) {
+        if (ok(p.d)) return { ok: true, msg: 'Réussi ! Δ = 0 : la courbe touche l’axe en un seul point.' };
+        return { ok: false, msg: 'Δ vaut ' + fmt(p.d) + ' : il faut Δ = 0.' };
+      }
+    },
+    {
+      titre: 'Sommet en (2 ; −1)',
+      consigne: 'Placer le sommet au point de coordonnées (2 ; −1).',
+      indice: 'L’abscisse du sommet est x = −b/(2a), donc b = −4a si l’on veut x = 2. Ensuite, f(2) doit valoir −1.',
+      verifier: function (p) {
+        var bonneAbs = ok(p.xs - 2), bonneOrd = ok(p.ys + 1);
+        if (bonneAbs && bonneOrd) return { ok: true, msg: 'Réussi ! Le sommet est en (2 ; −1).' };
+        if (bonneAbs) return { ok: false, msg: 'L’abscisse du sommet est bien 2. Il reste à régler l’ordonnée (−1).' };
+        return { ok: false, msg: 'L’abscisse du sommet vaut ' + fmt(p.xs) + ' : il faut 2.' };
+      }
+    }
+  ];
+  var reussis = [false, false, false];
+  var messages = ['', '', ''];
+
+  function construireDefis() {
+    var cont = $('defis');
+    cont.innerHTML = '';
+    DEFIS.forEach(function (d, i) {
+      var bloc = document.createElement('div');
+      bloc.className = 'defi';
+      bloc.id = 'defi-' + i;
+
+      var titre = document.createElement('h3');
+      titre.textContent = 'Défi ' + (i + 1) + ' : ' + d.titre;
+      var statut = document.createElement('span');
+      statut.className = 'statut';
+      statut.textContent = 'À faire';
+      statut.id = 'statut-' + i;
+      titre.appendChild(statut);
+
+      var consigne = document.createElement('p');
+      consigne.textContent = d.consigne;
+
+      var msg = document.createElement('p');
+      msg.className = 'message';
+      msg.id = 'msg-' + i;
+      msg.setAttribute('role', 'status');
+
+      var det = document.createElement('details');
+      var sum = document.createElement('summary');
+      sum.textContent = 'Besoin d’un indice ?';
+      var txt = document.createElement('p');
+      txt.className = 'petit';
+      txt.textContent = d.indice;
+      det.appendChild(sum);
+      det.appendChild(txt);
+
+      bloc.appendChild(titre);
+      bloc.appendChild(consigne);
+      bloc.appendChild(msg);
+      bloc.appendChild(det);
+      cont.appendChild(bloc);
+    });
+  }
+
+  function verifierDefis(p) {
+    var nb = 0;
+    DEFIS.forEach(function (d, i) {
+      var res = d.verifier(p);
+      if (res.ok) reussis[i] = true;
+      if (reussis[i]) nb++;
+      var bloc = $('defi-' + i);
+      bloc.classList.toggle('reussi', reussis[i]);
+      $('statut-' + i).textContent = reussis[i] ? 'Réussi' : 'À faire';
+      $('msg-' + i).textContent = reussis[i] ? (res.ok ? res.msg : 'Réussi ! Ce défi reste validé.') : res.msg;
+    });
+    $('score').textContent = 'Défis réussis : ' + nb + ' / 3';
+  }
+
+  /* ---------- Curseurs ---------- */
+  var noteTimer = null;
+  function montrerNote(texte) {
+    var n = $('note-a');
+    n.textContent = texte;
+    n.style.visibility = 'visible';
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { n.style.visibility = 'hidden'; }, 2500);
+  }
+
+  $('sa').addEventListener('input', function (e) {
+    var v = parseFloat(e.target.value);
+    if (v === 0) {
+      // Pas de zéro : on saute de l’autre côté de zéro, dans le sens du glissement.
+      v = S.a > 0 ? -0.5 : 0.5;
+      e.target.value = v;
+      montrerNote('a ne peut pas valoir 0 : on saute de l’autre côté de zéro.');
+    }
+    S.a = v;
+    maj();
+  });
+  $('sb').addEventListener('input', function (e) { S.b = parseFloat(e.target.value); maj(); });
+  $('sc').addEventListener('input', function (e) { S.c = parseFloat(e.target.value); maj(); });
+
+  function poserCurseurs() {
+    $('sa').value = S.a;
+    $('sb').value = S.b;
+    $('sc').value = S.c;
+  }
+
+  $('reset').addEventListener('click', function () {
+    S.a = 1; S.b = 0; S.c = -4;
+    poserCurseurs();
+    maj();
+  });
+
+  $('tout-reset').addEventListener('click', function () {
+    reussis = [false, false, false];
+    S.a = 1; S.b = 0; S.c = -4;
+    poserCurseurs();
+    maj();
+  });
+
+  /* ---------- Démarrage ---------- */
+  construireGrille();
+  construireDefis();
+  poserCurseurs();
+  maj();
+})();
+</script>
+</body>
+</html>

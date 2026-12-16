@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demain, dès l'aube… — Victor Hugo — lecture de près</title>
+<style>
+  :root {
+    --encre: #222;
+    --fond: #fbfaf6;
+    --accent: #7a3e1d;
+    --doux: #efe9dd;
+    --trait: #cbbfa8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--encre);
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-size: 19px;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+  header {
+    border-bottom: 2px solid var(--accent);
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+  }
+  header .surtitre {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin: 0 0 8px;
+  }
+  h2 {
+    font-size: 1.45rem;
+    color: var(--accent);
+    margin: 40px 0 12px;
+    border-bottom: 1px solid var(--trait);
+    padding-bottom: 4px;
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 22px 0 8px;
+  }
+  p { margin: 0 0 14px; }
+  .petit {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9rem;
+    color: #555;
+  }
+  .note {
+    background: var(--doux);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  nav.sommaire ol {
+    padding-left: 22px;
+    margin: 8px 0 0;
+  }
+  nav.sommaire li { margin-bottom: 6px; }
+  nav.sommaire a {
+    color: var(--accent);
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
+  /* Le poème */
+  .poeme {
+    background: #fffdf7;
+    border: 1px solid var(--trait);
+    border-radius: 8px;
+    padding: 22px 26px;
+    margin: 18px 0;
+  }
+  .poeme .strophe {
+    margin: 0 0 22px;
+  }
+  .poeme .strophe:last-child { margin-bottom: 0; }
+  .poeme .vers {
+    display: block;
+    padding-left: 2.2em;
+    text-indent: -2.2em;
+  }
+  .poeme .num {
+    display: inline-block;
+    width: 2em;
+    text-align: right;
+    margin-right: 0.2em;
+    color: #888;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.75rem;
+  }
+  .poeme .vers.cesure-ok { }
+  /* Procédés, touchables */
+  details {
+    border: 1px solid var(--trait);
+    border-radius: 8px;
+    background: #fffdf7;
+    margin: 12px 0;
+  }
+  details summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 14px 16px;
+    min-height: 44px;
+    font-weight: bold;
+    color: var(--accent);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before {
+    content: "+ ";
+    font-weight: normal;
+  }
+  details[open] summary::before { content: "− "; }
+  details .contenu {
+    padding: 0 16px 14px;
+    border-top: 1px dashed var(--trait);
+    padding-top: 12px;
+  }
+  details .indice {
+    font-style: italic;
+    color: #444;
+  }
+  /* Tableau */
+  .tableau-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.95rem;
+    margin: 14px 0;
+  }
+  th, td {
+    border: 1px solid var(--trait);
+    padding: 10px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--doux);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9rem;
+  }
+  /* Plan à compléter */
+  .plan {
+    background: #fffdf7;
+    border: 1px solid var(--trait);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .plan label {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+    margin: 14px 0 6px;
+  }
+  .plan .consigne {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9rem;
+    color: #555;
+    margin: 0 0 6px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 96px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    padding: 10px;
+    border: 1px solid var(--trait);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--encre);
+    resize: vertical;
+  }
+  .plan .bloc {
+    border-left: 3px solid var(--trait);
+    padding: 4px 0 4px 14px;
+    margin: 18px 0;
+  }
+  .plan .bloc h3 { margin-top: 6px; }
+  footer {
+    margin-top: 48px;
+    padding-top: 14px;
+    border-top: 1px solid var(--trait);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.85rem;
+    color: #555;
+  }
+  @media (max-width: 600px) {
+    main { padding: 20px 16px 48px; }
+    h1 { font-size: 1.6rem; }
+    .poeme { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="surtitre">Lecture de près · Classe de première · Poésie</p>
+  <h1>« Demain, dès l’aube… »</h1>
+  <p class="petit">Victor Hugo, <em>Les Contemplations</em>, livre IV (« Pauca meae », 1856).
+  Poème composé en 1843, l’année où la fille de Hugo, Léopoldine, meurt noyée avec son mari à Villequier.</p>
+</header>
+
+<nav class="sommaire" aria-label="Sommaire">
+  <p class="petit"><strong>Dans cette page</strong></p>
+  <ol>
+    <li><a href="#texte">Le poème, en entier</a></li>
+    <li><a href="#procedes">Des procédés à repérer en touchant le texte</a></li>
+    <li><a href="#lectures">Trois lectures à confronter</a></li>
+    <li><a href="#plan">Construire son propre plan de commentaire</a></li>
+  </ol>
+</nav>
+
+<section id="texte">
+  <h2>1. Le poème</h2>
+  <p>Lisez le texte à voix haute, deux fois, avant de cliquer sur quoi que ce soit.</p>
+
+  <div class="poeme" role="region" aria-label="Texte du poème">
+    <div class="strophe">
+      <span class="vers"><span class="num">1</span>Demain, dès l’aube, à l’heure où blanchit la campagne,</span>
+      <span class="vers"><span class="num">2</span>Je partirai. Vois-tu, je sais que tu m’attends.</span>
+      <span class="vers"><span class="num">3</span>J’irai par la forêt, j’irai par la montagne.</span>
+      <span class="vers"><span class="num">4</span>Je ne puis demeurer loin de toi plus longtemps.</span>
+    </div>
+    <div class="strophe">
+      <span class="vers"><span class="num">5</span>Je marcherai les yeux fixés sur mes pensées,</span>
+      <span class="vers"><span class="num">6</span>Sans rien voir au dehors, sans entendre aucun bruit,</span>
+      <span class="vers"><span class="num">7</span>Seul, inconnu, le dos courbé, les mains croisées,</span>
+      <span class="vers"><span class="num">8</span>Triste, et le jour pour moi sera comme la nuit.</span>
+    </div>
+    <div class="strophe">
+      <span class="vers"><span class="num">9</span>Je ne regarderai ni l’or du soir qui tombe,</span>
+      <span class="vers"><span class="num">10</span>Ni les voiles au loin descendant vers Harfleur,</span>
+      <span class="vers"><span class="num">11</span>Et quand j’arriverai, je mettrai sur ta tombe</span>
+      <span class="vers"><span class="num">12</span>Un bouquet de houx vert et de bruyère en fleur.</span>
+    </div>
+  </div>
+
+  <p class="petit">Trois strophes de quatre alexandrins, rimées en ABAB. Le « tu » du poème n’est jamais nommé : il ne se révèle qu’au vers 11, par le mot « tombe ».</p>
+</section>
+
+<section id="procedes">
+  <h2>2. Des procédés à repérer</h2>
+  <p>Chaque ligne ci-dessous est un procédé. Touchez-la pour l’ouvrir : d’abord un indice, puis la réponse. Essayez de trouver les vers avant d’ouvrir la réponse.</p>
+
+  <details>
+    <summary>Le futur, et la décision</summary>
+    <div class="contenu">
+      <p class="indice">Indice : relevez les verbes de la première strophe et de la dernière. À quel temps sont-ils ?</p>
+      <p>Partirai, irai, marcherai, regarderai, arriverai, mettrai : tous au futur simple. Le futur ne dit pas une rêverie, mais un projet arrêté. Le « je » se donne un programme, presque un serment. Mais le futur ne se réalise jamais au présent : le lecteur se demande si ce départ aura lieu.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Le « je » répété et le « tu » absent</summary>
+    <div class="contenu">
+      <p class="indice">Indice : comptez les « je » en début de vers. Puis cherchez le « tu ».</p>
+      <p>Le « je » ouvre plusieurs vers (anaphore), ce qui donne une marche rythmée. Le « tu » est présent par ses marques (« Vois-tu », « t’attends », « toi », « ta tombe ») mais il n’est jamais désigné. Le poème s’adresse à quelqu’un qui ne répond pas.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Le champ lexical du regard, et son refus</summary>
+    <div class="contenu">
+      <p class="indice">Indice : relevez les mots qui touchent à la vue. Lesquels sont niés ?</p>
+      <p>« Les yeux fixés », « sans rien voir », « je ne regarderai ni ». Le poème ferme les yeux sur le monde extérieur. Le regard est tourné vers l’intérieur, « sur mes pensées ». Le paysage, pourtant très présent (aube, campagne, forêt, montagne, or du soir, voiles), n’est vu que pour être refusé.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>L’antithèse du jour et de la nuit</summary>
+    <div class="contenu">
+      <p class="indice">Indice : le vers 8 oppose deux moments. Lesquels, et dans quel ordre ?</p>
+      <p>« Le jour » (la lumière, le moment du départ, « dès l’aube ») devient « comme la nuit » : la comparaison renverse l’ordre naturel. Le jour extérieur n’existe plus pour le marcheur. Le vers 1 ouvrait sur la clarté qui « blanchit » ; le vers 8 la noie dans l’obscurité intérieure.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>L’énumération de la marche</summary>
+    <div class="contenu">
+      <p class="indice">Indice : vers 3, la forêt puis la montagne. Vers 7, cinq mots sur la personne. Comment sont-ils disposés ?</p>
+      <p>Au vers 3, le trajet est une gradation « par la forêt, par la montagne ». Au vers 7, « Seul, inconnu, le dos courbé, les mains croisées » : une succession de compléments courts qui décrit une posture de recueillement, presque de deuil. Le rythme ralentit, comme le corps.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Les rimes et les sonorités</summary>
+    <div class="contenu">
+      <p class="indice">Indice : lisez les fins de vers deux par deux. Que remarquez-vous à la strophe 3 ?</p>
+      <p>Rimes : campagne / montagne, attends / longtemps, pensées / croisées, bruit / nuit, tombe / Harfleur / tombe / fleur. La rime « tombe / tombe » (vers 9 et 11) fait résonner le mot du deuil au cœur même de la strophe. À la fin, « houx vert » et « fleur » ouvrent sur une couleur et une vie, dernier contraste avec le noir du deuil. Repérez aussi les [i] (« Vois-tu », « fixés », « Triste », « dit ») : ils donnent un ton serré, presque contenu.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Le vers qui s’arrête : l’enjambement et la pause</summary>
+    <div class="contenu">
+      <p class="indice">Indice : repérez les vers dont la phrase continue sur le suivant. Où la pause tombe-t-elle, à l’inverse ?</p>
+      <p>Le vers 2 se termine par un point (« Je partirai. »), puis une question adressée au « tu » (« Vois-tu ») : le poème marque un arrêt, comme une respiration. Au vers 9, « qui tombe » ferme le vers, puis « Ni les voiles » ouvre une énumération négative. Les pauses font entendre une voix qui s’efforce de se tenir.</p>
+    </div>
+  </details>
+
+  <div class="note">
+    <p><strong>Exemple fictif pour la méthode.</strong> Inès, personnage inventé pour cette page, a écrit : « Le futur de la strophe 3 n’est pas une promesse joyeuse : il arrive après des verbes niés, ce qui le rend plus grave. » Elle a ensuite cherché un autre vers pour vérifier. Faites de même : une remarque sur un procédé, puis un vers qui la confirme.</p>
+  </div>
+</section>
+
+<section id="lectures">
+  <h2>3. Trois lectures à confronter</h2>
+  <p>Ces lectures ne s’excluent pas. Une bonne copie en retient une, la défend avec des vers, et dit ce qu’elle laisse de côté.</p>
+
+  <details>
+    <summary>Lecture A : un deuil, un pèlerinage</summary>
+    <div class="contenu">
+      <p>Le poème est lu à la lumière de la vie de Hugo. Le « tu » serait Léopoldine, la « tombe » celle de Villequier, et la marche le trajet d’un père qui va se recueillir. Harfleur, sur la Seine, situe le chemin. Appui : le vers 11 et la date d’écriture. Limite : le « je » du poème est un personnage ; réduire le texte à une biographie fait oublier ce qu’il fait avec la langue.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Lecture B : un rite funéraire, une marche de prière</summary>
+    <div class="contenu">
+      <p>Le poème est lu comme un rituel : le départ à l’aube, la marche solitaire, la posture courbée, l’offrande finale de houx et de bruyère. La marche devient prière ; le corps s’humilie ; l’offrande rend le deuil visible. Appui : le vers 7 et le vers 12. Limite : ce cadre suppose un rite connu du lecteur, qu’il faut justifier.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Lecture C : le regard retourné, la poésie comme vision intérieure</summary>
+    <div class="contenu">
+      <p>Le poème met en scène un refus du monde visible : le paysage est nommé pour être écarté. Le poète ne voit plus que ses pensées ; le texte fait donc de la poésie une vision intérieure, qui remplace le spectacle de la nature. Appui : le champ lexical du regard, l’antithèse du vers 8. Limite : cette lecture peut effacer la douleur concrète du poème, et il faut la tenir ensemble avec le deuil.</p>
+    </div>
+  </details>
+
+  <h3>Tableau de confrontation</h3>
+  <p class="petit">Remplissez le tableau sur votre copie ou sur papier. Chaque case doit renvoyer à un vers précis.</p>
+  <div class="tableau-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Lecture</th>
+          <th>Vers qui la soutiennent</th>
+          <th>Ce qu’elle laisse de côté</th>
+          <th>Votre avis, avec une raison</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A. Deuil et pèlerinage</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td>B. Rite funéraire</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td>C. Regard retourné</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>4. Construire son plan de commentaire</h2>
+  <p>Cette partie ne contient pas de plan rédigé. Elle vous guide par des questions : les réponses sont les vôtres. Vous pouvez écrire directement dans les zones ci-dessous.</p>
+
+  <div class="plan">
+    <div class="bloc">
+      <h3>Introduction</h3>
+      <label for="i-amorce">Amorce : que sait-on de l’œuvre et de sa date ? Qu’est-ce qui rend ce poème important ?</label>
+      <textarea id="i-amorce" rows="3"></textarea>
+
+      <label for="i-situation">Situation du texte : qui parle, à qui, dans quel moment du recueil ?</label>
+      <textarea id="i-situation" rows="3"></textarea>
+
+      <label for="i-problem">Problématique : formulez une question qui oblige à choisir une lecture. Elle commence par « Comment… », « En quoi… » ou « Dans quelle mesure… ».</label>
+      <textarea id="i-problem" rows="2"></textarea>
+
+      <label for="i-annonce">Annonce du plan : quels axes, dans quel ordre, et pourquoi cet ordre ?</label>
+      <textarea id="i-annonce" rows="2"></textarea>
+    </div>
+
+    <div class="bloc">
+      <h3>Premier axe</h3>
+      <p class="consigne">Choisissez un mouvement du poème (la décision, le refus, le rituel…) et donnez-lui un titre qui dit ce qu’il montre, pas seulement de quoi il parle.</p>
+      <label for="a1-titre">Titre de l’axe</label>
+      <textarea id="a1-titre" rows="1"></textarea>
+      <label for="a1-vers">Vers et procédés que vous retenez (au moins deux, avec leur numéro)</label>
+      <textarea id="a1-vers" rows="2"></textarea>
+      <label for="a1-effet">Effet sur le lecteur : qu’est-ce que cela produit ?</label>
+      <textarea id="a1-effet" rows="2"></textarea>
+      <label for="a1-lien">Lien avec votre lecture : en quoi cela soutient-il votre problématique ?</label>
+      <textarea id="a1-lien" rows="2"></textarea>
+    </div>
+
+    <div class="bloc">
+      <h3>Deuxième axe</h3>
+      <p class="consigne">Choisissez un autre mouvement. Pour éviter la répétition, demandez-vous : ce second axe apporte-t-il une idée nouvelle, ou seulement une preuve de plus ?</p>
+      <label for="a2-titre">Titre de l’axe</label>
+      <textarea id="a2-titre" rows="1"></textarea>
+      <label for="a2-vers">Vers et procédés que vous retenez (au moins deux, avec leur numéro)</label>
+      <textarea id="a2-vers" rows="2"></textarea>
+      <label for="a2-effet">Effet sur le lecteur</label>
+      <textarea id="a2-effet" rows="2"></textarea>
+      <label for="a2-lien">Lien avec votre lecture</label>
+      <textarea id="a2-lien" rows="2"></textarea>
+    </div>
+
+    <div class="bloc">
+      <h3>Troisième axe, si vous en avez besoin</h3>
+      <p class="consigne">Un troisième axe sert souvent à nuancer : ce que votre lecture ne voit pas, ou la limite de votre interprétation.</p>
+      <label for="a3-titre">Titre de l’axe, ou « pas de troisième axe »</label>
+      <textarea id="a3-titre" rows="1"></textarea>
+      <label for="a3-nuance">Quelle nuance apporte-t-il à vos deux premiers axes ?</label>
+      <textarea id="a3-nuance" rows="2"></textarea>
+    </div>
+
+    <div class="bloc">
+      <h3>Conclusion</h3>
+      <label for="c-bilan">Bilan : répondez à votre problématique en une phrase, sans répéter le plan.</label>
+      <textarea id="c-bilan" rows="2"></textarea>
+
+      <label for="c-ouverture">Ouverture : quelle question le poème laisse-t-il à un autre texte, un autre art, une autre époque ?</label>
+      <textarea id="c-ouverture" rows="2"></textarea>
+    </div>
+
+    <div class="bloc">
+      <h3>Relecture avant de rendre</h3>
+      <p class="consigne">Vérifiez : chaque affirmation renvoie à un vers ; chaque procédé est suivi de son effet ; la problématique est reprise dans la conclusion ; les lectures que vous écartez sont nommées.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Texte de Victor Hugo, <em>Les Contemplations</em> (1856), dans le domaine public. Les personnages et exemples de cette page sont inventés. Page de travail : elle ne contient aucune ressource extérieure et fonctionne hors ligne.</p>
+</footer>
+
+</main>
+</body>
+</html>

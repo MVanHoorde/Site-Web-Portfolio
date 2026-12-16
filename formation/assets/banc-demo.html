@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banc des démos — formation</title>
+<!-- Banc d'essai : deux vues d'une démo côte à côte, hors de la fiche.
+     formation/assets/banc-demo.html?d=33-signalements&vues=prof,eleve
+     Sert aux tests (_outils/formation/tester-demo.py) et à l'audit. -->
+<link rel="stylesheet" href="../../assets/css/emc.css">
+<style>
+  body { margin: 0; }
+  .banc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; height: calc(100vh - 110px); }
+  .banc.une { grid-template-columns: 1fr; }
+  .banc section { display: flex; flex-direction: column; min-height: 0; }
+  .banc h2 { font-size: .9rem; margin: 0 0 4px; color: var(--ink-soft); }
+  .banc iframe { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  #journal { height: 86px; overflow: auto; margin: 0 8px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="banc" id="banc"></div>
+<div id="journal" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var p = new URLSearchParams(location.search);
+  var d = p.get('d') || '';
+  if (!/^\d\d-[a-z0-9-]+$/.test(d)) { document.body.textContent = 'Paramètre d invalide.'; return; }
+  var vues = (p.get('vues') || 'eleve').split(',').filter(function (v) { return /^[a-z]+$/.test(v); });
+  var banc = document.getElementById('banc');
+  if (vues.length < 2) banc.classList.add('une');
+  vues.forEach(function (v) {
+    var s = document.createElement('section');
+    var h = document.createElement('h2'); h.textContent = v;
+    var f = document.createElement('iframe');
+    f.src = '../demos/' + d + '/index.html?vue=' + v;
+    f.title = 'Démo ' + d + ', ' + v;
+    f.setAttribute('data-vue', v);
+    s.appendChild(h); s.appendChild(f); banc.appendChild(s);
+  });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'formation-demo-evenement') return;
+    var l = document.createElement('div');
+    l.textContent = '[' + e.data.vue + '] ' + e.data.texte;
+    document.getElementById('journal').prepend(l);
+  });
+})();
+</script>
+</body>
+</html>

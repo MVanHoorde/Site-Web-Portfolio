@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="38-correcteur" data-vues="prof,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Le Correcteur — vue prof</title>
+<!-- ============================================================
+     Démo 38, vue prof : l'étape « 5. Correction » du Correcteur, l'appli
+     locale qui tourne sur le PC de l'enseignant (Correcteur/, dépôt à part,
+     jamais en ligne). Le code de l'écran est recopié de
+     Correcteur/correcteur/web/app.js et style.css ; seul le serveur est
+     simulé (faux-serveur.js), avec les règles de serveur.py.
+     Copies, codes, noms, grille : tout est fictif. Les autres étapes, et
+     en particulier « 3. Noms », ne sont pas dans la démo.
+     ============================================================ -->
+<link rel="stylesheet" href="correcteur.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<style>
+/* Propre à la démo : adaptations pour l'iPad (cibles de 40 px, demi-écran).
+   Le vrai Correcteur est fait pour un PC et ne les a pas. */
+button, .bouton, #etapes a, .liste-copies a { min-height: 40px; }
+.haut .logo { display: inline-flex; align-items: center; min-height: 40px; }
+.cr-n button.p { min-width: 2.75rem; }
+.st { min-height: 40px; padding: .1rem .7rem; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+#etapes a { display: inline-flex; flex-direction: column; justify-content: center; }
+#etapes a.hors-demo { opacity: .55; }
+.demo-hors-cadre .haut { position: static; }
+.demo-piste { max-width: 1500px; margin: .8rem auto 0; padding: .55rem .9rem; border-radius: 8px; background: #fff7e6; border: 1px solid #f1d9a6; font-size: .92rem; }
+.demo-piste p { margin: .2rem 0; }
+@media (max-width: 760px) {
+  .haut { position: static; gap: .5rem; }
+  #etapes { flex-basis: 100%; }
+  #etapes a { flex: 1 1 30%; }
+  .audit { grid-template-columns: 1fr; }
+  .liste-copies { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: .25rem; }
+  .liste-copies > div { flex-basis: 100%; }
+  .liste-copies a { flex: 1 1 30%; }
+  .tete-copie { top: 0; }
+  main { padding: .8rem .7rem 3rem; }
+  .demo-piste { margin: .6rem .7rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="haut">
+  <a href="#/" class="logo">✎ Correcteur</a>
+  <span id="titre-eval"></span>
+  <nav id="etapes" aria-label="Les six étapes (seule la 5e est dans la démo)"></nav>
+  <span class="local" title="L'appli tourne sur ce PC (127.0.0.1) : rien n'est en ligne.">🔒 sur ce PC</span>
+</header>
+<aside class="demo-piste" aria-label="Pour la démo">
+  <p><b>Démo.</b> Vous n'avez pas la copie papier sous les yeux : en question 2, l'élève fictif A a écrit <b>«&nbsp;0,79&nbsp;g/mL&nbsp;»</b>.</p>
+  <p>Corrigez la lecture, redonnez les points, tranchez ce qui est en 🟠, puis <b>Valider la note</b>.</p>
+</aside>
+<main id="main"><p class="doux">Chargement…</p></main>
+<div id="modal" class="modal"><div class="modal-corps" id="modal-corps"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="donnees-demo.js"></script>
+<script src="faux-serveur.js"></script>
+<script src="correcteur-audit.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (!window.DONNEES38 || !window.Demo || Demo.redirection) return;
+  var EID = DONNEES38.EVAL.id, A = 'K7QX';
+
+  /* Ce que font les autres étapes, en vrai (Correcteur/CLAUDE.md, « Étapes »). */
+  var AILLEURS = {
+    '': 'L’accueil (la liste des évaluations) n’est pas dans cette démo.',
+    sujet: 'Étape 1, pas dans cette démo : le sujet en PDF, les zones à flouter, la grille et le corrigé.',
+    copies: 'Étape 2, pas dans cette démo : la vidéo (ou les photos) devient une image nette par page, rangée par copie.',
+    noms: 'Étape 3, pas dans cette démo : le nom de chaque copie, chiffré sur ce PC. Claude ne le voit jamais.',
+    claude: 'Étape 4, pas dans cette démo : les lots de pages floutées et leurs consignes, déposés à la main dans Claude ; la réponse se colle ici.',
+    pdf: 'Étape 6, pas dans cette démo : un compte rendu PDF de deux pages par élève, copies validées seulement.'
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if (!a) return;
+    var p = a.getAttribute('href').replace(/^#\/?/, '').split('/');
+    if (p[0] === 'e' && p[2] === 'audit') return;          // l'étape 5 : on laisse faire le vrai code
+    e.preventDefault();
+    toast(AILLEURS[p[0] === 'e' ? (p[2] || 'sujet') : ''] || AILLEURS['']);
+  }, true);
+  /* Marquer les étapes hors démo (la barre est redessinée par le vrai code). */
+  new MutationObserver(function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#etapes a'), function (a) {
+      var hors = !/\/audit$/.test(a.getAttribute('href'));
+      if (hors && !a.classList.contains('hors-demo')) { a.classList.add('hors-demo'); a.title = 'Pas dans cette démo'; }
+    });
+  }).observe(document.getElementById('etapes'), { childList: true });
+
+  /* Ce que voit l'élève : en vrai, la correction ne part qu'après la fiche
+     papier et l'envoi chiffré du lot. Ici, la validation la « publie » aussitôt. */
+  var avant = DONNEES38.corrections()[A] || {};
+  Demo.ecouter('corrections', function (K, distant) {
+    var cc = K[A] || {};
+    if (!distant) {
+      var arA = avant.a_recorriger || [], arB = cc.a_recorriger || [];
+      arB.forEach(function (q) { if (arA.indexOf(q) < 0) Demo.evenement('Transcription corrigée : la question ' + q + ' est marquée « à revoir » (bord orange), ses points restent à confirmer.'); });
+      Object.keys(cc.res || {}).forEach(function (id) {
+        var r0 = (avant.res || {})[id] || {}, r1 = cc.res[id];
+        if (r0.auteur === 'ia' && r1.auteur === 'prof') Demo.evenement('Critère ' + id + ' : c’est désormais vous qui l’avez noté, plus Claude.');
+      });
+      if (cc.valide && !avant.valide) {
+        var pub = Demo.lire('publie', {}); pub[A] = cc; Demo.ecrire('publie', pub);
+        Demo.evenement('Note validée (' + String(cc.note_finale).replace('.', ',') + ' sur ' + DONNEES38.GRILLE.total + ') : la correction de l’élève fictif A part en ligne, à droite.');
+      }
+      if (!cc.valide && avant.valide) Demo.evenement('Validation retirée : la version déjà envoyée reste en ligne jusqu’au prochain envoi.');
+    } else route();
+    avant = cc;
+  });
+
+  if (!/^#\/e\//.test(location.hash)) history.replaceState(null, '', '#/e/' + EID + '/audit/' + A);
+  route();
+})();
+</script>
+</body>
+</html>

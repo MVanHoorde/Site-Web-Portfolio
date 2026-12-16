@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="26-emc-labyrinthe" data-vues="prof,eleve,projection" data-fichiers="eleve:eleve.html,projection:projection.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · EMC, le Labyrinthe de Nina — pilotage</title>
+<!-- ============================================================
+     Démo 26, vue prof : le pilotage de la séance, sur la tablette de
+     l'enseignant. Repris de prof/emc.html : styles (styles-pilotage.css),
+     barre, alertes « J'ai besoin d'en parler » (rendreAide, statutAide,
+     effacerAide), onglet Séance (rendreSeance, allerEtape, chrono,
+     repartition) et onglet Harcèlomètre (rendreHm, ouvrirSituation,
+     révélation, révélation automatique). Branché sur faux-emc.js au
+     lieu de Supabase ; les vues dessinées (jauge, loi) sont le vrai
+     emc-vues.js. Les autres onglets du vrai pilotage (cartes,
+     participants, mots, missions, carte, enquête, exports, clôture)
+     ne sont pas dans la démo. Le son des alertes est retiré.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/emc.css?v=2">
+<link rel="stylesheet" href="styles-pilotage.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<style>
+  /* propre à la démo : la tablette en demi-écran */
+  .onglets button[disabled] { opacity: .45; }
+  #hm-auto { width: 22px; height: 22px; }
+  @media (max-width: 760px) {
+    #p-harcelometre > .grille2 { grid-template-columns: 1fr !important; }
+    .emc-barre { flex-wrap: wrap; }
+    .code-geant { font-size: 1.3rem; }
+    table.liste { font-size: .85rem; }
+  }
+</style>
+<script src="../../assets/demo.js"></script>
+</head>
+<body>
+
+<header class="emc-barre">
+  <span class="titre" id="titre">Pilotage EMC</span>
+  <button type="button" class="code-geant" id="code" title="En vrai : le QR code de la séance (pas dans la démo)" disabled>DEMO26</button>
+  <span class="pastille direct-etat" id="direct">…</span>
+  <span class="espace"></span>
+</header>
+
+<!-- 🔴 Les demandes « J'ai besoin d'en parler » : en tête, tant qu'il en reste à traiter. -->
+<section id="alerte-aide" hidden aria-live="assertive"></section>
+
+<div class="emc-page">
+  <div id="appli">
+    <nav class="onglets" id="onglets" aria-label="Onglets du pilotage (deux sont actifs dans la démo)">
+      <button type="button" data-onglet="seance" class="actif" aria-pressed="true">Séance</button>
+      <button type="button" disabled title="Pas dans cette démo">🎟 Cartes</button>
+      <button type="button" disabled title="Pas dans cette démo">Participants <span id="n-presents" class="tresmuet"></span></button>
+      <button type="button" disabled title="Pas dans cette démo">Mots &amp; émotions</button>
+      <button type="button" disabled title="Pas dans cette démo">Carte mentale</button>
+      <button type="button" data-onglet="harcelometre" aria-pressed="false">Harcèlomètre</button>
+      <button type="button" disabled title="Pas dans cette démo">Enquête</button>
+      <button type="button" disabled title="Pas dans cette démo">Clôture</button>
+    </nav>
+
+    <!-- SÉANCE -->
+    <section class="panneau actif" id="p-seance">
+      <div class="carte-blanche">
+        <div class="rangee" style="justify-content:space-between">
+          <h2 style="margin:0">Étape en cours : <span id="etape-titre">—</span></h2>
+          <div class="rangee">
+            <button type="button" id="btn-revenir">◀ Revenir</button>
+            <button type="button" class="orange" id="btn-avancer">Avancer ▶</button>
+          </div>
+        </div>
+        <div class="etapes" id="frise" style="margin-top:.8rem"></div>
+        <div class="rangee" style="margin-top:.8rem;gap:1.5rem">
+          <span>Chrono de l'étape : <span class="chrono" id="chrono">0:00</span> <span class="tresmuet" id="duree"></span></span>
+          <span class="tresmuet" id="etape-resume"></span>
+        </div>
+        <div id="rappels"></div>
+      </div>
+      <div class="grille2">
+        <div class="carte-blanche">
+          <h3>Prêts / présents</h3>
+          <div class="gros-chiffre"><span id="n-prets">0</span> <small>/ <span id="n-tous">0</span> présents</small></div>
+          <p class="tresmuet">On compte les élèves qui ont touché « Je suis prêt », pas les appareils.</p>
+        </div>
+        <div class="carte-blanche">
+          <h3>Élèves par table</h3>
+          <div class="repartition" id="repartition-seance"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARCÈLOMÈTRE -->
+    <section class="panneau" id="p-harcelometre">
+      <div class="grille2" style="grid-template-columns:minmax(260px,1fr) minmax(320px,2fr)">
+        <div class="carte-blanche">
+          <h3>Situations (ordre de passage)</h3>
+          <ul class="situations" id="situations"></ul>
+          <p class="tresmuet">L'ordre, les situations actives et leurs textes se règlent dans « Contenus ».</p>
+        </div>
+        <div class="carte-blanche">
+          <div id="hm-hors-etape" class="encadre orange" hidden>L'étape 6 n'est pas ouverte : « Ouvrir » une situation y passe la séance.</div>
+          <div class="tresmuet" id="hm-rang">—</div>
+          <div class="situation-texte" id="hm-texte">Aucune situation ouverte.</div>
+          <div class="rangee">
+            <button type="button" class="cyan" id="hm-reveler">Révéler la zone attendue</button>
+            <button type="button" class="orange" id="hm-suivante">Situation suivante ▶</button>
+            <label style="display:flex;gap:.4rem;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="hm-auto"> Révéler automatiquement quand tous les prêts ont voté</label>
+          </div>
+          <div id="hm-tous" class="tous-votes" hidden style="margin-top:.6rem">✅ Tous les élèves prêts ont voté.</div>
+          <div id="hm-viz" style="margin-top:1rem"></div>
+          <div id="hm-revele" class="encadre" hidden></div>
+        </div>
+      </div>
+      <div class="carte-blanche">
+        <h3>Historique de la séance</h3>
+        <div style="overflow-x:auto">
+          <table class="liste"><thead><tr><th>Situation</th><th>Votants</th><th>Moyenne</th><th>Médiane</th><th>Écart-type</th><th>Attendu</th></tr></thead><tbody id="hm-historique"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="../../../assets/js/emc-commun.js?v=4"></script>
+<script src="contenus-demo.js"></script>
+<script src="faux-emc.js"></script>
+<script src="../../../assets/js/emc-vues.js?v=5"></script>
+<script>
+/* repris de prof/emc.html (script du pilotage), réduit aux onglets Séance
+   et Harcèlomètre, branché sur faux-emc.js */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var el = EMC.el, V = EMC.Vues;
+  var C = { classe: { id: FauxEMC.CLASSE, code: 'DEMO26', libelle: 'Pilotage EMC · groupe démo' },
+            seance: null, contenus: null, participants: {}, mots: {}, votes: [], enquete: [], aide: {} };
+  /* En vrai, le nom vient de la table des noms gardée sur l'appareil du
+     professeur (ProfAPI.nomDe), jamais de la base. Ici, un nom inventé. */
+  function nom(p) { return p ? FauxEMC.nomDe(p) : '?'; }
+  function aNom(p) { return !!p && nom(p) !== p; }
+  function heure(t) { return t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''; }
+  function erreur(e) { alert(EMC.message(e)); }
+  var id = function () { return C.classe.id; };
+
+  EMC.demarrer('prof');
+  EMC.contenus().then(lancer);
+
+  function lancer(contenus) {
+    C.contenus = contenus;
+    var filtre = 'classe_id=eq.' + id();
+    $('#titre').textContent = C.classe.libelle;
+    EMC.ecouter('emc_seances', filtre, function (s) { if (s && s.classe_id) { C.seance = s; toutRendre(); } }, relireSeance);
+    EMC.ecouter('emc_participants', filtre, null, relireParticipants);
+    EMC.ecouter('emc_mots', filtre, null, relireMots);
+    EMC.ecouter('emc_votes', filtre, null, relireVotes);
+    EMC.ecouter('emc_enquete', null, null, relireEnquete);
+    EMC.ecouter('emc_aide', filtre, null, relireAide);
+    majDirect();
+    setInterval(majChrono, 1000);
+  }
+
+  function majDirect() {
+    var d = EMC.etatDirect(), p = $('#direct');
+    p.className = 'pastille direct-etat ' + (d === 'direct' ? 'ok' : 'att');
+    p.textContent = d === 'direct' ? 'en direct' : d === 'hors-ligne' ? 'hors ligne' : 'relecture';
+  }
+
+  /* ---------- relectures ---------- */
+  function relireSeance() {
+    return EMC.lire('emc_seances?select=*&classe_id=eq.' + id()).then(function (l) { if (l[0]) { C.seance = l[0]; toutRendre(); } });
+  }
+  function relireParticipants() {
+    return EMC.lire('emc_participants?select=eleve_id,table_num,pret,pret_le,entre_le,eleves(pseudo,classe_id)&classe_id=eq.' + id())
+      .then(function (l) {
+        var m = {};
+        l.forEach(function (p) {
+          m[p.eleve_id] = { eleve_id: p.eleve_id, table_num: p.table_num, pret: p.pret, pret_le: p.pret_le, entre_le: p.entre_le,
+                            pseudo: p.eleves && p.eleves.pseudo };
+        });
+        C.participants = m; rendreSeance(); rendreHm(); rendreAide();
+      });
+  }
+  function relireMots() {
+    return EMC.lire('emc_mots?select=eleve_id,mots,emojis,maj_le&classe_id=eq.' + id()).then(function (l) {
+      var m = {}; l.forEach(function (x) { m[x.eleve_id] = x; }); C.mots = m; rendreSeance();
+    });
+  }
+  function relireVotes() {
+    return EMC.lire('emc_votes?select=situation,eleve_id,valeur&classe_id=eq.' + id()).then(function (l) { C.votes = l; rendreHm(); });
+  }
+  function relireEnquete() {
+    return EMC.lire('emc_enquete?select=id,reponses,temoignage&classe_id=eq.' + id()).then(function (l) { C.enquete = l; rendreSeance(); });
+  }
+  function relireAide() {
+    return EMC.lire('emc_aide?select=*&classe_id=eq.' + id() + '&order=cree_le').then(function (l) {
+      var m = {}; l.forEach(function (a) { m[a.id] = a; }); C.aide = m; rendreAide();
+    });
+  }
+  function toutRendre() { rendreSeance(); rendreHm(); }
+
+  /* onglets */
+  document.querySelectorAll('#onglets button[data-onglet]').forEach(function (b) {
+    b.addEventListener('click', function () { ouvrir(b.dataset.onglet); });
+  });
+  function ouvrir(o) {
+    document.querySelectorAll('#onglets button[data-onglet]').forEach(function (b) {
+      b.classList.toggle('actif', b.dataset.onglet === o); b.setAttribute('aria-pressed', b.dataset.onglet === o ? 'true' : 'false');
+    });
+    document.querySelectorAll('.panneau').forEach(function (p) { p.classList.toggle('actif', p.id === 'p-' + o); });
+  }
+
+  /* ---------- AIDE ---------- */
+  var vues = null, aideDepliee = false;
+  function rendreAide() {
+    var l = Object.keys(C.aide).map(function (k) { return C.aide[k]; })
+      .sort(function (a, b) { return (a.statut === 'a_traiter' ? 0 : 1) - (b.statut === 'a_traiter' ? 0 : 1) || String(a.cree_le).localeCompare(String(b.cree_le)); });
+    var aTraiter = l.filter(function (a) { return a.statut === 'a_traiter'; });
+    var z = $('#alerte-aide');
+    var nouveaux = vues ? aTraiter.filter(function (a) { return !vues[a.id]; }) : [];
+    vues = vues || {};
+    aTraiter.forEach(function (a) { vues[a.id] = true; });
+    /* en vrai : un bip (si le son est allumé) et le titre de l'onglet qui clignote */
+    if (nouveaux.length) { z.classList.remove('clignote'); void z.offsetWidth; z.classList.add('clignote'); }
+    z.hidden = !l.length;
+    z.innerHTML = '';
+    if (!l.length) return;
+    z.classList.toggle('calme', !aTraiter.length);
+    if (!aTraiter.length) z.classList.remove('clignote');
+    var replie = !aTraiter.length && !aideDepliee;
+    z.appendChild(el('h2', { onclick: aTraiter.length ? null : function () { aideDepliee = !aideDepliee; rendreAide(); } }, aTraiter.length
+      ? '🔔 ' + aTraiter.length + ' demande' + (aTraiter.length > 1 ? 's' : '') + ' « J\'ai besoin d\'en parler » à traiter'
+      : '✔ « J\'ai besoin d\'en parler » : ' + l.length + ' demande(s), toutes prises en charge ' + (replie ? '▸ voir' : '▾ replier')));
+    if (replie) return;
+    l.forEach(function (a) {
+      var p = C.participants[a.eleve_id] || {};
+      var qui = el('div', { class: 'qui' }, p.pseudo ? nom(p.pseudo) : 'Élève', p.pseudo && aNom(p.pseudo) ? el('span', { class: 'tresmuet mono' }, ' (' + p.pseudo + ')') : null,
+        p.table_num ? el('span', { class: 'table' }, 'TABLE ' + p.table_num) : null);
+      var corps = el('div', null, qui,
+        a.cases && a.cases.length ? el('div', null, a.cases.map(function (c) { return el('span', { class: 'pastille', style: 'margin:.15rem .2rem .15rem 0' }, '☑ ' + c); })) : null,
+        a.message ? el('div', { class: 'msg' }, a.message) : null,
+        el('div', { class: 'tresmuet' }, 'à ' + heure(a.cree_le) + (a.statut === 'pris_en_charge' ? ' · pris en charge' : '')));
+      var actions = el('div', { class: 'actions' },
+        a.statut === 'a_traiter'
+          ? el('button', { type: 'button', class: 'primaire', onclick: function () { statutAide(a, 'pris_en_charge'); } }, '✔ Pris en charge')
+          : el('button', { type: 'button', onclick: function () { statutAide(a, 'a_traiter'); } }, '↺ À traiter'),
+        el('button', { type: 'button', class: 'danger', onclick: function () { effacerAide(a); } }, 'Effacer'));
+      z.appendChild(el('div', { class: 'aide-item' + (a.statut === 'a_traiter' ? '' : ' pris') }, corps, actions));
+    });
+  }
+  function statutAide(a, s) {
+    EMC.modifier('emc_aide?id=eq.' + a.id, { statut: s }).then(function () {
+      a.statut = s; rendreAide();
+      if (s === 'pris_en_charge') Demo.evenement('Demande prise en charge : un adulte va voir l’élève. L’élève ne voit rien changer sur sa tablette.');
+    }, erreur);
+  }
+  function effacerAide(a) {
+    if (!confirm('Effacer cette demande ? Elle disparaît pour les deux enseignants.')) return;
+    EMC.supprimer('emc_aide?id=eq.' + a.id).then(function () { delete C.aide[a.id]; rendreAide(); }, erreur);
+  }
+
+  /* ---------- SÉANCE ---------- */
+  function etapes() { return (C.contenus && C.contenus.etapes) || []; }
+  function etapeCourante() { return C.seance ? C.seance.etape : 0; }
+  function poserSeance(champs) {
+    return EMC.modifier('emc_seances?classe_id=eq.' + id(), champs).then(function () {
+      Object.keys(champs).forEach(function (k) { C.seance[k] = champs[k]; });
+      toutRendre();
+    }, erreur);
+  }
+  function allerEtape(n) {
+    if (C.seance && C.seance.cloturee_le) return alert('La séance est clôturée.');
+    if (n < 0 || n > 7 || n === etapeCourante()) return;
+    poserSeance({ etape: n }).then(function () {
+      Demo.evenement('Étape ' + n + ' ouverte (' + ((etapes()[n] || {}).titre || '') + ') : la tablette de l’élève et la projection changent d’elles-mêmes.');
+    });
+  }
+  $('#btn-avancer').addEventListener('click', function () { allerEtape(etapeCourante() + 1); });
+  $('#btn-revenir').addEventListener('click', function () { allerEtape(etapeCourante() - 1); });
+
+  /* Le chrono part quand CETTE page voit l'étape changer. */
+  var chronoEtat = null;
+  function chrono() {
+    if (!chronoEtat || chronoEtat.etape !== etapeCourante()) chronoEtat = { etape: etapeCourante(), depuis: Date.now() };
+    return chronoEtat;
+  }
+  function majChrono() {
+    if (!C.seance) return;
+    var v = chrono(), s = Math.floor((Date.now() - v.depuis) / 1000);
+    var e = etapes()[etapeCourante()] || {}, d = (e.duree || 0) * 60;
+    $('#chrono').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('#chrono').classList.toggle('depasse', d && s > d);
+    $('#duree').textContent = e.duree ? '/ ' + e.duree + ' min prévues' : '';
+  }
+
+  function liste() { return Object.keys(C.participants).map(function (k) { return C.participants[k]; }); }
+
+  function rendreSeance() {
+    if (!C.seance) return;
+    var n = etapeCourante(), es = etapes();
+    $('#etape-titre').textContent = C.seance.cloturee_le ? 'séance clôturée' : (n + ' · ' + ((es[n] || {}).titre || ''));
+    var f = $('#frise'); f.innerHTML = '';
+    for (var i = 0; i <= 7; i++) (function (i) {
+      var e = es[i] || { titre: 'Étape ' + i };
+      f.appendChild(el('button', { type: 'button', class: i === n ? 'courante' : (i < n ? 'faite' : ''), onclick: function () { allerEtape(i); },
+        'aria-current': i === n ? 'step' : null },
+        el('span', { class: 'n' }, String(i)), el('span', null, e.titre), e.duree ? el('span', { class: 'tresmuet' }, e.duree + ' min') : null));
+    })(i);
+    $('#btn-revenir').disabled = n <= 0; $('#btn-avancer').disabled = n >= 7;
+    var l = liste(), prets = l.filter(function (p) { return p.pret; }).length;
+    $('#n-prets').textContent = prets; $('#n-tous').textContent = l.length;
+    $('#n-presents').textContent = '(' + l.length + ')';
+    repartition($('#repartition-seance'));
+    var r = $('#rappels'); r.innerHTML = '';
+    if (n === 3) r.appendChild(el('div', { class: 'rappel' }, '📄 Distribuer la fiche papier d\'association personnages ↔ rôles, vers le milieu ou la fin du jeu, selon l\'avancée.'));
+    if (n >= 6) r.appendChild(el('div', { class: 'rappel' }, '🍬 Le podium et les bonbons se font sur papier.'));
+    if (n === 7) r.appendChild(el('div', { class: 'rappel' }, '🔒 En fin de séance : exports, puis « Clôture » (efface les demandes d\'aide).'));
+    var res = '';
+    if (n === 1) res = Object.keys(C.mots).length + ' réponse(s) au nuage';
+    if (n === 6) res = C.seance.situation_courante ? 'Situation ouverte : ' + C.seance.situation_courante : 'Aucune situation ouverte';
+    if (n === 7) res = C.enquete.length + ' réponse(s) à l\'enquête';
+    $('#etape-resume').textContent = res;
+    majChrono();
+  }
+
+  function repartition(z) {
+    var n = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    liste().forEach(function (p) { n[p.table_num] = (n[p.table_num] || 0) + 1; });
+    z.innerHTML = '';
+    for (var t = 1; t <= 8; t++) z.appendChild(el('div', null, el('b', null, String(n[t])), 'T' + t));
+  }
+
+  /* ---------- HARCÈLOMÈTRE ---------- */
+  function hm() { return (C.contenus && C.contenus.harcelometre) || { situations: [], echelle: [], criteres: [] }; }
+  function actives() { return (hm().situations || []).filter(function (s) { return s.actif; }); }
+  function situation(sid) { return (hm().situations || []).filter(function (s) { return s.id === sid; })[0]; }
+  function votesDe(sid) { return C.votes.filter(function (v) { return v.situation === sid; }); }
+  function nbPrets() { return liste().filter(function (p) { return p.pret; }).length; }
+  function ouvrirSituation(s) {
+    poserSeance({ etape: 6, situation_courante: s.id, situation_revelee: false }).then(function () {
+      Demo.evenement('Situation ouverte : le curseur s’affiche sur la tablette. Les votes des 28 autres élèves sont simulés.');
+      FauxEMC.simulerVotes(s);   /* propre à la démo */
+    });
+  }
+  $('#hm-reveler').addEventListener('click', function () {
+    if (C.seance.situation_courante) poserSeance({ situation_revelee: true }).then(annoncerRevelation);
+  });
+  function annoncerRevelation() { Demo.evenement('Zone révélée : le vote se ferme, la loi s’affiche sur la tablette et à la projection.'); }
+  $('#hm-suivante').addEventListener('click', function () {
+    var a = actives(), i = a.map(function (s) { return s.id; }).indexOf(C.seance.situation_courante);
+    if (i + 1 < a.length) ouvrirSituation(a[i + 1]); else alert('C\'était la dernière situation active.');
+  });
+  var autoReveler = false;
+  $('#hm-auto').checked = autoReveler;
+  $('#hm-auto').addEventListener('change', function () { autoReveler = this.checked; rendreHm(); });
+
+  function rendreHm() {
+    if (!C.seance || !C.contenus) return;
+    var a = actives(), cour = C.seance.situation_courante, ids = a.map(function (s) { return s.id; }), ic = ids.indexOf(cour);
+    var ul = $('#situations'); ul.innerHTML = '';
+    a.forEach(function (s, i) {
+      var n = votesDe(s.id).length;
+      ul.appendChild(el('li', { class: s.id === cour ? 'courante' : (ic >= 0 && i < ic ? 'passee' : '') },
+        el('b', null, String(i + 1)), el('span', null, s.texte, n ? el('span', { class: 'tresmuet' }, ' · ' + n + ' vote(s)') : null),
+        el('button', { type: 'button', style: 'min-height:40px;padding:.2rem .6rem', onclick: function () { ouvrirSituation(s); } }, s.id === cour ? 'Rouvrir' : 'Ouvrir')));
+    });
+    $('#hm-hors-etape').hidden = C.seance.etape === 6;
+    var s = situation(cour);
+    $('#hm-rang').textContent = s ? 'Situation ' + (ic + 1) + ' sur ' + a.length + (C.seance.etape !== 6 ? ' (étape 6 fermée)' : '') : '—';
+    $('#hm-texte').textContent = s ? s.texte : 'Aucune situation ouverte.';
+    var v = s ? votesDe(s.id).map(function (x) { return x.valeur; }) : [];
+    var st = V.statsVotes(v), prets = nbPrets();
+    V.harcelometre($('#hm-viz'), st, hm().echelle, { prets: prets });
+    var tous = s && prets > 0 && st.n >= prets;
+    $('#hm-tous').hidden = !tous || C.seance.situation_revelee;
+    $('#hm-reveler').disabled = !s || C.seance.situation_revelee;
+    if (tous && autoReveler && !C.seance.situation_revelee && C.seance.etape === 6) poserSeance({ situation_revelee: true }).then(annoncerRevelation);
+    var r = $('#hm-revele');
+    r.hidden = !(s && C.seance.situation_revelee);
+    if (!r.hidden) {
+      r.innerHTML = '';
+      r.appendChild(el('p', null, el('b', null, 'Zone attendue : '), s.attendu || '—', s.lien ? el('span', { class: 'tresmuet' }, ' · lien avec Nina : ' + s.lien) : null));
+      r.appendChild(el('p', { style: 'margin:.3rem 0 0' }, el('b', null, 'Critères : ')));
+      r.appendChild(el('ul', null, (hm().criteres || []).map(function (c) { return el('li', null, c); })));
+      var loi = el('div', { style: 'margin-top:.8rem' });
+      if (V.loi(loi, s, hm())) r.appendChild(loi);
+      var rep = el('div');
+      if (V.reperesLoi(rep, hm())) r.appendChild(el('details', { style: 'margin-top:.6rem' }, el('summary', null, el('b', null, '📚 La loi en bref, et les chiffres en France')), rep));
+    }
+    var tb = $('#hm-historique'); tb.innerHTML = '';
+    var vus = {};
+    C.votes.forEach(function (x) { vus[x.situation] = true; });
+    (hm().situations || []).filter(function (x) { return vus[x.id]; }).forEach(function (x) {
+      var t = V.statsVotes(votesDe(x.id).map(function (y) { return y.valeur; }));
+      tb.appendChild(el('tr', { style: x.id === cour ? 'background:var(--cyan-wash)' : '' }, el('td', null, x.texte), el('td', { class: 'mono' }, String(t.n)),
+        el('td', { class: 'mono' }, V.fmt(t.moyenne)), el('td', { class: 'mono' }, V.fmt(t.mediane)), el('td', { class: 'mono' }, V.fmt(t.ecart)),
+        el('td', { class: 'tresmuet' }, x.attendu || '')));
+    });
+    if (!tb.children.length) tb.appendChild(el('tr', null, el('td', { colspan: 6, class: 'tresmuet' }, 'Pas encore de vote.')));
+  }
+})();
+</script>
+</body>
+</html>

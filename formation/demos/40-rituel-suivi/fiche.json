@@ -1,0 +1,207 @@
+{
+  "id": "40",
+  "dossier": "40-rituel-suivi",
+  "titre": "Le rituel de séance et le suivi de la classe",
+  "accroche": "Je coche les absents en début de cours, puis la séance faite et deux phrases à la fin : le cahier de textes s'écrit, la classe avance dans le cours et la grille de suivi se recolore.",
+  "portes": [
+    "suivre"
+  ],
+  "poles": [
+    "2nde",
+    "1re",
+    "vie-scolaire",
+    "equipes"
+  ],
+  "demo": {
+    "type": "scinde",
+    "vues": [
+      "prof",
+      "eleve"
+    ],
+    "entree": "index.html",
+    "consigne": "À gauche, dans « Séance du jour », choisissez S2 : ses textes sont repris de l'autre groupe. Cochez un absent, cochez S2 dans « Clôture », puis touchez « Enregistrer la séance » : à droite, la séance S4 d'Internet s'ouvre pour l'élève. Ouvrez ensuite « Suivi », puis « Réglages » pour charger la table des noms fictive, et revenez au Suivi.",
+    "simule": "Pas de base de données : les deux moitiés de l'écran partagent une mémoire effacée à la fermeture de l'onglet. Tout est inventé : la classe « 2nde démo » et son code, les pseudos « demo-… », l'avancement des élèves, les dates (calculées à partir d'aujourd'hui), un second groupe, « 2nde démo B », qui ne sert qu'à la reprise du cahier de textes, et les textes de ce cahier. La table des noms est un classeur fictif fourni avec la démo : le choix d'un vrai fichier est coupé. Le texte de Réglages est celui du site, que la démo nuance : en vrai, le navigateur garde la table avec la session, et deux formulaires d'élèves demandent nom et prénom (fiche 48). En vrai, l'élève voit le plafond bouger en rechargeant sa page (il est lu une fois par page) ; ici, son sommaire suit aussitôt. Le sommaire élève est un extrait (quatre thèmes sur neuf, sans le chapeau). Ne sont pas dans la démo : la fiche d'un élève (un clic sur son nom, en vrai), l'export des résumés, les réponses personnelles de la classe et les autres onglets. Le bouton s'appelle ici « Copier pour EcoleDirecte » ; sur le site, il porte encore l'ancienne graphie.",
+    "code": [
+      {
+        "source": "assets/js/verrou-snt.js",
+        "quoi": "rangs, rangDe, estTransversale, ouverteSeance, appliquer, marquerLaPage, signal « plafond-connu »",
+        "comment": "chargé tel quel dans les deux vues (exception au contrat, dite dans l'en-tête des deux fichiers : le plafond est le sujet de la démo)"
+      },
+      {
+        "source": "assets/js/seances-snt.js",
+        "quoi": "SEANCES_SNT, le sommaire généré des séances",
+        "comment": "chargé tel quel (même exception) : la frise du plafond et les menus lisent les vraies séances"
+      },
+      {
+        "source": "assets/js/hub-snt.js, assets/js/carte-reseau.js, assets/css/hub-snt.css",
+        "quoi": "le sommaire SNT de l'élève : cartes de thème, plafond séance par séance, note d'une carte fermée",
+        "comment": "chargés tels quels ; le HTML des quatre cartes est recopié de pages/2nde-snt.html"
+      },
+      {
+        "source": "assets/js/lire-xlsx.js",
+        "quoi": "LireXlsx.estXlsx, LireXlsx.enTexte",
+        "comment": "chargé tel quel : il lit le classeur fictif table-des-noms-FICTIVE.xlsx"
+      },
+      {
+        "source": "prof/index.html",
+        "quoi": "rendreSeance, basculerAbsence, reproposer, « Enregistrer la séance », majCahier, copie du cahier, majSuggestion, rendrePlafond, reglerPlafond, rendreGrille, etatCase, rangCurseur, themeEnCours, comparerPseudos, majEtatNoms, montrerApercu, styles de #p-seance, #p-suivi et de la table des noms",
+        "comment": "recopiés, branchés sur l'état partagé de la démo au lieu de ProfAPI"
+      },
+      {
+        "source": "assets/js/prof-api.js",
+        "quoi": "chargerNoms, champsCsv, clefEntete, repererEntete, nomDe, oublierNoms",
+        "comment": "recopiés ; la table des noms vit dans la mémoire de la démo au lieu du stockage de session"
+      },
+      {
+        "source": "assets/js/progression.js (plafond) et bdd/schema/013-verrou-progression.sql (mon_plafond)",
+        "quoi": "la réponse du plafond : des couples (séquence, séance) et deux réglages",
+        "comment": "remplacée dans la vue élève par la même réponse, lue dans l'état de la démo"
+      },
+      {
+        "source": "bdd/schema/009-suivi-de-classe.sql",
+        "quoi": "seances_faites, absences",
+        "comment": "formes de lignes reproduites : aucun motif d'absence, aucun nom, le retard calculé et jamais stocké"
+      }
+    ]
+  },
+  "enBref": "Dans l'onglet Séance de mon tableau de bord, deux gestes encadrent le cours : les absents à l'ouverture ; à la fin, la séance cochée et deux phrases dictées. Ce geste rédige le cahier de textes à coller dans EcoleDirecte et fait avancer la classe : par défaut, ses élèves peuvent ouvrir au plus deux séances d'avance, un réglage que je peux changer ou lever. L'onglet Suivi montre élève par élève le retard du jour et les séances à rattraper ; la base ne connaît que des pseudonymes, les noms viennent d'un fichier chargé sur l'appareil.",
+  "identite": {
+    "temps": "Plusieurs dizaines d'heures, de juillet à décembre",
+    "pourQui": "Enseignants de SNT et d'ES, en équipe",
+    "outil": "Claude Code"
+  },
+  "tuiles": [
+    {
+      "valeur": "106",
+      "libelle": "séances déclarées faites sur le site"
+    },
+    {
+      "valeur": "2",
+      "libelle": "séances d'avance par défaut"
+    },
+    {
+      "valeur": "14 jours",
+      "libelle": "où une absence reste « à rattraper »"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Deux gestes : les absents en arrivant ; la séance et deux phrases en partant.",
+      "Ce seul geste écrit le cahier de textes et avance la classe.",
+      "Les textes d'un groupe sont proposés aux autres, sans rien réécrire.",
+      "Les noms n'apparaissent que si je charge ma table sur l'appareil."
+    ],
+    "rate": [
+      "Au départ, le plafond fermait la toute première séance de l'année.",
+      "Le réglage de l'avance affichait un succès sans rien enregistrer.",
+      "Sans cahier tenu, le plafond bloquerait les élèves dès la séance 2.",
+      "Les phrases vues devant une séance fermée attendent encore ma validation."
+    ],
+    "cout": [
+      "66 versions sur 33 jours, de fin juillet au 10/12.",
+      "Trouver des pannes muettes : cocher une ancienne séance avec celle du jour faisait tout refuser.",
+      "L'outil ne vaut que si je clôture chaque séance."
+    ],
+    "apport": [
+      "Je ne saisis plus rien deux fois.",
+      "La grille me dit qui a une séance à rattraper.",
+      "Je peux la projeter : sans la table, elle n'affiche que des pseudonymes."
+    ],
+    "pourVous": [
+      "Finir chaque cours par deux phrases : ce qu'on a fait, ce qui reste.",
+      "Elles servent de cahier de textes, de mémoire et de repère aux absents.",
+      "Garder la liste des noms à part du suivi.",
+      "Un suivi par numéros peut se projeter ; les noms restent sur votre poste."
+    ]
+  },
+  "retour": {
+    "verdict": "ok",
+    "pourquoi": "Je voulais savoir, en cours d'année, qui est en retard et sur quoi, sans tenir un tableau à part. Je ne voulais rien saisir deux fois : les absents, le cahier de textes, l'avancement de la classe. Et sur un cours en ligne, un élève rapide pouvait traverser toute une séquence en une soirée.",
+    "marche": "Deux gestes encadrent la séance : en arrivant, je coche les absents ; en partant, je coche la séance faite et je dicte deux phrases au micro du clavier. Ce seul geste rédige le cahier de textes, prêt à coller dans EcoleDirecte (qui n'offre pas d'autre chemin), avance la classe dans le cours et recolore la grille de suivi. Quand un autre de mes groupes a déjà fait la séance, ses textes me sont proposés : le cahier reste le même d'un groupe à l'autre sans être réécrit. La grille sépare le retard du jour et la dette des séances passées ; un absent reste « à rattraper » quatorze jours. Les noms n'apparaissent que si je charge ma table des noms sur l'appareil, et ils s'effacent avec la session.",
+    "rate": "Le plafond d'avance m'a coûté plusieurs ratés. Au départ, il fermait la toute première séance de l'année et n'ouvrait que le module de binaire (corrigé le 05/09). Un jour, je l'ai cru cassé : le compte élève utilisé était rattaché à une autre classe, et le sommaire ne dit pas à l'élève dans quelle classe il est. Et de sa création, le 20/08, jusqu'à la rentrée, le réglage de l'avance affichait un succès sans rien enregistrer. Surtout, le plafond n'a de sens que si le cahier de textes est tenu : si les séances ne sont pas clôturées, il bloquerait les élèves dès la séance 2. À la rentrée, je l'ai donc réglé sur « tout ouvert » partout, sauf sur mes trois groupes ; chacun peut le redescendre. Les deux phrases que voient les élèves devant une séance fermée attendent encore ma validation.",
+    "cout": "66 versions enregistrées, réparties sur 33 jours entre fin juillet et le 10/12 : le rituel, le cahier de textes et la grille d'abord, le plafond en août, puis des retouches à chaque usage réel. Une part du travail a été de trouver des pannes muettes : un réglage qui annonçait « enregistré » sans rien écrire, un enregistrement refusé en bloc dès qu'on cochait une ancienne séance avec celle du jour. Et l'outil ne vaut que si je clôture chaque séance : c'est un geste de fin de cours à ne pas oublier.",
+    "apport": "Je ne saisis plus rien deux fois : la clôture tient à la fois le cahier de textes, la progression de la classe et le suivi. Le cahier est le même pour mes trois groupes. La grille me dit qui a une séance à rattraper, et je peux la projeter sans exposer un nom : sans la table, elle n'affiche que des pseudonymes.",
+    "pourVous": "Sans site : terminer chaque cours par deux phrases écrites une seule fois (ce qu'on a fait, ce qui reste à faire), qui servent à la fois de cahier de textes, de mémoire pour le groupe suivant et de repère pour les absents. Et garder la liste des noms à part du suivi : un tableau de suivi par numéros peut se projeter ou circuler, la correspondance avec les noms reste sur votre poste."
+  },
+  "chiffres": [
+    {
+      "valeur": "106",
+      "libelle": "séances déclarées faites sur le site, toutes classes et tous enseignants"
+    },
+    {
+      "valeur": "14",
+      "libelle": "groupes de SNT créés à la rentrée ; ce jour-là, le plafond à deux séances n'est posé que sur mes trois groupes, les autres sont « tout ouvert »"
+    },
+    {
+      "valeur": "2",
+      "libelle": "séances d'avance par défaut au-delà de la dernière séance faite, tous thèmes confondus"
+    },
+    {
+      "valeur": "14 jours",
+      "libelle": "pendant lesquels une séance manquée pour absence reste « à rattraper » avant de redevenir un retard"
+    }
+  ],
+  "temps": {
+    "estimation": "plusieurs dizaines d'heures, étalées de fin juillet à décembre et mêlées à d'autres chantiers",
+    "versions": 66,
+    "jours": 33,
+    "debut": "24/07/2026",
+    "fin": "10/12/2026",
+    "fourchetteGit": [
+      7,
+      116
+    ],
+    "note": "Fourchette large : ces journées portaient aussi d'autres chantiers (file de correction, pages de SNT et d'ES). Le rituel, le cahier de textes et la grille datent du 31/07, le plafond d'avance du 20/08 ; le temps passé en classe à s'en servir n'est pas compté."
+  },
+  "traces": [
+    {
+      "date": "31/07/2026",
+      "texte": "Le rituel plutôt que le tableau de bord : absents à l'ouverture, clôture dictée à la fin. La clôture avance le curseur, recolore la grille et rédige le cahier de textes, repris d'un groupe à l'autre. Le retard est calculé, jamais stocké ; la table des noms vit le temps de la session."
+    },
+    {
+      "date": "20/08/2026",
+      "texte": "Le plafond d'avance : une classe n'ouvre pas plus de deux séances au-delà de la dernière séance faite. Le curseur ne se saisit pas, il se déduit des clôtures. Le même jour, l'enregistrement des clôtures échouait en bloc dès qu'on cochait une ancienne séance avec celle du jour : corrigé."
+    },
+    {
+      "date": "22/08/2026",
+      "texte": "Le plafond semblait cassé : le compte élève utilisé était rattaché à une autre classe. L'idée d'afficher sa classe à l'élève est notée."
+    },
+    {
+      "date": "04/09/2026",
+      "texte": "Rentrée : quatorze groupes de SNT créés, « tout ouvert » sauf mes trois groupes. On découvre que le réglage du plafond n'enregistrait rien depuis août tout en affichant un succès : réparé."
+    },
+    {
+      "date": "05/09/2026",
+      "texte": "Le module de binaire sort de la file du plafond : il occupait les deux premières places de l'année et fermait la toute première séance du cours."
+    },
+    {
+      "date": "22/09/2026",
+      "texte": "La table des noms se lit telle quelle depuis le classeur exporté en CSV, et les listes se rangent par NOM Prénom, l'ordre de la liste de classe."
+    },
+    {
+      "date": "11/11/2026",
+      "texte": "Le classeur Excel se charge tel quel, sans conversion. Je demande aussi que Séance et Suivi s'ouvrent sur le thème que la classe travaille."
+    },
+    {
+      "date": "12/11/2026",
+      "texte": "Séance et Suivi s'ouvrent sur le thème que la classe travaille : la dernière séance clôturée, ou le thème suivant s'il est terminé."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "Le tableau de bord enseignant (compte requis)",
+      "chemin": "prof/index.html"
+    },
+    {
+      "texte": "Le sommaire SNT des élèves",
+      "chemin": "pages/2nde-snt.html"
+    },
+    {
+      "texte": "Le guide de prise en main pour les collègues de SNT",
+      "chemin": "prof/guide-prise-en-main.html"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "id": "39",
+  "dossier": "39-bilan-periode",
+  "titre": "Le bilan de période : une note composite et transparente",
+  "accroche": "Une note de période sur 20 dont chaque élève voit la composition : sa participation orale, sa prise de notes, et des bonus pour ce qu’il fait en plus (ressources déposées, tutorat, erreurs signalées). Le calcul est écrit une fois, le même pour tous.",
+  "portes": [
+    "corriger",
+    "suivre"
+  ],
+  "poles": [
+    "tle"
+  ],
+  "demo": {
+    "type": "aucune",
+    "vues": [],
+    "consigne": "Le bilan ne se montre pas sans données réelles. Sans compte : la « Roue », qui tire l’élève dont on vérifie la prise de notes (créez une classe aux prénoms inventés), et le calcul de la note.",
+    "simule": "Une seule image, une capture de la vraie roue de la page professeur d’A01, servie depuis son dépôt sur l’ordinateur le 14/12/2026, dans un navigateur vierge, sans aucune requête vers l’extérieur, sur une classe fictive saisie à la main (« Élève fictif A » à « Élève fictif L »). Ses passages à la roue remontent dans le Bilan de période, colonne « Roue », à côté de la prise de notes. Ni le tableau du bilan ni la vue « Où j’en suis » de l’élève ne sont montrés : ils n’existent qu’avec de vrais comptes et de vraies notes.",
+    "code": [
+      {
+        "source": "Tutorat/supabase/migrations/007_periodes.sql",
+        "quoi": "le barème en tête du fichier ; les périodes (cinq dans l’année, une seule ouverte par classe) ; le calcul (bilan_periode_calcul) : participation, prise de notes, bonus de dépôts, de tutorat (5 au plus) et de signalements (2 au plus), total plafonné à 20 ; bilan_classe pour l’enseignant ; mon_bilan pour l’élève, qui cache la prise de notes et la note avant la clôture ; cloturer_periode",
+        "comment": "collée dans Supabase le 17/10/2026"
+      },
+      {
+        "source": "Tutorat/participation.js",
+        "quoi": "chargerBilanPeriode, rendreBilan et saisirBilan (le tableau de l’enseignant, enregistré à chaque saisie), exporterBilan (le fichier avec les noms, sur l’appareil), cloturerBilan (la clôture de la base et de l’application ensemble), chargerSuivi (« Où j’en suis » de l’élève)"
+      },
+      {
+        "source": "Appli_part_spe/src/app-prof.js",
+        "quoi": "la part participation sur 10 (points ramenés à l’objectif fixe de la classe), la roue de vérification des prises de notes et ses compteurs, la clôture de période côté application"
+      },
+      {
+        "source": "Tutorat/docs/plan-test-refonte.md",
+        "quoi": "section H : les vérifications automatiques déjà faites et les treize gestes à faire avec de vrais comptes"
+      }
+    ],
+    "images": [
+      {
+        "chemin": "formation/demos/39-bilan-periode/captures/a01-roue-prise-de-notes.webp",
+        "alt": "La roue de la page professeur d’A01, titrée « Vérification des prises de notes · Classe démo » : un disque découpé en douze parts aux noms fictifs, une flèche en haut, et au centre une carte « Élève fictif F » avec une photo vide et la mention « pas encore tombé cette période · ne compte qu’une fois validé ». En dessous, « 12 élèves dans la roue » et quatre boutons : Valider le tirage, Absent : l’écarter, Relancer sans compter, Fermer.",
+        "legende": "La roue d’A01 tire l’élève dont la prise de notes est vérifiée ; le nombre de passages remonte dans le bilan de période. Classe fictive."
+      }
+    ]
+  },
+  "enBref": "Le bilan de période, en ligne depuis le 17/10/2026, calcule pour chaque élève de terminale une note sur 20 par période (une entre deux vacances) : participation orale sur 10, relevée par ses camarades avec A01, prise de notes sur 10, que je saisis, et des bonus plafonnés (dépôts de ressources, séances de tutorat, bugs signalés). Pendant la période, l’élève voit ses points et ses bonus avec leur origine ; la prise de notes et la note n’apparaissent qu’à la clôture. Dans la base, rien n’est nominatif : les noms ne s’affichent que sur mon appareil.",
+  "identite": {
+    "temps": "Demandé et mis en ligne le 17/10",
+    "pourQui": "Mes élèves de terminale, dans Résonance",
+    "outil": "Claude Code, dans Résonance et A01"
+  },
+  "tuiles": [
+    {
+      "valeur": "20",
+      "libelle": "points au plus, total plafonné"
+    },
+    {
+      "valeur": "3",
+      "libelle": "sources de bonus : dépôts, tutorat, signalements"
+    },
+    {
+      "valeur": "5",
+      "libelle": "périodes, une entre deux vacances"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Le barème est écrit une fois, au même endroit, et vaut pour tous.",
+      "La participation est ramenée à un objectif fixe, jamais à la classe.",
+      "Chaque élève ne voit que sa ligne : ses points, ses bonus, leur origine.",
+      "La clôture tient en un bouton."
+    ],
+    "rate": [
+      "Pas encore fait ses preuves : la clôture de la période 1 n’est pas cochée.",
+      "Les essais avec de vrais comptes ne le sont pas non plus.",
+      "Les dépôts n’ont pas de plafond propre : seul le total de 20 les arrête.",
+      "Si les deux outils divergent de période, la participation n’est pas publiée."
+    ],
+    "cout": [
+      "Demandé et mis en ligne le même jour, le 17/10.",
+      "Le même jour, d’autres chantiers enregistrés avant lui : fourchette large, 3 à 25 heures.",
+      "13 enregistrements depuis le 06/09, la participation d’A01 comprise."
+    ],
+    "apport": [
+      "J’en attends une note dont la fabrication se lit, sans tableur à part.",
+      "La même pour tous.",
+      "Des bonus qui récompensent l’engagement sans faire dépasser 20.",
+      "Les noms ne vont pas dans la base : seulement des identifiants."
+    ],
+    "pourVous": [
+      "Annoncer dès le début de quoi la note sera faite, bonus plafonnés compris.",
+      "Des parts fixes, un objectif qui ne dépend pas des autres élèves.",
+      "À chaque élève sa propre ligne, jamais celle des autres.",
+      "Écrire la règle de calcul une fois : elle répond aux questions, pas votre mémoire."
+    ]
+  },
+  "retour": {
+    "verdict": "peaufiner",
+    "pourquoi": "À l’approche de la fin de la première période, j’ai voulu réunir dans une seule note ce que mes terminales font en cours et dans Résonance : la participation orale relevée avec A01, la prise de notes, et ce qu’ils font en plus : déposer une ressource pour la classe, venir au tutorat (comme tuteur ou comme élève aidé), signaler une erreur dans le cours.",
+    "marche": "Le barème est écrit une fois, au même endroit, et vaut pour tous : participation sur 10 (les points ramenés à un objectif fixe, jamais à la classe), prise de notes sur 10, puis les bonus. Un dépôt validé vaut 0,5, 1 ou 1,5 point, selon mon choix ; le tutorat propose 1 point par séance comme tuteur et 0,5 comme élève aidé, 5 au plus, et je règle le curseur ; un signalement retenu vaut 0,5, 2 points au plus. Le total ne dépasse jamais 20. Pendant la période, chaque élève ne voit que sa ligne : ses points, sa participation sur 10, ses bonus et leur origine ; la prise de notes et la note restent cachées par la base jusqu’à la clôture. La clôture tient en un bouton : elle fige les bonus, publie la note, ouvre la période suivante, remet la roue à zéro et télécharge sur mon appareil le bilan avec les noms. Le calcul a été rejoué sur la vraie base dans des transactions annulées, qui n’y laissent rien, puis vérifié par des contrôles automatiques : 16 sur l’application de participation seule, 27 dans Résonance sur une base simulée.",
+    "rate": "Je ne peux pas encore dire que le bilan a fait ses preuves : dans mes notes de projet, la clôture de la première période, prévue aux vacances de la Toussaint, n’est pas cochée, pas plus que les essais avec de vrais comptes. La note compte ensuite avec un coefficient 0,5, mais cela se fait hors du site. Les dépôts n’ont pas de plafond propre : seul le total de 20 les arrête. Un élève sans note de prise de notes compte 0 (modifiable après la clôture). Et l’ensemble repose sur deux outils qui doivent rester sur la même période : si l’application de participation et la base ne sont pas d’accord, la participation n’est pas publiée, et un message demande de clôturer depuis le Bilan de période.",
+    "cout": "La migration date la demande du 17/10/2026 (« décisions du 17/10/2026 »), et la mise en ligne est du même jour : l’enregistrement est à 15 h 01, et la migration a été collée dans Supabase et vérifiée le jour même. Ce jour-là, d’autres chantiers de Résonance avaient été enregistrés avant (l’accueil à 12 h 17, le parcours Python à 13 h 53, les signalements à 14 h 02 et 14 h 17), d’où une fourchette large. L’historique compte 13 enregistrements depuis le 06/09, parce qu’il inclut aussi l’application de participation d’A01 et son transport dans Résonance.",
+    "apport": "Ce que j’en attends : une note de période dont la fabrication se lit, la même pour tous, sans tableur à part ; et des bonus qui récompensent l’engagement sans faire dépasser 20 : le tutorat et les signalements ont chacun leur plafond. Les noms ne vont pas dans la base : les notes y sont rangées par identifiant, et le bilan avec les noms est un fichier téléchargé sur mon appareil.",
+    "pourVous": "Sans site : annoncez dès le début de la période de quoi la note sera faite, avec des parts fixes, un objectif qui ne dépend pas des autres élèves et des bonus plafonnés. Donnez à chaque élève, en cours de période, sa propre ligne (ses points, ses bonus et leur origine), jamais celle des autres. Et écrivez la règle de calcul une fois, noir sur blanc : c’est elle qui répond aux questions, pas votre mémoire."
+  },
+  "chiffres": [
+    {
+      "valeur": "20",
+      "libelle": "points au plus : participation sur 10, prise de notes sur 10, puis les bonus ; le total est plafonné"
+    },
+    {
+      "valeur": "3",
+      "libelle": "sources de bonus : dépôts (0,5, 1 ou 1,5 chacun), tutorat (5 au plus), signalements (0,5 chacun, 2 au plus)"
+    },
+    {
+      "valeur": "5",
+      "libelle": "périodes dans l’année, une entre deux vacances ; une seule ouverte à la fois par classe"
+    }
+  ],
+  "temps": {
+    "estimation": "Le bilan lui-même : demandé et mis en ligne le 17/10/2026 (enregistrement à 15 h 01). L’historique Git, qui inclut la part participation d’A01 depuis le 06/09, donne 3 à 25 heures.",
+    "versions": 13,
+    "jours": 6,
+    "debut": "06/09/2026",
+    "fin": "17/10/2026",
+    "fourchetteGit": [
+      3,
+      25
+    ],
+    "note": "La fourchette est large parce que le 17/10 a vu plusieurs chantiers de Résonance avancer dans les mêmes séances de travail ; le bas compte la part des fichiers du bilan, le haut la durée entière de ces séances."
+  },
+  "traces": [
+    {
+      "date": "06/09/2026",
+      "texte": "A01 propose dès sa première version un modèle « Note sur 10 », par objectif fixe, « jamais par rapport à la classe »."
+    },
+    {
+      "date": "11/10/2026",
+      "texte": "La participation et les dépôts bonus entrent dans Résonance : après chaque séance validée, les points de participation sont publiés par identifiant, sans nom (un suivi sur l’année, pas encore par période)."
+    },
+    {
+      "date": "17/10/2026",
+      "texte": "À 14 h 17 : les signalements « J’ai vu un bug » rapportent +0,5, aux élèves de terminale seulement."
+    },
+    {
+      "date": "17/10/2026",
+      "texte": "À 15 h 00 et 15 h 01 : périodes de participation, note de période sur 20 et Bilan de période, dans A01 et dans Résonance ; la migration est collée et vérifiée le jour même."
+    },
+    {
+      "date": "14/12/2026",
+      "texte": "État du projet à cette date : « saisir la prise de notes de P1 puis clôturer la période 1 (vacances de la Toussaint) » est toujours une case non cochée."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "La page professeur d’A01 et sa roue (sans compte, classe à créer)",
+      "url": "https://mvanhoorde.github.io/participation_terminale/A01-professeur.html"
+    },
+    {
+      "texte": "Le calcul de la note (migration 007, code source public de Résonance)",
+      "url": "https://github.com/MVanHoorde/tutorat_pc_isaac/blob/main/supabase/migrations/007_periodes.sql"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}

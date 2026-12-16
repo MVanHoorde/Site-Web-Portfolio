@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les phases de la Lune</title>
+<style>
+:root{
+  --page:#e6ecfa;
+  --encre:#16204a;
+  --encre-douce:#46507c;
+  --espace:#0a1030;
+  --ciel:#131c44;
+  --sol:#0b1026;
+  --clair:#eef2ff;
+  --clair-doux:#b9c3ea;
+  --soleil:#ffc83d;
+  --gauche:#5fd6c9;
+  --droite:#ff9b85;
+  --rayon:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--encre);
+  font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",Roboto,"Trebuchet MS",sans-serif;
+  font-size:18px;line-height:1.42;
+}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:3px}
+canvas{display:block}
+
+/* Premier écran : tout ce qui se manipule tient ensemble */
+.ecran{
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:10px;
+  padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));
+  max-width:1500px;margin:0 auto;
+}
+.tete{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;justify-content:space-between}
+.tete h1{font-size:clamp(25px,3.2vw,34px);font-weight:800;letter-spacing:-.01em}
+.tete>div:first-child{flex:1 1 300px}
+.tete p{color:var(--encre-douce)}
+.modes{display:flex;background:#fff;border-radius:999px;padding:4px;flex:none}
+.modes button{border:0;background:none;border-radius:999px;padding:0 20px;min-height:44px;font-weight:700}
+.modes button[aria-pressed=true]{background:var(--encre);color:#fff}
+
+.vues{flex:1;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.vue{border-radius:var(--rayon);overflow:hidden;color:var(--clair);display:flex;flex-direction:column;min-width:0}
+.vue>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 8px 4px 16px}
+.vue h2{font-size:20px;font-weight:800}
+.vue header small{font-size:16px;font-weight:500;color:var(--clair-doux)}
+
+.espace{background:var(--espace)}
+.scene{position:relative;flex:1;min-height:290px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.prise{
+  position:absolute;left:0;top:0;width:92px;height:92px;border-radius:50%;
+  touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;
+}
+.prise:active{cursor:grabbing}
+.prise:focus-visible{outline-color:#fff;outline-offset:-6px}
+.appel .prise::after{
+  content:"";position:absolute;inset:12px;border-radius:50%;border:3px solid var(--soleil);
+  animation:appel 1.6s ease-out infinite;
+}
+@keyframes appel{from{transform:scale(.72);opacity:1}to{transform:scale(1.25);opacity:0}}
+.bulle{
+  position:absolute;left:0;top:0;background:var(--soleil);color:var(--encre);font-weight:800;
+  padding:3px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;display:none;font-size:17px;
+}
+.appel .bulle{display:block}
+.lecture{border:0;background:rgba(255,255,255,.14);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;color:#fff;flex:none}
+.legende{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 16px 10px;font-size:16px;color:var(--clair-doux)}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+.legende i{flex:none;width:22px;height:6px;border-radius:3px}
+.legende i.point{width:12px;height:12px;border-radius:50%;background:#ff4d5e;border:2px solid #fff}
+.pastille{
+  font-style:normal;font-weight:800;font-size:13px;line-height:20px;width:20px;height:20px;border-radius:50%;
+  text-align:center;color:var(--encre);flex:none;
+}
+.pastille.g{background:var(--gauche)} .pastille.d{background:var(--droite);margin-left:-3px}
+
+.france{background:var(--sol)}
+.france>header{background:var(--ciel)}
+.corps{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+.ciel{position:relative;min-height:210px;background:var(--ciel)}
+.ciel canvas{position:absolute;inset:0;width:100%;height:100%}
+.ciel svg{position:absolute;left:0;bottom:-1px;width:100%;height:auto;display:block}
+.fiches{display:grid;padding:12px 16px 16px;align-items:start}
+.endefi .fiches{min-height:244px}
+.fiche{grid-area:1/1;visibility:hidden}
+.fiche.on{visibility:visible}
+.fiche h3{font-size:clamp(22px,2.6vw,28px);font-weight:800;color:var(--soleil);margin-bottom:6px}
+.fiche p+p{margin-top:8px}
+.fiche b{color:#fff}
+.quand{color:var(--clair-doux)}
+.action{border:0;background:var(--soleil);color:var(--encre);font-weight:800;border-radius:999px;min-height:48px;padding:0 24px;margin-top:12px}
+.comparer{display:flex;align-items:center;gap:12px;margin-top:8px;color:var(--clair-doux)}
+.comparer canvas{width:60px;height:60px;border-radius:50%;flex:none}
+[hidden]{display:none!important}
+
+.bande{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.bande button{
+  border:0;background:none;border-radius:14px;padding:6px 2px;min-height:88px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.15;
+}
+.bande canvas{width:48px;height:48px;border-radius:50%}
+.bande button[aria-current=true]{background:var(--soleil)}
+
+@media (max-width:480px){.vue h2 small{display:none}}
+@media (min-width:640px){
+  .bande{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .scene{touch-action:none}
+}
+@media (min-width:800px) and (min-aspect-ratio:1/1){
+  .vues{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .corps{display:flex;flex-direction:column}
+  .ciel{flex:1;min-height:190px}
+  .fiches{padding-top:8px}
+}
+
+/* Suite de la page */
+.suite{max-width:1080px;margin:0 auto;padding:36px 20px 64px;display:grid;gap:48px}
+.suite h2{font-size:28px;font-weight:800;margin-bottom:16px}
+.essentiel{font-size:clamp(21px,2.6vw,26px);line-height:1.35;font-weight:600;max-width:36em}
+.essentiel mark{background:linear-gradient(transparent 58%,var(--soleil) 58%);color:inherit}
+.astuce{display:flex;flex-wrap:wrap;gap:16px 44px;margin-top:24px;align-items:center}
+.lettre{display:flex;align-items:center;gap:14px;max-width:21em}
+.lettre svg{width:64px;height:84px;flex:none}
+.cartes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.carte{background:#fff;border-radius:var(--rayon);padding:18px 20px 20px}
+.carte>p:first-child{font-weight:700;font-size:19px}
+.choix{display:flex;gap:10px;margin-top:14px}
+.choix button{border:2px solid var(--encre);background:#fff;border-radius:999px;min-height:46px;padding:0 24px;font-weight:700}
+.choix button[disabled]{cursor:default;opacity:.38;color:inherit}
+.choix button.bonne{background:var(--encre);color:#fff;opacity:1}
+.reponse{margin-top:14px}
+.lien{border:0;background:none;padding:10px 0 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.precis{display:grid;gap:14px;max-width:44em}
+.precis dt{font-weight:800}
+.precis dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){.appel .prise::after{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="ecran" id="ecran">
+  <div class="tete">
+    <div>
+      <h1>Les phases de la Lune</h1>
+      <p id="consigne">Fais tourner la Lune autour de la Terre avec ton doigt et regarde ce qu’on voit de France.</p>
+    </div>
+    <div class="modes" role="group" aria-label="Choisir une activité">
+      <button type="button" id="mExplorer" aria-pressed="true">Explorer</button>
+      <button type="button" id="mDefi" aria-pressed="false">Défis</button>
+    </div>
+  </div>
+
+  <main class="vues">
+    <section class="vue espace" aria-labelledby="t1">
+      <header>
+        <h2 id="t1">Vu de l’espace <small>au-dessus du pôle Nord</small></h2>
+        <button type="button" class="lecture" id="lecture">Laisser tourner</button>
+      </header>
+      <div class="scene appel" id="scene">
+        <canvas id="cScene" aria-hidden="true"></canvas>
+        <div class="prise" id="prise" role="slider" tabindex="0" aria-label="Position de la Lune autour de la Terre"
+             aria-valuemin="0" aria-valuemax="29" aria-valuenow="0"></div>
+        <div class="bulle" id="bulle" aria-hidden="true">Attrape la Lune</div>
+      </div>
+      <div class="legende">
+        <span><i class="point"></i>France</span>
+        <span id="lVu">Côté visible&nbsp;: <i style="background:var(--soleil)"></i>éclairé <i style="background:#6f7cb5"></i>sombre</span>
+        <span><em class="pastille g">G</em><em class="pastille d">D</em>gauche, droite</span>
+      </div>
+    </section>
+
+    <section class="vue france" aria-labelledby="t2">
+      <header>
+        <h2 id="t2">Vu de France</h2>
+        <small id="jour"></small>
+      </header>
+      <div class="corps">
+        <div class="ciel" id="ciel">
+          <canvas id="cCiel" role="img" aria-label="La Lune vue de France"></canvas>
+          <svg viewBox="0 0 900 90" aria-hidden="true">
+            <g fill="#0b1026">
+              <path d="M0 91V66Q40 58 78 62V48L98 32L118 48V62H126V54L142 42L158 54V64H200V22L207 0L214 22V46H218L228 34H262L272 46V64H300V52L318 38L336 52V64H352V56L366 46L380 56V66Q490 54 600 70Q690 82 744 66V52L766 37L788 52V64Q840 56 900 66V91Z"/>
+              <ellipse cx="424" cy="44" rx="7" ry="27"/><ellipse cx="443" cy="38" rx="8" ry="31"/><ellipse cx="462" cy="46" rx="7" ry="25"/>
+              <circle cx="548" cy="52" r="17"/><circle cx="566" cy="58" r="13"/><circle cx="532" cy="60" r="12"/>
+              <circle cx="22" cy="54" r="13"/><circle cx="38" cy="58" r="10"/><circle cx="820" cy="52" r="14"/><circle cx="838" cy="55" r="11"/>
+            </g>
+            <g fill="#ffc83d"><rect x="90" y="50" width="6" height="8"/><rect x="101" y="50" width="6" height="8"/><rect x="139" y="56" width="5" height="7"/><rect x="314" y="54" width="6" height="8"/><rect x="363" y="58" width="5" height="6"/><rect x="762" y="54" width="6" height="8"/></g>
+          </svg>
+        </div>
+        <div class="fiches" id="fiches">
+          <div class="fiche" id="defi">
+            <h3 id="dTitre"></h3>
+            <p id="dTexte" aria-live="polite"></p>
+            <div class="comparer" id="dVue" hidden><canvas id="dMini" width="150" height="150" aria-hidden="true"></canvas><span>Là où tu l’as mise, on la verrait comme ça.</span></div>
+            <button type="button" class="action" id="dBouton">Vérifier</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bande" id="bande" aria-label="Les huit phases de la Lune"></nav>
+</div>
+
+<div class="suite">
+  <section>
+    <h2>Ce qu’il faut retenir</h2>
+    <p class="essentiel">La Lune ne change pas de forme. <mark>Le Soleil éclaire toujours une moitié de la Lune.</mark> Depuis la Terre, on voit cette moitié en entier, en partie ou pas du tout, selon l’endroit où se trouve la Lune.</p>
+    <div class="astuce">
+      <div class="lettre">
+        <svg viewBox="0 0 64 84" aria-hidden="true"><path d="M20 6A24 24 0 0 1 20 54Z" fill="#ffc83d"/><path d="M20 4V80" stroke="#16204a" stroke-width="7" stroke-linecap="round"/></svg>
+        <p><strong>p</strong> comme <strong>p</strong>remier quartier&nbsp;: la lumière est à droite.</p>
+      </div>
+      <div class="lettre">
+        <svg viewBox="0 0 64 84" aria-hidden="true"><path d="M44 30A24 24 0 0 0 44 78Z" fill="#ffc83d"/><path d="M44 4V80" stroke="#16204a" stroke-width="7" stroke-linecap="round"/></svg>
+        <p><strong>d</strong> comme <strong>d</strong>ernier quartier&nbsp;: la lumière est à gauche.</p>
+      </div>
+    </div>
+    <p style="margin-top:24px;max-width:44em">D’une nouvelle lune à la suivante, il se passe 29&nbsp;jours et demi, presque un mois.</p>
+  </section>
+
+  <section>
+    <h2>Vrai ou faux&nbsp;?</h2>
+    <div class="cartes" id="cartes"></div>
+  </section>
+
+  <section>
+    <h2>Ce que le schéma simplifie</h2>
+    <dl class="precis">
+      <div><dt>Les distances</dt><dd>En vrai, on pourrait aligner 30&nbsp;Terres entre la Terre et la Lune. Et le Soleil est environ 400&nbsp;fois plus loin que la Lune.</dd></div>
+      <div><dt>La Terre qui tourne</dt><dd>La Terre fait un tour sur elle-même en 24&nbsp;heures. Ici, on l’a arrêtée au moment où la France est tournée vers la Lune.</dd></div>
+      <div><dt>Les éclipses</dt><dd>Le chemin de la Lune est un peu penché. À la pleine lune, elle passe donc presque toujours au-dessus ou au-dessous de l’ombre de la Terre. Les rares fois où elle la traverse, il y a une éclipse de Lune.</dd></div>
+      <div><dt>La Lune penchée</dt><dd>Dans le vrai ciel, la Lune paraît plus ou moins penchée selon l’heure. Ici, on l’a toujours dessinée bien droite.</dd></div>
+    </dl>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, RAD = Math.PI / 180, CYCLE = 29.53;
+const mod = a => ((a % 360) + 360) % 360;
+const ecart = (a, b) => mod(a - b + 180) - 180;           // de -180 à 180
+const borne = (v, a, b) => Math.min(b, Math.max(a, v));
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Angle 0 : nouvelle lune (la Lune entre la Terre et le Soleil, placé à droite).
+   L'angle grandit dans le sens réel : inverse des aiguilles d'une montre, vu du pôle Nord. */
+const PHASES = [
+  { nom:'Nouvelle lune', court:'Nouvelle lune',
+    texte:'La Lune est du côté du Soleil. Sa moitié éclairée nous tourne le dos : on ne voit rien.',
+    quand:'on ne la voit pas. Elle est dans le ciel en plein jour, près du Soleil.' },
+  { nom:'Premier croissant', court:'Premier croissant',
+    texte:'On aperçoit une petite partie de la moitié éclairée, sur la droite.',
+    quand:'le soir, vers l’ouest, après le coucher du Soleil.' },
+  { nom:'Premier quartier', court:'Premier quartier',
+    texte:'La Lune a fait un quart de son tour. On voit un demi-disque, éclairé à droite.',
+    quand:'l’après-midi et pendant la première partie de la nuit.' },
+  { nom:'Lune gibbeuse croissante', court:'Gibbeuse croissante',
+    texte:'On voit presque toute la moitié éclairée. « Gibbeuse » veut dire « bossue ».',
+    quand:'dès la fin de l’après-midi et une grande partie de la nuit.' },
+  { nom:'Pleine lune', court:'Pleine lune',
+    texte:'La Lune est à l’opposé du Soleil. Sa moitié éclairée nous fait face : on voit le disque entier.',
+    quand:'toute la nuit.' },
+  { nom:'Lune gibbeuse décroissante', court:'Gibbeuse décroissante',
+    texte:'La partie sombre grandit par la droite. C’est maintenant la gauche qui reste éclairée.',
+    quand:'à partir de la soirée et jusqu’au matin.' },
+  { nom:'Dernier quartier', court:'Dernier quartier',
+    texte:'La Lune a fait les trois quarts de son tour. On voit un demi-disque, éclairé à gauche.',
+    quand:'pendant la deuxième partie de la nuit et le matin.' },
+  { nom:'Dernier croissant', court:'Dernier croissant',
+    texte:'Il ne reste qu’un croissant de lumière, sur la gauche.',
+    quand:'à la fin de la nuit, vers l’est, avant le lever du Soleil.' }
+];
+// Les quatre phases principales durent peu ; les autres occupent l'espace entre elles.
+function phaseDe(a) {
+  a = mod(a);
+  for (const k of [0, 2, 4, 6]) if (Math.abs(ecart(a, k * 45)) <= 8) return k;
+  return a < 90 ? 1 : a < 180 ? 3 : a < 270 ? 5 : 7;
+}
+
+/* ---------- La Lune vue de la Terre, calculée point par point ---------- */
+const N = 520, RL = N / 2 - 2;
+const imgLune = document.createElement('canvas'); imgLune.width = imgLune.height = N;
+const cLune = imgLune.getContext('2d');
+const lune = (() => {
+  let g = 20061; const alea = () => (g = (g * 16807) % 2147483647) / 2147483647;
+  const T = new Float32Array(256), P = new Uint8Array(512);
+  for (let i = 0; i < 256; i++) { T[i] = alea(); P[i] = i; }
+  for (let i = 255; i > 0; i--) { const j = Math.floor(alea() * (i + 1)), t = P[i]; P[i] = P[j]; P[j] = t; }
+  for (let i = 0; i < 256; i++) P[i + 256] = P[i];
+  const L = (a, b, t) => a + (b - a) * t;
+  const bruit = (x, y, z) => {
+    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+    x -= X; y -= Y; z -= Z;
+    const u = x * x * (3 - 2 * x), v = y * y * (3 - 2 * y), w = z * z * (3 - 2 * z);
+    const h = (i, j, k) => T[P[P[P[(X + i) & 255] + ((Y + j) & 255)] + ((Z + k) & 255)]];
+    return L(L(L(h(0,0,0), h(1,0,0), u), L(h(0,1,0), h(1,1,0), u), v),
+             L(L(h(0,0,1), h(1,0,1), u), L(h(0,1,1), h(1,1,1), u), v), w);
+  };
+  const fbm = (x, y, z, n) => { let s = 0, a = .5, t = 0; for (let i = 0; i < n; i++) { s += a * bruit(x, y, z); t += a; a *= .5; x *= 2.03; y *= 2.03; z *= 2.03; } return s / t; };
+  const pt = (la, lo) => [Math.cos(la * RAD) * Math.sin(lo * RAD), Math.sin(la * RAD), Math.cos(la * RAD) * Math.cos(lo * RAD)];
+
+  // Les « mers » : latitude, longitude, rayon (la vraie disposition, nord en haut)
+  const mers = [[33,-16,.33],[28,18,.2],[8.5,31,.25],[17,59,.14],[-6,51,.18],[-15,35,.1],[25,-56,.26],[5,-50,.28],[42,-58,.16],
+    [10,-35,.2],[-24,-39,.12],[-21,-17,.2],[-10,-24,.14],[13,4,.08],[57,-30,.07],[58,-18,.07],[57,-5,.07],[57,8,.07],[56,21,.07],[2,18,.1]]
+    .map(([a, b, r]) => [...pt(a, b), r]);
+  const n2 = N * N, X = new Float32Array(n2), Y = new Float32Array(n2), Z = new Float32Array(n2);
+  const bx = new Float32Array(n2), bz = new Float32Array(n2), alb = new Float32Array(n2), bord = new Uint8Array(n2);
+  const tycho = pt(-43, -11), rais = [12, 48, 95, 140, 172, 205, 238, 290, 330].map(d => d * RAD);
+  const e1 = [tycho[2], 0, -tycho[0]], m1 = Math.hypot(...e1); e1[0] /= m1; e1[2] /= m1;
+  const e2 = [tycho[1] * e1[2], tycho[2] * e1[0] - tycho[0] * e1[2], -tycho[1] * e1[0]];
+  const dedans = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let x = (i + .5 - N / 2) / RL, y = (N / 2 - j - .5) / RL;
+    const d = Math.hypot(x, y), a = borne((1 - d) * RL + .5, 0, 1);
+    if (a <= 0) continue;
+    if (d > .999) { x *= .999 / d; y *= .999 / d; }
+    const z = Math.sqrt(1 - x * x - y * y), k = j * N + i;
+    X[k] = x; Y[k] = y; Z[k] = z; bord[k] = Math.round(a * 255); dedans.push(k);
+    const f = fbm(x * 3.2 + 9, y * 3.2 + 4, z * 3.2 + 7, 4) - .5;
+    let m = 0;
+    for (const q of mers) {
+      const ang = Math.acos(borne(x * q[0] + y * q[1] + z * q[2], -1, 1)) + f * .28;
+      const t = borne((q[3] + .035 - ang) / .085, 0, 1); if (t > m) m = t;
+    }
+    m = m * m * (3 - 2 * m);
+    const f2 = fbm(x * 11 + 3, y * 11 + 1, z * 11 + 5, 3) - .5;
+    let v = L(.84, .47 + f * .16, m) + f2 * (m > .5 ? .08 : .16);
+    // Les traînées claires autour du cratère Tycho
+    const dt = Math.acos(borne(x * tycho[0] + y * tycho[1] + z * tycho[2], -1, 1));
+    if (dt < 1.3) {
+      const az = Math.atan2(x * e2[0] + y * e2[1] + z * e2[2], x * e1[0] + z * e1[2]);
+      let s = 0;
+      for (const r of rais) { let q = Math.abs(az - r) % TAU; if (q > Math.PI) q = TAU - q; const l = q * Math.sin(dt) / .022; if (l < 3 && q < 1) s += Math.exp(-l * l); }
+      v += s * .13 * (1 - dt / 1.3) + .12 * Math.exp(-dt * dt / .008);
+    }
+    alb[k] = v;
+  }
+  // Les cratères : on penche la surface, la lumière fait le reste
+  const cr = [[-43,-11,.028],[10,-20,.03,1],[8,-38,.016,1],[24,-47,.016,1],[52,-9,.03,2],[-58,-14,.066],[-9,-2,.045],[-13,-3,.033],[-9,61,.04],
+    [-25,60,.05],[-11,26,.03],[-11,4,.037],[-50,-6,.055],[32,30,.028],[14,-11,.018],[30,-4,.024],[-5,-68,.05,2],[16,47,.012,1]]
+    .map(([a, b, r, t]) => [pt(a, b), r, t || 0]);
+  for (let i = 0; i < 330; i++) {
+    const th = alea() * TAU, rr = Math.sqrt(alea()) * .985, c = [rr * Math.cos(th), rr * Math.sin(th), Math.sqrt(1 - rr * rr)];
+    const mer = mers.some(q => Math.acos(borne(c[0] * q[0] + c[1] * q[1] + c[2] * q[2], -1, 1)) < q[3]);
+    if (mer && alea() < .85) continue;
+    cr.push([c, .009 + .034 * Math.pow(alea(), 3.2), 0]);
+  }
+  for (const [c, a, type] of cr) {
+    const ext = a * (type === 1 ? 4 : 1.6), i0 = Math.max(0, Math.floor((c[0] - ext) * RL + N / 2)), i1 = Math.min(N - 1, Math.ceil((c[0] + ext) * RL + N / 2));
+    const j0 = Math.max(0, Math.floor(N / 2 - (c[1] + ext) * RL)), j1 = Math.min(N - 1, Math.ceil(N / 2 - (c[1] - ext) * RL));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const k = j * N + i; if (!bord[k]) continue;
+      const dx = X[k] - c[0], dy = Y[k] - c[1], dz = Z[k] - c[2], l = Math.sqrt(dx * dx + dy * dy + dz * dz), d = l / a;
+      if (type === 1 && d < 4) alb[k] += .22 * Math.exp(-d * d / 3);
+      if (d >= 1.6 || l < 1e-6) continue;
+      const pente = d < 1 ? -.42 * d : .34 * (1.6 - d) / .6;
+      bx[k] += pente * dx / l; bz[k] += pente * dz / l;
+      if (type === 2 && d < 1) alb[k] -= .22 * Math.min(1, (1 - d) * 4);
+    }
+  }
+  return { X, Z, bx, bz, alb, bord, dedans: Uint32Array.from(dedans), img: cLune.createImageData(N, N) };
+})();
+
+function calculeLune(a) {
+  const s = Math.sin(a * RAD), c = -Math.cos(a * RAD), { X, Z, bx, bz, alb, bord, dedans, img } = lune, D = img.data;
+  const cendre = 10 + 14 * (1 - c) / 2;                    // lumière renvoyée par la Terre
+  for (let n = 0; n < dedans.length; n++) {
+    const k = dedans[n], x = X[k], z = Z[k], base = x * s + z * c, v = alb[k];
+    let I = 0;
+    if (base > 0) {
+      const l = base + bx[k] * s + bz[k] * c;
+      if (l > 0) I = Math.sqrt(l > 1 ? 1 : l) * (base < .07 ? base / .07 : 1) * v;
+    }
+    const p = k * 4, e = cendre * v;
+    D[p] = 19 + e + I * 250; D[p + 1] = 28 + e + I * 238; D[p + 2] = 68 + e * .8 + I * 178; D[p + 3] = bord[k];
+  }
+  cLune.putImageData(img, 0, 0);
+}
+function miniature(cv, a) {
+  calculeLune(a);
+  const c = cv.getContext('2d'), w = cv.width;
+  c.fillStyle = '#131c44'; c.fillRect(0, 0, w, w);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(imgLune, w * .09, w * .09, w * .82, w * .82);
+  if (phaseDe(a) === 0) { c.strokeStyle = 'rgba(185,195,234,.6)'; c.lineWidth = w * .014; c.setLineDash([w * .05, w * .045]); c.beginPath(); c.arc(w / 2, w / 2, w * .41, 0, TAU); c.stroke(); c.setLineDash([]); }
+}
+
+/* ---------- État ---------- */
+let phi = 52, mode = 'explorer', tourne = false, anim = null, saisie = null;
+let defi = null;
+const police = getComputedStyle(document.body).fontFamily;
+
+/* ---------- Le schéma vu de l'espace ---------- */
+const scene = { el: $('scene'), cv: $('cScene'), w: 0, h: 0 };
+const ciel = { el: $('ciel'), cv: $('cCiel'), w: 0, h: 0 };
+const etoiles = (n, graine) => { let g = graine; const r = () => (g = (g * 16807) % 2147483647) / 2147483647; return Array.from({ length: n }, () => [r(), r(), .5 + r() * .9, .25 + r() * .6]); };
+const etScene = etoiles(70, 811), etCiel = etoiles(60, 4242);
+
+// Côtes très simplifiées de l'hémisphère Nord (latitude, longitude)
+const TERRES = [
+  [37,-9,43,-9,43.5,-2,48,-4.5,51,2,53.5,8,57,8,57,10,54,11,54.5,19,59,23,60,29,66,41,68,54,69,68,73,70,73,80,76,100,77,105,73,113,71,130,72,140,70,160,69,178,66,190,62,179,60,165,51,157,59,155,59,143,54,137,48,140,43,132,39,128,35,129,35,126,40,121,37,122,31,122,23,116,21,108,10,107,13,100,6,102,1,104,8,98,16,95,22,90,16,81,8,77,20,73,25,67,25,57,30,49,24,52,22,59,13,45,21,39,28,34,31,34,36,36,37,28,40,26,41,29,41,41,45,37,46,31,41,28,37,23,45,13,40,18,38,16,44,9,43,4,40,0,37,-2,36,-6],
+  [58,6,62,5,67,13,71,25,70,31,67,41,64,36,60,29,60,22,65,25,64,20,59.5,18,56,16,56,13,59,11],
+  [36,-6,37,10,31,20,31,32,22,37,12,43,12,51,0,42,0,9,4,8,5,-4,5,-8,15,-17,21,-17,28,-12,33,-8],
+  [66,-168,71,-156,69,-135,68,-110,72,-95,69,-82,60,-94,55,-82,52,-80,62,-78,60,-65,52,-56,47,-60,45,-66,41,-71,35,-76,30,-81,25,-80,30,-84,30,-94,22,-98,19,-95,21,-87,15,-84,9,-82,8,-77,11,-73,10,-62,5,-52,0,-50,0,-80,8,-80,16,-95,23,-107,31,-114,23,-110,34,-120,48,-124,58,-136,60,-147,55,-162,62,-165],
+  [60,-44,70,-22,82,-20,83,-35,78,-70,70,-54],
+  [50,-5,51,1,58,-3,58,-6],[64,-22,66,-16,64,-15],[31,131,35,140,43,145,45,142,38,139]
+];
+const CRATERES = [[.35,.2,.2],[-.3,.42,.15],[-.42,-.28,.22],[.18,-.5,.16],[.62,-.22,.11],[0,-.05,.1],[-.7,.1,.1],[.3,.68,.12]];
+
+let G = {};
+function mesure(v) {
+  const r = v.el.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1);
+  v.w = Math.round(r.width); v.h = Math.round(r.height); v.d = d;
+  const W = Math.round(v.w * d), H = Math.round(v.h * d);
+  if (v.cv.width !== W || v.cv.height !== H) { v.cv.width = W; v.cv.height = H; }
+}
+function geometrie() {
+  const { w, h } = scene, m = Math.min(w, h);
+  const r = borne(m * .07, 20, 42), re = borne(m * .115, 30, 68), soleil = borne(w * .11, 36, 92);
+  const dispo = w - soleil - 8;
+  G = { r, re, soleil, cx: dispo / 2, cy: h / 2, R: Math.min(dispo, h) / 2 - r - 18 };
+}
+function positionLune() { const a = phi * RAD; return [G.cx + G.R * Math.cos(a), G.cy - G.R * Math.sin(a)]; }
+
+function pastille(c, x, y, lettre, couleur, r) {
+  c.fillStyle = couleur; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  c.fillStyle = '#16204a'; c.font = `800 ${Math.round(r * 1.35)}px ${police}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(lettre, x, y + r * .07);
+}
+
+function dessineScene() {
+  const c = scene.cv.getContext('2d'), { w, h, d } = scene, { r, re, soleil, cx, cy, R } = G, a = phi * RAD;
+  if (!w || !h) return;
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.fillStyle = '#0a1030'; c.fillRect(0, 0, w, h);
+  for (const [x, y, t, o] of etScene) { c.fillStyle = `rgba(200,212,255,${o * .5})`; c.beginPath(); c.arc(x * w, y * h, t * .8, 0, TAU); c.fill(); }
+
+  // Le Soleil et sa lumière
+  let g = c.createRadialGradient(w, cy, soleil * .4, w, cy, w * .62);
+  g.addColorStop(0, 'rgba(255,200,61,.42)'); g.addColorStop(.4, 'rgba(255,190,70,.13)'); g.addColorStop(1, 'rgba(255,190,70,0)');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  g = c.createLinearGradient(w, 0, w * .18, 0);
+  g.addColorStop(0, 'rgba(255,214,110,.75)'); g.addColorStop(1, 'rgba(255,214,110,0)');
+  c.strokeStyle = g; c.lineWidth = 1.5; c.lineCap = 'round';
+  const pas = h / 8;
+  for (let i = 0; i < 8; i++) {
+    const y = pas * (i + .5);
+    c.beginPath(); c.moveTo(w, y); c.lineTo(w * .18, y);
+    for (const f of [.8, .5]) { const x = w * f; c.moveTo(x + 8, y - 5); c.lineTo(x, y); c.lineTo(x + 8, y + 5); }
+    c.stroke();
+  }
+  const rs = h * .75;
+  c.fillStyle = '#ffc83d'; c.beginPath(); c.arc(w - soleil + rs, cy, rs, 0, TAU); c.fill();
+  c.save(); c.fillStyle = '#16204a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 17px ${police}`;
+  c.translate(w - soleil / 2 + 2, cy); if (soleil < 72) c.rotate(-Math.PI / 2); c.fillText('Soleil', 0, 0); c.restore();
+
+  // Le chemin de la Lune, et le sens dans lequel elle avance
+  c.strokeStyle = 'rgba(200,212,255,.42)'; c.lineWidth = 2; c.setLineDash([3, 8]);
+  c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke(); c.setLineDash([]);
+  const f0 = a + (r + 36) / R, f1 = f0 + 46 / R;
+  c.strokeStyle = 'rgba(238,242,255,.9)'; c.lineWidth = 3;
+  c.beginPath(); c.arc(cx, cy, R, -f0, -f1, true); c.stroke();
+  const px = cx + R * Math.cos(f1), py = cy - R * Math.sin(f1), tx = -Math.sin(f1), ty = -Math.cos(f1);
+  c.beginPath(); c.moveTo(px - tx * 9 - ty * 7, py - ty * 9 + tx * 7); c.lineTo(px + tx * 2, py + ty * 2); c.lineTo(px - tx * 9 + ty * 7, py - ty * 9 - tx * 7); c.stroke();
+
+  const [mx, my] = positionLune();
+  const dx = Math.sin(a), dy = Math.cos(a);                // vers la droite de l'observateur
+  const fx = cx + re * .688 * Math.cos(a), fy = cy - re * .688 * Math.sin(a);
+
+  // La Terre, vue du dessus du pôle Nord ; la France est tournée vers la Lune
+  c.save();
+  c.beginPath(); c.arc(cx, cy, re, 0, TAU); c.clip();
+  c.fillStyle = '#3d8fe0'; c.fillRect(cx - re, cy - re, 2 * re, 2 * re);
+  c.fillStyle = '#58b368';
+  for (const t of TERRES) {
+    c.beginPath();
+    for (let i = 0; i < t.length; i += 2) { const q = re * Math.cos(t[i] * RAD), b = a + (t[i + 1] - 2.5) * RAD; c.lineTo(cx + q * Math.cos(b), cy - q * Math.sin(b)); }
+    c.closePath(); c.fill();
+  }
+  c.fillStyle = 'rgba(240,248,255,.85)'; c.beginPath(); c.arc(cx, cy, re * .1, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(7,11,36,.72)'; c.fillRect(cx - re, cy - re, re, 2 * re);
+  c.restore();
+
+  // Ce que l'on regarde depuis la France
+  g = c.createLinearGradient(fx, fy, mx, my);
+  g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,.1)');
+  c.fillStyle = g; c.beginPath(); c.moveTo(fx, fy); c.lineTo(mx + dx * r, my + dy * r); c.lineTo(mx - dx * r, my - dy * r); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(mx + dx * r, my + dy * r); c.lineTo(fx, fy); c.lineTo(mx - dx * r, my - dy * r); c.stroke();
+  c.fillStyle = '#ff4d5e'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(fx, fy, 5.5, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#eef2ff'; c.font = `700 17px ${police}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('Terre', cx, Math.sin(a) >= 0 ? cy + re + 17 : cy - re - 16);
+
+  // La Lune : la moitié tournée vers le Soleil est toujours éclairée
+  c.save();
+  c.beginPath(); c.arc(mx, my, r, 0, TAU); c.clip();
+  c.fillStyle = '#f6efd9'; c.fillRect(mx - r, my - r, 2 * r, 2 * r);
+  c.fillStyle = '#d3cab0';
+  for (const [x, y, t] of CRATERES) { const ca = Math.cos(-a), sa = Math.sin(-a); c.beginPath(); c.arc(mx + (x * ca - y * sa) * r, my + (x * sa + y * ca) * r, t * r, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(30,38,78,.9)'; c.fillRect(mx - r, my - r, r, 2 * r);
+  c.restore();
+  c.strokeStyle = 'rgba(185,195,234,.65)'; c.lineWidth = 1; c.beginPath(); c.arc(mx, my, r, 0, TAU); c.stroke();
+
+  // Le côté de la Lune visible depuis la Terre : part éclairée, part dans le noir
+  const deb = Math.PI / 2 - a, fin = deb + Math.PI, ra = r + 6, cache = mode === 'defi' && !defi.trouve;
+  c.lineCap = 'butt'; c.lineWidth = 5;
+  c.strokeStyle = cache ? 'rgba(238,242,255,.75)' : '#6f7cb5'; c.beginPath(); c.arc(mx, my, ra, deb, fin); c.stroke();
+  if (!cache) {
+    const p = mod(phi) * RAD;
+    c.strokeStyle = '#ffc83d'; c.beginPath();
+    if (p <= Math.PI) c.arc(mx, my, ra, Math.PI / 2 - p, Math.PI / 2); else c.arc(mx, my, ra, -Math.PI / 2, 3 * Math.PI / 2 - p);
+    if (p > .001 && TAU - p > .001) c.stroke();
+  }
+  const e = r + 19;
+  pastille(c, mx + dx * e, my + dy * e, 'D', '#ff9b85', 10);
+  pastille(c, mx - dx * e, my - dy * e, 'G', '#5fd6c9', 10);
+
+  const t = $('prise').offsetWidth / 2;
+  $('prise').style.transform = `translate(${mx - t}px,${my - t}px)`;
+  $('bulle').style.transform = `translate(${mx}px,${my - r - 14}px) translate(-50%,-100%)`;
+}
+
+/* ---------- Le ciel vu de France ---------- */
+function dessineCiel(a) {
+  const c = ciel.cv.getContext('2d'), { w, h, d } = ciel;
+  if (!w || !h) return;
+  const sol = w * .1, part = (1 - Math.cos(a * RAD)) / 2;
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.fillStyle = '#131c44'; c.fillRect(0, 0, w, h);
+  let g = c.createLinearGradient(0, h - sol * 2.2, 0, h);
+  g.addColorStop(0, 'rgba(58,80,160,0)'); g.addColorStop(1, 'rgba(72,98,186,.75)');
+  c.fillStyle = g; c.fillRect(0, h - sol * 2.2, w, sol * 2.2);
+  for (const [x, y, t, o] of etCiel) { c.fillStyle = `rgba(225,232,255,${o * (1 - part * .55)})`; c.beginPath(); c.arc(x * w, y * (h - sol), t, 0, TAU); c.fill(); }
+  const D = Math.max(90, Math.min(w - 84, h - sol - 18, 400)), x = w / 2, y = (h - sol * .8) / 2, rl = D / 2;
+  g = c.createRadialGradient(x, y, rl * .9, x, y, rl * 1.5);
+  g.addColorStop(0, `rgba(255,240,200,${.24 * part})`); g.addColorStop(1, 'rgba(255,240,200,0)');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  calculeLune(a);
+  c.imageSmoothingQuality = 'high';
+  const k = D * N / (2 * RL);
+  c.drawImage(imgLune, x - k / 2, y - k / 2, k, k);
+  const o = borne(1 - part / .02, 0, 1);
+  if (o > 0) { c.strokeStyle = `rgba(185,195,234,${.75 * o})`; c.lineWidth = 1.5; c.setLineDash([6, 7]); c.beginPath(); c.arc(x, y, rl, 0, TAU); c.stroke(); c.setLineDash([]); }
+  pastille(c, x - rl - 20, y, 'G', '#5fd6c9', 11);
+  pastille(c, x + rl + 20, y, 'D', '#ff9b85', 11);
+}
+
+/* ---------- Textes et boutons ---------- */
+const fiches = PHASES.map(p => {
+  const f = document.createElement('div'); f.className = 'fiche';
+  f.innerHTML = `<h3>${p.nom}</h3><p>${p.texte}</p><p class="quand"><b>Quand la voir ?</b> ${p.quand[0].toUpperCase() + p.quand.slice(1)}</p>`;
+  $('fiches').append(f); return f;
+});
+const boutons = PHASES.map((p, i) => {
+  const b = document.createElement('button'); b.type = 'button';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 144; cv.setAttribute('aria-hidden', 'true');
+  miniature(cv, i * 45);
+  b.append(cv, p.court); b.onclick = () => { finAppel(); arrete(); va(i * 45); };
+  $('bande').append(b); return b;
+});
+let affichee = -2;
+function metAJourTextes() {
+  let j = Math.round(mod(phi) / 360 * CYCLE); if (j >= 30) j = 0;
+  const p = phaseDe(phi), n = mode === 'defi' ? -1 : p;
+  $('prise').setAttribute('aria-valuenow', j);
+  $('prise').setAttribute('aria-valuetext', mode === 'defi' ? `Jour ${j}` : `Jour ${j}, ${PHASES[p].nom.toLowerCase()}`);
+  $('jour').textContent = mode === 'defi' ? '' : j === 0 ? 'jour de la nouvelle lune' : `${j} jour${j > 1 ? 's' : ''} après la nouvelle lune`;
+  if (n === affichee) return;
+  affichee = n;
+  fiches.forEach((f, i) => f.classList.toggle('on', i === n));
+  $('defi').classList.toggle('on', mode === 'defi');
+  boutons.forEach((b, i) => i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  $('cCiel').setAttribute('aria-label', n < 0 ? 'La Lune à retrouver, vue de France' : `Vue de France : ${PHASES[n].nom.toLowerCase()}`);
+}
+
+/* ---------- Boucle d'affichage ---------- */
+let demandee = false, avant = 0;
+function demande() { if (!demandee) { demandee = true; requestAnimationFrame(image); } }
+let dernierCiel = null;
+function image(t) {
+  demandee = false;
+  const dt = Math.min(60, t - avant || 16); avant = t;
+  let encore = false;
+  if (anim) {
+    if (anim.t0 === null) anim.t0 = t;
+    const u = borne((t - anim.t0) / anim.duree, 0, 1), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    phi = mod(anim.de + anim.delta * e);
+    if (u >= 1) anim = null; else encore = true;
+  } else if (saisie) {
+    if (saisie.glisse) { saisie.off *= Math.pow(.985, dt); if (Math.abs(saisie.off) > .2) encore = true; else saisie.off = 0; }
+    phi = mod(saisie.angle + saisie.off);
+  } else if (tourne) { phi = mod(phi + dt * .015); encore = true; }
+  dessineScene();
+  const vu = mode === 'defi' ? defi.cible * 45 : phi, cle = vu.toFixed(2) + '|' + ciel.w + '|' + ciel.h + '|' + ciel.d;
+  if (cle !== dernierCiel) { dessineCiel(vu); dernierCiel = cle; }
+  metAJourTextes();
+  if (encore) demande();
+}
+// La Lune avance toujours dans son vrai sens, sauf pour une petite correction
+function va(cible, auPlusCourt) {
+  const delta = auPlusCourt ? ecart(cible, phi) : mod(cible - phi);
+  if (Math.abs(delta) < .05 || calme.matches) { anim = null; phi = mod(cible); demande(); return; }
+  anim = { de: phi, delta, duree: 450 + Math.abs(delta) * 5, t0: null }; demande();
+}
+function arrete() { tourne = false; $('lecture').textContent = 'Laisser tourner'; }
+function finAppel() { $('scene').classList.remove('appel'); }
+$('lecture').onclick = () => {
+  finAppel();
+  if (tourne) arrete(); else { anim = null; tourne = true; $('lecture').textContent = 'Arrêter'; }
+  demande();
+};
+
+/* ---------- Le doigt ---------- */
+function lit(ev) {
+  const b = scene.el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+  return { x, y, dist: Math.hypot(x - G.cx, y - G.cy), angle: Math.atan2(G.cy - y, x - G.cx) / RAD };
+}
+scene.el.addEventListener('pointerdown', ev => {
+  if (saisie || ev.button > 0 || (defi && mode === 'defi' && defi.trouve)) return;
+  const p = lit(ev), [mx, my] = positionLune(), surLune = Math.hypot(p.x - mx, p.y - my) <= Math.max(50, G.r * 1.7);
+  if (!surLune && p.dist < G.re) return;
+  arrete(); finAppel(); anim = null;
+  // Doigt posé sur la Lune : elle ne saute pas. Ailleurs : elle glisse jusqu'au doigt.
+  saisie = { id: ev.pointerId, angle: p.angle, off: ecart(phi, p.angle), glisse: !surLune };
+  try { scene.el.setPointerCapture(ev.pointerId); } catch (e) {}
+  $('prise').focus({ preventScroll: true });
+  ev.preventDefault(); demande();
+});
+scene.el.addEventListener('pointermove', ev => {
+  if (!saisie || ev.pointerId !== saisie.id) return;
+  const p = lit(ev); if (p.dist < G.re * .5) return;       // trop près du centre : la direction n'est plus nette
+  saisie.angle = p.angle; demande();
+});
+const lache = ev => {
+  if (!saisie || ev.pointerId !== saisie.id) return;
+  const s = saisie; saisie = null;
+  if (s.glisse && Math.abs(s.off) > .2 && ev.type === 'pointerup') va(mod(s.angle), true);
+  demande();
+};
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => scene.el.addEventListener(n, lache));
+
+$('prise').addEventListener('keydown', ev => {
+  if (mode === 'defi' && defi.trouve) return;
+  const jour = 360 / CYCLE, k = phi / 45;
+  const but = { ArrowRight: phi + jour, ArrowUp: phi + jour, ArrowLeft: phi - jour, ArrowDown: phi - jour,
+    PageUp: (Math.floor(k + .01) + 1) * 45, PageDown: (Math.ceil(k - .01) - 1) * 45, Home: 0, End: 180 }[ev.key];
+  if (but === undefined) return;
+  ev.preventDefault(); arrete(); finAppel(); anim = null; phi = mod(but); demande();
+});
+
+/* ---------- Les défis ---------- */
+const NB = 5;
+function nouveauxDefis() {
+  const reste = PHASES.map((_, i) => i).sort(() => Math.random() - .5);
+  defi = { reste, n: 0, essais: 0, premier: 0, cible: 0, trouve: false, fini: false };
+  defiSuivant();
+}
+function defiSuivant() {
+  // On évite une phase où la Lune se trouve déjà
+  let i = defi.reste.findIndex(k => Math.abs(ecart(k * 45, phi)) > 40); if (i < 0) i = 0;
+  defi.cible = defi.reste.splice(i, 1)[0]; defi.n++; defi.essais = 0; defi.trouve = false;
+  $('dTitre').textContent = `Défi ${defi.n} sur ${NB}`;
+  $('dTexte').textContent = defi.cible === 0
+    ? 'Cette nuit, on ne voit pas la Lune. Place-la au bon endroit autour de la Terre.'
+    : 'Voici la Lune vue de France. Place-la au bon endroit autour de la Terre.';
+  $('dVue').hidden = true; $('dBouton').textContent = 'Vérifier'; demande();
+}
+function indice(cible, a) {
+  if (cible === 0) return 'On ne doit rien voir : la moitié éclairée doit tourner le dos à la Terre.';
+  if (cible === 4) return 'On doit voir le disque entier : la moitié éclairée doit faire face à la Terre.';
+  const st = Math.sin(cible * 45 * RAD), sa = Math.sin(a * RAD), cote = st > 0 ? 'droite (D)' : 'gauche (G)';
+  if (Math.abs(sa) < .12) return `La lumière doit être seulement à ta ${cote}.`;
+  if (st * sa < 0) return `La lumière doit être à ta ${cote}. Essaie de l’autre côté de la Terre.`;
+  return Math.cos(a * RAD) > Math.cos(cible * 45 * RAD)
+    ? 'C’est le bon côté, mais on voit trop peu de lumière. Éloigne la Lune du Soleil.'
+    : 'C’est le bon côté, mais on voit trop de lumière. Rapproche la Lune du Soleil.';
+}
+$('dBouton').onclick = () => {
+  if (defi.fini) { nouveauxDefis(); return; }
+  if (defi.trouve) {
+    if (defi.n < NB) { defiSuivant(); return; }
+    defi.fini = true;
+    $('dTitre').textContent = 'Les cinq défis sont réussis !';
+    $('dTexte').textContent = defi.premier === 0 ? 'Recommence pour en trouver du premier coup.'
+      : defi.premier === NB ? 'Et tous du premier coup. Bravo !'
+      : `Tu en as trouvé ${defi.premier} du premier coup. Peux-tu faire mieux ?`;
+    $('dBouton').textContent = 'Recommencer';
+    return;
+  }
+  anim = null; defi.essais++;
+  if (Math.abs(ecart(phi, defi.cible * 45)) <= 20) {
+    defi.trouve = true; if (defi.essais === 1) defi.premier++;
+    const p = PHASES[defi.cible];
+    $('dTitre').textContent = `Oui ! ${p.nom}`; $('dTexte').textContent = p.texte;
+    $('dVue').hidden = true; $('dBouton').textContent = defi.n < NB ? 'Défi suivant' : 'Voir mon résultat';
+    va(defi.cible * 45, true);
+  } else {
+    $('dTitre').textContent = 'Pas encore';
+    $('dTexte').textContent = indice(defi.cible, phi);
+    miniature($('dMini'), phi); $('dVue').hidden = false; $('dBouton').textContent = 'Vérifier encore';
+    demande();
+  }
+};
+function change(m) {
+  if (m === mode) return;
+  arrete(); anim = null; mode = m; finAppel();
+  const d = m === 'defi';
+  $('mExplorer').setAttribute('aria-pressed', !d); $('mDefi').setAttribute('aria-pressed', d);
+  $('bande').hidden = $('lecture').hidden = $('lVu').hidden = d;
+  $('ecran').classList.toggle('endefi', d);
+  $('consigne').textContent = d ? 'Déplace la Lune avec ton doigt, puis appuie sur Vérifier.'
+    : 'Fais tourner la Lune autour de la Terre avec ton doigt et regarde ce qu’on voit de France.';
+  if (d) nouveauxDefis();
+  demande();
+}
+$('mExplorer').onclick = () => change('explorer');
+$('mDefi').onclick = () => change('defi');
+
+/* ---------- Vrai ou faux ---------- */
+[
+  { q: 'Les phases viennent de l’ombre de la Terre, qui cache une partie de la Lune.', r: false, a: 90,
+    e: 'L’ombre de la Terre part à l’opposé du Soleil. Au premier quartier, la Lune est loin de cette ombre, et pourtant on n’en voit que la moitié. La partie sombre, c’est simplement le côté de la Lune où il fait nuit.' },
+  { q: 'Quand on voit un croissant, le Soleil n’éclaire qu’un petit bout de la Lune.', r: false, a: 45,
+    e: 'Le Soleil en éclaire une moitié, comme d’habitude. Mais depuis la Terre, on voit cette moitié presque par derrière.' },
+  { q: 'On peut parfois voir la Lune en plein jour.', r: true, a: 90,
+    e: 'Au premier quartier, elle est visible l’après-midi. Au dernier quartier, on la voit encore le matin.' },
+  { q: 'La Lune nous montre toujours la même face.', r: true,
+    e: 'Elle tourne sur elle-même exactement au même rythme qu’elle tourne autour de la Terre. C’est pour ça que les taches grises sont toujours à la même place.' }
+].forEach(v => {
+  const k = document.createElement('div'); k.className = 'carte';
+  k.innerHTML = `<p>${v.q}</p><div class="choix"><button type="button">Vrai</button><button type="button">Faux</button></div><div class="reponse" aria-live="polite"></div>`;
+  const [bV, bF] = k.querySelectorAll('button'), rep = k.querySelector('.reponse');
+  const repond = choix => {
+    bV.disabled = bF.disabled = true; (v.r ? bV : bF).classList.add('bonne');
+    rep.innerHTML = `<p><strong>${choix === v.r ? 'Bien vu' : 'Eh non'}, c’est ${v.r ? 'vrai' : 'faux'}.</strong> ${v.e}</p>`;
+    if (v.a !== undefined) {
+      const l = document.createElement('button'); l.type = 'button'; l.className = 'lien'; l.textContent = 'Regarder sur le schéma';
+      l.onclick = () => { change('explorer'); finAppel(); arrete(); scrollTo({ top: 0, behavior: calme.matches ? 'auto' : 'smooth' }); va(v.a); };
+      rep.append(l);
+    }
+  };
+  bV.onclick = () => repond(true); bF.onclick = () => repond(false);
+  $('cartes').append(k);
+});
+
+/* ---------- Démarrage ---------- */
+const ajuste = () => { mesure(scene); mesure(ciel); geometrie(); demande(); };
+new ResizeObserver(ajuste).observe(scene.el);
+new ResizeObserver(ajuste).observe(ciel.el);
+addEventListener('resize', ajuste);
+ajuste();
+})();
+</script>
+</body>
+</html>

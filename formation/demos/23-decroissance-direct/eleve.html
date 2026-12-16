@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="23-decroissance-direct" data-vues="projection,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Démo · Décroissance en direct — vue élève</title>
+<!-- ============================================================
+     Démo 23, vue élève. La page est un extrait de la vraie séquence
+     pages/1re-es-t1-c2-radioactivite.html (séance 3, étape 3.1, coupée
+     après le jeu : la question rédigée RAD-3g n'y est pas), servie par
+     le VRAI moteur des séquences (assets/js/sequence-snt.js).
+     Le jeu de dés [data-des] et le lanceur « 🎲 Dés » sont deux scripts
+     propres à la page : ils sont RECOPIÉS plus bas, sans changement de
+     logique. Chaque lancer validé part, comme en vrai, dans l'état de
+     l'étape (EtatSNT.noterChamps, clé « es-t1c2-des/des ») ; le moteur
+     l'écrit 1,5 s plus tard. À la place de progression.js (Supabase),
+     faux-progression.js : même interface, rien ne part sur le réseau.
+     L'écran projeté (index.html) relit cette série et l'additionne à
+     celles de 24 élèves fictifs.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+  /* repris de pages/1re-es-t1-c2-radioactivite.html (cadre d'activité, transition, paragraphe de cours) */
+  :root{--cle:#b3122b; --cle-wash:#fceaed; --activity-line:#e0b075}
+  .card.activite{border-left:4px solid var(--activity)}
+  .card.activite .step-kicker{color:var(--activity)}
+  .badge.act{background:var(--activity-wash);color:var(--activity);border:1px solid var(--activity-line)}
+  .activite{border:1.5px solid var(--activity);background:var(--activity-wash);
+    border-radius:14px;padding:13px 15px 15px;margin:16px 0}
+  .activite > .al{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.09em;
+    text-transform:uppercase;font-weight:700;color:var(--activity);display:flex;align-items:center;
+    gap:8px;margin-bottom:9px}
+  .activite > .al::after{content:"";flex:1;height:1px;background:var(--activity-line)}
+  .activite .field{background:var(--surface)}
+  .activite > :first-child{margin-top:0}
+  .transi{font-size:14px;line-height:1.55;color:var(--ink-soft);font-style:italic;
+    border-left:2px solid var(--line);padding:1px 0 1px 12px;margin:6px 0 14px}
+  .transi b{font-style:normal;color:var(--ink);font-weight:600}
+  .txt{font-size:14.5px;margin:4px 0 10px;line-height:1.6}
+  ul.txt{padding-left:20px}
+  ul.txt li{margin:3px 0}
+
+  /* repris de pages/1re-es-t1-c2-radioactivite.html (LA DÉCROISSANCE AUX DÉS) */
+  .des{margin:12px 0;touch-action:manipulation}
+  .des-noyaux{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .des-noyaux{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:560px;margin:12px auto}
+  @media (max-width:420px){.des-noyaux{gap:6px}}
+  @media (max-width:480px){.des-noyaux .dn-et{display:none}.des-n .dn-sym{font-size:20px}}
+  .des-n{position:relative;aspect-ratio:1;border-radius:50%;border:2.5px solid var(--activity);
+    background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;min-height:44px;padding:0}
+  .des-n .dn-num{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint)}
+  .des-n .dn-sym{font-size:26px;line-height:1}
+  .des-n .dn-et{font-size:11px;font-weight:600;color:var(--activity)}
+  .des-n[data-marque="1"]{border-style:dashed;border-color:var(--err);background:var(--err-wash)}
+  .des-n[data-marque="1"] .dn-et{color:var(--err)}
+  .des-n.desint{border-color:var(--line);border-style:dashed;background:var(--surface-2);cursor:default}
+  .des-n.desint .dn-et{color:var(--ink-faint)}
+  .des-barre{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}
+  .des-etat{font-size:14px;color:var(--ink-soft);text-align:center;margin:10px 0 0;min-height:1.5em}
+  .des-releve{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:12px 0 0;font-family:"IBM Plex Mono",monospace;font-size:12px}
+  .des-releve span{border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--surface)}
+  .des-releve span b{color:var(--activity)}
+  .des-reco{font-size:12.5px;color:var(--ink-soft);text-align:center;margin:8px 0 0}
+  .des-reco button{font:inherit;background:none;border:0;color:var(--link);text-decoration:underline;cursor:pointer;min-height:44px}
+
+  /* repris de pages/1re-es-t1-c2-radioactivite.html (le lanceur de dés de secours) */
+  .lanceur{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:4px 0 10px}
+  .lanceur label{display:flex;gap:8px;align-items:center;font-size:14px}
+  .lanceur input{font:inherit;width:70px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+    background:var(--surface);color:var(--ink);text-align:center}
+  .piste{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:64px;padding:8px 0}
+  .de{width:54px;height:54px;border-radius:11px;background:var(--surface);border:2px solid var(--ink-soft);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:2px}
+  .de i{border-radius:50%;background:var(--ink);visibility:hidden;margin:1px}
+  .de i.on{visibility:visible}
+  .de.un{border-color:var(--err);background:var(--err-wash)}
+  .de.un i.on{background:var(--err)}
+  .de.roule{animation:de-roule .16s linear infinite}
+  @keyframes de-roule{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(14deg) translateY(-5px)}
+    50%{transform:rotate(0) translateY(0)}75%{transform:rotate(-14deg) translateY(-3px)}100%{transform:rotate(0)}}
+  @media (prefers-reduced-motion:reduce){.de.roule{animation:none}}
+  .lanceur-res{font-size:14.5px;text-align:center;margin:4px 0 0;min-height:1.5em}
+  .lanceur-res b{color:var(--err)}
+
+  /* repris de pages/1re-es-t1-c2-radioactivite.html (nombre de noyaux au choix) */
+  .des-choix{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;font-size:13.5px;color:var(--ink-soft)}
+  .des-choix label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14.5px}
+  .des-choix input{font:inherit;width:76px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+    background:var(--surface);color:var(--ink);text-align:center}
+  .des-choix input:disabled{opacity:.6}
+  .des-noyaux.beaucoup{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));max-width:760px;gap:6px}
+  .des-noyaux.beaucoup .dn-et{display:none}
+  .des-noyaux.beaucoup .dn-sym{font-size:18px}
+  .des-noyaux.beaucoup .dn-num{font-size:10px}
+
+  /* repris de pages/1re-es-t1-c2-radioactivite.html (le lanceur rangé à côté des noyaux) */
+  #des-ouvrir{position:fixed;right:14px;bottom:66px;z-index:41;min-height:44px;padding:0 15px;
+    border-radius:999px;border:1px solid var(--activity);background:var(--surface);color:var(--activity);
+    font:600 14px/1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:var(--shadow)}
+  #des-ouvrir[aria-expanded="true"]{background:var(--activity);color:var(--surface)}
+  #des-panneau{position:fixed;right:14px;bottom:120px;z-index:42;width:min(560px,calc(100vw - 28px));
+    max-height:calc(100vh - 150px);overflow:auto;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;box-shadow:var(--shadow);padding:10px 14px 14px}
+  body.qcm-on #des-ouvrir, body.qcm-on #des-panneau,
+  body.focus-on #des-ouvrir, body.focus-on #des-panneau{display:none!important}
+  .dp-tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dp-tete h2{font:600 15px/1.3 "Space Grotesk","Inter",system-ui,sans-serif;margin:0}
+  .dp-fermer{min-width:44px;min-height:44px;border:0;background:none;font-size:18px;color:var(--ink-soft);cursor:pointer;border-radius:9px}
+  @media print{#des-ouvrir,#des-panneau{display:none!important}}
+  .des-n:disabled{cursor:default}
+  .des[data-pret="0"] .des-noyaux{opacity:.45}
+  @media (min-width:760px){
+    body[data-des-ouvert]{--des-l:min(380px,36vw);padding-right:var(--des-l)}
+    body[data-des-ouvert] #des-panneau{top:0;bottom:0;right:0;width:var(--des-l);max-height:none;
+      border-radius:0;border-width:0 0 0 1px}
+    body[data-des-ouvert] #des-ouvrir{right:calc(var(--des-l) + 14px)}
+  }
+  @media (max-width:759.98px){
+    body[data-des-ouvert]{--des-h:44vh;padding-bottom:var(--des-h)}
+    body[data-des-ouvert] #des-panneau{left:0;right:0;bottom:0;width:auto;height:var(--des-h);max-height:none;
+      border-radius:14px 14px 0 0;border-width:1px 0 0}
+    body[data-des-ouvert] #des-ouvrir{bottom:calc(var(--des-h) + 10px)}
+    body[data-des-ouvert] .de{width:44px;height:44px;padding:6px;border-radius:9px}
+    body[data-des-ouvert] .piste{gap:7px}
+  }
+
+  /* propre à la démo */
+  .masthead .lede { max-width: 60ch; }
+  .demo-piste { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f1d9a6; font-size: 14px; color: #3b2a07; }
+  /* Hors du cadre, le bandeau « Démo » de demo.js occupe le haut : le panneau du lanceur, en colonne, passe dessous. */
+  @media (min-width:760px){ html.demo-hors-cadre body[data-des-ouvert] #des-panneau{top:44px} }
+  /* Le glossaire du chapitre n'est pas dans l'extrait : son bouton s'ouvrirait sur une liste vide. */
+  #glo-ouvrir{display:none}
+</style>
+</head><body data-seances="ouvertes" data-sequence="es1-t1-c2" data-reponses="personnelles">
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Enseignement scientifique · 1re · Thème 1</div>
+    <h1 class="title">La radioactivité <span class="tag">chapitre 2</span></h1>
+    <p class="lede">Un phénomène invisible, spontané, imprévisible pour un noyau seul — et pourtant parfaitement prévisible pour un milliard d'entre eux.</p>
+    <div class="meta-row">
+      <span class="m"><b>Extrait</b> : étape 3.1, coupée après le jeu, et le début de 3.2</span>
+    </div>
+  </div>
+</header>
+<nav class="seances">
+  <div class="wrap">
+    <a href="#s3"><span class="n">S3</span>Décroissance &amp; demi-vie</a>
+    <span class="spacer"></span>
+    <input type="checkbox" id="teacherMode" hidden>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="legend">
+    <span class="dot"><span class="pip"></span>À faire</span>
+    <span class="dot"><span class="pip doing"></span>En cours</span>
+    <span class="dot"><span class="pip done"></span>Validé — tu peux aider un camarade</span>
+  </div>
+
+  <section class="seance" id="s3" data-seance="3">
+    <div class="seance-head">
+      <h2><span class="s-num">S3</span>La décroissance radioactive et la demi-vie</h2>
+      <span class="seance-time">≈ 1 h 30</span>
+    </div>
+    <p class="seance-goal">Passer du noyau seul, imprévisible, à la population de noyaux, parfaitement prévisible — et apprendre à lire une demi-vie sur une courbe.</p>
+    <div class="progress-line"><i data-progress></i></div>
+
+    <div class="lockable">
+    <div class="steps">
+
+      <div class="step" data-step data-gate data-cle="es-t1c2-des">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card activite">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 3.1 <span class="badge gate">à valider</span> <span class="badge act">activité en classe</span></div>
+            <h3 class="step-title">Toute la classe lance les dés</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> voir naître, à partir de désintégrations au hasard, une courbe que l'on peut prévoir.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> pas besoin de vrais dés. Touchez <b>✋ Je suis prêt</b>, puis ouvrez le lanceur <b>🎲 Dés</b> (en bas à droite) et lancez. Touchez autant de noyaux que de dés tombés sur 1, puis validez le lancer. À gauche, la courbe de la classe vous attend.</p>
+
+            <p class="transi">En séance 1, tu as constaté qu'on ne peut pas dire quand <b>un</b> noyau va se désintégrer. Aujourd'hui, la classe entière va observer ce que font <b>plusieurs centaines</b> de noyaux à la fois. Ton professeur projette la courbe au tableau.</p>
+
+            <div class="block-label">La règle du jeu</div>
+            <ul class="txt">
+              <li>Tu as des <b>noyaux radioactifs</b> fictifs, tous du même type&nbsp;: 10 par défaut, ou le nombre que ton professeur indique, entre 5 et 100. Prends autant de dés.</li>
+              <li>Tes dés en main, concentré&nbsp;? Touche <b>✋ Je suis prêt</b>&nbsp;: c'est à ce moment que tu entres dans la courbe de la classe, et que ton professeur t'attend à chaque lancer.</li>
+              <li>Un <b>lancer</b> représente un intervalle de temps Δt. Lance un dé <b>par noyau encore radioactif</b>.</li>
+              <li>Chaque dé qui fait <b>1</b>, c'est un noyau qui se désintègre pendant ce Δt. Touche autant de noyaux que tu as de 1, puis <b>valide le lancer</b>.</li>
+              <li>Mets de côté les dés de tes noyaux désintégrés, et relance les autres. Continue jusqu'à ce qu'il ne te reste plus de noyau, ou jusqu'au 20<sup>e</sup> lancer.</li>
+            </ul>
+
+            <div class="activite">
+              <div class="al">🎲 Mes noyaux</div>
+              <div class="des" data-des data-n="10" data-pas-max="20">
+                <div class="des-choix">
+                  <label>Nombre de noyaux <input type="number" min="5" max="100" value="10" inputmode="numeric" data-des-nombre></label>
+                  <span>entre 5 et 100, à choisir avant ton premier lancer</span>
+                </div>
+                <div class="des-noyaux" data-des-noyaux></div>
+                <div class="des-barre">
+                  <button type="button" class="btn" data-des-pret>✋ Je suis prêt</button>
+                  <button type="button" class="btn" data-des-valider>✓ Valider le lancer</button>
+                </div>
+                <p class="des-etat" data-des-etat aria-live="polite"></p>
+                <div class="des-releve" data-des-releve aria-label="Mes noyaux restants après chaque lancer"></div>
+                <p class="des-reco" data-des-reco hidden><button type="button" data-des-recommencer>Recommencer une série</button> — seulement si ton professeur te le demande.</p>
+              </div>
+              <p class="doc-note" style="margin:10px 0 0">Pas assez de dés&nbsp;? Ouvre le lanceur avec le bouton <b>🎲 Dés</b>, en bas à droite de l'écran.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2, coupée : en vrai, la séance continue après les dés (sans
+           elle, le moteur fermerait la séance dès la série finie) -->
+      <div class="step" data-step data-gate data-cle="es-t1c2-loi-decroissance">
+        <div class="rail"></div><div class="step-pip"></div>
+        <div class="card">
+          <div class="card-top">
+            <div class="step-kicker">ÉTAPE 3.2 <span class="badge gate">à valider</span></div>
+            <h3 class="step-title">La loi de décroissance radioactive</h3>
+            <div class="objective"><span>🎯</span><span><b>Objectif —</b> savoir qu'un grand nombre de noyaux suit une loi, et savoir la reconnaître sur un graphique.</span></div>
+          </div>
+          <div class="card-body">
+            <p class="transi">Chaque dé tombait au hasard, et pourtant la courbe de la classe avait une forme bien à elle. Ce que vous venez de construire porte un nom.</p>
+            <p class="demo-piste">La suite de la séance n'est pas dans la démo.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* L'élève fictif de la démo. */
+  FauxBase.profil({ eleveId: 'eleve-demo', pseudo: 'eleve-demo', classe: '1re démo' });
+</script>
+<script src="../../../assets/js/sequence-snt.js?v=68"></script>
+<script>
+/* ---------- repris de pages/1re-es-t1-c2-radioactivite.html (LA DÉCROISSANCE AUX DÉS) ----------
+   Logique recopiée telle quelle, commentaires raccourcis. De VRAIS dés : la page ne lance rien et ne vérifie
+   rien. Chaque lancer validé part dans l'état de l'étape :
+       EtatSNT.noterChamps('<clé>/des', [série, '10,8,7,…'])
+   « Je suis prêt » : l'élève entre dans la partie au lancer 0. */
+(function(){
+  var jeu = document.querySelector('[data-des]');
+  if(!jeu) return;
+  var MIN = 5, MAX = 100;
+  var N = parseInt(jeu.dataset.n, 10) || 10;
+  var PAS_MAX = parseInt(jeu.dataset.pasMax, 10) || 20;
+  var zone = jeu.querySelector('[data-des-noyaux]');
+  var bValider = jeu.querySelector('[data-des-valider]');
+  var bPret = jeu.querySelector('[data-des-pret]');
+  var etat = jeu.querySelector('[data-des-etat]');
+  var releve = jeu.querySelector('[data-des-releve]');
+  var reco = jeu.querySelector('[data-des-reco]');
+  var choix = jeu.querySelector('[data-des-nombre]');
+  var step = jeu.closest('.step');
+  var serie = null, restants = [], marques = [], historique = [];
+
+  function cle(){
+    if(!window.EtatSNT || !EtatSNT.actif()) return null;
+    var k = step && EtatSNT.cle(step);
+    return k ? k + '/des' : null;
+  }
+  function enregistrer(){
+    var k = cle();
+    if(k) EtatSNT.noterChamps(k, [serie, historique.join(',')]);
+  }
+  function compter(){ return restants.filter(Boolean).length; }
+  function nbMarques(){ return marques.filter(Boolean).length; }
+  function joue(){ return historique.length > 1; }
+  function pret(){ return historique.length > 0; }
+  function fini(){ return historique.length > 0 && (historique[historique.length-1] === 0 || historique.length - 1 >= PAS_MAX); }
+  function s(n, mot, pl){ return n + ' ' + mot + (n > 1 ? (pl || 's') : ''); }
+
+  function dessiner(){
+    var beaucoup = N > 10;
+    if(zone.classList.contains('beaucoup') !== beaucoup) zone.classList.toggle('beaucoup', beaucoup);
+    zone.innerHTML = '';
+    for(var i = 0; i < N; i++){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'des-n' + (restants[i] ? '' : ' desint');
+      b.dataset.i = String(i);
+      if(marques[i]) b.dataset.marque = '1';
+      var et = !restants[i] ? 'désintégré' : (marques[i] ? 'se désintègre' : 'radioactif');
+      b.innerHTML = '<span class="dn-num">' + (beaucoup ? '' : 'n°') + (i+1) + '</span><span class="dn-sym" aria-hidden="true">'
+        + (restants[i] ? (marques[i] ? '✕' : '☢') : '·') + '</span><span class="dn-et">' + et + '</span>';
+      b.setAttribute('aria-label', 'Noyau ' + (i+1) + ' : ' + et);
+      if(!restants[i] || fini() || !pret()) b.disabled = true;
+      b.addEventListener('click', toucher);
+      zone.appendChild(b);
+    }
+    releve.innerHTML = historique.map(function(n, p){
+      return '<span>' + (p === 0 ? 'départ' : 'lancer ' + p) + ' : <b>' + n + '</b></span>';
+    }).join('');
+    reco.hidden = historique.length < 2;
+    var p = Math.max(1, historique.length), m = nbMarques();
+    bValider.textContent = '✓ Valider le lancer ' + p + ' — ' + (m ? s(m, 'noyau', 'x') + ' désintégré' + (m > 1 ? 's' : '') : 'aucun 1');
+    bValider.disabled = fini();
+    bValider.hidden = !pret(); bPret.hidden = pret();
+    var p0 = pret() ? '1' : '0';
+    if(jeu.dataset.pret !== p0) jeu.dataset.pret = p0;
+    choix.value = String(N);
+    choix.disabled = joue();
+    var r0 = String(Math.max(1, compter()));
+    if(jeu.dataset.restants !== r0){
+      jeu.dataset.restants = r0;
+      document.dispatchEvent(new CustomEvent('des-restants', {detail: {n: +r0}}));
+    }
+  }
+  function toucher(ev){
+    var i = parseInt(ev.currentTarget.dataset.i, 10);
+    if(!restants[i] || fini() || !pret()) return;
+    marques[i] = !marques[i];
+    dessiner();
+    etat.textContent = nbMarques() ? 'Vérifie que tu as touché autant de noyaux que de dés tombés sur 1, puis valide.' : '';
+  }
+  function valider(){
+    if(fini() || !pret()) return;
+    if(!joue()){ serie = new Date().toISOString(); historique = [compter()]; }
+    var m = nbMarques();
+    for(var i = 0; i < N; i++) if(marques[i]){ restants[i] = false; marques[i] = false; }
+    historique.push(compter());
+    enregistrer();
+    var r = compter(), p = historique.length - 1;
+    if(fini()){
+      etat.textContent = 'Lancer ' + p + ' validé. ' + (r === 0 ? 'Tous tes noyaux se sont désintégrés' : 'Vingt lancers : la série s\'arrête, il te reste ' + s(r, 'noyau', 'x'))
+        + '. Ta série est envoyée. Regarde maintenant la courbe de la classe au tableau.';
+      jeu.dataset.fait = '1';
+      if(step && !step.classList.contains('is-done')){
+        step.classList.add('is-done');
+        step.dispatchEvent(new CustomEvent('etape-validee', {bubbles:true}));
+      }
+    } else {
+      etat.textContent = 'Lancer ' + p + ' validé (' + (m ? s(m, 'désintégration') : 'aucune désintégration') + '). Il te reste '
+        + s(r, 'noyau', 'x') + ' radioactif' + (r > 1 ? 's' : '') + ' : relance ' + s(r, 'dé') + '.';
+    }
+    dessiner();
+  }
+  function remettre(n){
+    if(n) N = n;
+    serie = null; historique = [];
+    restants = []; marques = [];
+    for(var i = 0; i < N; i++){ restants.push(true); marques.push(false); }
+    delete jeu.dataset.fait;
+    etat.textContent = 'Prépare ' + s(N, 'dé') + ', un par noyau. Quand tu es prêt à jouer, touche « Je suis prêt ».';
+    dessiner();
+  }
+  choix.addEventListener('change', function(){
+    if(joue()) return;
+    var n = Math.max(MIN, Math.min(MAX, parseInt(choix.value, 10) || 10));
+    if(n === N){ choix.value = String(N); return; }
+    var etaitPret = pret();
+    remettre(n);
+    if(etaitPret) rejoindre();
+  });
+  bValider.addEventListener('click', valider);
+  bPret.addEventListener('click', rejoindre);
+  jeu.querySelector('[data-des-recommencer]').addEventListener('click', function(){
+    if(!confirm('Recommencer une nouvelle série ? La série en cours ne comptera plus.')) return;
+    remettre(); enregistrer();
+  });
+  remettre();
+
+  function rejoindre(){
+    if(joue()) return;
+    serie = new Date().toISOString(); historique = [N];
+    enregistrer();
+    var debut = 'C\'est parti : lance ' + s(N, 'dé') + ', puis touche autant de noyaux que de dés tombés sur 1. ';
+    var dire = function(oui){
+      etat.textContent = debut + (oui ? 'Chaque lancer validé rejoint la courbe de la classe.'
+                                      : 'Tu n\'es pas connecté : tu peux jouer, mais tes lancers ne comptent pas dans la courbe de la classe.');
+    };
+    etat.textContent = debut;
+    if(cle() && typeof Progression !== 'undefined' && Progression.session)
+      Progression.session().then(function(moi){ if(historique.length === 1) dire(!!moi); })
+        .catch(function(){ if(historique.length === 1) dire(false); });
+    else dire(false);
+    dessiner();
+  }
+
+  if(window.EtatSNT && EtatSNT.charge) EtatSNT.charge.then(function(){
+    var k = cle(), v = k && EtatSNT.champs()[k];
+    if(!v || !v[0] || !v[1]) return;
+    var h = String(v[1]).split(',').map(function(x){ return parseInt(x, 10); }).filter(function(x){ return isFinite(x); });
+    if(!h.length) return;
+    N = Math.max(MIN, Math.min(MAX, h[0]));
+    serie = v[0]; historique = h;
+    var r = h[h.length-1];
+    restants = []; marques = [];
+    for(var i = 0; i < N; i++){ restants.push(i < r); marques.push(false); }
+    if(fini()){ jeu.dataset.fait = '1'; etat.textContent = 'Ta série est terminée et envoyée (' + (h.length - 1) + ' lancers).'; }
+    else if(h.length > 1) etat.textContent = 'Ta série reprend au lancer ' + h.length + ' : il te reste ' + s(r, 'noyau', 'x') + '.';
+    else etat.textContent = 'Tu es prêt : lance ' + s(N, 'dé') + '.';
+    dessiner();
+  });
+})();
+
+/* ---------- repris de pages/1re-es-t1-c2-radioactivite.html (le lanceur de dés) ----------
+   Logique recopiée telle quelle. Il ne touche pas aux noyaux : l'élève reporte
+   lui-même ses 1, comme avec de vrais dés. */
+(function(){
+  var jeu = document.querySelector('[data-des]');
+  if(!jeu) return;
+  var MAXD = 100;
+  var bouton = document.createElement('button');
+  bouton.type = 'button'; bouton.id = 'des-ouvrir';
+  bouton.setAttribute('aria-expanded', 'false'); bouton.setAttribute('aria-controls', 'des-panneau');
+  bouton.textContent = '🎲 Dés';
+  var pan = document.createElement('section');
+  pan.id = 'des-panneau'; pan.hidden = true;
+  pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-labelledby', 'dp-titre');
+  pan.innerHTML = '<div class="dp-tete"><h2 id="dp-titre" tabindex="-1">Lanceur de dés</h2>'
+    + '<button type="button" class="dp-fermer" aria-label="Fermer le lanceur">✕</button></div>'
+    + '<div class="lanceur"><label>Nombre de dés <input type="number" min="1" max="' + MAXD + '" value="10" inputmode="numeric" data-lanceur-n></label>'
+    + '<button type="button" class="btn" data-lanceur-go>Lancer</button></div>'
+    + '<div class="piste" aria-hidden="true"></div><p class="lanceur-res" aria-live="polite"></p>'
+    + '<p class="doc-note" style="margin:6px 0 0">Le lanceur ne touche pas à tes noyaux&nbsp;: c\'est toi qui les marques ensuite, comme avec de vrais dés.</p>';
+  document.body.appendChild(bouton); document.body.appendChild(pan);
+
+  var piste = pan.querySelector('.piste'), res = pan.querySelector('.lanceur-res');
+  var champ = pan.querySelector('[data-lanceur-n]'), go = pan.querySelector('[data-lanceur-go]');
+  var POINTS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
+  var calme = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function face(de, v){
+    var on = POINTS[v];
+    Array.prototype.forEach.call(de.children, function(p, k){ p.className = on.indexOf(k) >= 0 ? 'on' : ''; });
+  }
+  function tirer(){ return 1 + Math.floor(Math.random() * 6); }
+  function ouvrir(){
+    champ.value = jeu.dataset.restants || '10';
+    pan.hidden = false; bouton.setAttribute('aria-expanded', 'true');
+    document.body.setAttribute('data-des-ouvert', '');
+    pan.querySelector('#dp-titre').focus({preventScroll:true});
+    var z = jeu.querySelector('[data-des-noyaux]') || jeu;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      var r = z.getBoundingClientRect(), p = pan.getBoundingClientRect();
+      var bas = p.top > 10 ? p.top : window.innerHeight, haut = 72;
+      var cible = haut + Math.max(0, (bas - haut - r.height) / 2);
+      window.scrollBy({top: r.top - cible, behavior: calme ? 'instant' : 'smooth'});
+    }); });
+  }
+  function fermer(rendre){
+    pan.hidden = true; bouton.setAttribute('aria-expanded', 'false');
+    document.body.removeAttribute('data-des-ouvert');
+    if(rendre) bouton.focus();
+  }
+  document.addEventListener('des-restants', function(e){
+    champ.value = String(e.detail && e.detail.n || jeu.dataset.restants || 10);
+  });
+  bouton.addEventListener('click', function(){ pan.hidden ? ouvrir() : fermer(false); });
+  pan.querySelector('.dp-fermer').addEventListener('click', function(){ fermer(true); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !pan.hidden) fermer(true); });
+  go.addEventListener('click', function(){
+    var n = Math.max(1, Math.min(MAXD, parseInt(champ.value, 10) || 1));
+    champ.value = String(n);
+    piste.innerHTML = '';
+    var des = [];
+    for(var i = 0; i < n; i++){
+      var d = document.createElement('div'); d.className = 'de' + (calme ? '' : ' roule');
+      d.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
+      face(d, tirer()); piste.appendChild(d); des.push(d);
+    }
+    go.disabled = true; res.textContent = '';
+    var tours = calme ? 0 : 9, t = 0;
+    (function rouler(){
+      if(t < tours){ des.forEach(function(d){ face(d, tirer()); }); t++; setTimeout(rouler, 75); return; }
+      var uns = 0;
+      des.forEach(function(d){
+        var v = tirer(); face(d, v);
+        d.className = 'de' + (v === 1 ? ' un' : '');
+        if(v === 1) uns++;
+      });
+      go.disabled = false;
+      res.innerHTML = uns ? '<b>' + uns + (uns > 1 ? ' dés ont' : ' dé a') + ' fait 1</b> : touche ' + uns + (uns > 1 ? ' noyaux' : ' noyau') + ', puis valide le lancer.'
+                          : 'Aucun 1 : valide le lancer sans toucher de noyau.';
+    })();
+  });
+})();
+</script>
+</body>
+</html>

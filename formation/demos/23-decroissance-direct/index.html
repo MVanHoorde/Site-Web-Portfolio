@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr" data-demo="23-decroissance-direct" data-vues="projection,eleve" data-fichiers="eleve:eleve.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Démo · Décroissance en direct — projection</title>
+<!-- ============================================================
+     Démo 23, vue projection : l'écran « Décroissance en direct ».
+     Repris de prof/decroissance.html : styles, séries (series, fini,
+     atteint), agrégation lancer par lancer (agreger), bandeau d'attente,
+     demi-vie interpolée (demiVie), tracé SVG (dessiner), « Nouvelle
+     courbe », « N₀/2 », « Tout effacer », « Ne plus attendre ». La logique
+     est recopiée sans changement.
+     Ce qui change : au lieu de relire la table « progression » par
+     ProfAPI, l'écran relit
+       · la série de l'élève de la démo, écrite par le vrai moteur des
+         séquences dans l'autre moitié de l'écran (FauxBase) ;
+       · celles de 24 élèves fictifs, simulés plus bas (bloc « propre à
+         la démo ») : leurs dés sont tirés au hasard, un 1 sur 6.
+     Le lien « ← Tableau de bord » et le choix de la classe sont retirés
+     ou figés : il n'y a ni compte ni classe réelle.
+     ============================================================ -->
+<link rel="stylesheet" href="../../../assets/css/fonts.css">
+<link rel="stylesheet" href="../../assets/demo.css">
+<script src="../../assets/demo.js"></script>
+<script src="../../assets/faux-progression.js"></script>
+<style>
+/* repris de prof/decroissance.html */
+:root{
+  --bg:#e9edf4; --surface:#fff; --surface-2:#f4f6fb;
+  --ink:#161f33; --ink-soft:#4a566e; --ink-faint:#8b97ad; --line:#d3dae7;
+  --link:#2445c7; --link-wash:#e7ebfb;
+  --act:#c4610f; --act-wash:#fdf0e3;
+  --ok:#12805c; --err:#c33a2f;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151d; --surface:#1a202b; --surface-2:#222a37;
+    --ink:#e8ecf3; --ink-soft:#b3bccb; --ink-faint:#7f8a9c; --line:#2f3847;
+    --link:#8ea6ff; --link-wash:#24305a; --act:#f0a259; --act-wash:#3a2a19;
+    --ok:#4fc79b; --err:#f07a6f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-size:15.5px;line-height:1.55}
+h1,h2{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+header h1{font-size:22px}
+.barre{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:14px}
+.barre label{font-size:14px;color:var(--ink-soft);display:flex;gap:8px;align-items:center}
+select,button{font:inherit;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);padding:8px 12px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink-faint)}
+button.actif{background:var(--link);border-color:var(--link);color:#fff}
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.chiffres{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 8px;font-size:15px}
+.chiffres b{font-family:'Space Grotesk','Inter',sans-serif;font-size:26px;display:block;line-height:1.1}
+.chiffres span{color:var(--ink-soft);font-size:13px}
+svg.courbe{display:block;width:100%;height:auto}
+.courbe .axe{stroke:var(--ink-soft);stroke-width:1.4}
+.courbe .grille{stroke:var(--line);stroke-width:1}
+.courbe .graduation{font:12px 'IBM Plex Mono',monospace;fill:var(--ink-soft)}
+.courbe .titre-axe{font:13px 'IBM Plex Sans','Inter',sans-serif;fill:var(--ink-soft)}
+.courbe .barre-n{fill:var(--act-wash);stroke:none}
+.courbe .ligne{fill:none;stroke:var(--act);stroke-width:2.6;stroke-linejoin:round}
+.courbe .point{fill:var(--act);stroke:var(--surface);stroke-width:1.5}
+.courbe .val{font:12px 'IBM Plex Mono',monospace;fill:var(--ink);text-anchor:middle}
+.courbe .moitie{stroke-width:1.6;stroke-dasharray:6 5}
+.courbe .moitie-t{font:12.5px 'IBM Plex Sans','Inter',sans-serif}
+:root{--k1:#2445c7;--k2:#12805c;--k3:#7a3fc2;--k4:#c33a2f}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--k1:#8ea6ff;--k2:#4fc79b;--k3:#c39bf5;--k4:#f07a6f} }
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 6px;font-size:14px;color:var(--ink-soft)}
+.legende span{display:inline-flex;align-items:center;gap:7px}
+.legende i{display:inline-block;width:22px;height:4px;border-radius:2px}
+.barre .sep{flex:1}
+.note{font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+.vide{padding:40px 10px;text-align:center;color:var(--ink-soft)}
+.msg{font-size:14px;color:var(--ink-soft)}
+.msg.ko{color:var(--err)}
+.attente{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;padding:10px 14px;
+  border-radius:var(--r);background:var(--link-wash);color:var(--ink);font-size:15px}
+.attente.fini{background:var(--surface-2)}
+.attente b{font-family:'Space Grotesk','Inter',sans-serif;font-size:19px}
+.attente button{min-height:44px;padding:6px 12px;font-size:14px}
+@media (max-width:620px){ .chiffres b{font-size:22px} }
+
+/* propre à la démo : l'encart de la classe fictive */
+button:focus-visible,select:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.fictive{margin:14px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:var(--r);
+  background:var(--surface-2);font-size:13.5px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.fictive p{margin:0;flex:1 1 280px}
+.fictive button{font-size:14px}
+.fictive button[hidden]{display:none}
+/* Le vrai écran est fait pour être projeté en grand. En demi-écran
+   d'iPad, le dessin (960 de large) est réduit de moitié : on grossit
+   ses textes, pour qu'ils restent lisibles. */
+@media (max-width:760px){
+  .courbe .graduation,.courbe .val{font-size:19px}
+  .courbe .titre-axe,.courbe .moitie-t{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>☢ Décroissance en direct</h1>
+    <span class="msg" id="etat">Connexion…</span>
+  </header>
+
+  <div class="barre" id="barre" hidden>
+    <label>Classe <select id="classe"></select></label>
+    <button type="button" id="partie" title="Garder la courbe affichée, et en tracer une nouvelle avec les séries commencées à partir de maintenant">➕ Nouvelle courbe</button>
+    <button type="button" id="moitie" aria-pressed="false" title="Tracer, pour chaque courbe, la moitié de ses noyaux de départ et le lancer où elle l'atteint">N₀/2</button>
+    <span class="msg" id="depuis"></span>
+    <span class="sep"></span>
+    <button type="button" id="effacer" title="Effacer toutes les courbes et repartir de zéro">↺ Tout effacer</button>
+  </div>
+
+  <div class="carte" id="carte" hidden>
+    <div class="chiffres" id="chiffres"></div>
+    <div class="attente" id="attente" aria-live="polite" hidden></div>
+    <div class="legende" id="legende"></div>
+    <div id="graphe"></div>
+    <p class="note">Chaque point additionne les noyaux encore radioactifs de toute la classe après ce lancer. Un lancer n'apparaît que lorsque tous les élèves en jeu l'ont validé&nbsp;: la courbe attend la classe. Un élève est en jeu dès qu'il a touché «&nbsp;Je suis prêt&nbsp;». Pour une deuxième courbe, avec un autre nombre de noyaux&nbsp;: «&nbsp;Nouvelle courbe&nbsp;», puis chaque élève touche «&nbsp;Recommencer une série&nbsp;», choisit son nombre de noyaux et se déclare prêt. Mise à jour toutes les 5&nbsp;secondes.</p>
+  </div>
+
+  <div class="fictive" id="fictive">
+    <p id="fictive-txt"><b>Démo&nbsp;:</b> 24 élèves fictifs jouent seuls, dés tirés au hasard. Ils attendent que vous soyez prêt dans la vue élève.</p>
+    <button type="button" id="sans-moi">▶ Faire jouer la classe sans moi</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CLE_SEQ = 'es1-t1-c2', CLE_CHAMP = 'es-t1c2-des/des';
+  var $ = function(s){ return document.querySelector(s); };
+  var classes = [], membres = {}, classeId = null;
+  var depuis = debutDuJour(), montrerMoitie = false, minuteur = null;
+  var PAS_MAX = 20, INACTIF = 20 * 60 * 1000;
+  var ecartes = {};          /* eleve_id → heure de la série écartée par « ne plus attendre » */
+  var derniereLecture = [];
+
+  function debutDuJour(){ var d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+  function dire(t, ko){ var e = $('#etat'); e.textContent = t; e.className = 'msg' + (ko ? ' ko' : ''); }
+
+  /* En vrai : ProfAPI.reprendre(), puis les classes d'ES 1re du compte.
+     Ici, une seule classe, fictive. */
+  function demarrer(){
+    dire('');
+    classes = [{ id: 'classe-demo', code: '1re-demo', libelle: '1re démo · données fictives', espace: 'es1' }];
+    var sel = $('#classe');
+    classes.forEach(function(c){
+      var o = document.createElement('option'); o.value = c.id; o.textContent = c.libelle || c.code; sel.appendChild(o);
+    });
+    sel.addEventListener('change', function(){ choisir(sel.value); });
+    $('#barre').hidden = false; $('#carte').hidden = false;
+    choisir(classes[0].id);
+  }
+
+  function choisir(id){
+    classeId = id; ecartes = {};
+    /* En vrai : ProfAPI.lire('eleves_classes?…'). Ici : l'élève de la démo et les 24 fictifs. */
+    membres = { 'eleve-demo': true };
+    FICTIFS.forEach(function(f){ membres[f] = true; });
+    rafraichir();
+  }
+
+  /* repris de prof/decroissance.html (series) — Une série : {id, t, h} — h = noyaux restants, lancer par lancer. */
+  function series(lignes){
+    var out = [], maintenant = Date.now();
+    (lignes || []).forEach(function(r){
+      if(!membres[r.eleve_id]) return;
+      var v = r.valeur && r.valeur.champs && r.valeur.champs[CLE_CHAMP];
+      if(!v || !v[0] || !v[1]) return;
+      var t = Date.parse(v[0]);
+      if(!isFinite(t) || t < depuis) return;
+      var h = String(v[1]).split(',').map(function(x){ return parseInt(x, 10); }).filter(isFinite);
+      if(!h.length) return;
+      if(h.length === 1 && maintenant - (Date.parse(r.maj_le) || t) > INACTIF) return;   /* a ouvert le jeu, puis l'a quitté */
+      if(ecartes[r.eleve_id] === v[0]) return;
+      out.push({id:r.eleve_id, t:v[0], h:h});
+    });
+    return out;
+  }
+
+  function fini(h){ return h[h.length-1] === 0 || h.length - 1 >= PAS_MAX; }
+  /* le dernier lancer joué par un élève — l'infini s'il a fini : il ne retient plus personne */
+  function atteint(h){ return fini(h) ? Infinity : h.length - 1; }
+
+  /* repris de prof/decroissance.html (agreger) — complet = le dernier lancer que tous les élèves en jeu ont joué */
+  function agreger(liste){
+    if(!liste.length) return {pts:[], complet:-1};
+    var complet = Math.min(PAS_MAX, Math.min.apply(null, liste.map(function(x){ return atteint(x.h); })));
+    var pts = [];
+    for(var p = 0; p <= complet; p++){
+      var n = 0;
+      liste.forEach(function(x){ n += x.h[Math.min(p, x.h.length - 1)]; });
+      pts.push({p:p, n:n});
+    }
+    /* tout le monde a fini à zéro : la courbe s'arrête au premier zéro */
+    while(pts.length > 1 && pts[pts.length-2].n === 0) pts.pop();
+    return {pts:pts, complet:complet};
+  }
+
+  function rafraichir(){
+    if(!classeId) return;
+    /* En vrai : ProfAPI.lire('progression?select=eleve_id,valeur,maj_le&domaine=eq.cours&cle=eq.' + CLE_SEQ) */
+    var s = series(lignes());
+    derniereLecture = s;
+    dessiner(agreger(s), s);
+    dire('');
+    if(window.apresLecture) apresLecture(s);
+  }
+
+  function pl(n, mot){ return n + ' ' + mot + (n > 1 ? 's' : ''); }
+
+  /* repris de prof/decroissance.html (bandeau) — des nombres seulement, jamais un nom (écran projeté). */
+  function bandeau(liste, complet){
+    var a = $('#attente'), nbEcartes = Object.keys(ecartes).length;
+    var reint = nbEcartes ? ' <button type="button" data-reintegrer>Réintégrer ' + pl(nbEcartes, 'élève') + ' écarté' + (nbEcartes > 1 ? 's' : '') + '</button>' : '';
+    var enCours = liste.filter(function(x){ return !fini(x.h); });
+    if(!liste.length || !enCours.length){
+      a.className = 'attente fini';
+      a.innerHTML = (liste.length ? '<span>✓ Toutes les séries sont terminées.</span>' : '') + reint;
+      a.hidden = !a.innerHTML; return;
+    }
+    var p = complet + 1;
+    var attendus = enCours.filter(function(x){ return x.h.length - 1 < p; }).length;
+    a.className = 'attente';
+    a.innerHTML = '<span>Lancer <b>' + p + '</b>&nbsp;: <b>' + attendus + '</b> réponse' + (attendus > 1 ? 's' : '') + ' attendue' + (attendus > 1 ? 's' : '')
+      + ', sur ' + pl(enCours.length, 'élève') + ' encore en jeu</span>'
+      + ' <button type="button" data-plus-attendre title="Les élèves qui n’ont pas encore validé ce lancer ne comptent plus, jusqu’à ce que tu les réintègres">Ne plus attendre</button>'
+      + reint;
+    a.hidden = false;
+  }
+
+  /* repris de prof/decroissance.html (demiVie) */
+  function demiVie(pts){
+    if(pts.length < 2) return null;
+    var h = pts[0].n / 2;
+    for(var k = 1; k < pts.length; k++){
+      if(pts[k].n <= h){
+        var a = pts[k-1], b = pts[k];
+        return a.n === b.n ? b.p : a.p + (a.n - h) / (a.n - b.n) * (b.p - a.p);
+      }
+    }
+    return null;
+  }
+  function virgule(v){ return (Math.round(v * 10) / 10).toLocaleString('fr-FR'); }
+
+  /* repris de prof/decroissance.html (dessiner) */
+  function dessiner(ag, liste){
+    var pts = ag.pts, nbEleves = liste.length;
+    var n0 = pts.length ? pts[0].n : 0;
+    var dernier = pts.length ? pts[pts.length-1] : null;
+    $('#chiffres').innerHTML =
+      '<div><b>' + nbEleves + '</b><span>' + (nbEleves > 1 ? 'élèves en jeu' : 'élève en jeu') + '</span></div>' +
+      '<div><b>' + n0 + '</b><span>noyaux au départ</span></div>' +
+      (dernier && dernier.p ? '<div><b>' + dernier.n + '</b><span>noyaux restants au lancer ' + dernier.p + '</span></div>' : '');
+    bandeau(liste, ag.complet);
+    var g = $('#graphe');
+    var toutes = gardees.slice();
+    if(pts.length && n0) toutes.push({pts: pts, couleur: 'var(--act)', nom: gardees.length ? 'Courbe en cours' : 'La classe', enCours: true});
+    $('#legende').innerHTML = gardees.length ? toutes.map(function(c){
+      return '<span><i style="background:' + c.couleur + '"></i>' + c.nom + ' · N₀ = ' + c.pts[0].n + '</span>';
+    }).join('') : '';
+    if(!toutes.length){ g.innerHTML = '<div class="vide">En attente des élèves : chacun touche « Je suis prêt » dans son jeu de dés…</div>'; return; }
+
+    var L = 960, H = 480, mg = 62, md = 20, mh = 24, mb = 66;
+    var pmax = Math.max.apply(null, [10].concat(toutes.map(function(c){ return c.pts[c.pts.length-1].p; })));
+    var nmax = Math.max.apply(null, toutes.map(function(c){ return c.pts[0].n; }));
+    var x = function(p){ return mg + (L - mg - md) * p / pmax; };
+    var y = function(n){ return mh + (H - mh - mb) * (1 - n / nmax); };
+    n0 = nmax;
+    var s = '<svg class="courbe" viewBox="0 0 ' + L + ' ' + H + '" role="img" aria-label="Nombre de noyaux radioactifs de la classe en fonction du nombre de lancers">';
+    var brut = n0 / 8, puiss = Math.pow(10, Math.floor(Math.log10(brut))), r = brut / puiss;
+    var pasY = (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * puiss;
+    for(var v = 0; v <= n0; v += pasY){
+      s += '<line class="grille" x1="' + mg + '" x2="' + (L - md) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+           '<text class="graduation" x="' + (mg - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    }
+    for(var p = 0; p <= pmax; p++){
+      s += '<text class="graduation" x="' + x(p) + '" y="' + (H - mb + 18) + '" text-anchor="middle">' + p + '</text>';
+    }
+    s += '<line class="axe" x1="' + mg + '" x2="' + (L - md) + '" y1="' + (H - mb) + '" y2="' + (H - mb) + '"/>';
+    s += '<line class="axe" x1="' + mg + '" x2="' + mg + '" y1="' + mh + '" y2="' + (H - mb) + '"/>';
+    s += '<text class="titre-axe" x="' + ((mg + L - md) / 2) + '" y="' + (H - 12) + '" text-anchor="middle">nombre de lancers (un lancer = une durée Δt)</text>';
+    s += '<text class="titre-axe" x="16" y="' + ((mh + H - mb) / 2) + '" text-anchor="middle" transform="rotate(-90 16 ' + ((mh + H - mb) / 2) + ')">noyaux encore radioactifs</text>';
+    if(montrerMoitie) toutes.forEach(function(c, k){
+      var h = c.pts[0].n / 2, t = demiVie(c.pts), coul = c.couleur;
+      s += '<line class="moitie" style="stroke:' + coul + '" x1="' + mg + '" x2="' + (L - md) + '" y1="' + y(h) + '" y2="' + y(h) + '"/>' +
+           '<text class="moitie-t" style="fill:' + coul + '" x="' + (L - md - 4) + '" y="' + (y(h) - 7) + '" text-anchor="end">N₀/2 = ' + virgule(h) + ' noyaux</text>';
+      if(t != null){
+        s += '<line class="moitie" style="stroke:' + coul + '" x1="' + x(t) + '" x2="' + x(t) + '" y1="' + y(h) + '" y2="' + (H - mb) + '"/>' +
+             '<text class="moitie-t" style="fill:' + coul + '" x="' + (x(t) + 6) + '" y="' + (H - mb - 8 - 16 * k) + '">t½ ≈ ' + virgule(t) + ' lancers</text>';
+      }
+    });
+    toutes.forEach(function(c){
+      var coul = c.couleur;
+      s += '<polyline class="ligne" style="stroke:' + coul + (c.enCours ? '' : ';stroke-width:2.2') + '" points="' + c.pts.map(function(q){ return x(q.p) + ',' + y(q.n); }).join(' ') + '"/>';
+      c.pts.forEach(function(q){
+        s += '<circle class="point" style="fill:' + coul + '" r="' + (c.enCours ? 5.5 : 4.5) + '" cx="' + x(q.p) + '" cy="' + y(q.n) + '"/>';
+        if(c.enCours) s += '<text class="val" x="' + x(q.p) + '" y="' + (y(q.n) - 11) + '">' + q.n + '</text>';
+      });
+    });
+    g.innerHTML = s + '</svg>';
+  }
+
+  /* repris de prof/decroissance.html — les courbes gardées vivent dans cet onglet seulement. */
+  var gardees = [], COULEURS = ['var(--k1)', 'var(--k2)', 'var(--k3)', 'var(--k4)'];
+  function debuterCourbe(){
+    depuis = Date.now() - 5000; ecartes = {};
+    $('#depuis').textContent = 'Courbe ' + (gardees.length + 1) + ' commencée à ' + new Date(depuis).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+    nouvelleCourbeFictive();   /* propre à la démo : les élèves fictifs recommencent une série */
+    rafraichir();
+  }
+
+  $('#partie').addEventListener('click', function(){
+    var pts = agreger(derniereLecture).pts;
+    var garde = pts.length > 1 && pts[0].n;
+    if(!confirm((garde ? 'La courbe affichée est gardée à l’écran. ' : '')
+      + 'Une nouvelle courbe démarre : seules les séries commencées à partir de maintenant y comptent. Chaque élève touche « Recommencer une série », choisit son nombre de noyaux, puis « Je suis prêt ».')) return;
+    if(garde){
+      var k = gardees.length;
+      gardees.push({pts: pts, couleur: COULEURS[k % COULEURS.length], nom: 'Courbe ' + (k + 1)});
+    }
+    debuterCourbe();
+  });
+  $('#effacer').addEventListener('click', function(){
+    if(!confirm('Tout effacer : les courbes gardées disparaissent, et une nouvelle courbe démarre avec les séries commencées à partir de maintenant.')) return;
+    gardees = [];
+    debuterCourbe();
+  });
+  $('#attente').addEventListener('click', function(e){
+    if(e.target.closest('[data-plus-attendre]')){
+      var p = agreger(derniereLecture).complet + 1;
+      derniereLecture.forEach(function(x){ if(!fini(x.h) && x.h.length - 1 < p) ecartes[x.id] = x.t; });
+      Demo.evenement('« Ne plus attendre » : les élèves en retard sur le lancer ' + p + ' ne comptent plus. « Réintégrer » les rappelle.');
+      rafraichir();
+    } else if(e.target.closest('[data-reintegrer]')){
+      ecartes = {}; rafraichir();
+      Demo.evenement('Élèves réintégrés : la courbe les attend de nouveau, et recule jusqu’au lancer où ils en sont.');
+    }
+  });
+  $('#moitie').addEventListener('click', function(){
+    montrerMoitie = !montrerMoitie;
+    this.classList.toggle('actif', montrerMoitie);
+    this.setAttribute('aria-pressed', montrerMoitie ? 'true' : 'false');
+    rafraichir();
+  });
+  $('#depuis').textContent = 'Séries d’aujourd’hui';
+
+  /* ================================================================
+     Propre à la démo : la classe fictive, et les lignes à relire.
+     24 élèves fictifs (f01 à f24), 10 noyaux chacun ; 20 chacun pour
+     une deuxième courbe (puis 10, 20…), pour comparer deux N₀.
+     · Ils se déclarent prêts dès l'ouverture (lancer 0).
+     · Ils ne lancent qu'une fois l'élève de la démo prêt, ou après
+       « Faire jouer la classe sans moi ».
+     · Chacun joue le lancer suivant 1 à 6 s après le dernier point
+       tracé, jamais plus d'un lancer d'avance sur la courbe : ainsi
+       l'écran vous attend, vous, à chaque lancer.
+     · Un lancer : un dé par noyau restant, chaque 1 (une chance sur
+       six) est une désintégration.
+     Leur état vit dans l'état partagé de la démo (Demo), pas en base.
+     ================================================================ */
+  var FICTIFS = [];
+  for(var i = 1; i <= 24; i++) FICTIFS.push('f' + (i < 10 ? '0' : '') + i);
+
+  function classeFictive(){
+    var c = Demo.lire('classe', null);
+    if(c) return c;
+    var t0 = Date.now();
+    c = { noyaux: 10, sansMoi: false, courbe: 0, eleves: FICTIFS.map(function(id, k){
+      var t = new Date(t0 - (24 - k) * 700).toISOString();
+      return { id: id, t: t, h: [10], maj: t, prochain: 0 };
+    }) };
+    Demo.ecrire('classe', c);
+    return c;
+  }
+
+  /* Les « lignes » de la table progression, sous la forme que lit series(). */
+  function lignes(){
+    var c = classeFictive(), out = c.eleves.map(function(e){
+      var champs = {}; champs[CLE_CHAMP] = [e.t, e.h.join(',')];
+      return { eleve_id: e.id, valeur: { champs: champs }, maj_le: e.maj };
+    });
+    var moi = (FauxBase.progression().cours || {})[CLE_SEQ];
+    if(moi) out.push({ eleve_id: 'eleve-demo', valeur: moi, maj_le: moi.vu_le || new Date().toISOString() });
+    return out;
+  }
+  function serieDemo(){
+    var moi = (FauxBase.progression().cours || {})[CLE_SEQ];
+    var v = moi && moi.champs && moi.champs[CLE_CHAMP];
+    return (v && v[0] && v[1] && Date.parse(v[0]) >= depuis) ? v : null;
+  }
+
+  function nouvelleCourbeFictive(){
+    var c = classeFictive();
+    c.courbe = (c.courbe || 0) + 1;
+    c.noyaux = gardees.length % 2 ? 20 : 10;
+    Demo.ecrire('classe', c);
+  }
+
+  var dernierComplet = null, moiAvant = null;
+  window.apresLecture = function(liste){
+    var ag = agreger(liste), moi = liste.filter(function(x){ return x.id === 'eleve-demo'; })[0];
+    /* seulement à l'entrée en jeu (lancer 0), pas au retour d'un élève réintégré */
+    if(moi && !moiAvant && moi.h.length === 1)
+      Demo.evenement('L’élève de la démo est prêt : il entre dans la courbe au lancer 0 (' + moi.h[0] + ' noyaux de plus). L’écran l’attendra à chaque lancer.');
+    if(moi && dernierComplet !== null && ag.complet > dernierComplet && ag.complet >= 1 && ag.pts.length)
+      Demo.evenement('Toute la classe a validé le lancer ' + ag.complet + ' : le point est tracé (' + ag.pts[ag.pts.length - 1].n + ' noyaux encore radioactifs).');
+    moiAvant = moi || null;
+    dernierComplet = ag.complet;
+    var c = Demo.lire('classe', {}), b = $('#sans-moi');
+    b.hidden = !!(c.sansMoi || serieDemo());
+    $('#fictive-txt').innerHTML = '<b>Démo&nbsp;:</b> 24 élèves fictifs jouent seuls, dés tirés au hasard, '
+      + (c.noyaux || 10) + ' noyaux chacun. '
+      + (serieDemo() ? 'Ils ont toujours au plus un lancer d’avance : l’écran vous attend.'
+         : c.sansMoi ? 'Ils jouent sans vous ; vous pouvez les rejoindre dans la vue élève.'
+         : 'Ils attendent que vous soyez prêt dans la vue élève.');
+  };
+
+  function tic(){
+    var c = classeFictive(), now = Date.now(), change = false;
+    var liste = series(lignes()), ag = agreger(liste), cible = ag.complet + 1;
+    var enCourbe = c.eleves.some(function(e){ return Date.parse(e.t) >= depuis && e.h.length > 1; });
+    var lancee = c.sansMoi || !!serieDemo() || enCourbe;
+    c.eleves.forEach(function(e){
+      /* une nouvelle courbe : chacun « recommence une série », un peu plus tard */
+      if(Date.parse(e.t) < depuis){
+        if(!e.relance){ e.relance = now + 800 + Math.random() * 3000; change = true; }
+        else if(now >= e.relance){ e.t = new Date().toISOString(); e.h = [c.noyaux]; e.maj = e.t; e.relance = 0; e.prochain = 0; change = true; }
+        return;
+      }
+      if(!lancee || fini(e.h)) return;
+      if(e.h.length - 1 >= cible) return;            /* il a joué ce lancer : il attend la classe */
+      if(!e.prochain){ e.prochain = now + 1000 + Math.random() * 5000; change = true; return; }
+      if(now < e.prochain) return;
+      var r = e.h[e.h.length - 1], d = 0;
+      for(var k = 0; k < r; k++) if(Math.random() < 1 / 6) d++;
+      e.h.push(r - d); e.maj = new Date().toISOString(); e.prochain = 0; change = true;
+    });
+    if(change){ Demo.ecrire('classe', c); rafraichir(); }
+  }
+
+  $('#sans-moi').addEventListener('click', function(){
+    var c = classeFictive(); c.sansMoi = true; Demo.ecrire('classe', c);
+    Demo.evenement('La classe fictive joue sans vous. Vous pouvez la rejoindre à droite : « ✋ Je suis prêt ».');
+    rafraichir();
+  });
+  /* La série de l'élève de la démo arrive (le moteur l'écrit 1,5 s après le lancer). */
+  Demo.ecouter('progression', function(){ rafraichir(); });
+  Demo.ecouter('classe', function(v, distant){ if(distant) rafraichir(); });
+
+  demarrer();
+  setInterval(tic, 500);
+
+  /* repris de prof/decroissance.html : 5 s, le temps qu'un élève marque ses noyaux. Rien quand l'onglet est caché. */
+  minuteur = setInterval(function(){ if(!document.hidden) rafraichir(); }, 5000);
+})();
+</script>
+</body>
+</html>

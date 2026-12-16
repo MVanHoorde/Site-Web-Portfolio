@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oraux blancs de français : salle d'attente, examinateur, couloir</title>
+<style>
+/* Deux couleurs portent tout le sens :
+   le rose du papier brouillon distribué aux candidats = préparation,
+   le bleu pétrole = oral. Les boutons prennent la couleur du poste qu'ils lancent. */
+:root{
+  --fond:#e8edec; --feuille:#fff; --encre:#16262e; --encre2:#465960; --trait:#c3cecf;
+  --prep:#f3afc0; --prep-fonce:#8c2745; --oral:#0e5a6b; --oral-clair:#d6e9ec;
+  --retard:#a23805; --nuit:#10262e; --nuit2:#1a3843; --aqua:#83d6df; --jaune:#ffca6e; --brume:#b3c8cd;
+  --texte:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --chiffres:"DIN Alternate","Bahnschrift","Avenir Next","Segoe UI",sans-serif;
+  --r:8px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--fond);color:var(--encre);
+  font:17px/1.45 var(--texte);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul{margin:0;padding:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:3px solid #e2572b;outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+[hidden]{display:none!important}
+.ch{font-family:var(--chiffres);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* En-tête */
+.tete{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 24px;background:var(--feuille);border-bottom:1px solid var(--trait)}
+.tete h1{font-size:20px;line-height:1.2;font-weight:700}
+.tete p{font-size:15px;color:var(--encre2)}
+.onglets{display:flex;gap:4px;background:var(--fond);padding:4px;border-radius:var(--r)}
+.onglets button{min-height:48px;padding:0 20px;border:0;border-radius:6px;background:none;font-weight:600}
+.onglets button[aria-pressed=true]{background:var(--encre);color:#fff}
+
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:22px 24px 28px}
+
+/* Boutons */
+.b{min-height:52px;padding:8px 20px;border-radius:var(--r);border:2px solid var(--encre);background:transparent;font-weight:600;line-height:1.2}
+.b:active{transform:translateY(1px)}
+.b-plein{background:var(--encre);color:#fff}
+.b-prep{background:var(--prep);border-color:var(--prep);color:var(--encre)}
+.b-oral{background:var(--oral);border-color:var(--oral);color:#fff}
+.b-blanc{background:#fff;border-color:#fff;color:var(--oral)}
+.b-clair{border-color:var(--trait);background:var(--feuille)}
+.b-grand{min-height:68px;font-size:20px;padding:10px 28px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+/* Vue examinateur */
+.postes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.poste{display:flex;flex-direction:column;gap:10px;min-height:316px;padding:20px 22px;border-radius:var(--r);background:var(--feuille);border:1px solid var(--trait)}
+.poste h2{font-size:17px;font-weight:600}
+.poste .nom{font-size:27px;font-weight:700;line-height:1.15}
+.poste .bas{margin-top:auto;padding-top:8px}
+.poste.p-prep{background:var(--prep);border-color:var(--prep)}
+.poste.p-oral{background:var(--oral);border-color:var(--oral);color:#fff}
+.compte{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px}
+.chrono{font-family:var(--chiffres);font-variant-numeric:tabular-nums;font-size:76px;line-height:1;font-weight:700}
+.jauge{position:relative;height:12px;border-radius:6px;background:rgba(22,38,46,.16);overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--encre)}
+.jauge u{position:absolute;top:0;bottom:0;width:3px;background:var(--oral)}
+.p-oral .jauge{background:rgba(255,255,255,.25)} .p-oral .jauge i{background:#fff}
+.sujet{padding:10px 12px;border-radius:6px;background:rgba(255,255,255,.6);font-size:16px;line-height:1.4}
+.p-oral .sujet{background:rgba(255,255,255,.13)}
+.poste:not(.p-prep):not(.p-oral) .sujet{background:var(--fond)}
+
+.file-tete{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 20px;margin:26px 0 10px}
+.file-tete h2{font-size:21px}
+.file-tete p{color:var(--encre2);font-size:16px}
+.file{list-style:none;background:var(--feuille);border:1px solid var(--trait);border-radius:var(--r)}
+.file li{display:grid;grid-template-columns:104px 148px 1fr 178px auto;align-items:center;gap:14px;padding:10px 14px 10px 18px;min-height:74px}
+.file li+li{border-top:1px solid var(--trait)}
+.file .heure{font-size:27px;font-weight:700}
+.file .prev{font-size:15px;line-height:1.3;color:var(--encre2)}
+.file .qui b{display:block;font-size:19px;line-height:1.25}
+.file .qui span{font-size:15px;color:var(--encre2)}
+.file li.vide{display:block;min-height:0;padding:18px;color:var(--encre2)}
+.file li.pause{display:block;min-height:0;padding:9px 18px;background:var(--oral-clair);font-size:16px}
+.ret{color:var(--retard);font-weight:700}
+.pres{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.25}
+.rond{flex:none;position:relative;width:22px;height:22px;border-radius:50%;border:2px solid var(--encre2)}
+.rond.la{background:var(--oral);border-color:var(--oral)}
+.rond.la::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.suite{margin-top:14px;color:var(--encre2);font-size:16px}
+.suite .b{margin-left:8px;color:var(--encre)}
+
+/* Vue élève */
+.eleve h2{font-size:34px;line-height:1.15;letter-spacing:-.01em}
+.eleve .intro{font-size:19px;color:var(--encre2);margin:6px 0 20px}
+.noms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.noms button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:92px;padding:12px 20px;text-align:left;background:var(--feuille);border:2px solid var(--trait);border-radius:var(--r)}
+.noms button:active{border-color:var(--encre)}
+.noms b{display:block;font-size:22px;line-height:1.2}
+.noms span{font-size:16px;color:var(--encre2)}
+.noms .etat{display:flex;align-items:center;gap:8px;text-align:right}
+.noms .fait{background:transparent}
+.ecran{max-width:820px;margin:2vh auto 0;padding:34px 38px;background:var(--feuille);border:1px solid var(--trait);border-radius:var(--r)}
+.ecran .sous{font-size:20px;color:var(--encre2);margin:6px 0 28px}
+.ecran .geante{font-family:var(--chiffres);font-variant-numeric:tabular-nums;font-weight:700;font-size:92px;line-height:1.05}
+.parcours{display:grid;grid-template-columns:3fr 2fr;gap:4px;margin:24px 0 6px}
+.parcours div{padding:14px 16px;font-weight:600;line-height:1.3}
+.parcours .x{background:var(--prep);border-radius:var(--r) 0 0 var(--r)}
+.parcours .y{background:var(--oral);color:#fff;border-radius:0 var(--r) var(--r) 0}
+.parcours small{display:block;font-size:16px;font-weight:400}
+.conseil{margin:18px 0 26px;font-size:18px}
+
+/* Vue couloir */
+body.v-couloir{background:var(--nuit)}
+.couloir{color:#fff}
+.haut{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+.haut .horloge{font-size:92px;line-height:.9;font-weight:700}
+.haut .phrase{text-align:right;font-size:28px;line-height:1.2;font-weight:600}
+.haut .phrase small{display:block;margin-top:4px;font-size:18px;font-weight:400;color:var(--brume)}
+.haut em{font-style:normal;color:var(--jaune)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.duo>div{padding:15px 20px 17px;border-radius:var(--r);background:var(--nuit2)}
+.duo h2{font-size:19px;font-weight:600}
+.duo .nom{font-size:37px;font-weight:700;line-height:1.2}
+.duo p{font-size:19px}
+.duo .jauge{margin-top:10px}
+.duo .d-prep{background:var(--prep);color:var(--encre)}
+.duo .d-oral{background:var(--aqua);color:var(--encre)}
+.tab{width:100%;border-collapse:collapse;table-layout:fixed}
+.tab th{font-size:16px;font-weight:600;line-height:1.2;text-align:left;color:var(--brume);padding:0 8px 8px 0;vertical-align:bottom}
+.tab td{padding:0 8px 0 0;height:52px;border-top:1px solid #2b4a55}
+.tab .c1{width:172px}.tab .c2,.tab .c3{width:92px}.tab .c4{width:82px}
+.tab td b{display:block;font-size:20px;line-height:1.15}
+.tab td small{font-size:15px;color:var(--brume);line-height:1.2}
+.tab td.ch{font-size:22px}
+.tab td.est{font-weight:700;font-size:24px}
+.tab td.r{color:var(--jaune);font-weight:700;font-size:20px}
+.tab tr.passe td{color:var(--brume)} .tab tr.passe .barre{opacity:.5}
+.tab .fr{padding:0}
+.axe{position:relative;height:20px}
+.axe span{position:absolute;bottom:0;font-family:var(--chiffres)}
+.piste{position:relative;height:52px;background-image:linear-gradient(90deg,#2b4a55 1px,transparent 1px);background-repeat:repeat-x}
+.barre{position:absolute;top:13px;height:26px;transition:left .45s ease,width .45s ease}
+.barre.a{background:var(--prep);border-radius:4px 0 0 4px}
+.barre.o{background:var(--aqua);border-radius:0 4px 4px 0}
+.cran{position:absolute;top:8px;height:36px;width:3px;margin-left:-1px;background:var(--jaune)}
+.mnt{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.pied{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;font-size:16px;color:var(--brume)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 20px}
+.leg span{display:flex;align-items:center;gap:8px}
+.leg i{width:20px;height:13px;border-radius:3px}
+.pied .b{border-color:#5c7c86;color:#fff;flex:none}
+body.seul .tete,body.seul .demo{display:none}
+
+/* Horloge de démonstration */
+.demo{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;
+  padding:8px 24px calc(8px + env(safe-area-inset-bottom));background:var(--feuille);border-top:1px solid var(--trait);font-size:16px}
+.demo .ch{font-size:22px;font-weight:700;min-width:78px}
+.demo button{min-height:46px;padding:0 14px;border:1px solid var(--trait);background:var(--feuille);border-radius:6px}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff}
+
+/* Message avec retour en arrière */
+.mot{position:fixed;z-index:20;left:50%;bottom:84px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:max-content;max-width:92vw;
+  padding:10px 12px 10px 20px;border-radius:var(--r);background:var(--encre);color:#fff;box-shadow:0 6px 24px rgba(16,38,46,.35)}
+.mot button{min-height:46px;padding:0 16px;border-radius:6px;border:1px solid #7b929a;background:none;color:#fff;font-weight:600}
+
+/* Fenêtres */
+dialog{width:min(780px,94vw);max-height:92vh;padding:0;border:0;border-radius:12px;color:var(--encre);background:var(--feuille)}
+dialog::backdrop{background:rgba(16,38,46,.6)}
+.dlg{padding:24px 26px 0}
+.dlg h2{font-size:25px;line-height:1.2}
+.dlg .aide{color:var(--encre2);margin:4px 0 16px}
+.dlg .valider{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:18px -26px 0;padding:14px 26px;background:var(--feuille);border-top:1px solid var(--trait)}
+.dlg .valider .g{margin-right:auto}
+.textes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.textes button{min-height:88px;padding:10px 14px;text-align:left;line-height:1.3;border:2px solid var(--trait);border-radius:var(--r);background:var(--feuille)}
+.textes button[aria-pressed=true]{border-color:var(--prep-fonce);background:#fdeaef}
+.textes b{display:block}.textes span{display:block;font-size:15px;color:var(--encre2)}
+.gram{margin-top:14px;padding:12px 14px;background:var(--fond);border-radius:6px;min-height:76px}
+.dlg .seg button{min-height:48px;padding:0 18px;border:1px solid var(--trait);background:var(--feuille)}
+.dlg .seg button[aria-pressed=true]{background:var(--encre);color:#fff}
+.pas{display:flex;align-items:center;gap:18px;margin:18px 0}
+.pas button{min-width:64px;min-height:64px;font-size:30px;line-height:1;border:2px solid var(--encre);background:none;border-radius:var(--r)}
+.pas .v{min-width:218px;text-align:center;line-height:1.2}
+.pas .v strong{display:block;font-size:36px}
+.avap{width:100%;border-collapse:collapse}
+.avap th{font-size:15px;text-align:left;color:var(--encre2);font-weight:600;padding:4px 8px}
+.avap td{padding:8px;border-top:1px solid var(--trait)}
+.avap .ch{font-size:20px}
+.avap tr.bouge td{background:#fdf1e8}
+.avap tr.moi td:first-child{font-weight:700}
+.bilan{margin-top:12px;font-weight:600}
+
+@media (max-width:980px){
+  .file li{grid-template-columns:92px 128px 1fr 150px auto;gap:10px;padding-left:14px}
+  .poste{padding:18px}
+  .demo .lib{display:none}
+}
+@media (max-width:760px){
+  .tete{flex-direction:column;align-items:stretch}.onglets button{flex:1;padding:0 8px}
+  .postes,.noms,.duo,.textes{grid-template-columns:1fr}
+  .file li{grid-template-columns:92px 1fr}
+  .tab .fr{display:none}.tab .c1{width:auto}
+  .haut{flex-direction:column;align-items:flex-start}.haut .phrase{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="tete">
+  <div>
+    <h1>Oraux blancs de français</h1>
+    <p>Démonstration&nbsp;: lycée et personnes inventés</p>
+  </div>
+  <nav class="onglets" aria-label="Choisir la vue">
+    <button type="button" data-act="vue" data-v="eleve">Élève</button>
+    <button type="button" data-act="vue" data-v="examinateur">Examinateur</button>
+    <button type="button" data-act="vue" data-v="couloir">Couloir</button>
+  </nav>
+</header>
+
+<main id="vue"></main>
+
+<div class="mot" id="mot" hidden><span id="mot-texte" role="status" aria-live="polite"></span><button type="button" data-act="annuler">Annuler</button></div>
+
+<footer class="demo" id="demo" aria-label="Horloge de la démonstration"></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-titre"><div class="dlg" id="dlg-corps"></div></dialog>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Réglages de la journée (en minutes) ---------- */
+const PREP = 30, ORAL = 20, PARTIE1 = 12, NOTATION = 5, HEURE_MAX = 15*60;
+const CLE = "demo-oraux-blancs-v1";
+const H = (h,m) => h*60+m;
+
+const SUJETS = [
+  {a:"Arthur Rimbaud", t:"« Le Dormeur du val »", g:"Analysez la négation : « Les parfums ne font pas frissonner sa narine »."},
+  {a:"Charles Baudelaire", t:"« À une passante »", g:"Analysez les subordonnées relatives : « Ô toi que j'eusse aimée, ô toi qui le savais ! »"},
+  {a:"Molière", t:"Le Malade imaginaire, III, 10", g:"Analysez l'interrogation : « Que diantre faites-vous de ce bras-là ? »"},
+  {a:"Beaumarchais", t:"Le Mariage de Figaro, V, 3", g:"Analysez la subordonnée circonstancielle : « Parce que vous êtes un grand seigneur, vous vous croyez un grand génie ! »"},
+  {a:"Madame de Lafayette", t:"La Princesse de Clèves, le portrait de Mlle de Chartres", g:"Analysez la subordonnée relative : « une beauté à la cour, qui attira les yeux de tout le monde »."},
+  {a:"Stendhal", t:"Le Rouge et le Noir, I, 6, la rencontre", g:"Analysez l'interrogation : « Que voulez-vous ici, mon enfant ? »"},
+  {a:"Michel de Montaigne", t:"Essais, « Des cannibales »", g:"Analysez la négation : « chacun appelle barbarie ce qui n'est pas de son usage »."},
+  {a:"Olympe de Gouges", t:"Déclaration des droits de la femme, postambule", g:"Analysez l'interrogation : « femmes, quand cesserez-vous d'être aveugles ? »"}
+];
+
+/* Situation de départ : le premier bus était en retard, la pause a été mangée. */
+function depart(){
+  const p = (id,prenom,nom,classe,prevu,reste) => Object.assign({id,prenom,nom,classe,prevu,convoc:prevu,plancher:0,
+    arrivee:null,sujet:null,prepDebut:null,oralDebut:null,oralFin:null,absent:false},reste||{});
+  return {
+    horloge:{base:H(9,56),ancre:Date.now(),vitesse:1},
+    passages:[
+      p("a","Ysaline","Corbrun","G2",H(8,0), {arrivee:H(8,11),sujet:0,prepDebut:H(8,13),oralDebut:H(8,43),oralFin:H(9,4)}),
+      p("b","Timéo","Valdrac","G4",H(8,30),{arrivee:H(8,17),sujet:3,prepDebut:H(8,45),oralDebut:H(9,15),oralFin:H(9,36)}),
+      p("c","Naïs","Orvelin","G2",H(9,0), {arrivee:H(8,44),sujet:7,prepDebut:H(9,17),oralDebut:H(9,47)}),
+      p("d","Malo","Kerzadrec","G1",H(9,30),{arrivee:H(9,12),sujet:5,prepDebut:H(9,49)}),
+      p("e","Inaya","Belhassou","G4",H(10,15),{arrivee:H(9,51)}),
+      p("f","Soren","Taillandou","G1",H(10,45)),
+      p("g","Lilwenn","Abrazac","G3",H(11,15),{arrivee:H(9,38)}),
+      p("h","Idriss","Monfalet","G3",H(11,45))
+    ]
+  };
+}
+
+/* ---------- État, partagé entre les onglets du même navigateur ---------- */
+let etat = lire() || depart();
+const ui = {vue:"examinateur", etape:"liste", id:null, retour:0, dlg:null, avant:null, motFin:0, seul:false};
+
+function lire(){
+  try{
+    const e = JSON.parse(localStorage.getItem(CLE));
+    if(!e || !Array.isArray(e.passages) || !e.horloge) return null;
+    if(Date.now()-e.horloge.ancre > 2*3600*1000) return null;   // vieille démonstration : on repart à neuf
+    return e;
+  }catch(_){ return null; }
+}
+function maintenant(){
+  const h = etat.horloge;
+  return Math.min(HEURE_MAX, h.base + (Date.now()-h.ancre)/60000*h.vitesse);
+}
+function recaler(ajout){ const t = maintenant(); etat.horloge.base = Math.min(HEURE_MAX,t+(ajout||0)); etat.horloge.ancre = Date.now(); }
+function sauver(){ recaler(); try{ localStorage.setItem(CLE,JSON.stringify(etat)); }catch(_){ } }
+window.addEventListener("storage",ev=>{ if(ev.key===CLE){ const e = lire(); if(e){ etat = e; rendre(); } } });
+
+/* ---------- Petits outils ---------- */
+const copie = o => JSON.parse(JSON.stringify(o));
+const ent = m => Math.floor(m+1e-6);
+const hm = m => { m = ent(m); return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"); };
+const mn = n => n+" min";
+const chrono = m => { const s = Math.max(0,Math.ceil(m*60-1e-3)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+const esp = s => s.replace(/ ([:;?!»])/g," $1").replace(/« /g,"« ");
+const complet = p => p.prenom+" "+p.nom;
+const court = p => p.prenom+" "+p.nom[0]+".";
+const classe = p => "1<sup>re</sup>&nbsp;"+p.classe;
+const pct = x => Math.max(0,Math.min(100,x*100)).toFixed(2);
+const trouver = (id,ps) => (ps||etat.passages).find(p=>p.id===id);
+const bouton = (txt,act,cls,id,plus) => `<button type="button" class="b ${cls||""}" data-act="${act}"${id?` data-id="${id}"`:""} ${plus||""}>${txt}</button>`;
+
+function phase(p){
+  if(p.absent) return "absent";
+  if(p.oralFin!=null) return "fini";
+  if(p.oralDebut!=null) return "oral";
+  if(p.prepDebut!=null) return "prep";
+  return p.arrivee!=null ? "la" : "attendu";
+}
+const enAttente = ps => ps.filter(p=>!p.absent && p.prepDebut==null);
+
+/* ---------- Le calcul : il n'y a qu'une table de préparation et qu'une salle ----------
+   On entre en préparation quand la table se libère (le précédent passe à l'oral), jamais
+   avant l'heure prévue. On passe à l'oral après 30 min pleines et quand la salle est libre. */
+function calcul(ps,t){
+  let table = 0, salle = 0; const r = {};
+  for(const p of ps){
+    if(p.absent) continue;
+    const prep = p.prepDebut!=null ? p.prepDebut : Math.max(p.prevu,p.plancher||0,table,t);
+    const oral = p.oralDebut!=null ? p.oralDebut : Math.max(prep+PREP,salle,p.prepDebut!=null?t:0);
+    const fin  = p.oralFin!=null ? p.oralFin : Math.max(oral+ORAL,p.oralDebut!=null?t:0);
+    table = oral; salle = fin+NOTATION;
+    r[p.id] = {prep,oral,fin};
+  }
+  return r;
+}
+function retard(p,e){
+  if(!e) return 0;
+  return Math.max(0,ent(p.prepDebut!=null ? e.oral-(p.prevu+PREP) : e.prep-p.prevu));
+}
+const finDe = r => Math.max(0,...Object.values(r).map(x=>x.fin));
+
+/* Changer l'ordre : les créneaux restent, ce sont les élèves qui les échangent. */
+function placer(ps,id,pos){
+  const att = enAttente(ps), moi = trouver(id,ps);
+  const creneaux = att.map(p=>p.prevu).sort((a,b)=>a-b);
+  const ordre = att.filter(p=>p.id!==id); ordre.splice(pos,0,moi);
+  ordre.forEach((p,k)=>{ p.prevu = creneaux[k]; });
+  moi.plancher = 0;
+  return ps.filter(p=>!ordre.includes(p)).concat(ordre);
+}
+function remettreEnFin(ps,id){
+  const moi = trouver(id,ps);
+  const dernier = Math.max(...ps.filter(p=>p.id!==id && !p.absent).map(p=>p.prevu));
+  moi.absent = false; moi.plancher = 0; moi.prevu = dernier+PREP;
+  return ps.filter(p=>p.id!==id).concat(moi);
+}
+
+/* ---------- Agir, avec retour en arrière ---------- */
+function agir(message,faire){
+  ui.avant = copie(etat);
+  faire(maintenant());
+  sauver();
+  dire(message);
+  rendre();
+}
+function dire(message){
+  document.getElementById("mot-texte").innerHTML = message;
+  document.getElementById("mot").hidden = false;
+  ui.motFin = Date.now()+9000;
+}
+
+const ACTES = {
+  vue(d){ ui.vue = d.v; ui.etape = "liste"; ui.seul = false; try{ history.replaceState(null,"","#"+d.v); }catch(_){ } window.scrollTo(0,0); },
+  seul(){ ui.seul = !ui.seul; },
+  annuler(){
+    if(ui.avant){
+      const gardeHorloge = !ui.avant.tout; const h = etat.horloge;
+      const tout = ui.avant; delete tout.tout; etat = tout; if(gardeHorloge) etat.horloge = h;
+      ui.avant = null; sauver();
+    }
+    document.getElementById("mot").hidden = true;
+    if(ui.etape==="recu") ui.etape = "liste";
+  },
+
+  /* horloge */
+  vitesse(d){ recaler(); etat.horloge.vitesse = Number(d.v); sauver(); },
+  avancer(){ recaler(5); sauver(); },
+  recommencer(){
+    recaler(); const avant = copie(etat); avant.tout = true;
+    etat = depart(); ui.etape = "liste"; sauver(); ui.avant = avant; dire("La matinée reprend à 9&nbsp;h&nbsp;56.");
+  },
+
+  /* élève */
+  choisir(d){ ui.id = d.id; const p = phase(trouver(d.id)); ui.etape = (p==="attendu"||p==="absent") ? "confirmer" : "recu"; ui.retour = Date.now()+25000; titre(); },
+  liste(){ ui.etape = "liste"; titre(); },
+  arriver(d){
+    const p = trouver(d.id), tard = p.absent;
+    agir(tard ? `${complet(p)} reprend une place en fin de matinée.` : `Arrivée de ${complet(p)} signalée.`, t=>{
+      if(tard) etat.passages = remettreEnFin(etat.passages,d.id);
+      trouver(d.id).arrivee = t;
+    });
+    if(ui.vue==="eleve"){ ui.id = d.id; ui.etape = "recu"; ui.retour = Date.now()+25000; titre(); }
+  },
+
+  /* examinateur */
+  sujet(d){ ui.dlg = {type:"sujet",id:d.id,choix:trouver(d.id).sujet}; ouvrir(); },
+  texte(d){ ui.dlg.choix = Number(d.n); },
+  sort(){
+    const pris = new Set(etat.passages.filter(p=>p.sujet!=null && p.id!==ui.dlg.id).map(p=>p.sujet));
+    let libres = SUJETS.map((_,i)=>i).filter(i=>!pris.has(i) && i!==ui.dlg.choix);
+    if(!libres.length) libres = SUJETS.map((_,i)=>i).filter(i=>i!==ui.dlg.choix);
+    ui.dlg.choix = libres[Math.floor(Math.random()*libres.length)];
+  },
+  donner(){ const {id,choix} = ui.dlg; fermer(); agir(`Sujet donné à ${complet(trouver(id))}.`,()=>{ trouver(id).sujet = choix; }); },
+  lancerPrep(d){ agir(`Préparation lancée pour ${complet(trouver(d.id))}.`,t=>{ trouver(d.id).prepDebut = t; }); },
+  lancerOral(d){ agir(`Oral commencé pour ${complet(trouver(d.id))}. La table de préparation est libre.`,t=>{ trouver(d.id).oralDebut = t; }); },
+  finOral(d){ agir(`Oral terminé pour ${complet(trouver(d.id))}.`,t=>{ trouver(d.id).oralFin = t; }); },
+  absent(d){ const id = d.id; if(ui.dlg) fermer(); agir(`Absence notée pour ${complet(trouver(id))}. Les suivants sont recalculés.`,()=>{ trouver(id).absent = true; }); },
+  replacer(d){ agir(`${complet(trouver(d.id))} reprend une place en fin de matinée.`,()=>{ etat.passages = remettreEnFin(etat.passages,d.id); }); },
+  devant(d){
+    agir(`${complet(trouver(d.id))} passe en premier. Les créneaux suivants sont recalculés.`,()=>{ etat.passages = placer(etat.passages,d.id,0); });
+  },
+
+  /* décaler */
+  decaler(d){
+    const t = maintenant(), p = trouver(d.id), base = baseSansDecalage(d.id,t);
+    const actuel = calcul(etat.passages,t)[d.id].prep;
+    ui.dlg = {type:"decaler",id:d.id,mode:"heure",ajout:Math.max(0,Math.round((actuel-base)/5)*5),pos:enAttente(etat.passages).indexOf(p)};
+    ouvrir();
+  },
+  mode(d){ ui.dlg.mode = d.v; },
+  pas(d){
+    const s = Number(d.v), g = ui.dlg;
+    if(g.mode==="heure") g.ajout = Math.max(0,Math.min(90,g.ajout+5*s));
+    else g.pos = Math.max(0,Math.min(enAttente(etat.passages).length-1,g.pos+s));
+  },
+  appliquer(){
+    const g = ui.dlg, p = trouver(g.id); fermer();
+    agir(`Passage de ${complet(p)} décalé. Les suivants sont recalculés.`,t=>{ etat.passages = essai(g,t); });
+  },
+  fermer(){ fermer(); }
+};
+
+function baseSansDecalage(id,t){ const ps = copie(etat.passages); trouver(id,ps).plancher = 0; return calcul(ps,t)[id].prep; }
+function essai(g,t){
+  const ps = copie(etat.passages);
+  if(g.mode==="ordre"){
+    return g.pos===enAttente(ps).findIndex(p=>p.id===g.id) ? ps : placer(ps,g.id,g.pos);
+  }
+  trouver(g.id,ps).plancher = g.ajout ? ent(baseSansDecalage(g.id,t))+g.ajout : 0;
+  return ps;
+}
+
+const dlg = document.getElementById("dlg");
+function ouvrir(){ rendreDialogue(); dlg.showModal(); dlg.scrollTop = 0; }
+function fermer(){ ui.dlg = null; if(dlg.open) dlg.close(); }
+dlg.addEventListener("close",()=>{ ui.dlg = null; });
+dlg.addEventListener("click",ev=>{ if(ev.target===dlg) fermer(); });
+function titre(){ rendre(); const h = document.getElementById("titre"); if(h) h.focus(); window.scrollTo(0,0); }
+
+document.addEventListener("click",ev=>{
+  const b = ev.target.closest("[data-act]"); if(!b || b.disabled) return;
+  const f = ACTES[b.dataset.act]; if(f){ f(Object.assign({},b.dataset)); rendre(); }
+});
+
+/* ---------- Vue élève ---------- */
+function vueEleve(t,e){
+  if(ui.etape==="confirmer") return ecranConfirmer(trouver(ui.id));
+  if(ui.etape==="recu") return ecranRecu(trouver(ui.id),t,e);
+  const tri = etat.passages.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+  const mots = p => ({
+    attendu:`<span>Entrée prévue<br><b class="ch">${hm(p.prevu)}</b></span><i class="rond"></i>`,
+    la:`<span>Arrivée signalée<br>à ${hm(p.arrivee||0)}</span><i class="rond la"></i>`,
+    prep:`<span>En préparation</span>`, oral:`<span>À l'oral</span>`, fini:`<span>Oral terminé</span>`, absent:`<span>Créneau passé</span><i class="rond"></i>`
+  })[phase(p)];
+  return `<section class="eleve">
+    <h2 id="titre" tabindex="-1">Vous venez d'arriver&nbsp;? Touchez votre nom.</h2>
+    <p class="intro">L'examinateur saura que vous êtes là. Touchez-le de nouveau pour revoir votre heure.</p>
+    <div class="noms">${tri.map(p=>`<button type="button" data-act="choisir" data-id="${p.id}" class="${["attendu","absent"].includes(phase(p))?"":"fait"}">
+      <span><b>${complet(p)}</b><span>${classe(p)}</span></span><span class="etat">${mots(p)}</span></button>`).join("")}</div>
+  </section>`;
+}
+function ecranConfirmer(p){
+  return `<section class="eleve ecran">
+    <h2 id="titre" tabindex="-1">${complet(p)}, ${classe(p)}</h2>
+    <p class="sous">C'est bien vous&nbsp;?</p>
+    <div class="actions">${bouton("Oui, je suis là","arriver","b-plein b-grand",p.id)}${bouton("Non, revenir à la liste","liste","b-clair b-grand")}</div>
+  </section>`;
+}
+function ecranRecu(p,t,e){
+  const x = e[p.id], ph = phase(p), reste = Math.max(0,Math.ceil((ui.retour-Date.now())/1000));
+  const retour = `<div class="actions">${bouton("Terminé","liste","b-plein b-grand")}</div><p class="conseil">Retour à la liste dans ${reste}&nbsp;s.</p>`;
+  if(ph!=="la"){
+    const m = {prep:`Vous êtes en préparation jusqu'à ${hm(p.prepDebut+PREP)}.`,oral:"Votre oral est en cours.",fini:"Votre oral est terminé. Vous pouvez partir."}[ph] || "Votre arrivée n'est pas signalée.";
+    return `<section class="eleve ecran"><h2 id="titre" tabindex="-1">${complet(p)}</h2><p class="sous">${m}</p>${retour}</section>`;
+  }
+  const avant = enAttente(etat.passages).indexOf(p), r = retard(p,x);
+  return `<section class="eleve ecran">
+    <h2 id="titre" tabindex="-1">C'est noté, ${p.prenom}.</h2>
+    <p class="sous">Arrivée signalée à ${hm(p.arrivee)}. Vous entrerez en préparation vers</p>
+    <p class="geante">${hm(x.prep)}</p>
+    <p style="font-size:20px">${r ? `<span class="ret">${mn(r)} après l'heure prévue</span>` : "À l'heure prévue"}, ${avant===0 ? "vous êtes la prochaine personne à entrer" : avant===1 ? "une personne entre avant vous" : avant+" personnes entrent avant vous"}.</p>
+    <div class="parcours"><div class="x">Préparation, 30 min<small>de ${hm(x.prep)} à ${hm(x.prep+PREP)}</small></div><div class="y">Oral, 20 min<small>de ${hm(x.oral)} à ${hm(x.fin)}</small></div></div>
+    <p class="conseil">Gardez avec vous la liste de vos textes et l'œuvre que vous présentez. Téléphone éteint, dans le sac. Si l'heure change, l'écran du couloir l'affiche.</p>
+    ${retour}
+  </section>`;
+}
+
+/* ---------- Vue examinateur ---------- */
+const blocSujet = p => p.sujet==null ? "" : `<p class="sujet"><b>${SUJETS[p.sujet].a}</b>, ${esp(SUJETS[p.sujet].t)}<br>${esp(SUJETS[p.sujet].g)}</p>`;
+
+function postePrep(t,e){
+  const ps = etat.passages, o = ps.find(p=>phase(p)==="prep");
+  if(o){
+    const reste = o.prepDebut+PREP-t, fini = reste<=0, libre = !ps.some(p=>phase(p)==="oral");
+    return `<section class="poste p-prep"><h2>Table de préparation</h2><p class="nom">${complet(o)}</p>
+      <div class="compte"><span class="chrono" role="timer">${chrono(reste)}</span><span>${fini ? (libre?"Préparation terminée":"Préparation terminée, la salle est occupée") : "jusqu'à "+hm(o.prepDebut+PREP)}</span></div>
+      <div class="jauge"><i style="width:${pct(1-reste/PREP)}%"></i></div>${blocSujet(o)}</section>`;
+  }
+  const att = enAttente(ps), n = att[0];
+  if(!n) return `<section class="poste"><h2>Table de préparation</h2><p class="nom">Plus personne à préparer</p><p>Tous les élèves attendus sont entrés.</p></section>`;
+  if(n.arrivee==null){
+    const autre = att.find(p=>p.arrivee!=null), r = retard(n,e[n.id]);
+    return `<section class="poste"><h2>Table de préparation, libre</h2><p class="nom">${complet(n)} n'est pas encore là</p>
+      <p>Entrée prévue à ${hm(n.prevu)}${r?`, <span class="ret">${mn(r)} de retard</span>`:""}.${autre?` ${complet(autre)} attend depuis ${mn(ent(t-autre.arrivee))}.`:" Personne d'autre n'attend."}</p>
+      <div class="actions bas">${autre?bouton(`Faire passer ${autre.prenom} d'abord`,"devant","b-prep",autre.id):""}${bouton("Son arrivée","arriver","b-clair",n.id)}${bouton("Absence","absent","b-clair",n.id)}</div></section>`;
+  }
+  return `<section class="poste"><h2>Table de préparation, libre</h2><p class="nom">${complet(n)}</p>
+    <p>Dans la salle d'attente depuis ${hm(n.arrivee)}. Entrée prévue à ${hm(n.prevu)}.</p>${blocSujet(n)}
+    <div class="actions bas">${n.sujet==null ? bouton("Donner le sujet","sujet","b-prep",n.id) : bouton("Lancer la préparation, 30&nbsp;min","lancerPrep","b-prep",n.id)+bouton("Changer le sujet","sujet","b-clair",n.id)}</div></section>`;
+}
+
+function posteOral(t,e){
+  const ps = etat.passages, o = ps.find(p=>phase(p)==="oral");
+  if(o){
+    const passe = t-o.oralDebut, reste = ORAL-passe;
+    const ou = reste<=0 ? `Temps écoulé depuis ${mn(ent(-reste))}` : passe<PARTIE1
+      ? `Lecture, explication, grammaire. Œuvre et entretien dans ${chrono(PARTIE1-passe)}` : "Œuvre choisie et entretien";
+    return `<section class="poste p-oral"><h2>Oral</h2><p class="nom">${complet(o)}</p>
+      <div class="compte"><span class="chrono" role="timer">${chrono(reste)}</span><span>jusqu'à ${hm(o.oralDebut+ORAL)}</span></div>
+      <div class="jauge"><i style="width:${pct(passe/ORAL)}%"></i><u style="left:${pct(PARTIE1/ORAL)}%"></u></div>
+      <p>${ou}</p>${blocSujet(o)}
+      <div class="actions bas">${bouton("Terminer l'oral","finOral",reste<=0?"b-blanc":"",o.id,reste<=0?"":'style="border-color:#fff"')}</div></section>`;
+  }
+  const dernier = ps.filter(p=>p.oralFin!=null).sort((a,b)=>b.oralFin-a.oralFin)[0];
+  const note = dernier ? dernier.oralFin+NOTATION-t : 0;
+  const notation = note>0 ? `<p>Temps de notation pour ${complet(dernier)}&nbsp;: encore <b class="ch">${chrono(note)}</b>.</p>` : "";
+  const p = ps.find(q=>phase(q)==="prep");
+  if(p){
+    const pret = t>=p.prepDebut+PREP;
+    return `<section class="poste"><h2>Oral, salle libre</h2><p class="nom">${pret ? complet(p)+" a fini sa préparation" : "Prochain oral à "+hm(e[p.id].oral)}</p>
+      ${notation}${pret?blocSujet(p):`<p>${complet(p)} garde ses 30 minutes de préparation entières.</p>`}
+      <div class="actions bas">${bouton(`Commencer l'oral, 20&nbsp;min`,"lancerOral","b-oral",p.id,pret?"":"disabled")}</div></section>`;
+  }
+  const reste = enAttente(ps).length;
+  return `<section class="poste"><h2>Oral, salle libre</h2><p class="nom">${reste ? "Personne n'est en préparation" : "Tous les oraux sont passés"}</p>${notation}
+    <p>${reste ? "Donnez d'abord un sujet à la table de préparation." : "La matinée est terminée."}</p></section>`;
+}
+
+function vueExaminateur(t,e){
+  const ps = etat.passages, att = enAttente(ps), la = att.filter(p=>p.arrivee!=null).length;
+  const fin = finDe(e), finPrevue = Math.max(...ps.map(p=>p.convoc))+PREP+ORAL;
+  const finis = ps.filter(p=>phase(p)==="fini"), absents = ps.filter(p=>p.absent);
+  let precedent = ps.filter(p=>!p.absent && p.prepDebut!=null).slice(-1)[0];
+  const lignes = att.map(p=>{
+    const x = e[p.id], r = retard(p,x);
+    const trou = precedent ? ent(x.oral-e[precedent.id].fin) : 0; precedent = p;
+    return (trou>=15 ? `<li class="pause">Pause possible de ${mn(trou)} entre les deux oraux, à partir de ${hm(x.oral-trou)}. Elle absorbe le retard.</li>` : "")+
+    `<li><span class="heure ch">${hm(x.prep)}</span>
+      <span class="prev">prévu ${hm(p.prevu)}<br>${r?`<span class="ret">${mn(r)} de retard</span>`:"à l'heure"}</span>
+      <span class="qui"><b>${complet(p)}</b><span>${classe(p)}${p.prevu!==p.convoc?`, convocation à ${hm(p.convoc)}`:""}</span></span>
+      <span class="pres"><i class="rond ${p.arrivee!=null?"la":""}"></i>${p.arrivee!=null?`Sur place<br>depuis ${hm(p.arrivee)}`:"Pas encore là"}</span>
+      ${bouton("Décaler","decaler","b-clair",p.id,`aria-label="Décaler le passage de ${complet(p)}"`)}</li>`;
+  }).join("");
+  return `<div class="postes">${postePrep(t,e)}${posteOral(t,e)}</div>
+    <div class="file-tete"><h2>Prochaines entrées en préparation</h2>
+      <p>${la} sur place, ${att.length-la} à venir. Fin de la matinée vers <b>${hm(fin)}</b> (prévue ${hm(finPrevue)}).</p></div>
+    <ul class="file">${lignes || '<li class="vide">Plus aucun élève en attente.</li>'}</ul>
+    <div>${finis.length?`<p class="suite">Déjà passés&nbsp;: ${finis.map(p=>`${complet(p)} (oral à ${hm(p.oralDebut)})`).join(", ")}.</p>`:""}</div>
+    <div>${absents.map(p=>`<p class="suite">Absence&nbsp;: ${complet(p)}. ${bouton("Redonner une place en fin de matinée","replacer","b-clair",p.id)}</p>`).join("")}</div>`;
+}
+
+/* ---------- Vue couloir ---------- */
+function vueCouloir(t,e){
+  const ps = etat.passages, o = ps.find(p=>phase(p)==="oral"), q = ps.find(p=>phase(p)==="prep"), n = enAttente(ps)[0];
+  const ref = n||q||o, r = ref ? retard(ref,e[ref.id]) : 0, finis = ps.filter(p=>phase(p)==="fini").length, total = ps.filter(p=>!p.absent).length;
+  const phrase = !ref ? "Tous les oraux sont passés." : r ? `<em>${mn(r)} de retard</em> pour ${n?"la prochaine entrée":"l'oral suivant"}` : `${n?"La prochaine entrée est":"Le passage en cours est"} à l'heure`;
+  const deb = 480, fin = Math.max(780,Math.ceil((finDe(e)+5)/30)*30), dur = fin-deb, pos = m => pct((m-deb)/dur);
+  let axe = ""; for(let h=deb;h<fin-20;h+=60) axe += `<span style="left:${pos(h)}%">${h/60}&nbsp;h</span>`;
+  const situ = p => ({attendu:"Pas encore là",la:"En salle d'attente",prep:"En préparation",oral:"À l'oral",fini:"Oral terminé",absent:"Absence"})[phase(p)];
+  const lignes = ps.map(p=>{
+    const x = e[p.id], d = retard(p,x);
+    return `<tr class="${["fini","absent"].includes(phase(p))?"passe":""}"><td><b>${court(p)}</b><small>${situ(p)}</small></td>
+      <td class="ch">${hm(p.prevu)}</td><td class="ch est">${x?hm(x.prep):"–"}</td><td class="ch ${d?"r":""}">${!x?"–":d?"+"+mn(d):"0"}</td>
+      <td class="fr"><div class="piste" style="background-size:${(6000/dur).toFixed(3)}% 100%">${x?`<i class="barre a" style="left:${pos(x.prep)}%;width:${pct(Math.min(x.oral-x.prep,PREP)/dur)}%"></i><i class="barre o" style="left:${pos(x.oral)}%;width:${pct((x.fin-x.oral)/dur)}%"></i><i class="cran" style="left:${pos(p.prevu)}%"></i>`:""}<i class="mnt" style="left:${pos(t)}%"></i></div></td></tr>`;
+  }).join("");
+  const carte = (cls,tt,p,texte,part) => p
+    ? `<div class="${cls}"><h2>${tt}</h2><p class="nom">${court(p)}</p><p>${texte}</p><div class="jauge"><i style="width:${pct(part)}%"></i></div></div>`
+    : `<div><h2>${tt}</h2><p class="nom">Personne</p><p>${texte}</p></div>`;
+  return `<section class="couloir">
+    <div class="haut"><p class="horloge ch">${hm(t)}</p>
+      <p class="phrase">${phrase}<small>${finis} ${finis>1?"oraux passés":"oral passé"} sur ${total}${n?`, prochaine entrée&nbsp;: ${court(n)} vers ${hm(e[n.id].prep)}`:""}</small></p></div>
+    <div class="duo">
+      ${q ? carte("d-prep","En préparation",q,`${t<q.prepDebut+PREP?"Passe à l'oral vers":"Attend son oral, vers"} ${hm(e[q.id].oral)}`,(t-q.prepDebut)/PREP) : carte("","En préparation",null,n?`Prochaine entrée vers ${hm(e[n.id].prep)}`:"Plus d'entrée ce matin")}
+      ${o ? carte("d-oral","À l'oral",o,`Fin vers ${hm(e[o.id].fin)}. Silence dans le couloir`,(t-o.oralDebut)/ORAL) : carte("","À l'oral",null,q?`Prochain oral vers ${hm(e[q.id].oral)}`:"Salle libre")}
+    </div>
+    <table class="tab"><thead><tr><th class="c1" scope="col">Élève</th><th class="c2" scope="col">Entrée prévue</th><th class="c3" scope="col">Entrée estimée</th><th class="c4" scope="col">Retard</th><th class="fr" scope="col"><div class="axe">${axe}</div></th></tr></thead><tbody>${lignes}</tbody></table>
+    <div class="pied"><div class="leg"><span><i style="background:var(--prep)"></i>Préparation, 30 min</span><span><i style="background:var(--aqua)"></i>Oral, 20 min</span><span><i style="background:var(--jaune);width:4px;height:18px"></i>Heure prévue</span><span><i style="background:#fff;width:3px;height:18px"></i>Maintenant</span></div>
+      ${bouton(ui.seul?"Quitter le plein écran":"Afficher en plein écran","seul","")}</div>
+    ${ui.seul?'<p class="pied">Démonstration&nbsp;: lycée et personnes inventés</p>':""}
+  </section>`;
+}
+
+/* ---------- Fenêtres ---------- */
+function rendreDialogue(){
+  const g = ui.dlg; if(!g) return;
+  const p = trouver(g.id), t = maintenant(); let h = "";
+  if(g.type==="sujet"){
+    const deja = i => { const q = etat.passages.find(x=>x.sujet===i && x.id!==g.id); return q ? `Déjà donné à ${complet(q)}` : "Pas encore donné ce matin"; };
+    h = `<h2 id="dlg-titre">Sujet de ${complet(p)}</h2><p class="aide">Textes étudiés en ${classe(p)}. L'élève reçoit le texte et la question de grammaire.</p>
+      <div class="textes">${SUJETS.map((s,i)=>`<button type="button" data-act="texte" data-n="${i}" aria-pressed="${g.choix===i}"><b>${s.a}</b>${esp(s.t)}<span>${deja(i)}</span></button>`).join("")}</div>
+      <p class="gram">${g.choix==null ? "Choisissez un texte, ou laissez le hasard prendre parmi ceux qui n'ont pas encore été donnés." : "<b>Question de grammaire.</b> "+esp(SUJETS[g.choix].g)}</p>
+      <div class="valider">${bouton("Tirer au sort","sort","b-clair g")}${bouton("Fermer","fermer","b-clair")}${bouton("Donner ce sujet","donner","b-prep","",g.choix==null?"disabled":"")}</div>`;
+  }else{
+    const att = enAttente(etat.passages);
+    if(!att.includes(p)){ fermer(); return; }        // entré entre-temps depuis un autre onglet
+    g.pos = Math.min(g.pos,att.length-1);
+    const ps2 = essai(g,t), av = calcul(etat.passages,t), ap = calcul(ps2,t);
+    let n = 0;
+    const lignes = enAttente(ps2).map(q=>{
+      const d = ent(ap[q.id].prep)-ent(av[q.id].prep); if(d) n++;
+      return `<tr class="${d?"bouge":""} ${q.id===p.id?"moi":""}"><td>${complet(q)}</td><td class="ch">${hm(av[q.id].prep)}</td><td class="ch"><b>${hm(ap[q.id].prep)}</b></td><td class="ch">${d?(d>0?"+":"−")+mn(Math.abs(d)):"inchangé"}</td></tr>`;
+    }).join("");
+    const f1 = ent(finDe(av)), f2 = ent(finDe(ap)), heure = g.mode==="heure";
+    const rang = k => k===0 ? "1<sup>re</sup>" : (k+1)+"<sup>e</sup>";
+    h = `<h2 id="dlg-titre">Décaler ${complet(p)}</h2><p class="aide">Rien ne change tant que vous n'avez pas appliqué.</p>
+      <div class="seg"><button type="button" data-act="mode" data-v="heure" aria-pressed="${heure}">Retarder son entrée</button><button type="button" data-act="mode" data-v="ordre" aria-pressed="${!heure}">Changer sa place</button></div>
+      <div class="pas"><button type="button" data-act="pas" data-v="-1" aria-label="${heure?"Cinq minutes plus tôt":"Une place plus tôt"}" ${(heure?g.ajout<=0:g.pos<=0)?"disabled":""}>−</button>
+        <div class="v"><strong class="ch">${hm(ap[p.id].prep)}</strong>${heure?(g.ajout?"retardé de "+mn(g.ajout):"au plus tôt"):`${rang(g.pos)} entrée sur ${att.length}`}</div>
+        <button type="button" data-act="pas" data-v="1" aria-label="${heure?"Cinq minutes plus tard":"Une place plus tard"}" ${(heure?g.ajout>=90:g.pos>=att.length-1)?"disabled":""}>+</button></div>
+      <table class="avap"><thead><tr><th scope="col">Entrée en préparation</th><th scope="col">Avant</th><th scope="col">Après</th><th scope="col">Écart</th></tr></thead><tbody>${lignes}</tbody></table>
+      <p class="bilan">${n===0?"Aucune heure ne change.":(n===1?"Une personne change d'heure.":n+" personnes changent d'heure.")+(f1===f2?` La matinée finit toujours à ${hm(f1)}.`:` La matinée finit à ${hm(f2)} au lieu de ${hm(f1)}.`)}</p>
+      <div class="valider">${bouton("Noter une absence","absent","b-clair g",p.id)}${bouton("Fermer","fermer","b-clair")}${bouton("Appliquer","appliquer","b-plein","",n===0?"disabled":"")}</div>`;
+  }
+  poser(document.getElementById("dlg-corps"),h);
+}
+
+function rendreDemo(t){
+  const v = etat.horloge.vitesse, s = (x,txt) => `<button type="button" data-act="vitesse" data-v="${x}" aria-pressed="${v===x}">${txt}</button>`;
+  poser(document.getElementById("demo"),`<span class="lib">Horloge de démonstration</span><span class="ch">${hm(t)}</span>
+    <span class="seg">${s(0,"Arrêtée")}${s(1,"Temps réel")}${s(60,"1 min par seconde")}</span>
+    <button type="button" data-act="avancer">+5&nbsp;min</button><button type="button" data-act="recommencer">Recommencer</button>`);
+}
+
+/* ---------- Affichage : on retouche la page au lieu de la remplacer,
+   pour qu'un bouton ne disparaisse jamais sous le doigt. ---------- */
+function poser(cible,html){ const m = document.createElement("template"); m.innerHTML = html; fondre(cible,m.content); }
+function fondre(a,b){
+  const A = [...a.childNodes], B = [...b.childNodes];
+  B.forEach((y,i)=>{
+    const x = A[i];
+    if(!x){ a.appendChild(y); return; }
+    if(x.nodeType!==y.nodeType || x.nodeName!==y.nodeName){ a.replaceChild(y,x); return; }
+    if(x.nodeType===3){ if(x.data!==y.data) x.data = y.data; return; }
+    if(x.nodeType!==1) return;
+    for(const at of [...x.attributes]) if(!y.hasAttribute(at.name)) x.removeAttribute(at.name);
+    for(const at of [...y.attributes]) if(x.getAttribute(at.name)!==at.value) x.setAttribute(at.name,at.value);
+    fondre(x,y);
+  });
+  for(let i=B.length;i<A.length;i++) A[i].remove();
+}
+
+function rendre(){
+  const t = maintenant(), e = calcul(etat.passages,t);
+  if(ui.vue==="eleve" && ui.etape==="recu" && Date.now()>ui.retour) ui.etape = "liste";
+  document.body.classList.toggle("v-couloir",ui.vue==="couloir");
+  document.body.classList.toggle("seul",ui.vue==="couloir" && ui.seul);
+  document.querySelectorAll(".onglets button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===ui.vue)));
+  poser(document.getElementById("vue"),({eleve:vueEleve,examinateur:vueExaminateur,couloir:vueCouloir})[ui.vue](t,e));
+  rendreDemo(t);
+  rendreDialogue();
+  if(ui.motFin && Date.now()>ui.motFin){ document.getElementById("mot").hidden = true; ui.motFin = 0; }
+}
+
+function selonAdresse(){ const v = location.hash.slice(1); if(["eleve","examinateur","couloir"].includes(v)) ui.vue = v; }
+window.addEventListener("hashchange",()=>{ selonAdresse(); rendre(); });
+selonAdresse();
+rendre();
+setInterval(()=>{ if(!document.hidden) rendre(); },250);
+})();
+</script>
+</body>
+</html>

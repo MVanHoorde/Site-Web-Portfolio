@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La parabole et ses trois réglages</title>
+<style>
+/* Les couleurs sont celles du stylo quatre couleurs :
+   bleu = la courbe et ses coefficients, rouge = sommet et axe, vert = racines, noir = le reste. */
+:root{
+  --encre:#18202f; --gris:#535d73; --bleu:#1f4fd0; --rouge:#c5221f; --vert:#0a7a48;
+  --papier:#ffffff; --fond:#f1f4fa; --filet:#d3daea;
+  --carreau:#e4e9f6; --carreau-fort:#c3cee9;
+  --pouce:34px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--fond);color:var(--encre);
+  font:17px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+p{margin:0 0 .6em}
+i{font-family:"STIX Two Text","Cambria",Georgia,serif;font-size:1.06em}
+math{font-size:1.1em}
+.rouge{color:var(--rouge)} .vert{color:var(--vert)} .bleu{color:var(--bleu)}
+
+/* En-tête */
+header{
+  min-height:72px;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+h1{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:2px 0 0;font-size:15px;color:var(--gris)}
+header b{font-weight:600}
+
+.choix{display:flex;gap:4px;padding:4px;background:#dfe5f1;border-radius:12px;flex:none}
+.choix button{
+  border:0;background:transparent;border-radius:9px;min-height:44px;padding:0 14px;font-weight:600;font-size:16px;
+  white-space:nowrap;transition:background-color .15s,color .15s;
+}
+.choix button[aria-pressed="true"]{background:var(--encre);color:#fff}
+
+/* Plan de travail : paysage par défaut, portrait plus bas */
+main{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;
+  border-top:1px solid var(--filet)}
+#feuille{
+  grid-row:1 / 3;position:sticky;top:0;display:flex;flex-direction:column;background:var(--papier);
+  border-right:1px solid var(--filet);height:calc(100vh - 73px);height:calc(100dvh - 73px);min-height:460px;max-height:860px;
+}
+#cadre{flex:1;min-height:0;position:relative}
+#graphe{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#graphe text{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+.grad{font-size:13px;fill:var(--gris)}
+.etq{font-size:17px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+#barre{
+  display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 14px;border-top:1px solid var(--filet);
+}
+#lecture{flex:1;font-size:15px;line-height:1.35;color:var(--gris);text-align:center;font-variant-numeric:tabular-nums}
+.bascule{display:flex;align-items:center;gap:9px;min-height:48px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.bascule input{width:24px;height:24px;margin:0;accent-color:var(--rouge)}
+.loupes{display:flex;gap:6px}
+.rond{
+  width:48px;height:48px;border-radius:12px;border:1px solid var(--filet);background:#fff;display:grid;place-items:center;padding:0;
+}
+.rond:active{background:#dfe5f1}
+.rond:disabled{opacity:.35;cursor:default}
+
+/* Réglages */
+#reglages{padding:16px 22px 14px}
+#equation{color:var(--bleu);font-size:27px;line-height:1.3;min-height:38px;white-space:nowrap;overflow-x:auto;overflow-y:hidden}
+#equation math{font-size:1.12em}
+.etat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.etat p{margin:0;font-size:15px;line-height:1.35;color:var(--gris)}
+.lien{border:0;background:none;padding:0 4px;min-height:44px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.coef{display:grid;grid-template-columns:78px 48px minmax(0,1fr) 48px;column-gap:10px;align-items:center;padding:5px 0}
+.coef output{font-size:20px;font-weight:600;color:var(--bleu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.coef .milieu{position:relative}
+.coef label{display:block;font-size:14px;line-height:1.2;color:var(--gris);text-align:center}
+.coef.bloque{opacity:.45}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:40px;margin:0;background:transparent;display:block;touch-action:pan-y;cursor:pointer;
+  --piste:linear-gradient(to right,#c9d2e6 var(--g),var(--bleu) var(--g),var(--bleu) var(--d),#c9d2e6 var(--d));
+}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--piste)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--piste)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:var(--pouce);height:var(--pouce);margin-top:-13px;border-radius:50%;
+  background:#fff;border:4px solid var(--bleu);box-shadow:0 1px 4px rgba(24,32,47,.28);
+}
+input[type=range]::-moz-range-thumb{
+  box-sizing:border-box;width:var(--pouce);height:var(--pouce);border-radius:50%;
+  background:#fff;border:4px solid var(--bleu);box-shadow:0 1px 4px rgba(24,32,47,.28);
+}
+input[type=range]:focus-visible{outline-offset:0;border-radius:10px}
+
+/* Panneau d'explications et de défis */
+#panneau{padding:14px 22px 28px;border-top:1px solid var(--filet)}
+#panneau .choix{width:100%}
+#panneau .choix button{flex:1;padding:0 6px}
+h2{margin:0 0 .3em;font-size:20px;line-height:1.25;font-weight:700}
+#vif{padding-top:16px;min-height:200px}
+.formule{margin:.35em 0 .7em;font-size:18px;overflow-x:auto;overflow-y:hidden;padding:3px 0;white-space:nowrap}
+details{border-top:1px solid var(--filet);margin-top:8px;padding-top:6px}
+summary{min-height:44px;padding:8px 0;cursor:pointer;touch-action:manipulation}
+summary b{font-weight:600}
+details p{margin:2px 0 6px;padding-left:18px}
+
+.cas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.cas div{border:2px solid transparent;border-radius:12px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.3;color:var(--gris)}
+.cas div.ici{border-color:var(--vert);background:#fff;color:var(--encre)}
+.cas b{display:block;font-size:16px}
+.cas svg{display:block;margin:0 auto 4px;width:76px;height:46px}
+
+#defi{padding-top:16px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bouton{min-height:50px;padding:0 20px;border-radius:12px;border:2px solid var(--encre);background:transparent;font-weight:600}
+.bouton.plein{background:var(--encre);color:#fff}
+.bouton:active{transform:translateY(1px)}
+#retour{font-size:17px}
+#retour p{background:#fff;border:1px solid var(--filet);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+#retour p.oui{border:2px solid var(--vert)}
+#retour p.oui b{color:var(--vert)}
+#indices{margin:0 0 12px;padding-left:22px}
+#indices li{margin-bottom:6px}
+
+/* iPad en portrait : la feuille en haut, réglages et panneau côte à côte */
+@media (max-width:999px){
+  main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}
+  #feuille{grid-row:1;grid-column:1 / 3;position:relative;border-right:0;border-bottom:1px solid var(--filet);
+    height:50vh;height:50dvh;min-height:420px;max-height:620px}
+  #reglages{padding:16px 16px 24px 20px}
+  #panneau{border-top:0;border-left:1px solid var(--filet);padding:16px 20px 28px 16px;align-self:stretch}
+  #equation{font-size:23px}
+  .coef{grid-template-columns:72px 48px minmax(0,1fr) 48px;column-gap:7px;padding:9px 0}
+  #onglets button{font-size:14px;padding:0 2px}
+  .formule{font-size:16px}
+}
+@media (max-width:699px){
+  header{flex-direction:column;align-items:flex-start}
+  main{display:block}
+  #panneau{border-left:0;border-top:1px solid var(--filet);padding:16px 20px 28px}
+  #barre{flex-wrap:wrap;justify-content:space-between}
+  #lecture{order:3;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>La parabole et ses trois réglages</h1>
+    <p>En <b class="bleu">bleu</b> la courbe, en <b class="rouge">rouge</b> le sommet et l’axe, en <b class="vert">vert</b> les racines.</p>
+  </div>
+  <div class="choix" role="group" aria-label="Choisir une activité">
+    <button type="button" id="versExplorer" aria-pressed="true">Explorer</button>
+    <button type="button" id="versDefis" aria-pressed="false">Défis&nbsp;: 0 sur 3</button>
+  </div>
+</header>
+
+<main>
+  <section id="feuille" aria-label="Graphique">
+    <div id="cadre">
+      <svg id="graphe" role="img" aria-label="Graphique">
+        <g id="fondGraphe"></g>
+        <g id="dessin"></g>
+      </svg>
+    </div>
+    <div id="barre">
+      <label class="bascule" id="zoneTrace"><input type="checkbox" id="trace"> Trace du sommet</label>
+      <div id="lecture"></div>
+      <div class="loupes">
+        <button type="button" class="rond" id="eloigner" aria-label="Voir plus large">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M16.8 16.8 23 23M8 11h6"/></svg>
+        </button>
+        <button type="button" class="rond" id="rapprocher" aria-label="Voir de plus près">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="M16.8 16.8 23 23M8 11h6M11 8v6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="reglages" aria-label="Réglage des coefficients">
+    <div id="equation"></div>
+    <div class="etat"><p id="phrase"></p><button type="button" class="lien" id="depart">Remettre au départ</button></div>
+    <div id="curseurs"></div>
+  </section>
+
+  <section id="panneau" aria-label="Explications et défis">
+    <div id="explorer">
+      <div class="choix" id="onglets" role="group" aria-label="Choisir une notion">
+        <button type="button" data-o="sommet" aria-pressed="true">Sommet</button>
+        <button type="button" data-o="axe" aria-pressed="false">Axe</button>
+        <button type="button" data-o="racines" aria-pressed="false">Racines</button>
+        <button type="button" data-o="discriminant" aria-pressed="false">Discriminant</button>
+      </div>
+      <div id="vif"></div>
+      <div id="essai"></div>
+    </div>
+    <div id="defis" hidden>
+      <div class="choix" id="numeros" role="group" aria-label="Choisir un défi"></div>
+      <div id="defi">
+        <div id="enonce"></div>
+        <div class="actions" id="actions"></div>
+        <div id="retour" role="status"></div>
+        <ol id="indices"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- Nombres et écriture mathématique ---------- */
+function arr(n){ var r = Math.round(n*100)/100; return r === 0 ? 0 : r; }
+function nb(n){ return String(arr(n)).replace("-","−").replace(".",","); }
+function exact(n){ return Math.abs(n-arr(n)) < 1e-9; }
+function egal(n){ return exact(n) ? "=" : "≈"; }
+function pareil(x,y){ return Math.abs(x-y) < 1e-9; }
+
+function mo(s){ return "<mo stretchy=\"false\">"+s+"</mo>"; }
+function mi(s){ return "<mi>"+s+"</mi>"; }
+function mn(n){
+  var r = arr(n), t = "<mn>"+nb(Math.abs(r))+"</mn>";
+  return r < 0 ? "<mrow><mo form=\"prefix\">−</mo>"+t+"</mrow>" : t;
+}
+function mp(n){ return arr(n) < 0 ? "<mrow>"+mo("(")+mn(n)+mo(")")+"</mrow>" : mn(n); }
+function frac(h,b){ return "<mfrac><mrow>"+h+"</mrow><mrow>"+b+"</mrow></mfrac>"; }
+function rac(s){ return "<msqrt><mrow>"+s+"</mrow></msqrt>"; }
+function carre(s){ return "<msup>"+s+"<mn>2</mn></msup>"; }
+function indice(s,i){ return "<msub><mi>"+s+"</mi><mn>"+i+"</mn></msub>"; }
+function M(s){ return "<math displaystyle=\"true\"><mrow>"+s+"</mrow></math>"; }
+function ligne(s){ return "<div class=\"formule\">"+M(s)+"</div>"; }
+var FX = mi("f")+mo("(")+mi("x")+mo(")");
+var OPPB = "<mrow><mo form=\"prefix\">−</mo><mi>b</mi></mrow>";
+
+function somme(termes){
+  var s = "";
+  termes.forEach(function(t){
+    var k = t[0], v = t[1];
+    if (k === 0) return;
+    var m = Math.abs(k), corps = (v && m === 1 ? "" : "<mn>"+nb(m)+"</mn>") + v;
+    if (s === "") s = k < 0 ? "<mrow><mo form=\"prefix\">−</mo>"+corps+"</mrow>" : corps;
+    else s += "<mo>"+(k < 0 ? "−" : "+")+"</mo>"+corps;
+  });
+  return s || "<mn>0</mn>";
+}
+function polynome(p){ return somme([[p.a,carre(mi("x"))],[p.b,mi("x")],[p.c,""]]); }
+function ecart(r){ /* x - r, entre parenthèses, ou x tout seul */
+  r = arr(r);
+  return r === 0 ? mi("x") : "<mrow>"+mo("(")+mi("x")+"<mo>"+(r > 0 ? "−" : "+")+"</mo><mn>"+nb(Math.abs(r))+"</mn>"+mo(")")+"</mrow>";
+}
+
+/* ---------- État ---------- */
+var LIM = {a:3, b:6, c:6};
+var ROLE = {a:"ouvre ou retourne la courbe", b:"déplace le sommet de biais", c:"monte ou descend la courbe"};
+var DEPART = {a:1, b:-2, c:-3};
+var P = copie(DEPART), gardeExplorer = null;
+var mode = "explorer", onglet = "sommet";
+var zoom = 0, ZOOMS = [{n:8,fin:.5,gros:1},{n:13,fin:1,gros:2},{n:25,fin:1,gros:5}];
+var tracer = false, points = [], dernier = null, sonde = null;
+var W = 600, H = 600, u = 37;
+
+function copie(p){ return {a:p.a, b:p.b, c:p.c}; }
+function f(x){ return P.a*x*x + P.b*x + P.c; }
+function infos(p){
+  var i = {D:p.b*p.b - 4*p.a*p.c};
+  if (p.a === 0) return i;
+  i.al = -p.b/(2*p.a); if (i.al === 0) i.al = 0;
+  i.be = p.c - p.b*p.b/(4*p.a);
+  if (i.D > 0){ i.x1 = (-p.b-Math.sqrt(i.D))/(2*p.a); i.x2 = (-p.b+Math.sqrt(i.D))/(2*p.a); }
+  return i;
+}
+
+/* ---------- Graphique ---------- */
+function X(x){ return W/2 + x*u; }
+function Y(y){ return H/2 - y*u; }
+function borne(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+function dessinerFond(){
+  var z = ZOOMS[zoom], fin = "", gros = "", t = "", i, p, k;
+  u = Math.min(W,H)/2/z.n;
+  var mx = W/2/u, my = H/2/u;
+  for (i = -Math.floor(mx/z.fin); i*z.fin <= mx; i++){
+    p = "M"+X(i*z.fin).toFixed(1)+" 0V"+H;
+    if ((i*z.fin) % z.gros === 0) gros += p; else fin += p;
+  }
+  for (i = -Math.floor(my/z.fin); i*z.fin <= my; i++){
+    p = "M0 "+Y(i*z.fin).toFixed(1)+"H"+W;
+    if ((i*z.fin) % z.gros === 0) gros += p; else fin += p;
+  }
+  for (k = -Math.floor(mx/z.gros)*z.gros; k <= mx; k += z.gros)
+    if (k !== 0 && Math.abs(X(k)-W/2) < W/2-22) t += "<text class=\"grad\" text-anchor=\"middle\" x=\""+X(k)+"\" y=\""+(Y(0)+18)+"\">"+nb(k)+"</text>";
+  for (k = -Math.floor(my/z.gros)*z.gros; k <= my; k += z.gros)
+    if (k !== 0 && Math.abs(Y(k)-H/2) < H/2-22) t += "<text class=\"grad\" text-anchor=\"end\" x=\""+(X(0)-8)+"\" y=\""+(Y(k)+5)+"\">"+nb(k)+"</text>";
+  t += "<text class=\"grad\" text-anchor=\"end\" x=\""+(X(0)-8)+"\" y=\""+(Y(0)+18)+"\">0</text>";
+  t += "<text class=\"etq\" fill=\"#18202f\" text-anchor=\"end\" x=\""+(W-8)+"\" y=\""+(Y(0)-12)+"\">x</text>";
+  t += "<text class=\"etq\" fill=\"#18202f\" text-anchor=\"end\" x=\""+(X(0)-12)+"\" y=\"18\">y</text>";
+  $("fondGraphe").innerHTML =
+    "<path d=\""+fin+"\" stroke=\"#e4e9f6\" fill=\"none\"/><path d=\""+gros+"\" stroke=\"#c3cee9\" fill=\"none\"/>"+
+    "<path d=\"M0 "+Y(0)+"H"+W+"M"+X(0)+" "+H+"V0\" stroke=\"#18202f\" stroke-width=\"1.8\" fill=\"none\"/>"+
+    "<path d=\"M"+W+" "+Y(0)+"l-11 -5v10zM"+X(0)+" 0l-5 11h10z\" fill=\"#18202f\"/>"+t;
+  $("eloigner").disabled = zoom === ZOOMS.length-1;
+  $("rapprocher").disabled = zoom === 0;
+}
+
+/* Une parabole est exactement une courbe de Bézier du second degré : tracé sans approximation. */
+function chemin(p){
+  var g = W/2/u, y = function(x){ return Y(p.a*x*x + p.b*x + p.c).toFixed(1); };
+  return "M0 "+y(-g)+"Q"+(W/2)+" "+Y(p.c - p.a*g*g).toFixed(1)+" "+W+" "+y(g);
+}
+function etiquette(px,py,txt,coul,cote){
+  var l = txt.length*9.2;
+  px = cote === "end" ? borne(px,l+6,W-6) : cote === "start" ? borne(px,6,W-l-6) : borne(px,l/2+6,W-l/2-6);
+  py = borne(py,20,H-8);
+  return "<text class=\"etq\" fill=\""+coul+"\" text-anchor=\""+cote+"\" x=\""+px.toFixed(1)+"\" y=\""+py.toFixed(1)+"\">"+txt+"</text>";
+}
+function rond(x,y,r,coul,creux){
+  return "<circle cx=\""+X(x).toFixed(1)+"\" cy=\""+Y(y).toFixed(1)+"\" r=\""+r+"\" fill=\""+(creux ? "#fff" : coul)+"\" stroke=\""+(creux ? coul : "#fff")+"\" stroke-width=\"2\"/>";
+}
+
+function dessiner(){
+  var s = "", e = "", I = infos(P), B = "#1f4fd0", R = "#c5221f", V = "#0a7a48", N = "#18202f";
+  var y0 = Y(0), dehors = false;
+
+  if (mode === "defis"){
+    if (dn === 0) s += "<path d=\""+chemin(cible())+"\" fill=\"none\" stroke=\""+N+"\" stroke-width=\"3\" stroke-dasharray=\"4 8\" stroke-linecap=\"round\"/>";
+    if (dn === 2){
+      s += "<path d=\"M"+X(-2.5)+" "+Y(4.5)+"H"+X(6.5)+"\" stroke=\""+N+"\" stroke-width=\"2\" stroke-dasharray=\"7 6\"/>"+rond(-1,0,7,N,true)+rond(5,0,7,N,true);
+      e += etiquette(X(-1)-12,y0-14,"départ",N,"end")+etiquette(X(5)+12,y0-14,"arrivée",N,"start")+etiquette(X(-2.5)-6,Y(4.5)+6,"4,5 m",N,"end");
+    }
+    s += "<path d=\""+chemin(P)+"\" fill=\"none\" stroke=\""+B+"\" stroke-width=\"4\"/>";
+    $("dessin").innerHTML = s+e;
+    $("lecture").textContent = "";
+    return;
+  }
+
+  if (P.a !== 0){
+    var haut = P.a > 0, cote = I.al < 0 ? "end" : "start", sens = I.al < 0 ? -1 : 1;
+    s += "<path d=\"M"+X(I.al)+" 0V"+H+"\" stroke=\""+R+"\" stroke-width=\""+(onglet === "axe" ? 3.5 : 2)+"\" stroke-dasharray=\"9 7\"/>";
+    if (onglet === "discriminant") s += "<path d=\"M"+X(I.al)+" "+Y(I.be)+"V"+y0+"\" stroke=\""+R+"\" stroke-width=\"7\" stroke-opacity=\".35\"/>";
+    e += etiquette(X(I.al)+sens*9, haut ? 24 : H-14, "x "+egal(I.al)+" "+nb(I.al), R, cote);
+  }
+  s += "<path d=\""+chemin(P)+"\" fill=\"none\" stroke=\""+B+"\" stroke-width=\"4\"/>";
+
+  points.forEach(function(q){ s += "<circle cx=\""+X(q[0]).toFixed(1)+"\" cy=\""+Y(q[1]).toFixed(1)+"\" r=\"4\" fill=\""+R+"\" fill-opacity=\".45\"/>"; });
+
+  if (!(P.a !== 0 && P.b === 0)){
+    s += rond(0,P.c,6,B);
+    var g = P.a !== 0 && I.al < 0;
+    e += etiquette(X(0)+(g ? 12 : -12), Y(P.c)+6, "c = "+nb(P.c), B, g ? "start" : "end");
+  }
+  if (P.a !== 0){
+    var yr = haut ? y0+36 : y0-14, gros = onglet === "racines" ? 9 : 6.5;
+    if (I.D > 0){
+      var inv = I.x1 > I.x2, xg = inv ? I.x2 : I.x1, xd = inv ? I.x1 : I.x2;
+      s += rond(xg,0,gros,V)+rond(xd,0,gros,V);
+      if (Math.abs(xg) < W/2/u) e += etiquette(X(xg)-9,yr,(inv ? "x₂ " : "x₁ ")+egal(xg)+" "+nb(xg),V,"end");
+      if (Math.abs(xd) < W/2/u) e += etiquette(X(xd)+9,yr,(inv ? "x₁ " : "x₂ ")+egal(xd)+" "+nb(xd),V,"start");
+    }
+    s += rond(I.al,I.be,onglet === "sommet" ? 9 : 6.5,R);
+    if (I.D === 0){
+      s += rond(I.al,0,gros+3,V,true)+rond(I.al,0,5,R);
+      e += etiquette(X(I.al)-9,yr,"x₀ "+egal(I.al)+" "+nb(I.al),V,"end");
+    }
+    dehors = Math.abs(I.be) > H/2/u || Math.abs(I.al) > W/2/u;
+    if (!dehors){
+      var ys = haut ? Y(I.be)+28 : Y(I.be)-16;
+      if (I.D >= 0) ys = haut ? Math.max(ys,y0+60) : Math.min(ys,y0-40);
+      e += etiquette(X(I.al)+sens*10,ys,"S("+nb(I.al)+" ; "+nb(I.be)+")",R,cote);
+    }
+  }
+
+  var lec = P.a === 0 ? "" : dehors ? "Le sommet est hors du cadre : utilise la loupe « moins »." : "Glisse le doigt sur le graphique pour lire la courbe.";
+  if (sonde !== null && P.a !== 0){
+    var x2 = 2*I.al - sonde, y = f(sonde);
+    s += "<path d=\"M"+X(sonde)+" "+Y(y)+"H"+X(x2)+"\" stroke=\""+N+"\" stroke-width=\"2\" stroke-dasharray=\"3 5\"/>"+rond(x2,y,7,N,true)+rond(sonde,y,8,N);
+    var d = sonde >= I.al;
+    e += etiquette(X(sonde)+(d ? 14 : -14),Y(y)+5,"M",N,d ? "start" : "end");
+    if (!pareil(x2,sonde)) e += etiquette(X(x2)+(d ? -14 : 14),Y(y)+5,"M′",N,d ? "end" : "start");
+    lec = "f("+nb(sonde)+") "+egal(y)+" "+nb(y)+(pareil(x2,sonde) ? " : c’est le sommet." : exact(x2) ? " et f("+nb(x2)+") "+egal(y)+" "+nb(y) : ", comme son jumeau M′");
+  }
+  $("dessin").innerHTML = s+e;
+  $("lecture").textContent = lec;
+}
+
+/* ---------- Textes vivants ---------- */
+function phrase(I){
+  if (P.a === 0) return "Avec a = 0, il n’y a plus de parabole : c’est une droite.";
+  return "Tournée vers le "+(P.a > 0 ? "haut" : "bas")+", elle "+
+    (I.D > 0 ? "coupe l’axe horizontal deux fois." : I.D === 0 ? "touche l’axe horizontal une seule fois." : "ne rencontre pas l’axe horizontal.");
+}
+function mini(n){
+  var y = {0:"M14 4Q38 48 62 4",1:"M14 4Q38 60 62 4",2:"M14 4Q38 76 62 4"}[n];
+  var pts = n === 0 ? "" : n === 1 ? "<circle cx=\"38\" cy=\"32\" r=\"4\" fill=\"#0a7a48\"/>" : "<circle cx=\"26.5\" cy=\"32\" r=\"4\" fill=\"#0a7a48\"/><circle cx=\"49.5\" cy=\"32\" r=\"4\" fill=\"#0a7a48\"/>";
+  var t = P.a < 0 ? " transform=\"matrix(1 0 0 -1 0 46)\"" : "";
+  return "<svg viewBox=\"0 0 76 46\" aria-hidden=\"true\"><g"+t+"><path d=\"M4 32H72\" stroke=\"#18202f\" stroke-width=\"1.6\"/><path d=\""+y+"\" fill=\"none\" stroke=\"#1f4fd0\" stroke-width=\"3\"/>"+pts+"</g></svg>";
+}
+var VIF = {
+  sommet:function(I){
+    var bas = P.a > 0, s = "<h2 class=\"rouge\">Le sommet S, point le plus "+(bas ? "bas" : "haut")+"</h2>";
+    s += ligne(mi("α")+mo("=")+frac(OPPB,"<mn>2</mn>"+mi("a"))+mo("=")+frac("<mrow><mo form=\"prefix\">−</mo>"+mp(P.b)+"</mrow>","<mn>2</mn>"+mo("×")+mp(P.a))+mo(egal(I.al))+mn(I.al));
+    s += ligne(mi("β")+mo("=")+mi("f")+mo("(")+mi("α")+mo(")")+mo(egal(I.be))+mn(I.be));
+    s += "<p>S a pour abscisse α et pour ordonnée β. La fonction est "+(bas ? "décroissante puis croissante" : "croissante puis décroissante")+" : β est son <b>"+(bas ? "minimum" : "maximum")+"</b>.</p>";
+    if (exact(I.al) && exact(I.be)){
+      var k = P.a, c = I.al === 0 ? carre(mi("x")) : carre(ecart(I.al));
+      s += "<p>Forme canonique, où S se lit directement :</p>"+ligne(FX+mo("=")+somme([[k,c],[arr(I.be),""]]));
+    } else s += "<p>Forme canonique, où S se lit directement :</p>"+ligne(FX+mo("=")+mi("a")+carre("<mrow>"+mo("(")+mi("x")+mo("−")+mi("α")+mo(")")+"</mrow>")+mo("+")+mi("β"));
+    return s;
+  },
+  axe:function(I){
+    var g = I.al-1, d = I.al+1, v = I.be+P.a;
+    var s = "<h2 class=\"rouge\">L’axe de symétrie, pli de la parabole</h2>";
+    s += ligne(mi("x")+mo("=")+frac(OPPB,"<mn>2</mn>"+mi("a"))+mo(egal(I.al))+mn(I.al));
+    s += "<p>C’est la droite verticale qui passe par le sommet. Si on pliait la feuille le long de cet axe, les deux branches se superposeraient.</p>";
+    if (exact(g) && exact(v)) s += "<p>Une unité à gauche, une unité à droite, même hauteur :</p>"+ligne(mi("f")+mo("(")+mn(g)+mo(")")+mo("=")+mi("f")+mo("(")+mn(d)+mo(")")+mo("=")+mn(v));
+    s += "<p>"+(P.b === 0 ? "Ici <i>b</i> = 0 : l’axe de la parabole est l’axe vertical du repère." : "Glisse le doigt sur le graphique : le point M a toujours un jumeau M′ de l’autre côté.")+"</p>";
+    return s;
+  },
+  racines:function(I){
+    var s, den = "<mn>2</mn>"+mo("×")+mp(P.a), mb = "<mrow><mo form=\"prefix\">−</mo>"+mp(P.b)+"</mrow>";
+    if (I.D > 0){
+      s = "<h2 class=\"vert\">Deux racines</h2><p>Ce sont les valeurs de <i>x</i> pour lesquelles <i>f</i>(<i>x</i>) = 0 : la courbe y traverse l’axe horizontal.</p>";
+      [[1,"−",I.x1],[2,"+",I.x2]].forEach(function(t){
+        s += ligne(indice("x",t[0])+mo("=")+frac(OPPB+"<mo>"+t[1]+"</mo>"+rac(mi("Δ")),"<mn>2</mn>"+mi("a"))+mo("=")+frac(mb+"<mo>"+t[1]+"</mo>"+rac(mn(I.D)),den)+mo(egal(t[2]))+mn(t[2]));
+      });
+      if (exact(I.x1) && exact(I.x2)) s += "<p>Forme factorisée :</p>"+ligne(FX+mo("=")+somme([[P.a,I.x2 === 0 ? ecart(I.x2)+ecart(I.x1) : ecart(I.x1)+ecart(I.x2)]]));
+      return s;
+    }
+    if (I.D === 0){
+      s = "<h2 class=\"vert\">Une seule racine, dite double</h2><p>La parabole se pose sur l’axe horizontal sans le traverser. La racine est l’abscisse du sommet.</p>";
+      s += ligne(indice("x",0)+mo("=")+frac(OPPB,"<mn>2</mn>"+mi("a"))+mo("=")+frac(mb,den)+mo(egal(I.al))+mn(I.al));
+      if (exact(I.al)) s += "<p>Forme factorisée :</p>"+ligne(FX+mo("=")+somme([[P.a,carre(ecart(I.al))]]));
+      return s;
+    }
+    return "<h2 class=\"vert\">Aucune racine réelle</h2><p>La parabole reste entièrement "+(P.a > 0 ? "au-dessus" : "au-dessous")+" de l’axe horizontal : <i>f</i>(<i>x</i>) est toujours "+(P.a > 0 ? "strictement positif" : "strictement négatif")+".</p><p>Dans ce cas, <i>f</i>(<i>x</i>) ne peut pas s’écrire sous forme factorisée avec des nombres réels.</p><p>Pour voir apparaître des racines, "+(P.a > 0 ? "descends la courbe en diminuant" : "monte la courbe en augmentant")+" <i>c</i>.</p>";
+  },
+  discriminant:function(I){
+    var n = I.D < 0 ? 0 : I.D === 0 ? 1 : 2;
+    var s = "<h2 class=\"vert\">Δ annonce le nombre de racines</h2>";
+    s += ligne(mi("Δ")+mo("=")+carre(mi("b"))+mo("−")+"<mn>4</mn>"+mi("a")+mi("c")+mo("=")+carre(mp(P.b))+mo("−")+"<mn>4</mn>"+mo("×")+mp(P.a)+mo("×")+mp(P.c)+mo("=")+mn(I.D));
+    s += "<div class=\"cas\">"+[["Δ &lt; 0","aucune racine"],["Δ = 0","une racine"],["Δ &gt; 0","deux racines"]].map(function(t,k){
+      return "<div"+(k === n ? " class=\"ici\"" : "")+">"+mini(k)+"<b>"+t[0]+"</b>"+t[1]+"</div>";
+    }).join("")+"</div>";
+    s += "<p>Pourquoi ? La hauteur du sommet, en rouge pâle sur le graphique, dépend de Δ :</p>";
+    s += ligne(mi("β")+mo("=")+frac("<mrow><mo form=\"prefix\">−</mo>"+mi("Δ")+"</mrow>","<mn>4</mn>"+mi("a"))+mo("=")+frac("<mrow><mo form=\"prefix\">−</mo>"+mp(I.D)+"</mrow>","<mn>4</mn>"+mo("×")+mp(P.a))+mo(egal(I.be))+mn(I.be));
+    s += "<p>Si Δ = 0, cette hauteur est nulle : le sommet est posé sur l’axe horizontal.</p>";
+    return s;
+  }
+};
+var ESSAI = {
+  sommet:["Coche « Trace du sommet », puis fais varier <i>b</i> seul. Quelle forme dessine le sommet ?",
+    "Une autre parabole, retournée : celle d’équation <i>y</i> = −<i>ax</i><sup>2</sup> + <i>c</i>. Recommence avec <i>c</i> seul : le sommet suit cette fois une droite verticale."],
+  axe:["Fais varier <i>c</i> seul. Que devient l’axe de symétrie ?",
+    "Il ne bouge pas. Sa formule ne contient que <i>a</i> et <i>b</i> : changer <i>c</i> fait glisser la courbe le long de son axe."],
+  racines:["Choisis une courbe qui a deux racines, puis change le signe de <i>a</i>, de <i>b</i> et de <i>c</i>. Où sont passées les racines ?",
+    "Au même endroit. Tu as remplacé <i>f</i> par −<i>f</i> : la courbe se retourne de l’autre côté de l’axe horizontal, mais les points posés sur cet axe n’en bougent pas."],
+  discriminant:["Donne à <i>a</i> et à <i>c</i> des signes contraires. Peux-tu obtenir Δ négatif en réglant <i>b</i> ?",
+    "Non, jamais. Le produit <i>ac</i> est négatif, donc −4<i>ac</i> est positif, et <i>b</i><sup>2</sup> n’est jamais négatif : Δ est positif, il y a toujours deux racines."]
+};
+function afficherVif(){
+  if (P.a === 0){
+    $("vif").innerHTML = "<h2>Plus de second degré</h2><p>Avec <i>a</i> = 0, le terme en <i>x</i><sup>2</sup> disparaît. Il reste une fonction affine, dont la courbe est une droite : ni sommet, ni axe de symétrie, ni discriminant.</p><p>C’est pour cela que la définition impose <i>a</i> ≠ 0.</p><button type=\"button\" class=\"bouton\" data-a1>Remettre a = 1</button>";
+  } else $("vif").innerHTML = VIF[onglet](infos(P));
+}
+function afficherEssai(){
+  $("essai").innerHTML = "<details><summary><b>À essayer.</b> "+ESSAI[onglet][0]+"</summary><p>"+ESSAI[onglet][1]+"</p></details>";
+}
+
+/* ---------- Curseurs ---------- */
+$("curseurs").innerHTML = ["a","b","c"].map(function(k){
+  return "<div class=\"coef\" id=\"rang-"+k+"\"><output for=\"cur-"+k+"\" id=\"val-"+k+"\"></output>"+
+    "<button type=\"button\" class=\"rond\" data-k=\""+k+"\" data-d=\"-0.5\" aria-label=\"Diminuer "+k+"\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M4 11h14\"/></svg></button>"+
+    "<div class=\"milieu\"><label for=\"cur-"+k+"\">"+ROLE[k]+"</label><input type=\"range\" id=\"cur-"+k+"\" aria-label=\"Coefficient "+k+"\" min=\""+(-LIM[k])+"\" max=\""+LIM[k]+"\" step=\"0.5\"></div>"+
+    "<button type=\"button\" class=\"rond\" data-k=\""+k+"\" data-d=\"0.5\" aria-label=\"Augmenter "+k+"\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M4 11h14M11 4v14\"/></svg></button></div>";
+}).join("");
+
+function verrous(){ return mode === "defis" ? DEFIS[dn].verrou : ""; }
+function position(t){ return "calc(17px + (100% - 34px) * "+t.toFixed(4)+")"; }
+
+function maj(){
+  var I = infos(P), v = verrous();
+  ["a","b","c"].forEach(function(k){
+    var cur = $("cur-"+k), t = (P[k]+LIM[k])/(2*LIM[k]), bloque = v.indexOf(k) >= 0;
+    cur.value = P[k]; cur.disabled = bloque;
+    cur.setAttribute("aria-valuetext",nb(P[k]));
+    cur.style.setProperty("--g",position(Math.min(t,.5)));
+    cur.style.setProperty("--d",position(Math.max(t,.5)));
+    $("val-"+k).innerHTML = "<i>"+k+"</i> = "+nb(P[k]);
+    var r = $("rang-"+k); r.classList.toggle("bloque",bloque);
+    r.querySelector("[data-d='-0.5']").disabled = bloque || P[k] <= -LIM[k];
+    r.querySelector("[data-d='0.5']").disabled = bloque || P[k] >= LIM[k];
+  });
+  $("equation").innerHTML = M(FX+mo("=")+polynome(P));
+  var ph = phrase(I);
+  $("phrase").textContent = mode === "defis" ? "Le graphique ne donne plus que la courbe : à toi de lire et de calculer." : ph;
+  $("graphe").setAttribute("aria-label","Courbe de la fonction. "+ph);
+  dessiner();
+  if (mode === "explorer") afficherVif();
+}
+function regler(k,val){
+  val = borne(Math.round(val*2)/2,-LIM[k],LIM[k]); if (val === 0) val = 0;
+  if (val === P[k]) return;
+  if (tracer && mode === "explorer"){
+    if (dernier !== k){ points = []; noter(); dernier = k; }
+    P[k] = val; noter();
+  } else P[k] = val;
+  sonde = null;
+  if (mode === "defis"){ etats[dn].msg = ""; $("retour").innerHTML = ""; }
+  maj();
+}
+function noter(){ if (P.a !== 0){ var I = infos(P); points.push([I.al,I.be]); if (points.length > 300) points.shift(); } }
+
+$("curseurs").addEventListener("input",function(e){ if (e.target.type === "range") regler(e.target.id.slice(4),parseFloat(e.target.value)); });
+$("curseurs").addEventListener("click",function(e){
+  var b = e.target.closest("button"); if (b) regler(b.dataset.k,P[b.dataset.k]+parseFloat(b.dataset.d));
+});
+$("depart").addEventListener("click",function(){
+  P = copie(mode === "defis" ? DEFIS[dn].depart : DEPART); points = []; dernier = null; sonde = null;
+  if (mode === "defis") afficherDefi();
+  maj();
+});
+$("vif").addEventListener("click",function(e){ if (e.target.closest("[data-a1]")) regler("a",1); });
+$("trace").addEventListener("change",function(){ tracer = this.checked; points = []; dernier = null; dessiner(); });
+$("eloigner").addEventListener("click",function(){ if (zoom < 2){ zoom++; dessinerFond(); dessiner(); } });
+$("rapprocher").addEventListener("click",function(){ if (zoom > 0){ zoom--; dessinerFond(); dessiner(); } });
+$("onglets").addEventListener("click",function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  onglet = b.dataset.o;
+  this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",String(x === b)); });
+  afficherVif(); afficherEssai(); dessiner();
+});
+
+/* Lecture au doigt : le point M et son symétrique */
+var appui = false, svg = $("graphe");
+function sonder(e){
+  if (mode !== "explorer" || P.a === 0) return;
+  var r = svg.getBoundingClientRect(), x = (e.clientX-r.left-W/2)/u, al = infos(P).al;
+  x = Math.round(x*10)/10;
+  if (Math.abs(x-al) < .12) x = al; /* le doigt accroche le sommet */
+  sonde = x === 0 ? 0 : x; dessiner();
+}
+svg.addEventListener("pointerdown",function(e){ appui = true; try{ svg.setPointerCapture(e.pointerId); }catch(_){} sonder(e); });
+svg.addEventListener("pointermove",function(e){ if (appui) sonder(e); });
+["pointerup","pointercancel"].forEach(function(n){ svg.addEventListener(n,function(){ appui = false; }); });
+
+/* ---------- Défis ---------- */
+var CIBLES = [{a:-1,b:4,c:-1},{a:.5,b:2,c:-3},{a:2,b:-4,c:-1},{a:-.5,b:-2,c:3}], nc = 0, dn = 0;
+function cible(){ return CIBLES[nc]; }
+var etats = [0,1,2].map(function(){ return {ok:false, msg:"", ind:0, p:null, vus:[]}; });
+var DROITE = "Avec <i>a</i> = 0, tu traces une droite. Il te faut une parabole.";
+
+var DEFIS = [
+  {titre:"La courbe en pointillés", depart:{a:1,b:0,c:0}, verrou:"",
+   texte:"<p>Une parabole inconnue est dessinée en pointillés noirs. Règle <i>a</i>, <i>b</i> et <i>c</i> pour que la courbe bleue la recouvre exactement.</p>",
+   indices:["Commence par <i>c</i> : c’est la hauteur à laquelle la courbe coupe l’axe vertical, puisque <i>f</i>(0) = <i>c</i>.",
+     "Place-toi au sommet de la courbe en pointillés et avance d’une unité vers la droite : la courbe monte ou descend d’exactement <i>a</i>.",
+     "Il reste <i>b</i>. L’abscisse α du sommet se lit sur le graphique, et <i>b</i> = −2<i>a</i>α."],
+   verifier:function(){
+     var t = cible();
+     if (P.a === 0) return [false,DROITE];
+     if (P.a*t.a < 0) return [false,"Regarde d’abord le sens : la courbe en pointillés est tournée vers le "+(t.a > 0 ? "haut" : "bas")+". Quel coefficient commande cela ?"];
+     if (P.c !== t.c) return [false,"Le sens est bon. Sur l’axe vertical, la courbe en pointillés passe plus "+(t.c > P.c ? "haut" : "bas")+" que la tienne."];
+     if (P.a !== t.a) return [false,"Le passage sur l’axe vertical est bon. Mais ta parabole est trop "+(Math.abs(P.a) > Math.abs(t.a) ? "resserrée" : "évasée")+"."];
+     if (P.b !== t.b) return [false,"Les valeurs de <i>a</i> et de <i>c</i> sont bonnes. Le sommet à atteindre est plus à "+(infos(t).al > infos(P).al ? "droite" : "gauche")+" : il ne reste que <i>b</i> à régler."];
+     var I = infos(t);
+     return [true,"Les deux courbes se superposent. Son sommet est S("+nb(I.al)+" ; "+nb(I.be)+") et elle coupe l’axe vertical à la hauteur "+nb(t.c)+"."];
+   }},
+  {titre:"Juste effleurer l’axe", depart:{a:2,b:1,c:2}, verrou:"ac",
+   texte:"<p>Les coefficients <i>a</i> = 2 et <i>c</i> = 2 sont bloqués. Trouve une valeur de <i>b</i> pour laquelle la parabole touche l’axe horizontal en <b>un seul point</b>.</p><p>Essaie de la calculer avant de toucher au curseur.</p>",
+   indices:["Un seul point commun avec l’axe, c’est une seule racine. Que vaut alors Δ ?",
+     "Ici Δ = <i>b</i><sup>2</sup> − 4 × 2 × 2 = <i>b</i><sup>2</sup> − 16. Pour quelles valeurs de <i>b</i> ce nombre est-il nul ?"],
+   verifier:function(){
+     var D = infos(P).D, v = etats[1].vus, calc = "Avec <i>b</i> = "+nb(P.b)+", Δ = "+nb(P.b*P.b)+" − 16 = "+nb(D);
+     if (D < 0) return [false,calc+". Il est négatif : la parabole passe au-dessus de l’axe sans le toucher."];
+     if (D > 0) return [false,calc+". Il est positif : la parabole traverse l’axe en deux points."];
+     if (v.indexOf(P.b) < 0) v.push(P.b);
+     return [true,calc+". La racine double est "+nb(-P.b/4)+". "+(v.length > 1 ? "Tu as trouvé les deux valeurs possibles, 4 et −4 : leurs courbes sont symétriques par rapport à l’axe vertical." : "Une autre valeur de <i>b</i> convient aussi : la vois-tu ?")];
+   }},
+  {titre:"Le jet d’eau", depart:{a:-1,b:0,c:3}, verrou:"",
+   texte:"<p>Un jet d’eau sort du sol au point d’abscisse −1, retombe au point d’abscisse 5 et monte au plus haut à 4,5 m. L’axe horizontal représente le sol, une unité vaut un mètre.</p><p>Règle <i>a</i>, <i>b</i> et <i>c</i> pour que la parabole suive le jet.</p>",
+   indices:["Le départ et l’arrivée sont les deux racines. L’axe de symétrie passe au milieu : quelle est son abscisse ?",
+     "Avec les racines −1 et 5, la forme factorisée s’écrit <i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> + 1)(<i>x</i> − 5). Calcule <i>f</i>(2) en fonction de <i>a</i>.",
+     "On trouve <i>f</i>(2) = −9<i>a</i>, et on veut 4,5. Déduis-en <i>a</i>, puis développe pour obtenir <i>b</i> et <i>c</i>."],
+   verifier:function(){
+     if (P.a === 0) return [false,DROITE];
+     if (P.a > 0) return [false,"Le jet monte puis redescend : la parabole doit être tournée vers le bas."];
+     var I = infos(P), rac = pareil(f(-1),0) && pareil(f(5),0), h = pareil(I.be,4.5);
+     if (rac && h) return [true,"Le jet part, culmine et retombe au bon endroit. Le sommet est à mi-chemin des racines, en <i>x</i> = 2, et <i>f</i>(2) = 4,5."];
+     if (I.D < 0) return [false,"Ta parabole reste sous le sol : elle n’a aucune racine. Il lui en faut deux, −1 et 5."];
+     if (rac) return [false,"Les deux racines sont bonnes, mais ton jet monte à "+nb(I.be)+" m. Garde les mêmes racines : divise <i>a</i>, <i>b</i> et <i>c</i> par un même nombre."];
+     if (!pareil(I.al,2)) return [false,"Le point le plus haut doit être à mi-chemin entre −1 et 5. Pour l’instant, ton axe de symétrie est <i>x</i> "+egal(I.al)+" "+nb(I.al)+"."];
+     if (h) return [false,"L’axe et la hauteur sont bons. Mais ton jet est trop "+(P.a < -.5 ? "resserré" : "étalé")+" : il ne part pas de −1."];
+     return [false,"L’axe de symétrie est bon. Ton jet monte à "+nb(I.be)+" m au lieu de 4,5 m : change <i>a</i> en gardant <i>b</i> = −4<i>a</i>, puis ajuste <i>c</i>."];
+   }}
+];
+
+function reussis(){ return etats.filter(function(e){ return e.ok; }).length; }
+function afficherDefi(){
+  var d = DEFIS[dn], e = etats[dn], n = reussis(), s = "";
+  $("versDefis").textContent = "Défis : "+n+" sur 3";
+  $("numeros").innerHTML = DEFIS.map(function(x,i){
+    return "<button type=\"button\" data-n=\""+i+"\" aria-pressed=\""+(i === dn)+"\">Défi "+(i+1)+(etats[i].ok ? " réussi" : "")+"</button>";
+  }).join("");
+  $("enonce").innerHTML = "<h2>"+d.titre+"</h2>"+d.texte;
+  s = "<button type=\"button\" class=\"bouton plein\" data-x=\"verifier\">Vérifier</button>";
+  if (e.ind < d.indices.length) s += "<button type=\"button\" class=\"bouton\" data-x=\"indice\">"+(e.ind ? "Encore un indice" : "Un indice")+"</button>";
+  if (e.ok && dn === 0) s += "<button type=\"button\" class=\"bouton\" data-x=\"autre\">Une autre courbe</button>";
+  if (e.ok && n < 3) s += "<button type=\"button\" class=\"bouton\" data-x=\"suivant\">Défi suivant</button>";
+  if (n === 3) s += "<button type=\"button\" class=\"bouton\" data-x=\"finir\">Retourner explorer</button>";
+  $("actions").innerHTML = s;
+  $("retour").innerHTML = e.msg;
+  $("indices").innerHTML = d.indices.slice(0,e.ind).map(function(t){ return "<li>"+t+"</li>"; }).join("");
+}
+function ouvrirDefi(i){
+  if (mode === "defis") etats[dn].p = copie(P);
+  dn = i; P = copie(etats[i].p || DEFIS[i].depart);
+  afficherDefi(); maj();
+}
+function changerMode(m){
+  if (m === mode) return;
+  if (m === "defis"){ gardeExplorer = copie(P); mode = m; zoom = 0; P = copie(etats[dn].p || DEFIS[dn].depart); }
+  else { etats[dn].p = copie(P); mode = m; P = copie(gardeExplorer || DEPART); }
+  sonde = null; points = []; dernier = null;
+  $("explorer").hidden = m !== "explorer"; $("defis").hidden = m !== "defis";
+  $("zoneTrace").style.visibility = m === "defis" ? "hidden" : "visible";
+  $("versExplorer").setAttribute("aria-pressed",String(m === "explorer"));
+  $("versDefis").setAttribute("aria-pressed",String(m === "defis"));
+  if (m === "defis") afficherDefi();
+  dessinerFond(); maj();
+}
+$("versExplorer").addEventListener("click",function(){ changerMode("explorer"); });
+$("versDefis").addEventListener("click",function(){ changerMode("defis"); });
+$("numeros").addEventListener("click",function(e){ var b = e.target.closest("button"); if (b) ouvrirDefi(+b.dataset.n); });
+$("actions").addEventListener("click",function(ev){
+  var b = ev.target.closest("button"); if (!b) return;
+  var e = etats[dn], x = b.dataset.x;
+  if (x === "verifier"){
+    var r = DEFIS[dn].verifier(), avant = reussis();
+    if (r[0]) e.ok = true;
+    e.msg = "<p"+(r[0] ? " class=\"oui\"><b>Réussi.</b> " : "><b>Pas encore.</b> ")+r[1]+"</p>";
+    if (r[0] && avant < 3 && reussis() === 3) e.msg += "<p>Les trois défis sont réussis. Tu sais passer du graphique aux coefficients, et des coefficients au graphique.</p>";
+    afficherDefi();
+  } else if (x === "indice"){ e.ind++; afficherDefi(); }
+  else if (x === "autre"){ nc = (nc+1) % CIBLES.length; e.msg = ""; P = copie(DEFIS[0].depart); afficherDefi(); maj(); }
+  else if (x === "suivant"){
+    for (var k = 1; k < 3; k++) if (!etats[(dn+k)%3].ok){ ouvrirDefi((dn+k)%3); break; }
+  } else if (x === "finir") changerMode("explorer");
+});
+
+/* ---------- Mise en route ---------- */
+function mesurer(){
+  var r = $("cadre").getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  W = Math.round(r.width); H = Math.round(r.height);
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  dessinerFond(); dessiner();
+}
+afficherEssai(); maj(); mesurer();
+if (window.ResizeObserver) new ResizeObserver(mesurer).observe($("cadre"));
+else window.addEventListener("resize",mesurer);
+})();
+</script>
+</body>
+</html>

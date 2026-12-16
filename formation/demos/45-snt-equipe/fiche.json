@@ -1,0 +1,199 @@
+{
+  "id": "45",
+  "dossier": "45-snt-equipe",
+  "titre": "La SNT à cinq enseignants",
+  "accroche": "Un tableau de bord pensé pour un seul professeur, partagé à la rentrée entre cinq : chacun ne voit que ses groupes, les phrases de correction se partagent, et un groupe peut changer de mains sans que les élèves perdent leur travail.",
+  "portes": [
+    "cocreer"
+  ],
+  "poles": [
+    "2nde",
+    "equipes"
+  ],
+  "demo": {
+    "type": "aucune",
+    "vues": [],
+    "consigne": "Le guide des collègues est public (lien plus bas) : lisez la partie 3, sur ce que chacun voit, puis la partie 5, « Essayer sans risque ».",
+    "simule": "Rien de simulé : deux extraits du vrai guide des collègues de SNT, page publique, capturés le 14/12/2026 depuis le dépôt du site servi sur l’ordinateur, sans session et sans aucune requête vers l’extérieur. Aucun écran du tableau de bord : il n’afficherait que des données réelles.",
+    "code": [
+      {
+        "source": "bdd/schema/016-cloisonnement-enseignant.sql",
+        "quoi": "le cloisonnement : qui enseigne dans quel groupe (table enseignants_classes), règles d’accès réécrites, contrôle de la classe dans les fonctions de correction",
+        "comment": "côté serveur : la restriction ne dépend pas de l’affichage"
+      },
+      {
+        "source": "bdd/schema/017-classes-snt-2026.sql",
+        "quoi": "les 14 groupes de la rentrée et le rattachement de chaque enseignant à ses groupes"
+      },
+      {
+        "source": "bdd/schema/018-espaces-et-classes-multiples.sql",
+        "quoi": "les espaces du tableau de bord et un compte élève dans plusieurs classes, sans que les copies de SNT passent d’un enseignant à l’autre"
+      },
+      {
+        "source": "bdd/schema/027-modeles-partages.sql",
+        "quoi": "les réponses types des collègues, en lecture seule, question par question"
+      },
+      {
+        "source": "bdd/schema/028-changer-groupe-snt.sql",
+        "quoi": "l’élève change lui-même de groupe en tapant le nouveau code ; progression, copies et absences le suivent"
+      },
+      {
+        "source": "bdd/schema/029-reprise-groupes-a-f.sql",
+        "quoi": "le cahier de textes recopié vers les groupes repris, sans jamais écraser une séance déjà saisie"
+      },
+      {
+        "source": "bdd/schema/054-correction-en-lot.sql",
+        "quoi": "la correction en lot, réservée au gestionnaire, marquée et visible de l’enseignant (« 🤝 Corrigées pour toi »)"
+      },
+      {
+        "source": "prof/guide-prise-en-main.html",
+        "quoi": "le guide des collègues : se connecter, ce que chacun voit, les six onglets, essayer sans risque, si ça coince",
+        "comment": "aussi exporté en PDF"
+      }
+    ],
+    "images": [
+      {
+        "chemin": "formation/demos/45-snt-equipe/captures/guide-snt-chacun-ses-groupes.webp",
+        "alt": "Extrait du guide des collègues, partie « 3. Ce que vous voyez — et ce que personne ne voit » : « Le tableau de bord ne vous montre que vos groupes. Pas ceux de vos collègues, même si vous cherchez : la restriction n’est pas un affichage filtré, elle est posée dans le serveur lui-même. » Suivent trois points : vos groupes seulement dans les listes, la file de correction limitée à vos élèves, ni cahier de textes ni copie d’un autre groupe modifiables.",
+        "legende": "Le guide des collègues : chacun ses groupes, et la restriction est posée dans le serveur."
+      },
+      {
+        "chemin": "formation/demos/45-snt-equipe/captures/guide-snt-reponses-types-partagees.webp",
+        "alt": "Extrait du guide : « Les phrases gardées se partagent entre collègues, question par question. » Un bouton 👥 suivi d’un nombre déplie les phrases des collègues, avec leur décision et le nom du collègue ; « + Garder » la recopie d’abord dans sa propre bibliothèque ; « Personne ne peut modifier ni retirer la phrase d’un autre. »",
+        "legende": "Les réponses types : on pioche chez les collègues, on recopie chez soi, on ne touche pas à la phrase d’un autre."
+      }
+    ]
+  },
+  "enBref": "À la rentrée 2026, la SNT est passée d’un enseignant à cinq, pour 14 groupes de seconde. Le tableau de bord du site (suivi des élèves, correction des réponses rédigées, cahier de textes) a été cloisonné : chacun ne voit que ses groupes. Les phrases de correction se partagent entre collègues, un groupe peut être repris en cours d’année, et une aide à la correction, préparée avec Claude, peut se partager dans l’équipe.",
+  "identite": {
+    "temps": "20 jours, de septembre à décembre",
+    "pourQui": "Cinq enseignants de SNT, 14 groupes",
+    "outil": "Claude Code"
+  },
+  "tuiles": [
+    {
+      "valeur": "14",
+      "libelle": "groupes de SNT, cinq enseignants"
+    },
+    {
+      "valeur": "28",
+      "libelle": "versions du guide des collègues"
+    },
+    {
+      "valeur": "3",
+      "libelle": "défauts anciens trouvés en cloisonnant"
+    }
+  ],
+  "retourCourt": {
+    "marche": [
+      "Chacun ne voit que ses groupes : la règle est posée dans le serveur.",
+      "Elle vaut pour moi aussi, sauf quand on me demande de l’aide.",
+      "Les phrases de correction se partagent, sans toucher à celle d’un autre.",
+      "Les 14 groupes créés dès la rentrée : chacun peut essayer avec des élèves fictifs."
+    ],
+    "rate": [
+      "Défaut ancien, réparé : tout enseignant aurait pu valider n’importe quelle copie.",
+      "Le plafond d’avance n’enregistrait rien, alors que l’écran annonçait un succès.",
+      "Groupes mêlés pendant un remplacement : rien ne permettait ensuite de trier les élèves.",
+      "Chacun prend ce qui lui sert : c’était prévu."
+    ],
+    "cout": [
+      "34 enregistrements sur 20 jours : 3 à 67 heures d’après l’historique.",
+      "Hors historique : dossier de reprise, préparation des lots, échanges avec les collègues.",
+      "Chaque changement passe aussi dans le guide des collègues : 28 versions."
+    ],
+    "apport": [
+      "Chaque collègue a son tableau de bord, ses seuls groupes, son guide.",
+      "Un groupe change de mains : le travail des élèves suit, sans ressaisie.",
+      "Une aide à la correction est possible, et chacun garde la main sur ses copies."
+    ],
+    "pourVous": [
+      "Avant de partager un suivi en équipe, décidez qui voit quoi, et tenez-vous-y.",
+      "Une banque commune de commentaires, question par question : chacun pioche et recopie chez lui.",
+      "Quand un groupe change de mains, un dossier de reprise et une feuille de route.",
+      "Laissez chacun ne prendre qu’une partie de l’outil."
+    ]
+  },
+  "retour": {
+    "verdict": "ok",
+    "pourquoi": "Jusqu’à la rentrée, le site n’avait connu qu’un seul professeur de SNT : moi. À la rentrée, nous étions cinq à nous partager 14 groupes. Tel quel, le tableau de bord aurait montré à chacun toutes les classes, tous les élèves et toutes les copies du lycée. Il fallait que chacun ne voie que ses groupes, et que chaque collègue puisse s’en servir sans dépendre de moi.",
+    "marche": "La restriction est posée dans le serveur, pas dans l’affichage, et elle vaut dans les deux sens : depuis mon compte, je ne vois pas davantage les groupes de mes collègues, sauf quand on me demande de l’aide. Les 14 groupes ont été créés dès la rentrée, pour que chacun puisse essayer avec des élèves fictifs sans rien demander à personne ; un groupe de démonstration commun sert aussi à cela. Le guide le dit d’entrée : on peut ne se servir que du cahier de textes. Les phrases de correction se partagent question par question : on voit celles des collègues, on les recopie chez soi, personne ne touche à celle d’un autre. En octobre, un collègue a repris trois groupes : chaque élève pouvait changer de groupe en tapant le nouveau code, son travail le suivait, un script à lancer par moi recopiait le cahier de textes, et un dossier de reprise a été préparé (courriel, feuille de route, diapositives pour les élèves, guide).",
+    "rate": "En cloisonnant, j’ai découvert des défauts plus anciens : les fonctions de correction ne vérifiaient que « est-ce un professeur ? », si bien que n’importe quel enseignant aurait pu valider n’importe quelle copie du lycée, pourvu qu’il en connaisse l’identifiant ; et le réglage du plafond d’avance n’enregistrait rien depuis le début, alors que l’écran annonçait un succès. Les deux sont réparés. Pendant un remplacement, mes deux groupes avaient accueilli les élèves de deux autres classes (55 et 49 élèves) ; au moment de la reprise, rien ne permettait de les trier (45 comptes créés le même jeudi à 13 h) : c’est à chaque élève de taper le code de son nouveau groupe. Et chacun prend ce qui lui sert : c’était prévu dès la rentrée.",
+    "cout": "Trente-quatre enregistrements sur vingt jours, du 5 septembre au 6 décembre, soit une fourchette de 3 à 67 heures d’après l’historique. Le premier, le 5 septembre, réunit d’un coup le cloisonnement, les 14 groupes et les deux guides. Ce que l’historique ne compte pas : le dossier de reprise, la préparation des lots de correction, les échanges avec les collègues. Et chaque changement du tableau de bord passe aussi dans les guides : celui des collègues a connu 28 versions entre le 5 septembre et le 28 novembre.",
+    "apport": "Chaque collègue a son tableau de bord, avec ses seuls groupes, et un guide écrit pour lui, aussi en PDF. Quand un groupe change de mains, le travail des élèves suit sans rien ressaisir. Quand les copies s’accumulent, une aide à la correction est possible : l’enseignant voit tout ce qui a été fait et peut rouvrir une copie.",
+    "pourVous": "Sans outil : avant de partager un document de suivi en équipe, décidez qui voit quoi, et tenez-vous-y (chacun ses élèves, et la règle vaut pour vous aussi). Partagez les phrases de correction plutôt que les copies : une banque commune de commentaires, question par question, où chacun pioche et recopie chez lui sans modifier ceux des autres. Quand un groupe change de mains, préparez un dossier de reprise : où en sont les élèves, ce qui a été fait, la feuille de route. Et laissez chacun ne prendre qu’une partie de l’outil."
+  },
+  "chiffres": [
+    {
+      "valeur": "14",
+      "libelle": "groupes de SNT à la rentrée 2026, tirés de 10 classes de seconde, pour cinq enseignants"
+    },
+    {
+      "valeur": "266",
+      "libelle": "comptes d’élèves dans l’espace SNT du site, comptés le 13/12/2026 (chiffres de l’année, valables pour tout le site)"
+    },
+    {
+      "valeur": "55 et 49",
+      "libelle": "élèves dans deux de mes groupes pendant un remplacement, avant la reprise d’octobre"
+    },
+    {
+      "valeur": "28",
+      "libelle": "versions du guide des collègues, du 5 septembre au 28 novembre"
+    },
+    {
+      "valeur": "3",
+      "libelle": "défauts plus anciens trouvés en cloisonnant (deux dans le code, un dans la documentation), tous réglés"
+    }
+  ],
+  "temps": {
+    "estimation": "La fourchette de l’historique (3 à 67 h sur 34 enregistrements) est large : elle mêle le cloisonnement de la rentrée, les guides, le partage des réponses types, la reprise d’octobre et la correction en lot. Sans doute de l’ordre de 15 à 25 heures avec Claude (une estimation, pas une mesure), sans compter les échanges avec les collègues.",
+    "note": "Le dossier de reprise (hors dépôt), les échanges avec les collègues et la préparation des lots de correction ne sont pas dans l’historique.",
+    "versions": 34,
+    "jours": 20,
+    "debut": "05/09/2026",
+    "fin": "06/12/2026",
+    "fourchetteGit": [
+      3,
+      67
+    ]
+  },
+  "traces": [
+    {
+      "date": "04/09/2026",
+      "texte": "Besoin de la rentrée : cinq enseignants se partagent 14 groupes. Décision : chacun ne voit et ne touche que ses groupes ; les 14 sont créés, que l’on suive le dispositif ou non."
+    },
+    {
+      "date": "05/09/2026",
+      "texte": "En un enregistrement, à 16 h 21 : le cloisonnement, les 14 groupes, le guide des collègues et celui du dispositif. Trois défauts plus anciens sont trouvés et corrigés en chemin."
+    },
+    {
+      "date": "13/09/2026",
+      "texte": "Le tableau de bord s’organise en espaces, et un élève suivi en SNT par un collègue peut aussi rejoindre une de mes classes avec le même compte, sans que ses copies de SNT changent de lecteur."
+    },
+    {
+      "date": "16/10/2026",
+      "texte": "Les réponses types se partagent entre collègues : un bouton 👥 sur chaque question, lecture seule, « + Garder » pour recopier chez soi."
+    },
+    {
+      "date": "17/10/2026",
+      "texte": "Un collègue reprend trois groupes, dont un pas encore démarré. Les élèves peuvent changer eux-mêmes de groupe en gardant leur travail ; un script recopie le cahier de textes, à lancer par moi ; un dossier de reprise est préparé pour le collègue (courriel, feuille de route, diapositives, guide)."
+    },
+    {
+      "date": "28/11/2026",
+      "texte": "Correction en lot préparée avec Claude, autorisée par moi, réservée au gestionnaire ; l’enseignant voit « 🤝 Corrigées pour toi » et peut rouvrir une copie."
+    }
+  ],
+  "liens": [
+    {
+      "texte": "Le guide des collègues de SNT (page publique)",
+      "chemin": "prof/guide-prise-en-main.html"
+    },
+    {
+      "texte": "Le même guide en PDF",
+      "chemin": "assets/pdf/prof/guide-prise-en-main.pdf"
+    }
+  ],
+  "audit": {
+    "statut": "relu"
+  }
+}
