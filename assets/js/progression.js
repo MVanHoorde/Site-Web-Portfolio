@@ -1562,7 +1562,9 @@
      session, pas de classe de terminale ES) : elle les dit à l'élève. */
   function friseIa(action, args) {
     var noms = { tirer: 'frise_ia_tirer', tirage: 'frise_ia_tirage', choisir: 'frise_ia_choisir', relire: 'frise_ia_mon_tirage',
-                 equipe: 'frise_ia_sujets_de_ma_classe', collage: 'frise_ia_collage', dates: 'frise_ia_dates_classe' };
+                 equipe: 'frise_ia_sujets_de_ma_classe', collage: 'frise_ia_collage', dates: 'frise_ia_dates_classe',
+                 note: 'frise_ia_ma_note',            /* 066 : null tant que la note n'est pas publiée */
+                 fermeture: 'frise_ia_fermeture' };   /* 068 : heure de fermeture, ou null */
     if (!noms[action]) return Promise.reject(new Error('ACTION_INCONNUE'));
     if (action === 'dates') return rpc(noms[action], args || {});   /* avec ou sans session */
     return api('rpc/' + noms[action], { method: 'POST', body: args || {} });

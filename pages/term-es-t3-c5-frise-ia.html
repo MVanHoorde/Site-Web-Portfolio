@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ES Terminale · La frise de l'IA — Séquence élève</title>
 <link rel="stylesheet" href="../assets/css/fonts.css">
-<script src="../assets/js/progression.js?v=34"></script>
+<script src="../assets/js/progression.js?v=36"></script>
 <link rel="stylesheet" href="../assets/css/sequence-snt.css?v=56">
 
 <!-- ============================================================
@@ -232,6 +232,12 @@
   .retour-fiche.renvoyee{border-color:var(--alpha);background:var(--err-wash)}
   .retour-fiche.validee{border-color:var(--vert);background:var(--ok-wash)}
   .retour-fiche a{color:var(--encre);font-weight:600}
+  .retour-fiche.fermeture{border-color:var(--or)}
+  /* Fiche fermée (068) : on lit tout, on ne modifie plus rien. */
+  .fiche-fermee [data-focus-code^="FRIA-"] :is(.gaction,.gmodif),
+  .fiche-fermee [data-focus-code^="FRIA-"] :is([data-focus-ouvrir],[data-focus-modifier]),
+  .fiche-fermee [data-depot-code^="FRIA-"] .depot-btn,
+  .fiche-fermee #envoi-fiche .gaction{display:none!important}
 
   /* Séance 3 — ton équipe */
   .equipe{background:var(--carte);border:1.5px solid var(--encre);border-radius:14px;box-shadow:3px 3px 0 var(--encre);padding:.9rem 1rem;margin:.8rem 0}
@@ -405,6 +411,7 @@
     <div class="progress-line"><i data-progress></i></div>
 
     <div class="rappel-sujet" data-rappel-sujet>Ton sujet apparaîtra ici dès que tu l'auras tiré (séance 1).</div>
+    <div class="retour-fiche fermeture" id="ferme-fiche" role="status" hidden></div>
     <div class="retour-fiche" id="retour-fiche" hidden></div>
 
     <div class="lockable">
@@ -737,6 +744,9 @@
       </div>
     </div>
 
+    <!-- La note, seulement une fois publiée par le professeur (bdd/schema/066). -->
+    <div class="ev-carte" id="ma-note" hidden></div>
+
     <div class="ev-carte ev-jourj">
       <div class="ev-tag" data-dc="jourj-tag">Le 17 décembre</div>
       <h3>Tout se passe sur le site</h3>
@@ -847,7 +857,7 @@
 </script>
 <script src="../assets/js/sequence-snt.js?v=68"></script>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
-<script src="../assets/js/frise-ia-grilles.js?v=5"></script>
+<script src="../assets/js/frise-ia-grilles.js?v=6"></script>
 <script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
 <script>
 /* ---------- Les dates de la classe (bdd/schema/061, 13/12/2026) ----------
@@ -1010,7 +1020,7 @@
         var s = F.PAR_ID[x.sujet] || { titre: x.sujet, date: '' };
         return '<li' + (x.moi ? ' class="moi"' : '') + '><b>' + esc(s.titre) + '</b><small>' + esc(s.date) + '</small></li>';
       }).join('') + '</ul>' +
-      '<p class="pied">Rangés dans l’ordre de la frise. Chaque élève présente son sujet, entre <b>1 min et 1 min 30</b>. Les noms de ton équipe sont projetés en classe.</p></div>';
+      '<p class="pied">Rangés dans l’ordre de la frise. Chaque élève présente son sujet, entre <b>1 et 2 minutes</b>. Les noms de ton équipe sont projetés en classe.</p></div>';
   }).catch(function(){ dire('Ton équipe n’a pas pu se charger. Recharge la page dans un instant.'); });
 })();
 </script>
@@ -1024,6 +1034,87 @@
     z.innerHTML = g.map(function(c){ return '<li><b>' + esc(c[0]) + '<em>' + c[1] + ' pt' + (c[1] > 1 ? 's' : '') + '</em></b><span>' + esc(c[2]) + '</span></li>'; }).join('');
   }
   remplir('ev-fiche', G.FICHE); remplir('ev-oral', G.ORAL);
+})();
+</script>
+<script>
+/* ---------- La fermeture des fiches (bdd/schema/068, 16/12/2026) ----------
+   La base refuse toute modification après l'heure fixée pour la classe.
+   Ici on l'annonce avant, et on dit après que c'est une consigne, pas une
+   panne. L'heure comparée est celle du serveur. */
+(function(){
+  var P = window.Progression, z = document.getElementById('ferme-fiche');
+  if(!P || !P.friseIa || !z || !(P.disponible && P.disponible())) return;
+  var fin = null, ecart = 0;
+  var CONSIGNE = '🔒 <b>Les fiches sont fermées.</b> C’est une consigne de ton professeur, pas une panne. Ta dernière version enregistrée est conservée.';
+  function quand(d){
+    var m = d.getMinutes();
+    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + d.getHours() + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '');
+  }
+  function afficher(){
+    if(!fin) return;
+    var reste = fin.getTime() - (Date.now() + ecart), ferme = reste <= 0;
+    document.body.classList.toggle('fiche-fermee', ferme);
+    z.hidden = false;
+    z.innerHTML = ferme ? CONSIGNE
+      : '⏰ <b>Ta fiche ferme ' + quand(fin) + '</b>' + (reste < 3600000 ? ' : il reste ' + Math.ceil(reste / 60000) + ' min' : '') +
+        '. Après, plus aucune modification ne sera enregistrée. C’est une consigne de ton professeur.';
+  }
+  function charger(){
+    return P.session().then(function(moi){
+      if(!moi) return;
+      return P.friseIa('fermeture').then(function(r){
+        if(!r || !r.ferme_le) return;
+        fin = new Date(r.ferme_le); ecart = new Date(r.maintenant).getTime() - Date.now();
+        afficher();
+      });
+    }).catch(function(){ /* sans réponse : la base, elle, refuse quand même */ });
+  }
+  /* Un envoi parti après l'heure : le moteur croirait à une coupure de réseau. */
+  ['envoyerReponse', 'partager', 'deposerImage'].forEach(function(nom){
+    var avant = P[nom]; if(!avant) return;
+    P[nom] = function(a, b){
+      var code = nom === 'deposerImage' ? b : a;
+      return avant.apply(P, arguments).catch(function(e){
+        if((e && e.code === 'FRISE_FERMEE') || document.body.classList.contains('fiche-fermee')) setTimeout(function(){
+          var c = document.querySelector('[data-focus-code="' + code + '"], [data-depot-code="' + code + '"]');
+          var v = c && c.querySelector('.verdict');
+          if(v) v.innerHTML = '🔒 <b>Non enregistré :</b> les fiches sont fermées. C’est une consigne de ton professeur, pas une panne.';
+          charger();
+        }, 0);
+        throw e;
+      });
+    };
+  });
+  charger();
+  setInterval(afficher, 10000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') charger(); });
+})();
+</script>
+<script>
+/* ---------- La note publiée (bdd/schema/066) : rien ne s'affiche avant ---------- */
+(function(){
+  var P = window.Progression, z = document.getElementById('ma-note');
+  if(!P || !z) return;
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function f(n){ return String(n).replace('.', ','); }
+  var ECRIT = [['e_conseils', 'Conseils pris en compte', 2], ['e_redaction', 'Rédaction et orthographe', 2], ['e_vulg', 'Vulgarisation', 2],
+               ['e_consignes', 'Respect des consignes', 2], ['e_question', 'Question éclair', 2]];
+  var ORAL = [['o_duree', 'Durée', 2], ['o_lire', 'Tu ne lis pas', 2.5], ['o_vulg', 'Tu vulgarises', 2.5],
+              ['o_images', 'Tu t’appuies sur tes images', 1.5], ['o_classe', 'Tu t’adresses à la classe', 1.5]];
+  function somme(n, l){ return l.reduce(function(s, c){ return s + Number(n[c[0]]); }, 0); }
+  function bloc(n, titre, l){
+    return '<h3>' + titre + ' <span class="ev-total">' + f(somme(n, l)) + ' / 10</span></h3><ol class="ev-crit">' +
+      l.map(function(c){ return '<li><b>' + c[1] + '<em>' + f(n[c[0]]) + ' / ' + f(c[2]) + '</em></b></li>'; }).join('') + '</ol>';
+  }
+  function charger(){
+    P.friseIa('note').then(function(n){
+      if(!n || !n.publie_le) return;
+      z.innerHTML = '<div class="ev-tag">Ta note</div><h3>' + f(somme(n, ECRIT) + somme(n, ORAL)) + ' / 20</h3>' +
+        bloc(n, 'Écrit', ECRIT) + bloc(n, 'Oral', ORAL) + (n.commentaire ? '<p style="white-space:pre-line">' + esc(n.commentaire) + '</p>' : '');
+      z.hidden = false;
+    }).catch(function(){ /* pas de session, ou 066 pas encore passée */ });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', charger); else charger();
 })();
 </script>
 <script>

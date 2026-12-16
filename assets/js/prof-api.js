@@ -251,6 +251,14 @@
     });
   }
 
+  /* Une fonction SQL ouverte à tous, appelée SANS session (066 : le
+     tableau de la salle). N'envoie que la clé publique. */
+  function publique(fonction, params) {
+    return fetch(URL_PROJET + '/rest/v1/rpc/' + fonction, {
+      method: 'POST', headers: entetes(false), body: JSON.stringify(params || {})
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
   /* Les photos déposées par les élèves (stockage privé « depots »,
      bdd/schema/025). La base ne rend que celles des élèves de MES
      classes, dans la famille de la séquence : rien à filtrer ici.
@@ -275,6 +283,26 @@
       var h = entetes(true); delete h['Content-Type'];
       return fetch(URL_PROJET + '/storage/v1/object/authenticated/depots/' + chemin, { headers: h });
     }).then(function (r) { return r.ok ? r.blob() : null; });
+  }
+
+  /* Des adresses à durée limitée (066 : le tableau de la salle, qui n'a
+     pas de session). Rend { chemin: adresse } ; un fichier absent n'y
+     figure pas. La base ne signe que ce que l'enseignant peut lire. */
+  function signerDepots(chemins, secondes) {
+    if (!chemins.length) return Promise.resolve({});
+    return assure().then(function () {
+      return fetch(URL_PROJET + '/storage/v1/object/sign/depots', {
+        method: 'POST', headers: entetes(true),
+        body: JSON.stringify({ expiresIn: secondes, paths: chemins })
+      });
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('HTTP ' + r.status)); });
+      return r.json();
+    }).then(function (l) {
+      var par = {};
+      (l || []).forEach(function (x) { if (x.signedURL) par[x.path] = URL_PROJET + '/storage/v1' + x.signedURL; });
+      return par;
+    });
   }
 
   /* Un stockage privé quelconque (046 : « bilans »). La base décide
@@ -597,6 +625,8 @@
     appeler      : appeler,
     listerDepots : listerDepots,
     lireDepot    : lireDepot,
+    signerDepots : signerDepots,
+    public       : publique,
     listerFichiers : listerFichiers,
     lireFichier    : lireFichier,
     deposerFichier : deposerFichier,

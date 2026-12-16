@@ -76,7 +76,9 @@ du fichier → **Run**. Vérifier le message vert en bas.
 | `063` | ✅ en production (vérifié le 15/12). La séance de formation du 18/12 : salles, tablettes, réponses, idées ; salle permanente `HUB` |
 | `064` | ✅ en production (vérifié le 15/12). L'atelier de la séance : budget et essais, engagés par la seule fonction `seance-atelier` |
 | `065` | ⏳ **À exécuter.** L'atelier : plafond de tokens par personne, budget du tri des mots du nuage |
+| `066` | ✅ en production (16/12). **L'oral de la frise de l'IA** (17/12) : `frise_ia_notes` (écrit /10 + oral /10, par critère), `frise_ia_questions` (trois questions éclair par élève, chargées hors dépôt), `frise_ia_direct` (ce que montre le tableau, code à six signes valable 4 h). Aucune écriture directe : tout passe par `frise_ia_oral_*` et `frise_ia_direct_ecrire`. 🔴 `frise_ia_tableau(code)` est ouverte à anon (l'ordinateur de la salle n'a pas de session) et ne rend ni note ni pseudo. L'élève lit sa note par `frise_ia_ma_note()`, après `frise_ia_oral_publier()` seulement, jamais la remarque. Pages : `prof/frise-ia-oral.html`, `tableau/`. Banc : `_outils/tests/frise-ia-oral.py` |
 | `067` | ⏳ **À exécuter avant le 18/12.** Diapason : `quiz_rejoindre` accepte 400 joueurs par partie au lieu de 120 |
+| `068` | ✅ en production (16/12). **Frise de l'IA : fermeture des fiches à une heure fixée**, par classe (`frise_ia_fermetures`) : T3 le 17/12 à 11 h, T6 à 15 h 25. La base refuse alors les textes `FRIA-…` et les images de l'élève ; les retours du professeur passent toujours. Rouvrir : changer `ferme_le` (voir l'en-tête du fichier) |
 
 ✅ **Historique de migrations réaligné le 04/09/2026.** `supabase migration list`
 répond désormais **11 migrations locales, 0 absente du registre distant**.

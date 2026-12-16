@@ -32,7 +32,7 @@
   ];
 
   var ORAL = [
-    ['Entre 1 min et 1 min 30', 4, 'Au moins une minute, au plus une minute trente. Va à l’essentiel.',
+    ['Entre 1 et 2 minutes', 4, 'Au moins une minute, au plus deux minutes. Va à l’essentiel.',
      'Dans la plage : 4 · jusqu’à 15 s en dessous ou au-dessus : 2 · au-delà : 0 (chrono du jour J)'],
     ['Tu ne lis pas', 5, 'Tes notes sont sur ta tablette, comme aide-mémoire. Tu présentes tes images, tu ne lis pas un texte.', ''],
     ['Tu vulgarises', 5, 'Ton but : intéresser ceux qui t’écoutent, comme au Grand oral.', ''],
@@ -41,7 +41,7 @@
   ];
 
   /* Durée de l'oral, en secondes (chronos du jour J). */
-  var DUREE = { min: 60, max: 90, tolerance: 15 };
+  var DUREE = { min: 60, max: 120, tolerance: 15 };
   function pointsDuree(s) {
     if (s >= DUREE.min && s <= DUREE.max) return 4;
     if (s >= DUREE.min - DUREE.tolerance && s <= DUREE.max + DUREE.tolerance) return 2;

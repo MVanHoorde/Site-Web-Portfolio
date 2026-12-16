@@ -180,7 +180,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     <div data-dp="cal"><ul class="cal" id="cal"></ul></div>
     <div data-dp="grilles" hidden><div class="dossier-grilles" id="d-grilles"></div></div>
     <div data-dp="themes" hidden>
-      <p class="aide" id="themes-aide">Validées le 22/11, <b>par type</b>. <b>Visibles des élèves le 10/12 au matin</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets ; une équipe peut mélanger les groupes A et B. Temps : 1 min à 1 min 30 par élève.</p>
+      <p class="aide" id="themes-aide">Validées le 22/11, <b>par type</b>. <b>Visibles des élèves le 10/12 au matin</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets ; une équipe peut mélanger les groupes A et B. Temps : 1 à 2 minutes par élève.</p>
       <div class="repart" id="d-themes"></div>
     </div>
     <div data-dp="ecrans" hidden><ul class="cal" id="d-ecrans"></ul></div>
@@ -210,10 +210,10 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
   </section>
 </div>
 <script src="../assets/js/frise-ia-sujets.js?v=2"></script>
-<script src="../assets/js/frise-ia-grilles.js?v=5"></script>
+<script src="../assets/js/frise-ia-grilles.js?v=6"></script>
 <script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
-<script src="../assets/js/prof-frise-audit.js?v=7"></script>
+<script src="../assets/js/prof-frise-audit.js?v=8"></script>
 <script>
 (function(){
   var F = window.FRISE_IA;
@@ -262,13 +262,14 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
   }
   $('#d-grilles').innerHTML = tableGrille('La fiche', G.FICHE) + tableGrille('L’oral du 17/12', G.ORAL) +
     '<div><h3>Seuils « tous les points »</h3><p class="aide">Questions 1 à 5 : <b>400 caractères</b> · question 6 : <b>200</b>. Sous le seuil : −0,5 par question. (Minimum bloquant de la page, à part : 200, 300 et 100.) L’audit et les exports signalent chaque réponse sous son seuil.</p>' +
-    '<h3>Durée de l’oral</h3><p class="aide">Entre <b>1 min et 1 min 30</b> par élève : 4 points · jusqu’à 15 s en dessous ou au-dessus : 2 · au-delà : 0. Mesurée par le chrono de l’outil du jour J ; notation <b>sur papier</b> (grilles imprimables depuis l’outil).</p></div>';
+    '<h3>Durée de l’oral</h3><p class="aide">Entre <b>1 et 2 minutes</b> par élève : 4 points · jusqu’à 15 s en dessous ou au-dessus : 2 · au-delà : 0. Mesurée par le chrono de l’outil du jour J ; notation <b>sur papier</b> (grilles imprimables depuis l’outil).</p></div>';
   var ECRANS = [
     ['en ligne', 'Page élève : questionnaire, tirage, fiche de recherche', '../pages/term-es-t3-c5-frise-ia.html'],
     ['en ligne', 'Envoi de la fiche et retour du professeur (élève)', '../pages/term-es-t3-c5-frise-ia.html#envoi-fiche'],
     ['en ligne', 'Rubrique « Comment tu es évalué » (élève, toujours ouverte)', '../pages/term-es-t3-c5-frise-ia.html#evaluation'],
     ['en ligne', 'Audit des fiches : renvoyer une réponse, la fiche, valider (ci-dessous)', '#audit'],
     ['en ligne', 'Exports pour la correction par IA, avec consigne et grille (ci-dessous)', '#audit'],
+    ['prêt · 17/12', 'Oral : dé des thématiques, images au tableau, notes sur ta tablette (migration 066)', 'frise-ia-oral.html'],
     ['aperçu', 'Outil du jour J : tirage des thématiques, mosaïque d’images, loupe, chrono, grilles papier', 'frise-ia-jourj.html'],
     ['prêt · 10/12', 'Page élève, séance 3 « Ton équipe » (ouverture automatique le 10/12, migration 055)', '../pages/term-es-t3-c5-frise-ia.html?le=2026-12-10#s3'],
     ['prêt · 10/12', 'Projection des équipes, avec les noms (outil du jour J, « 👥 Équipes »)', 'frise-ia-jourj.html'],
@@ -278,7 +279,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
   ];
   /* col : classe d'un collègue — ni les dates de Loïc, ni ses aperçus datés. */
   function ecrans(col){
-    $('#d-ecrans').innerHTML = ECRANS.map(function(e){
+    $('#d-ecrans').innerHTML = ECRANS.filter(function(e){ return !col || e[2] !== 'frise-ia-oral.html'; }).map(function(e){
       var lib = e[0], txt = e[1], lien = e[2];
       if(col){
         if(/débat/i.test(txt)) lib = 'en travaux';
@@ -378,7 +379,7 @@ button.ko{color:var(--err);border-color:var(--err)} button.ok{color:var(--ok);bo
     calendrier(col ? info : null);
     ecrans(col);
     $('#themes-aide').innerHTML = col
-      ? 'Les six thématiques, <b>par type</b>. Tes élèves voient la leur à ta <b>date des équipes</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets. Temps : 1 min à 1 min 30 par élève.'
+      ? 'Les six thématiques, <b>par type</b>. Tes élèves voient la leur à ta <b>date des équipes</b> (séance 3 de leur page : leur thématique et les sujets de leur équipe, sans noms ; les noms, tu les projettes depuis <a href="frise-ia-jourj.html" target="_blank" rel="noopener">l’outil du jour J</a>, bouton « 👥 Équipes »). Les équipes se forment seules à partir des sujets. Temps : 1 à 2 minutes par élève.'
       : THEMES_AIDE;
     if(!col) return;
     $('#dc-classe').textContent = '· ' + (c.libelle || c.code);

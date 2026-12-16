@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Tableau</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/frise-ia-oral.css?v=1">
+<!-- ============================================================
+     tableau/index.html — l'écran de la salle, le jour de l'oral de la
+     frise de l'IA (bdd/schema/066). Sans compte : un code à six signes,
+     valable quatre heures, donné par prof/frise-ia-oral.html.
+     Ne montre que le dé et les images. Aucun bouton, aucune note,
+     aucun nom : la base ne les lui envoie pas.
+     ============================================================ -->
+<style>
+html,body{height:100%}
+#ecran{height:100vh}
+#entree{min-height:100vh;display:grid;place-content:center;gap:18px;text-align:center;padding:20px}
+#entree h1{font-size:36px;margin:0}
+#entree input{font:700 44px 'IBM Plex Mono',monospace;letter-spacing:.25em;text-align:center;text-transform:uppercase;width:9.5em;max-width:90vw;padding:10px;border:2px solid var(--encre);border-radius:12px;background:var(--carte)}
+#entree button{font-size:20px;min-height:54px}
+#msg{min-height:1.5em;color:var(--alpha);margin:0}
+#coupe{position:fixed;left:12px;bottom:12px;background:#fbeccb;border:1.5px solid var(--or);border-radius:9px;padding:5px 12px;z-index:9}
+</style>
+</head>
+<body>
+<form id="entree"><h1>Code du tableau</h1><input id="code" aria-label="Code du tableau" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus><button class="fort">Afficher</button><p id="msg" aria-live="polite"></p></form>
+<div id="ecran" class="ecran" hidden></div>
+<div id="coupe" hidden>Connexion perdue, nouvel essai…</div>
+<script src="../assets/js/frise-ia-thematiques.js?v=3"></script>
+<script src="../assets/js/frise-ia-oral-commun.js?v=1"></script>
+<script src="../assets/js/prof-api.js?v=5"></script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var code = '', version = 0, deVu = null, premier = true, rate = 0, dessin = '';
+  function lire(){
+    return ProfAPI.public('frise_ia_tableau', { p_code: code, p_version: version });
+  }
+  function recevoir(r){
+    rate = 0; $('#coupe').hidden = true;
+    if(r.inconnu){
+      $('#ecran').hidden = true; $('#entree').hidden = false; $('#msg').textContent = 'Ce code n’est pas connu, ou il a expiré.';
+      code = ''; return false;
+    }
+    if(r.etat){
+      $('#entree').hidden = true; $('#ecran').hidden = false;
+      var id = r.etat.de && r.etat.de.id, neuf = !premier && id !== deVu;
+      /* Le temps de parole seul (c) change la couleur sans redessiner : les images ne clignotent pas. */
+      var cle = JSON.stringify(Object.assign({}, r.etat, { c: '' }));
+      if(premier || cle !== dessin) FRISE_ORAL.dessiner($('#ecran'), r.etat, false, neuf); else FRISE_ORAL.temps($('#ecran'), r.etat);
+      dessin = cle;
+      deVu = id; premier = false;
+    }
+    version = r.version;
+    return true;
+  }
+  function boucle(){
+    if(!code) return;
+    lire().then(recevoir, function(){ if(++rate > 2) $('#coupe').hidden = false; return true; })
+      .then(function(suite){ if(suite) setTimeout(boucle, 900); });
+  }
+  $('#entree').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    code = $('#code').value.trim().toUpperCase(); version = 0; premier = true; $('#msg').textContent = '';
+    if(code.length !== 6){ code = ''; $('#msg').textContent = 'Le code a six signes.'; return; }
+    boucle();
+  });
+})();
+</script>
+</body>
+</html>
