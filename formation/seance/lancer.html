@@ -21,6 +21,7 @@
   .l-mode ul { margin: 0 0 1.2rem; padding-left: 1.2rem; }
   .l-mode li { margin: .3rem 0; }
   .l-go { margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 12px; background: var(--b); color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+  .l-deux { margin-top: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
   .l-go:hover { filter: brightness(1.12); }
   .l-go:focus-visible, .l-autre a:focus-visible { outline: 3px solid #A9502F; outline-offset: 3px; }
   .l-autre { margin: 1.6rem 0 0; padding: 1rem 1.3rem; border-radius: 14px; background: #fff; }
@@ -31,7 +32,10 @@
 <!-- La porte d'entrée de la séance. Les trois adresses :
        test    ?base=0&salle=TEST&simu=200&repetition=1   rien ne sort du navigateur
        iPad    ?base=1&salle=ESSAI                        la vraie base, une salle à part
-       réel    ?base=1&salle=IA18                         la salle du 18/12
+       réel    ?base=1&salle=IA18-1&debut=09:00           le 18/12, première séance
+               ?base=1&salle=IA18-2&debut=10:30           le 18/12, deuxième séance
+     Une salle par séance : la deuxième s'ouvre vide, sans remise à zéro,
+     et les réponses de la première restent.
      Le bandeau du conducteur (index.html) lit les mêmes paramètres. -->
 <body>
 <main>
@@ -51,14 +55,17 @@
       <h2 id="l-reel">Mode réel</h2>
       <ul>
         <li>Les vraies tablettes de la salle, par le QR code.</li>
-        <li>Les réponses sont gardées en ligne. Aucune tablette inventée.</li>
+        <li>Les réponses sont gardées en ligne, à part pour chaque séance. Aucune tablette inventée.</li>
         <li>Réservé à l’animateur : il faut être connecté au tableau de bord.</li>
       </ul>
-      <a class="l-go" href="index.html?base=1&amp;salle=IA18">Ouvrir en mode réel</a>
+      <div class="l-deux">
+        <a class="l-go" href="index.html?base=1&amp;salle=IA18-1&amp;debut=09:00">Séance de 9 h</a>
+        <a class="l-go" href="index.html?base=1&amp;salle=IA18-2&amp;debut=10:30">Séance de 10 h 30</a>
+      </div>
     </section>
   </div>
   <section class="l-autre" aria-label="Répéter avec un vrai iPad">
-    <p><a href="index.html?base=1&amp;salle=ESSAI">Répéter avec un vrai iPad</a> : comme en vrai, dans une salle à part (« ESSAI »). La salle du jour reste vide. Réservé aussi à l’animateur.</p>
+    <p><a href="index.html?base=1&amp;salle=ESSAI">Répéter avec un vrai iPad</a> : comme en vrai, dans une salle à part (« ESSAI »). Les salles du jour restent vides. Réservé aussi à l’animateur.</p>
   </section>
 </main>
 </body>

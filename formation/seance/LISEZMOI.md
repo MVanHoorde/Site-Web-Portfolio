@@ -47,7 +47,8 @@ pages doivent être ouvertes **dans le même navigateur** : elles se parlent par
 |---|---|---|
 | **Test** | `index.html?base=0&salle=TEST&simu=200&repetition=1` | 200 tablettes inventées, la projection et une tablette sous le titre de l'étape ; rien de la séance ne sort du navigateur |
 | **Répétition avec un vrai iPad** | `index.html?base=1&salle=ESSAI` | la vraie base, dans une salle à part |
-| **Réel** | `index.html?base=1&salle=IA18` | la salle du 18/12 ; le bloc « Simulation » disparaît |
+| **Réel**, 9 h | `index.html?base=1&salle=IA18-1&debut=09:00` | première séance du 18/12 (9 h – 10 h 15) ; le bloc « Simulation » disparaît |
+| **Réel**, 10 h 30 | `index.html?base=1&salle=IA18-2&debut=10:30` | deuxième séance (10 h 30 – 11 h 45), dans sa propre salle : jamais de remise à zéro entre les deux, elle effacerait les réponses de la première |
 
 Le conducteur porte un bandeau de couleur qui dit toujours le mode (saumon, jaune,
 vert) ; la projection, une pastille « Mode test » en local. Le bouton 🙋, lui,
