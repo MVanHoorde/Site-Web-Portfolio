@@ -55,8 +55,8 @@ vert) ; la projection, une pastille « Mode test » en local. Le bouton 🙋, lu
 
 **Relecture** : `&relecture=1` (`../donnees/exemples.js`) ne montre que six fiches et
 annonce les autres « en travaux », dans la balade comme dans le hub. Sans ce
-paramètre, rien ne change. Lien donné aux relecteurs du 16/12 :
-`index.html?base=0&salle=TEST&simu=200&repetition=1&relecture=1`.
+paramètre, rien ne change. Lien donné aux relecteurs : `formation/relecture.html`,
+qui ouvre le mode test avec ce paramètre.
 
 ## Rôles et adresses
 
