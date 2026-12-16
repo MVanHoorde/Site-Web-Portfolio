@@ -2,12 +2,13 @@
  *  fiche.js — une réalisation : fiche.html?f=NN
  *
  *  De haut en bas : en-tête, carte d'identité, la démo ou les images,
- *  une phrase de Loïc, son retour en cartes à puces, puis, repliés, le
+ *  son retour en cartes à puces (dont ce que ça a coûté : du temps, de
+ *  l'argent, et ce qui continue de coûter), puis, repliés, le
  *  retour en entier, le temps, les chiffres, les étapes et le code ;
  *  les liens, la navigation dans la porte. En mode audit : « relue ou
  *  pas encore », l'avancement, la remarque, les doutes et les sources.
  *
- *  Fiche à onglets (volets.js) : l'en-tête, l'identité, la phrase et le
+ *  Fiche à onglets (volets.js) : l'en-tête, l'identité et le
  *  retour sont communs ; la démo, les volets repliés et les liens sont
  *  ceux de l'onglet ouvert. La page garde la longueur d'une fiche seule,
  *  et l'adresse suit l'onglet.
@@ -59,7 +60,7 @@
     main.innerHTML = '<p class="f-surtitre">Fiche introuvable</p>' +
       '<h1 class="f-titre">Cette réalisation n’existe pas</h1>' +
       '<p class="f-chapo">Le numéro demandé ne correspond à aucune fiche.</p>' +
-      '<p><a class="bouton primaire" href="decouvrir.html">Retour aux dix portes</a></p>';
+      '<p><a class="bouton primaire" href="decouvrir.html">Retour aux dix thèmes</a></p>';
     return;
   }
   document.title = 'n° ' + f.id + ' · ' + f.titre + ' — IA & pédagogie';
@@ -105,7 +106,7 @@
     var poles = (f.poles || []).map(function (id) {
       var p = F.pole(id); return '<span class="f-pastille">' + esc(p ? p.nom : id) + '</span>';
     }).join(' ');
-    return '<nav class="fi-ariane" aria-label="Fil d’Ariane"><a href="decouvrir.html">Les dix portes</a>' +
+    return '<nav class="fi-ariane" aria-label="Fil d’Ariane"><a href="decouvrir.html">Les dix thèmes</a>' +
         (p0 ? ' <span aria-hidden="true">›</span> <a href="decouvrir.html#porte=' + encodeURIComponent(p0.id) + '">' + esc(p0.nom) + '</a>' : '') + '</nav>' +
       '<div class="fi-tete" style="--c: var(--p-' + esc(p0 ? p0.id : 'enseigner') + ')">' +
         '<div class="fi-tete-texte">' +
@@ -113,6 +114,7 @@
             (coupDeCoeur() ? ' <span class="fi-cdc"><span aria-hidden="true">★</span> Coup de cœur</span>' : '') +
             (A ? ' <a class="f-pastille f-statut fi-audit-lien" data-statut="' + (ok ? 'valide' : 'brouillon') + '" href="#fi-audit">' + (ok ? 'validée' : 'non validée') + (F.notes ? ' · ' + nd + ' doute' + (nd > 1 ? 's' : '') : '') + ' <span aria-hidden="true">↓</span></a>' : '') + '</p>' +
           '<h1 class="f-titre">' + txt(f.titre) + '</h1>' +
+          (vide(f.exemple) ? '' : '<p class="fi-exemple"><b>Mon exemple</b> ' + txt(f.exemple) + '</p>') +
           (vide(f.accroche) ? aRediger('Accroche') : '<p class="f-chapo">' + txt(f.accroche) + '</p>') +
           '<div class="fi-meta">' + (portes ? '<span class="fi-meta-groupe">' + portes + '</span>' : '') +
             (poles ? '<span class="fi-meta-groupe">' + poles + '</span>' : '') + '</div>' +
@@ -123,10 +125,11 @@
 
   function sectionDemo() {
     if (d.type === 'aucune') {
-      var im = illustrations();
+      /* pas de démo, pas de cadre : des extraits s'il y en a, sinon la phrase seule */
+      var im = illustrations(), dit = vide(d.consigne) ? aRediger('Consigne') : '<p>' + riche(d.consigne) + '</p>';
+      if (!im) return dit ? '<div class="fi-dit">' + dit + '</div>' : '';
       return '<section class="fi-encart-demo fi-sans-demo" aria-labelledby="fi-sd-titre">' +
-        '<h2 id="fi-sd-titre">' + (im ? 'En images' : 'Sans démo') + '</h2>' +
-        (vide(d.consigne) ? aRediger('Consigne') : '<p>' + riche(d.consigne) + '</p>') + im + '</section>';
+        '<h2 id="fi-sd-titre">Extraits</h2>' + dit + im + '</section>';
     }
     if (!aDemo) {
       return '<section class="fi-encart-demo fi-construction" aria-labelledby="fi-co-titre">' +
@@ -256,10 +259,10 @@
       return '<a class="fi-nav-lien ' + cls + '" href="' + esc(F.urlFiche(g.id)) + '"><span class="fi-nav-sens">' + sens + '</span>' +
         '<span class="fi-nav-titre">n°' + NB + esc(g.id) + ' · ' + txt(g.titre) + '</span></a>';
     }
-    return '<nav class="fi-nav" aria-label="' + esc('Dans la porte ' + p0.nom) + '">' +
+    return '<nav class="fi-nav" aria-label="' + esc('Dans le thème ' + p0.nom) + '">' +
       lien(prec, 'fi-prec', '← Précédente') +
       '<a class="fi-nav-hub" href="decouvrir.html#porte=' + encodeURIComponent(p0.id) + '"><span aria-hidden="true">' + esc(p0.icone) + '</span> ' +
-        typo('Retour à la porte « ' + esc(p0.nom) + ' »') + '</a>' +
+        typo('Retour au thème « ' + esc(p0.nom) + ' »') + '</a>' +
       lien(suiv, 'fi-suiv', 'Suivante →') + '</nav>';
   }
 
@@ -288,27 +291,24 @@
       (tu ? '<div class="fi-id-tuiles">' + tu + '</div>' : '') + '</section>';
   }
 
-  /* une vraie phrase de Loïc, avec sa source ; sinon un emplacement, en audit seulement */
-  function citation() {
-    var c = f.citation;
-    if (c && !vide(c.texte)) {
-      return '<figure class="fi-citation"><blockquote><p>' + txt('« ' + c.texte + ' »') + '</p></blockquote>' +
-        (vide(c.contexte) ? '' : '<figcaption>' + txt(c.contexte) + '</figcaption>') +
-        (A && !vide(c.source) ? '<p class="fi-citation-source">Source' + NB + ': ' + txt(c.source) + '</p>' : '') + '</figure>';
-    }
-    return A ? '<figure class="fi-citation fi-citation-vide"><blockquote><p>[ta phrase]</p></blockquote>' +
-      '<figcaption>Une phrase que tu as vraiment dite ou écrite, avec sa source (champ citation).</figcaption></figure>' : '';
-  }
-
   var CARTES = [
     ['marche', '✅', 'Ce qui marche'],
     ['rate', '❌', 'Ce qui a raté'],
     ['cout', '💸', 'Ce que ça m’a coûté'],
     ['apport', '🎁', 'Ce que ça m’apporte'],
-    ['pourVous', '💡', 'Pour vous']
+    ['pourVous', '💡', 'Dans votre matière']
   ];
+  /* trois lignes nommées : on ne mélange pas des heures et des dollars */
+  var COUTS = [['temps', '⏱', 'Du temps'], ['argent', '💵', 'De l’argent'], ['suite', '🔁', 'Et ensuite']];
+  function carteCout(c) {
+    var l = COUTS.filter(function (x) { return !vide((f.cout || {})[x[0]]); }).map(function (x) {
+      return '<div><dt><span aria-hidden="true">' + x[1] + '</span> ' + x[2] + '</dt><dd>' + txt(f.cout[x[0]]) + '</dd></div>';
+    }).join('');
+    return l ? '<article class="fi-carte-r fi-carte-cout"><h3><span class="fi-carte-ico" aria-hidden="true">' + c[1] + '</span> ' + esc(c[2]) + '</h3><dl class="fi-couts">' + l + '</dl></article>' : '';
+  }
   function retourCartes() {
     var cartes = CARTES.map(function (c) {
+      if (c[0] === 'cout') return carteCout(c);
       var l = (Array.isArray(rc[c[0]]) ? rc[c[0]] : []).filter(function (x) { return !vide(x); });
       if (!l.length) return A ? '<article class="fi-carte-r fi-carte-' + c[0] + '"><h3>' + esc(c[2]) + '</h3>' + aRediger(c[2]) + '</article>' : '';
       return '<article class="fi-carte-r fi-carte-' + c[0] + '"><h3><span class="fi-carte-ico" aria-hidden="true">' + c[1] + '</span> ' + esc(c[2]) + '</h3>' +
@@ -367,7 +367,7 @@
     }).join('') + '</ul>' : '';
   }
   function replies() {
-    var h = (vide(d.simule) ? '' : volet('🎭', d.type !== 'aucune' ? 'Ce qui est simulé dans la démo' : (d.images || []).length ? 'D’où viennent ces images' : 'Pourquoi rien à montrer', paras(d.simule))) +
+    var h = (vide(d.simule) || (d.type === 'aucune' && !(d.images || []).length) ? '' : volet('🎭', d.type !== 'aucune' ? 'Ce qui est simulé dans la démo' : 'D’où viennent ces extraits', paras(d.simule))) +
       volet('📖', 'Mon retour en entier', corpsRetourComplet()) +
       volet('⏱', 'Le temps, en détail', corpsTemps()) +
       volet('🔢', 'Tous les chiffres', corpsChiffres()) +
@@ -381,16 +381,16 @@
   function onglets() {
     if (!f.volets) return '';
     return '<div class="fi-onglets" role="tablist" aria-label="Ce que réunit cette fiche">' + volets.map(function (x, i) {
-      var dx = x.demo || {}, quoi = dx.type !== 'aucune' && !dx.absente ? '▶ démo' : (dx.images || []).length ? 'images' : 'récit';
+      var dx = x.demo || {}, quoi = dx.type !== 'aucune' && !dx.absente ? '▶ démo' : (dx.images || []).length ? 'extraits' : '';
       return '<button type="button" role="tab" class="fi-onglet" id="fi-onglet-' + i + '" aria-controls="fi-panneau" data-i="' + i + '">' +
-        '<b>' + txt(x.onglet) + '</b><small>' + quoi + '</small></button>';
+        '<b>' + txt(x.onglet) + '</b>' + (quoi ? '<small>' + quoi + '</small>' : '') + '</button>';
     }).join('') + '</div>';
   }
 
   /* ---------- assemblage ---------- */
   main.innerHTML = tete() + barreRelue() + identite() + onglets() +
     '<div id="fi-panneau"' + (f.volets ? ' role="tabpanel" tabindex="-1"' : '') + '></div>' +
-    citation() + retourCartes() +
+    retourCartes() +
     '<div id="fi-suite"></div>' +
     '<div class="fi-coeur-bas"><p>Cette réalisation vous parle' + NB + '? Gardez-la' + NB + ': on y revient à la fin, dans «' + NB + 'Et vous' + NB + '?' + NB + '».</p>' + coeur('fi-coeur-bas-btn') + '</div>' +
     auditEncart() + navigation();

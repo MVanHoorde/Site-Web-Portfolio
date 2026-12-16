@@ -115,6 +115,33 @@
       { pas: 4, d: 'M1670,659 V688 Q1670,738 1620,738 H998 Q948,738 948,697', pointe: [948, 669], vers: 'h', classe: 's-cha-retour' }
     ] });
   };
+  /* une classe : ses supports, le compte de l'élève au centre, mon écran.
+     Sans appuis (d.appuis absent), tout est là d'emblée. */
+  D.classe = function (d) {
+    var s = d.supports, e = d.etiquettes || {}, pas = !!d.appuis;
+    function p(n) { return pas ? n : -1; }
+    function lignes(t) { return esc(t).replace(/\n/g, '<br>'); }
+    function boite(x, cle, n, y, l, classe) {
+      return { x: x, y: y, l: l, h: 190, classe: 's-cha-noeud s-arc-qui s-cla-boite ' + (classe || ''), attrs: 'data-pas="' + p(n) + '"', html: nommeBref(s[cle]) };
+    }
+    function mot(cle, n, x, y, l, h, classe) {
+      return e[cle] ? { x: x, y: y, l: l, h: h, classe: 's-cha-mot s-cla-mot ' + (classe || ''), attrs: 'data-pas="' + p(n) + '"', html: '<span>' + lignes(e[cle]) + '</span>' } : null;
+    }
+    var cases = [boite(0, 'papier', 1, 45, 440), boite(640, 'cours', 1, 45, 500), boite(0, 'quiz', 1, 560, 440),
+      boite(590, 'compte', 2, 335, 600, 's-cla-compte'), boite(1406, 'cartes', 2, 560, 440), boite(1406, 'prof', 3, 45, 440),
+      mot('papier', 1, 440, 10, 200, 110), mot('quiz', 1, 250, 262, 280, 270), mot('cartes', 2, 1010, 590, 380, 60),
+      mot('retour', 3, 1150, 60, 250, 60), mot('reponses', 3, 1215, 362, 330, 60), mot('noms', 3, 470, 700, 840, 76, 's-cha-mot-retour')].filter(Boolean);
+    var liens = [
+      { pas: p(1), d: 'M452,150 H602', pointe: [628, 150], vers: 'd' },
+      { pas: p(2), d: 'M850,247 V297', pointe: [850, 323], vers: 'b' },
+      { pas: p(2), d: 'M930,323 V273', pointe: [930, 247], vers: 'h' },
+      { pas: p(2), d: 'M890,537 V605 Q890,665 950,665 H1368', pointe: [1394, 665], vers: 'd' },
+      { pas: p(3), d: 'M1202,430 H1566 Q1626,430 1626,370 V273', pointe: [1626, 247], vers: 'h' },
+      { pas: p(3), d: 'M1394,150 H1178', pointe: [1152, 150], vers: 'g', classe: 's-cha-retour' }
+    ];
+    if (e.quiz) liens.push({ pas: p(1), d: 'M452,655 H485 Q545,655 545,595 V265 Q545,205 602,205', pointe: [628, 205], vers: 'd', classe: 's-cha-retour' });
+    return schema({ l: 1846, h: 785, large: 81, classe: 's-cha s-arc s-cla', cases: cases, liens: liens });
+  };
   function nommeBref(x) { return '<span class="s-sch-icone" aria-hidden="true">' + esc(x.icone) + '</span><b>' + esc(x.nom) + '</b><i>' + esc(x.texte) + '</i>'; }
 
   D.labo = function (d, o) {

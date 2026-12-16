@@ -1,0 +1,62 @@
+/* carnet.css — le carnet de relecture (carnet.html). Téléphone d'abord :
+   la fiche au-dessus, la note et le micro toujours sous le pouce. */
+:root { --marine: #2A3058; --vert: #037864; --jaune: #FFCE44; --rouge: #B23A43; --gris: #EDEDED; --trait: #c9ccd8; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: var(--gris); color: var(--marine); font: 16px/1.4 'Inter', system-ui, sans-serif; }
+h1, h2 { font-family: 'Space Grotesk', 'Inter', sans-serif; margin: 0; }
+button, a { font: inherit; }
+button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.k-barre { display: flex; align-items: center; gap: .3rem .9rem; flex-wrap: wrap; padding: .45rem .8rem; background: var(--marine); color: #fff; border-bottom: 4px solid var(--jaune); }
+.k-barre h1 { font-size: 1.05rem; }
+.k-retour { color: #fff; min-height: 40px; display: inline-flex; align-items: center; }
+#k-etat { margin: 0 0 0 auto; font-size: .88rem; }
+.k-alerte { margin: 0; padding: .55rem .8rem; background: #fff3cd; border-bottom: 1px solid #e0c060; font-size: .95rem; }
+.k-alerte a { color: var(--marine); font-weight: 700; }
+.k-pastilles { display: flex; gap: .4rem; overflow-x: auto; padding: .45rem .8rem; flex: none; scrollbar-width: thin; }
+.k-acces { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+.k-plus summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; font-size: .9rem; text-decoration: underline; }
+.k-acces a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 .8rem; border-radius: 99px; background: #fff; border: 1px solid var(--trait); color: var(--marine); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.k-pastilles button { flex: none; min-width: 44px; min-height: 44px; padding: 0 .6rem; border-radius: 10px; border: 2px solid var(--trait); background: #fff; color: var(--marine); font-weight: 700; cursor: pointer; }
+.k-pastilles button.note { background: #d9f0ea; border-color: var(--vert); }
+.k-pastilles button[aria-current] { background: var(--marine); border-color: var(--marine); color: #fff; }
+.k-scene { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.k-vue { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.k-tete { display: grid; grid-template-columns: 1fr auto; gap: 0 .8rem; padding: .3rem .8rem .45rem; align-items: center; }
+.k-tete p { margin: 0; font-size: .9rem; grid-column: 1; }
+#k-theme { color: var(--vert); font-weight: 600; font-size: .82rem; }
+.k-tete h2 { font-size: 1.12rem; line-height: 1.2; grid-column: 1; }
+#k-ouvrir { grid-column: 2; grid-row: 1 / 4; color: var(--marine); font-size: .88rem; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.k-vue iframe { flex: 1; min-height: 0; width: 100%; border: 0; border-block: 1px solid var(--trait); background: #fff; }
+.k-sans { flex: 1; padding: 1.2rem .9rem; background: #fff; border-block: 1px solid var(--trait); overflow: auto; }
+.k-sans a { color: var(--vert); font-weight: 700; }
+.k-note { flex: none; padding: .5rem .8rem calc(.5rem + env(safe-area-inset-bottom)); background: #fff; }
+.k-note label { font-weight: 700; font-size: .9rem; }
+.k-note textarea { display: block; width: 100%; resize: vertical; margin: .2rem 0 0; padding: .55rem .7rem; border: 2px solid var(--trait); border-radius: 10px; font: inherit; color: inherit; height: 5.4rem; }
+.k-direct { margin: .2rem 0 0; min-height: 1.3em; color: #5c617c; font-style: italic; font-size: .92rem; }
+.k-actions { display: flex; gap: .5rem; }
+.k-actions button { min-height: 52px; border-radius: 12px; border: 2px solid var(--marine); background: #fff; color: var(--marine); font-weight: 700; padding: 0 1rem; cursor: pointer; }
+#k-micro { flex: 1; background: var(--vert); border-color: var(--vert); color: #fff; font-size: 1.1rem; }
+#k-micro[aria-pressed="true"] { background: var(--rouge); border-color: var(--rouge); }
+.k-aide { margin: .35rem 0 0; font-size: .84rem; color: #5c617c; }
+.k-bas { margin: .3rem 0 0; font-size: .84rem; color: #5c617c; }
+.k-bas button { border: 0; background: none; color: var(--marine); text-decoration: underline; min-height: 40px; padding: 0; margin-right: .5rem; cursor: pointer; }
+@media (min-width: 900px) {
+  .k-scene { flex-direction: row; }
+  .k-note { width: 360px; border-left: 1px solid var(--trait); display: flex; flex-direction: column; }
+  .k-note textarea { flex: 1; }
+}
+/* téléphone : la fiche porte déjà son titre, on lui laisse la place */
+@media (max-width: 899px) {
+  .k-barre h1 { display: none; }
+  .k-vue:not(.seule) h2, .k-vue:not(.seule) #k-exemple { display: none; }
+  .k-tete { padding-block: 0; }
+  #k-ouvrir { min-height: 36px; }
+  .k-note { max-height: 62dvh; overflow: auto; }
+  .k-note label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .k-note textarea { height: 4.2rem; }
+  .k-direct:empty { display: none; }
+  .k-actions { margin-top: .4rem; }
+}
+
+[hidden] { display: none !important; }

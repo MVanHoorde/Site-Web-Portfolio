@@ -103,7 +103,7 @@
       D.fiches.forEach(function (f) {
         var r = t[f.id];
         if (!r || (!r.texte && !r.verdict)) return;
-        lignes.push('## ' + f.id + ' · ' + f.titre + ' (' + f.dossier + ')');
+        lignes.push('## ' + f.id + ' · ' + f.titre + ' : ' + f.exemple + ' (' + f.dossier + ')');
         if (r.verdict) lignes.push('Verdict : ' + r.verdict);
         if (r.texte) lignes.push('', r.texte);
         lignes.push('');
@@ -129,7 +129,7 @@
   }
 
   /* ---------- doutes et sources : donnees/audit-local.js appelle poserAudit ----------
-     { fiches: { id: { tuiles, citation, volets: [{ doutes, sources, chiffres }] } },
+     { fiches: { id: { tuiles, volets: [{ doutes, sources, chiffres }] } },
        pages: { accueil: [puces en HTML], … } } : mêmes rangs que dans fiches.js */
   var notes = null;
   function poserAudit(a) {
@@ -138,7 +138,6 @@
     D.fiches.forEach(function (f) {
       var n = a.fiches[f.id]; if (!n) return;
       sources(f.tuiles, n.tuiles);
-      if (f.citation) sources([f.citation], [n.citation]);
       (f.volets || [f]).forEach(function (v, i) {
         var x = n.volets[i]; if (!x) return;
         sources(v.chiffres, x.chiffres);

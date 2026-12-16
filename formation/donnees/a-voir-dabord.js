@@ -10,8 +10,8 @@
  *  Chaque fiche citée a cette porte en premier (l'assembleur le vérifie).
  * ============================================================ */
 window.FORMATION_A_VOIR_DABORD = {
-  enseigner:    ['01', '08', '04'],
-  experimenter: ['18', '17', '20'],
+  enseigner:    ['01', '06', '07'],
+  experimenter: ['04', '08', '18'],
   animer:       ['26', '25'],
   ludifier:     ['21', '22', '24'],
   adapter:      ['10', '12'],

@@ -206,6 +206,40 @@ window.SEANCE_OUVERTURE = {
       notes: 'LE point le plus positif : je parle plus fort, je prends mon temps. Quatre appuis : mes cours d’avant ; ce qu’ils deviennent ; les élèves et moi ; je reprends ce qui coince. À dire : « Je ne pars pas de zéro. Ce sont mes cours, mes figures, mes exercices. » Un clic sur une case ouvre son avant / après, avec de vraies captures. Chiffres à dire si on te les demande : 645 comptes d’élèves, 34 classes et groupes, 12 comptes d’enseignants (cadre.json, 13/12/2026).'
     },
     {
+      id: 'classe-snt', partie: 'reussites', idee: 'classe', icone: '🔗', f: '46',
+      titre: 'Une classe, des supports reliés',
+      phrase: 'En SNT, en seconde.',
+      /* Trois appuis. Les places et les flèches : etapes/ouverture-idees.js. */
+      appuis: ['les supports de cours', 'le compte de l’élève', 'mon tableau de bord'],
+      supports: {
+        papier: { icone: '🖨️', nom: 'La fiche papier', texte: 'on écrit, on colle' },
+        cours: { icone: '💻', nom: 'Le cours en ligne', texte: 'étapes, exercices' },
+        quiz: { icone: '🎵', nom: 'Le quiz Diapason', texte: 'en classe, sans compte' },
+        compte: { icone: '🔑', nom: 'Le compte de l’élève', texte: 'un pseudonyme, un mot de passe' },
+        prof: { icone: '👀', nom: 'Mon tableau de bord', texte: 'je lis, je réponds' },
+        cartes: { icone: '🃏', nom: 'La Boîte à cartes', texte: 'réviser chez soi' }
+      },
+      etiquettes: { papier: 'mêmes\nséances', quiz: 'une erreur\nrenvoie\nau cours', reponses: 'ses réponses', retour: 'mes retours', cartes: 'même connexion', noms: '🔒 Les noms restent sur mon appareil.' },
+      notes: 'Trois appuis : ce que l’élève a en main ; son compte, au centre ; ce que je vois. À dire : un seul compte, sous pseudonyme, pour le cours et pour la Boîte à cartes. Diapason se joue sans compte. La table des noms se charge sur mon appareil, jamais en ligne. La même chose en terminale, diapo suivante.',
+      source: 'fiches 01, 21, 29, 46 et 48 ; bdd/schema/022-leitner.sql (mêmes comptes que le site du cours)'
+    },
+    {
+      id: 'classe-tle', partie: 'reussites', idee: 'classe', icone: '🔗',
+      titre: 'La même idée, en spécialité',
+      phrase: 'En physique-chimie, en terminale.',
+      supports: {
+        papier: { icone: '📄', nom: 'Mon cours, mes TP', texte: 'diapos, PDF, fiches' },
+        cours: { icone: '💻', nom: 'Résonance', texte: 'entraide, labos, Python' },
+        quiz: { icone: '🎵', nom: 'Le quiz Diapason', texte: 'en classe, sans compte' },
+        compte: { icone: '🔑', nom: 'Le compte Résonance', texte: 'un identifiant, aucun nom' },
+        prof: { icone: '👀', nom: 'Mon tableau de bord', texte: 'binômes, oral, bilan' },
+        cartes: { icone: '🃏', nom: 'La Boîte à cartes', texte: 'réviser chez soi' }
+      },
+      etiquettes: { papier: 'mêmes\nTP', reponses: 'son travail', retour: 'mes retours', cartes: 'même connexion', noms: '🔒 Les noms restent sur mon appareil.' },
+      notes: 'Rapide : le même schéma, d’autres supports. Résonance est mon site de terminale : tutorat entre élèves, labos virtuels, Python, participation orale. C’est une autre base que celle de la SNT, séparée exprès. L’entrée dans la Boîte à cartes avec ce compte marche, mais 6 comptes seulement l’ont empruntée.',
+      source: 'fiches 17, 19, 20, 25, 32, 39 et 46 ; 6 comptes venus du pont, relevés en base le 16/12/2026'
+    },
+    {
       id: 'labo', partie: 'reussites', idee: 'labo', icone: '🧪', f: '17',
       titre: 'S’entraîner avant le vrai geste',
       phrase: 'Se tromper ici ne casse rien.',
@@ -325,7 +359,7 @@ window.SEANCE_OUVERTURE = {
         { valeur: '31 %', libelle: 'des versions enregistrées après 21 h' }
       ],
       abonnement: { valeur: '[à compléter par Loïc]', libelle: 'd’abonnement par mois' },
-      notes: '« Très personnel », « pas facile » : mots du cahier des charges, à confirmer. Ta phrase réelle (13/12, fiche 47) : « mais c’est pas gratos, quoi » ; à l’écran « Pas gratuit. », à toi de choisir. Heures : cadre.json (10/06 → 12/12, quatre dépôts), « au moins 370 heures » (fiche 47), décembre sous-compté. 42 % et 31 % portent sur les enregistrements, pas sur les heures (coulisses.html, méthode). ABONNEMENT [à compléter par Loïc] : la fiche 47 cite « je dois être en max à 100 $ par mois » (04/12). La tuile ne s’affiche pas tant que la valeur commence par « [ ».',
+      notes: '« Très personnel », « pas facile » : mots du cahier des charges, à confirmer. À l’écran : « Pas gratuit. » Heures : cadre.json (10/06 → 12/12, quatre dépôts), « au moins 370 heures » (fiche 47), décembre sous-compté. 42 % et 31 % portent sur les enregistrements, pas sur les heures (coulisses.html, méthode). ABONNEMENT [à compléter par Loïc] : la fiche 47 cite « je dois être en max à 100 $ par mois » (04/12). La tuile ne s’affiche pas tant que la valeur commence par « [ ».',
       source: 'cadre.json ; fiche 47'
     }
   ],
@@ -362,10 +396,10 @@ window.SEANCE_OUVERTURE = {
     },
     {
       id: 'aa-simulations', type: 'avantapres', diapo: 'mur', icone: '🧪', bouton: 'Les simulations', titre: 'Les simulations',
-      avant: { texte: 'Le vrai labo, une seule fois', icone: '🧪', images: [] },
+      avant: { texte: 'Le vrai labo, en TP', icone: '🧪', images: [] },
       apres: { texte: 'On s’entraîne avant, autant qu’on veut', images: ['../idees/labo'] },
       garde: 'Le vrai geste, au vrai labo.',
-      notes: 'À confirmer : « une seule fois » est ma formule. La diapo suivante montre le labo en grand.'
+      notes: 'Le labo se voit en grand un peu plus loin.'
     },
     {
       id: 'aa-quiz', type: 'avantapres', diapo: 'mur', icone: '🎯', bouton: 'Les quiz', titre: 'Les quiz',

@@ -13,7 +13,8 @@ comment une démo et sa fiche sont faites.
 | Page | Rôle |
 |---|---|
 | `index.html` | Accueil : le fil rouge, les six chemins, quelques chiffres |
-| `decouvrir.html` | Le hub : dix portes (verbes), filtre par pôle, recherche, favoris ♥ |
+| `decouvrir.html` | Le hub : dix thèmes (« Manipuler pour comprendre »…), filtre par pôle, recherche, favoris ♥ |
+| `carnet.html` | Le carnet de notes vocales de Loïc, une note par fiche ; bouton « Séance IA » du tableau de bord (gestionnaire seul) |
 | `fiche.html?f=NN` | Une fiche : une réalisation, ou plusieurs en onglets ; la démo dans un cadre, mon retour, ce que ça a coûté, les traces |
 | `quelle-ia.html` | Quelle IA pour quoi ? Un besoin, un outil, les règles, les sources (`donnees/quelle-ia.js` ; partagé avec la séance) |
 | `ensemble.html` | On continue ensemble : la page des QR codes. Contenu : `donnees/vie.js` ; le formulaire « À vous » écrit dans la salle `HUB` (063) |
@@ -91,8 +92,23 @@ notes. L'assembleur refuse un doute ou une source interne dans un
 `fiche.json` : seul un lien public (`https://…`) y est admis comme source, et
 il s'affiche à tous.
 
-## Une démo
+## Les titres et les coûts : `donnees/titres.json`
 
+Par fiche du hub : un `titre` qui parle à n'importe quelle matière (« Manipuler
+pour comprendre »), un `exemple` affiché juste dessous (le cours d'où il vient),
+et le `cout` en trois lignes : `temps`, `argent`, `suite` (ce qu'il faut encore y
+mettre). Ce fichier l'emporte sur le titre et le coût du `fiche.json`.
+L'assembleur refuse un nombre absent de la fiche.
+
+## Le carnet de notes
+
+`carnet.html` enregistre la dictée du navigateur sur l'appareil
+(`localStorage` `formation.carnet`) et l'envoie dans la table
+`messages_gestion` (038) avec la session du tableau de bord (12 h). Rien à
+coller en base. Pour relire les notes, en lecture seule :
+`select ou, message from public.messages_gestion where ou like 'Carnet séance IA%' order by ou`.
+
+## Une démo
 Un dossier `demos/NN-slug/` par réalisation (NN = numéro de la réalisation) :
 
     demos/33-signalements/
@@ -263,9 +279,8 @@ a reçu) s'écrivent à part, avec Playwright, sur la même logique.
 ### Le rendu
 
 Motif : Loïc trouve les fiches en « gros blocs de texte ». `identite`,
-`tuiles` et `retourCourt` sont **obligatoires**, `citation` est facultative. Les
-citations sont des phrases réellement dites ou écrites par Loïc ; 12 fiches
-du hub n'en ont pas encore. Les puces, l'identité et les tuiles condensent le
+`tuiles` et `retourCourt` sont **obligatoires**. Aucune citation de Loïc : il les
+a fait retirer, l'assembleur les refuse. Les puces, l'identité et les tuiles condensent le
 retour ; Loïc les relit comme le reste.
 
 ```jsonc
@@ -277,25 +292,18 @@ retour ; Loïc les relit comme le reste.
   "tuiles": [ { "valeur": "62", "libelle": "parties jouées" } ],  // 2 ou 3, libellé de 6 mots au plus
   "retourCourt": {                  // ✅ ❌ 💸 🎁 💡 : 2 à 4 puces, 15 mots au plus, une idée par puce
     "marche": ["…"], "rate": ["…"], "cout": ["…"], "apport": ["…"], "pourVous": ["…"]
-  },
-  "citation": {                     // UNE phrase réellement dite ou écrite par Loïc
-    "texte": "…", "contexte": "Le 22/11/2026, à propos de mes BTS"
   }
 ```
 
-- **Ordre de la page** : en-tête, carte d'identité, la démo (ou les images),
-  la citation, le retour en cartes, puis, **repliés** dans des volets
+- **Ordre de la page** : en-tête, carte d'identité, la démo (ou les images),  le retour en cartes, puis, **repliés** dans des volets
   `<details>` fermés : ce qui est simulé, le retour en entier (`enBref` et
   `retour`, gardés dans le JSON), le temps en détail, les chiffres, les étapes datées, le code.
 - **Condenser, pas réinventer** : chaque puce vient du texte de la fiche.
-- **Citation** : jamais inventée, jamais reformulée ; sa source est dans le
-  dossier d'audit. Sans citation, le mode audit montre un emplacement
-  « [ta phrase] », invisible pour les collègues.
 - **Coup de cœur** : badge doré dans l'en-tête si l'id est
   dans `window.FORMATION_COUPS_DE_COEUR` (`donnees/coups-de-coeur.js`,
   chargé par `fiche.html` ; fichier absent : pas de badge).
 - L'assembleur refuse : une clé inconnue, une note interne, une carte hors de 2 à 4 puces, une
-  puce de plus de 15 mots, une tuile sans source, une citation sans source,
+  puce de plus de 15 mots, une tuile sans source, une citation,
   une balise HTML dans ces champs.
 
 ### La voix du retour

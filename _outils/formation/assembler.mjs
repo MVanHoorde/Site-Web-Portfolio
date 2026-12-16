@@ -5,6 +5,8 @@
  *    formation/donnees/cadre.json           portes, pôles, chiffres de l'année
  *    formation/demos/<dossier>/fiche.json   une réalisation : sa démo, son récit, ses sources
  *    formation/donnees/regroupements.json   les réalisations réunies en une fiche à onglets
+ *    formation/donnees/titres.json          le titre de chaque fiche (ce qu'un collègue peut en faire),
+ *                                           l'exemple (quel cours) et le coût (temps, argent, la suite)
  *    <dossier d'audit>/<dossier>.json       ce qui ne se publie pas : doutes et sources internes.
  *                                           Hors du dépôt, qui est public (voir AUDIT plus bas) ;
  *                                           sans lui, l'assemblage se fait, sans ces contrôles.
@@ -61,8 +63,8 @@ const fiches = [];
 /* Le rendu court, obligatoire :
    identite { temps, pourQui, outil } · tuiles [2 ou 3 × { valeur, libelle }]
    retourCourt { marche, rate, cout, apport, pourVous : 2 à 4 puces de 15 mots au plus }
-   citation { texte, contexte? } : une phrase réellement dite ou écrite par Loïc.
-   La source de chaque tuile et de la citation est dans le dossier d'audit. */
+   Aucune citation de Loïc (sa décision du 16/12) : le champ est refusé.
+   La source de chaque tuile est dans le dossier d'audit. */
 const CARTES = ["marche", "rate", "cout", "apport", "pourVous"];
 const texte = (s) => typeof s === "string" && s.trim() !== "";
 const mots = (s) => s.split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length;
@@ -104,14 +106,10 @@ function controlerRenduCourt(f, d, maxPuces = 4) {
       }
     }
   }
-  if (f.citation !== undefined) {
-    const c = f.citation;
-    if (!c || !texte(c.texte) || (avecAudit && !texte(c.source))) err("citation : texte et source obligatoires (une phrase réellement dite ou écrite)");
-    if (c && c.contexte !== undefined && !texte(c.contexte)) err("citation.contexte vide");
-  } else vides.push(`${d} : citation (emplacement « [ta phrase] » en mode audit)`);
+  if (f.citation !== undefined) err("citation : retirées le 16/12, à la demande de Loïc");
   /* pas de HTML dans les nouveaux champs : tout est échappé, autant le dire tôt */
-  const tous = JSON.stringify([f.identite, f.tuiles, f.retourCourt, f.citation]);
-  if (balise(tous)) err("balise HTML dans identite, tuiles, retourCourt ou citation");
+  const tous = JSON.stringify([f.identite, f.tuiles, f.retourCourt]);
+  if (balise(tous)) err("balise HTML dans identite, tuiles ou retourCourt");
 }
 /* Une fiche.json est publiée telle quelle : on refuse ce qui doit rester au
    dossier d'audit, puis on complète avec lui, le temps des contrôles. */
@@ -123,8 +121,6 @@ function completer(f, d) {
     if (x.source && !LIEN.test(x.source)) erreurs.push(`${d} : source interne dans ${k} « ${x.valeur} », à mettre dans le dossier d'audit`);
     if (a && !x.source && (a[k] || {})[x.valeur]) x.source = a[k][x.valeur];
   }
-  if (f.citation && f.citation.source && !LIEN.test(f.citation.source)) erreurs.push(`${d} : source interne de la citation, à mettre dans le dossier d'audit`);
-  if (a && f.citation && !f.citation.source && a.citation) f.citation.source = a.citation;
   if (a) f.audit = { statut: (f.audit || {}).statut, sources: a.sources || [], doutes: a.doutes || [] };
 }
 for (const d of readdirSync(join(F, "demos")).sort()) {
@@ -229,13 +225,6 @@ function regrouper(g) {
     return x;
   }).filter(Boolean);
 
-  let citation;
-  if (g.citation) {
-    const f = deQui(g.citation)[0];
-    citation = f && f.citation;
-    if (!citation) err(`la fiche ${g.citation} n'a pas de citation`);
-  }
-
   const retourCourt = {};
   for (const k of CARTES) {
     const dispo = sources.flatMap((f) => (f.retourCourt || {})[k] || []);
@@ -268,7 +257,7 @@ function regrouper(g) {
   const statuts = sources.map((f) => (f.audit || {}).statut);
   const f = {
     id: g.id, dossier: tete.dossier, titre: g.titre, accroche: g.accroche, portes: g.portes, poles: g.poles,
-    demo, identite: g.identite, tuiles, retourCourt, citation, retour: { verdict: (sources[0].retour || {}).verdict },
+    demo, identite: g.identite, tuiles, retourCourt, retour: { verdict: (sources[0].retour || {}).verdict },
     audit: { statut: statuts.every((s) => s === "valide") ? "valide" : "relu" }, volets,
   };
   controlerRenduCourt(f, nom, 3);
@@ -279,6 +268,26 @@ const groupes = (plan.groupes || []).map(regrouper).filter(Boolean);
 const finales = fiches.filter((f) => !regroupees.has(f.id)).concat(groupes);
 finales.sort((a, b) => a.id.localeCompare(b.id));
 if (finales.length !== plan.fiches_attendues) erreurs.push(`${finales.length} fiches, ${plan.fiches_attendues} attendues (regroupements.json)`);
+
+/* ---------- titres, exemples et coûts : ce que lit un collègue d'une autre matière ---------- */
+const titres = JSON.parse(readFileSync(join(F, "donnees", "titres.json"), "utf8"));
+for (const id of Object.keys(titres.fiches)) if (!finales.some((f) => f.id === id)) erreurs.push(`titres.json : ${id} n'est pas une fiche`);
+for (const f of finales) {
+  const t = titres.fiches[f.id], err = (m) => erreurs.push(`titres.json, ${f.id} : ${m}`);
+  if (!t) { err("absente"); continue; }
+  const c = t.cout || {}, connus = new Set(nombres(JSON.stringify(f)));
+  if (!texte(t.titre) || t.titre.length > 56) err("titre : 56 caractères au plus");
+  if (!texte(t.exemple) || mots(t.exemple) > 18) err("exemple : 18 mots au plus");
+  if (!texte(c.temps) || !texte(c.suite)) err("cout.temps et cout.suite obligatoires");
+  for (const s of [t.titre, t.exemple, c.temps, c.argent || "", c.suite]) {
+    for (const n of nombres(s)) if (!connus.has(n)) err(`« ${n} » n'est pas dans la fiche (${s})`);
+    if (balise(s)) err("balise HTML");
+  }
+  f.titre = t.titre; f.exemple = t.exemple;
+  f.cout = { temps: c.temps, argent: c.argent === undefined ? titres.argent_courant : c.argent, suite: c.suite };
+  f.identite = { ...f.identite, temps: c.temps };
+  delete f.retourCourt.cout;
+}
 
 /* ---------- ce que les autres données désignent par numéro ---------- */
 const final = Object.fromEntries(finales.map((f) => [f.id, f]));
@@ -302,7 +311,7 @@ for (const f of fiches) for (const l of f.liens || []) {
 /* ---------- ce qui part en ligne, ce qui reste ici ---------- */
 const interne = (x) => { const s = x && x.source; if (s && !LIEN.test(s)) { delete x.source; return s; } };
 function separer(f) {
-  const notes = { tuiles: (f.tuiles || []).map(interne), citation: interne(f.citation) };
+  const notes = { tuiles: (f.tuiles || []).map(interne) };
   notes.volets = (f.volets || [f]).map((v) => {
     const { statut, doutes = [], sources = [] } = v.audit || {};
     v.audit = { statut };

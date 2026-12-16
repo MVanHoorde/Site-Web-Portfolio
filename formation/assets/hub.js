@@ -109,7 +109,7 @@
       scinde: { ic: '◧', nom: 'Démo côte à côte' },
       bascule: { ic: '⇄', nom: 'Démo à plusieurs vues, une à la fois' },
       seule: { ic: '▢', nom: 'Démo à une seule vue' },
-      aucune: { ic: '✎', nom: 'Sans démo : le récit et les traces' }
+      aucune: { ic: '✎', nom: 'Sans démo : des extraits ou mon retour' }
     };
     var etat = { porte: '', poles: [], q: '', tout: false, fav: false, cdc: false };
 
@@ -140,7 +140,7 @@
     var NOMS_NIV = { 3: 'Pour vous', 2: 'Proche', 1: 'Un peu' };
     var index = {};
     D.fiches.forEach(function (f) {
-      index[f.id] = norm([f.id, f.titre, f.accroche].concat(V.liste(f).map(function (v) {
+      index[f.id] = norm([f.id, f.titre, f.exemple, f.accroche].concat(V.liste(f).map(function (v) {
         return [v.id, v.onglet, v.titre, v.accroche, v.enBref].join(' ');
       })).join(' '));
     });
@@ -249,6 +249,7 @@
             '<span aria-hidden="true">♥</span><span class="f-cache">Ça me parle' + NB + ': n°' + NB + esc(f.id) + '</span></button>' +
         '</div>' +
         '<h3 class="h-carte-titre"><a href="' + esc(F.urlFiche(f.id)) + '">' + txt(f.titre) + '</a></h3>' +
+        (f.exemple ? '<p class="h-exemple">' + txt(f.exemple) + '</p>' : '') +
         (accroche ? '<p class="h-accroche">' + txt(accroche) + '</p>' : '') +
         (l.length ? '<p class="h-carte-onglets">' + l.map(function (v) { return '<span>' + txt(v.onglet) + '</span>'; }).join(' ') + '</p>' : '') +
         (cdc && cdc.pourquoi ? '<p class="h-cdc-pourquoi">' + txt(cdc.pourquoi) + '</p>' : '') +
@@ -268,7 +269,7 @@
       if (etat.porte) {
         var p = F.porte(etat.porte);
         ic = p.icone; titre = p.nom; phrase = p.phrase;
-        fermer = '<a class="h-puce" href="' + esc(hash(avec({ porte: '' })) || '#') + '">Fermer la porte <span aria-hidden="true">✕</span></a>';
+        fermer = '<a class="h-puce" href="' + esc(hash(avec({ porte: '' })) || '#') + '">Fermer <span aria-hidden="true">✕</span></a>';
         ent.style.setProperty('--c', 'var(--p-' + p.id + ')');
       } else if (etat.tout) titre = 'Toutes les réalisations';
       else if (etat.fav && !etat.poles.length && !etat.q && !etat.cdc) titre = 'Ce qui vous a parlé';
