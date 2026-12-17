@@ -684,7 +684,7 @@
       if (d.phase === 'correction') {
         var part = r ? juger(d.corr, r.v) : 0, plus = r ? r.plus || 0 : 0;
         jeu.innerHTML = h + '<div class="s-dia-verdict ' + (part === 1 ? 'juste' : part > 0 ? 'presque' : 'rate') + '"><b>' +
-          (!envoye ? 'Pas de réponse' : part === 1 ? '✓ Juste !' : part > 0 ? '≈ Presque !' : '✗ Raté') + '</b><span>' +
+          (!envoye ? 'Pas de réponse' : part === 1 ? '✓ Juste !' : part > 0 ? '≈ Presque !' : '✗ Pas cette fois') + '</b><span>' +
           (plus > 0 ? '+ ' : plus < 0 ? '− ' : '') + points(Math.abs(plus)) + '</span></div>' +
           (part === 1 ? '' : '<p class="s-dia-sol">La réponse : <b>' + esc(solution(p, d.corr)) + '</b></p>') +
           (d.corr.cours ? '<p class="s-dia-ccours">' + texte(d.corr.cours) + '</p>' : '') +
@@ -890,8 +890,7 @@
             '</div>' +
             '<p class="s-dia-note" role="status">' + esc(message || (f ? f.titre + ' : ' + f.questions.length + ' questions jouables' + (f.sautees ? ', ' + f.sautees + ' sautées (association, remise en ordre, image)' : '') + '. Le fichier reste dans ce navigateur.'
               : 'Le fichier contient les réponses : il reste dans ce navigateur, rien n’est publié.')) + '</p>' +
-          '</details>' +
-          (c.notes ? '<p class="s-dia-note s-pas-projete">' + esc(c.notes) + '</p>' : '');
+          '</details>';
       }
       var t = tableau(ctx), ol = el.querySelector('.s-dia-ctab');
       ol.innerHTML = t.q && t.recus ? t.lignes.map(function (x) {

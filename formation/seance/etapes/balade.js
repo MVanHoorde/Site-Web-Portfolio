@@ -18,7 +18,7 @@
  *
  *  Clés de réponse : 'profil' (ex. « la2 », ou « lde2 » pour deux besoins) et
  *  'coeurs' (la liste des fiches « Ça me parle » de la tablette,
- *  ex. ['21', '42'] ; la dernière remplace).
+ *  ex. ['21', '43'] ; la dernière remplace).
  *  Les ♥ vivent dans localStorage['formation.favoris'] (le même que
  *  le hub) ; la tablette les renvoie à la séance quand ils changent
  *  (événement storage, retour sur la page), ce qui relaie aussi le
@@ -83,8 +83,8 @@
   }
   function coups() {
     var vus = {};
-    return (window.FORMATION_COUPS_DE_COEUR || []).map(function (c) { return c && c.id ? { id: numero(c.id), pourquoi: c.pourquoi } : { id: '' }; })
-      .filter(function (c) { if (!c.id || vus[c.id]) return false; vus[c.id] = 1; return true; }).slice(0, 5);
+    return (window.FORMATION_COUPS_DE_COEUR || []).map(function (c) { return { id: c && c.id ? numero(c.id) : '' }; })
+      .filter(function (c) { if (!c.id || vus[c.id]) return false; vus[c.id] = 1; return true; }).slice(0, 6);
   }
   function estCdc(id) { return coups().some(function (c) { return String(c.id) === String(id); }); }
   function presentee(ctx) {
@@ -167,7 +167,7 @@
   }
   /* où se promener, en plus des fiches */
   var LIEUX = [
-    { icone: '🧭', nom: 'Quelle IA pour quoi ?', sous: 'Un besoin, un outil', url: '../quelle-ia.html' },
+    { icone: '🧭', nom: 'Quelle IA pour quoi ?', sous: 'Un besoin, un outil', url: '../quelle-ia.html' },
     { icone: '⚖️', nom: 'Ce que disent les textes', sous: 'Ministère, IA Act, RGPD', url: '../textes.html' },
     { icone: '🖼️', nom: 'Des essais déjà faits', sous: 'À regarder : rien n’est envoyé', url: 'modeles/index.html' },
     { icone: '📊', nom: 'Ce que vous m’avez dit', sous: 'Le questionnaire de novembre', url: '../questionnaire.html' }
@@ -317,7 +317,7 @@
   function rappelIdee() { return '<p class="s-balade-rappel"><span aria-hidden="true">💡</span> Une idée vous vient ? <b>Le bouton jaune de votre tablette</b>, jusqu’à la fin.</p>'; }
 
   function squeletteSalle(D, ctx) {
-    var cdc = coups().slice(0, 4), min = S.dureeDe ? S.dureeDe(ctx.etape) : Number(ctx.etape.duree) || 0;
+    var cdc = coups(), min = S.dureeDe ? S.dureeDe(ctx.etape) : Number(ctx.etape.duree) || 0;
     return '<div class="s-balade-salle">' +
       '<section class="s-balade-bloc s-balade-ou"><h2>' + (min ? min + ' minutes, à votre guise' : 'À votre guise') + '</h2>' +
         '<ul class="s-balade-ou-liste">' + PROJETE.map(function (l) {
@@ -441,7 +441,6 @@
         (n ? '<span class="s-balade-zoom-salle">' + n + ' ♥ dans la salle</span>' : '') + '</p>' +
       '<h2>' + t(f ? f.titre : '') + '</h2>' +
       (f && f.accroche ? '<p class="s-balade-zoom-accroche">' + t(f.accroche) + '</p>' : '') +
-      (c.pourquoi ? '<p class="s-balade-zoom-pourquoi">' + t(c.pourquoi) + '</p>' : '') +
       '</div>' + qr + '</div>';
   }
 
@@ -531,8 +530,8 @@
   function simuler(p) {
     var qui = tirer(p.alea(), { l: 44, p: 14, b: 12, c: 9, v: 13, a: 8 });
     var besoins = qui === 'v'
-      ? { s: 6, q: 3, a: 2, m: 2, d: 1, k: 1 }
-      : { a: 5, c: 5, d: 4, m: 3, s: 3, j: 3, q: 2, e: 2, x: 2, k: 1 };
+      ? { s: 6, q: 3, a: 2, m: 2, d: 1 }
+      : { a: 5, c: 5, d: 4, m: 3, s: 3, j: 3, q: 2, e: 2, x: 2 };
     var besoin = tirer(p.alea(), besoins);
     var ia = tirer(p.alea(), { 0: 18, 1: 34, 2: 36, 3: 12 });
     /* la répétition ne fait pas attendre : le profil en 15 s au plus, les ♥ entre 3 et 30 s */

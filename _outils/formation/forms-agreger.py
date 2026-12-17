@@ -391,8 +391,7 @@ def d_ateliers(t, ctx):
             "phrase": "Choisir ses outils. Cadrer l’IA des élèves",
             "gauche": {"titre": "Pour tous les personnels", "effectif": rg, "modalites": premiers(g, 5)},
             "droite": {"titre": "Autour des élèves", "effectif": rd, "modalites": premiers(d, 5)},
-            "note": "Les cinq premiers de chaque liste. « Découvrir l’IA » arrive loin derrière. "
-                    "[à compléter par Loïc] : ce qui sera proposé après le 18/12."}
+            "note": ""}
 
 
 def d_niveau(t, ctx):
@@ -423,7 +422,7 @@ def d_suite(t, ctx):
         tuiles.append(tuile(mi["oui"] + mi["peut"], "pour des échanges courts le midi (oui ou peut-être)"))
     return {"id": "suite", "type": "chiffres", "intitule": "Et après le 18 décembre ?",
             "phrase": "Vous êtes nombreux à vouloir continuer", "tuiles": tuiles,
-            "note": "Charte, équipe de test, partages, midis : je reviens vers vous. [à compléter par Loïc]"}
+            "note": ""}
 
 
 PLAN = [d_qui, d_usage, d_emotions, d_echelles, d_outils, d_taches, d_vigilance, d_ateliers, d_niveau, d_suite]

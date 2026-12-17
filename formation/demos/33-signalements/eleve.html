@@ -9,7 +9,9 @@
      Démo 33, vue élève. La page est un extrait de la vraie séquence
      pages/2nde-snt-m1-representer-information.html (étape 1.1, coupée),
      servie par le VRAI moteur des séquences (assets/js/sequence-snt.js) :
-     le bouton 🐞, son formulaire et la fenêtre 🎁 sont les siens.
+     le bouton 🐞, son formulaire et la fenêtre 📬 sont les siens.
+     Quand le professeur a corrigé, l'élève lit un simple merci (voir
+     le petit script avant le moteur).
      À la place de progression.js (Supabase), faux-progression.js :
      même interface, rien ne part sur le réseau.
      Une erreur a été glissée EXPRÈS dans le texte (« 100 secondes ») :
@@ -112,6 +114,26 @@
 <script>
   /* L'élève fictif de la démo. */
   FauxBase.profil({ eleveId: 'eleve-demo', pseudo: 'eleve-demo', classe: '2nde démo' });
+
+  /* « Corrigé, merci ! » arrive chez l'élève comme un mot du professeur :
+     la vraie fenêtre 📬 du moteur, avec cette seule phrase (et la réponse
+     écrite, s'il y en a une). */
+  (function () {
+    var MERCI = 'Merci ! Ton signalement a servi : le cours est corrigé.';
+    var relever = Progression.mesBonus;
+    Progression.mesBonus = function () {
+      return relever().then(function (l) {
+        var base = {};
+        FauxBase.signalements().forEach(function (x) { base[x.id] = x; });
+        return l.map(function (x) {
+          var b = base[x.id] || {}, mots = [];
+          if (b.bonus_le && !b.bonus_vu_le) mots.push(MERCI);
+          if (b.reponse && !b.reponse_vu_le) mots.push(b.reponse);
+          return { id: x.id, cree_le: x.cree_le, etape: x.etape, extrait: x.extrait, bonus_le: null, reponse: mots.join('\n') || null };
+        }).filter(function (x) { return x.reponse; });
+      });
+    };
+  })();
 </script>
 <script src="../../../assets/js/sequence-snt.js?v=68"></script>
 </body>

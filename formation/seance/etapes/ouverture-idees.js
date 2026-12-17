@@ -127,19 +127,20 @@
     function mot(cle, n, x, y, l, h, classe) {
       return e[cle] ? { x: x, y: y, l: l, h: h, classe: 's-cha-mot s-cla-mot ' + (classe || ''), attrs: 'data-pas="' + p(n) + '"', html: '<span>' + lignes(e[cle]) + '</span>' } : null;
     }
-    var cases = [boite(0, 'papier', 1, 45, 440), boite(640, 'cours', 1, 45, 500), boite(0, 'quiz', 1, 560, 440),
+    var cases = [boite(0, 'sources', 1, 25, 440), boite(640, 'cours', 1, 45, 500), boite(0, 'fiche', 1, 292, 440), boite(0, 'quiz', 1, 560, 440),
       boite(590, 'compte', 2, 335, 600, 's-cla-compte'), boite(1406, 'cartes', 2, 560, 440), boite(1406, 'prof', 3, 45, 440),
-      mot('papier', 1, 440, 10, 200, 110), mot('quiz', 1, 250, 262, 280, 270), mot('cartes', 2, 1010, 590, 380, 60),
+      mot('sources', 1, 440, 5, 200, 84), mot('quiz', 1, 585, 560, 290, 90), mot('cartes', 2, 1010, 590, 380, 60),
       mot('retour', 3, 1150, 60, 250, 60), mot('reponses', 3, 1215, 362, 330, 60), mot('noms', 3, 470, 700, 840, 76, 's-cha-mot-retour')].filter(Boolean);
     var liens = [
-      { pas: p(1), d: 'M452,150 H602', pointe: [628, 150], vers: 'd' },
+      { pas: p(1), d: 'M452,110 H602', pointe: [628, 110], vers: 'd' },
+      { pas: p(1), d: 'M640,160 H565 Q510,160 510,215 V332 Q510,387 478,387', pointe: [452, 387], vers: 'g' },
       { pas: p(2), d: 'M850,247 V297', pointe: [850, 323], vers: 'b' },
       { pas: p(2), d: 'M930,323 V273', pointe: [930, 247], vers: 'h' },
       { pas: p(2), d: 'M890,537 V605 Q890,665 950,665 H1368', pointe: [1394, 665], vers: 'd' },
       { pas: p(3), d: 'M1202,430 H1566 Q1626,430 1626,370 V273', pointe: [1626, 247], vers: 'h' },
       { pas: p(3), d: 'M1394,150 H1178', pointe: [1152, 150], vers: 'g', classe: 's-cha-retour' }
     ];
-    if (e.quiz) liens.push({ pas: p(1), d: 'M452,655 H485 Q545,655 545,595 V265 Q545,205 602,205', pointe: [628, 205], vers: 'd', classe: 's-cha-retour' });
+    if (e.quiz) liens.push({ pas: p(1), d: 'M452,655 H505 Q560,655 560,600 V262 Q560,210 602,210', pointe: [628, 210], vers: 'd', classe: 's-cha-retour' });
     return schema({ l: 1846, h: 785, large: 81, classe: 's-cha s-arc s-cla', cases: cases, liens: liens });
   };
   function nommeBref(x) { return '<span class="s-sch-icone" aria-hidden="true">' + esc(x.icone) + '</span><b>' + esc(x.nom) + '</b><i>' + esc(x.texte) + '</i>'; }
@@ -153,36 +154,43 @@
   };
 
   D.differenciation = function (d) {
+    /* trous : true (tous les mots clés), ou la liste de ceux qui restent à écrire */
     function mots(trous) {
       return (d.definition || []).map(function (m) {
         var cle = /^\[(.*)\]$/.exec(m);
         if (!cle) return esc(m);
-        return trous ? '<u class="s-des-trou" aria-label="à compléter"></u>' : '<mark>' + esc(cle[1]) + '</mark>';
+        return trous === true || (trous || []).indexOf(cle[1]) >= 0 ? '<u class="s-des-trou" aria-label="à compléter"></u>' : esc(cle[1]);
       }).join('');
     }
     return '<div class="s-des-fiches">' + (d.fiches || []).map(function (f, j) {
-      return '<article class="s-des-feuille' + (f.trous ? '' : ' s-des-adaptee') + '" style="--j:' + j + '">' +
+      return '<article class="s-des-feuille' + (f.adaptee ? ' s-des-adaptee' : '') + '" style="--j:' + j + '">' +
         '<span class="s-des-onglet">' + esc(f.nom) + '</span>' +
         '<h4>' + esc(d.rubrique || '') + '</h4>' +
-        '<p>' + mots(!!f.trous) + '</p>' +
-        (f.trous ? '' : '<p class="s-des-consigne">✏️ ' + esc(d.consigne || '') + '</p>') +
+        '<p>' + mots(f.trous) + '</p>' +
       '</article>';
     }).join('<span class="s-des-egal" aria-hidden="true">=</span>') + '</div>';
   };
 
-  /* un départ, trois chemins, une arrivée */
+  /* un départ, un chemin commun (chemins[1]), une arrivée ; au-dessus et en
+     dessous, ce qui s'ajoute en option, hors du chemin */
   D.parcours = function (d) {
-    var ys = [0, 235, 470], h = 190, mil = ys[1] + h / 2, liens = [];
-    ys.forEach(function (y, j) {
-      var c = y + h / 2, droit = j === 1;
-      liens.push({ classe: 's-sch-on', vers: 'd', pointe: [612, c], d: droit ? 'M372,' + mil + ' H586' : 'M372,' + mil + ' C480,' + mil + ' 480,' + c + ' 586,' + c });
-      liens.push({ classe: 's-sch-on', vers: 'd', pointe: [1412, j === 0 ? mil - 46 : (droit ? mil : mil + 46)],
-        d: droit ? 'M1150,' + mil + ' H1386' : 'M1150,' + c + ' C1290,' + c + ' 1270,' + (j ? mil + 46 : mil - 46) + ' 1386,' + (j ? mil + 46 : mil - 46) });
-    });
-    return schema({ l: 1780, h: 660, large: 84, classe: 's-des-parcours', liens: liens,
-      cases: [{ x: 0, y: mil - 130, l: 360, h: 260, classe: 's-des-borne', html: nomme(d.depart) }]
-        .concat((d.chemins || []).map(function (c, j) { return { x: 625, y: ys[j], l: 515, h: h, classe: 's-des-chemin s-des-chemin-' + j, html: nomme(c) }; }))
-        .concat([{ x: 1425, y: mil - 130, l: 355, h: 260, classe: 's-des-borne', html: nomme(d.arrivee) }]) });
+    var c = d.chemins || [], mil = 360;
+    function option(y) { return { x: 905, y: y, l: 230, h: 60, classe: 's-des-option', html: '<span>' + esc(d.option || '') + '</span>' }; }
+    return schema({ l: 1780, h: 720, large: 77, classe: 's-des-parcours',
+      liens: [
+        { classe: 's-sch-on', vers: 'd', pointe: [552, mil], d: 'M372,' + mil + ' H526' },
+        { classe: 's-sch-on', vers: 'd', pointe: [1412, mil], d: 'M1218,' + mil + ' H1386' },
+        { classe: 's-des-tirets', vers: 'b', pointe: [882, 233], d: 'M882,160 V207' },
+        { classe: 's-des-tirets', vers: 'b', pointe: [882, 548], d: 'M882,477 V522' }
+      ],
+      cases: [
+        { x: 0, y: mil - 130, l: 360, h: 260, classe: 's-des-borne', html: nomme(d.depart) },
+        { x: 625, y: 0, l: 515, h: 150, classe: 's-des-chemin s-des-chemin-plus', html: nomme(c[0]) },
+        { x: 565, y: mil - 115, l: 640, h: 230, classe: 's-des-chemin s-des-chemin-commun', html: nomme(c[1]) },
+        { x: 625, y: 560, l: 515, h: 150, classe: 's-des-chemin s-des-chemin-plus', html: nomme(c[2]) },
+        { x: 1425, y: mil - 130, l: 355, h: 260, classe: 's-des-borne', html: nomme(d.arrivee) },
+        option(167), option(482)
+      ] });
   };
 
   D.cartes = function (d) {
@@ -205,6 +213,12 @@
       return Math.max(1, Math.min(f, (Math.sqrt(b * b + 4 * a * haut) - b) / (2 * a)));
     }, 2).toFixed(2);
   }
+  /* les fautes de l'exemple, soulignées comme dans un traitement de texte */
+  function souligne(v) {
+    var h = esc(v.texte);
+    (v.fautes || []).forEach(function (f) { h = h.replace(esc(f), '<u class="s-des-faute">' + esc(f) + '</u>'); });
+    return h;
+  }
   D.feedback = function (d) {
     var vraie = lire(), e = d.etiquettes || {}, pas = d.pas || [];
     var versions = vraie ? vraie.versions : (d.versions || []);
@@ -215,8 +229,9 @@
         var fin = j === versions.length - 1;
         return '<div class="s-des-version' + (fin ? ' s-des-fin' : '') + '" style="--j:' + j + '">' +
           '<p class="s-des-pas"><b>' + (v.n || j + 1) + '</b><span>' + esc(pas[Math.min(j, pas.length - 1)] || e.version || '') + '</span><i aria-hidden="true"></i></p>' +
-          '<div class="s-des-papier"><p>' + esc(v.texte) + '</p></div>' +
+          '<div class="s-des-papier"><span class="s-des-qui">✍️ ' + esc(e.eleve || '') + '</span><p>' + souligne(v) + '</p></div>' +
           (v.retour ? '<div class="s-des-bulle"><span>' + (fin ? '✅ ' : '💬 ') + esc(e.retour || 'Retour') + '</span><p>' + esc(v.retour) + '</p></div>' : '') +
+          (v.auto ? '<p class="s-des-auto"><b>⚙️ ' + esc(e.auto || '') + '</b> ' + esc(v.auto) + '</p>' : '') +
         '</div>';
       }).join('') + '</div>' +
       (d.limites && d.limites.length ? '<div class="s-des-limites"><b>' + esc(d.limitesTitre || '') + '</b><ul>' + d.limites.map(function (l) {
@@ -225,9 +240,7 @@
   };
 
   D.outils = function (d) {
-    return '<div class="s-des-outils"><p class="s-des-avant">' + esc(d.avant) + '</p>' +
-      '<p class="s-des-apres">' + esc(d.apres) + '</p></div>' +
-      '<ul class="s-des-trousse">' + (d.outils || []).map(function (o2, j) {
+    return '<ul class="s-des-trousse">' + (d.outils || []).map(function (o2, j) {
         return '<li style="--j:' + j + '"><span aria-hidden="true">' + esc(o2.icone) + '</span><b>' + esc(o2.nom) + '</b><i>' + esc(o2.texte) + '</i></li>';
       }).join('') + '</ul>';
   };

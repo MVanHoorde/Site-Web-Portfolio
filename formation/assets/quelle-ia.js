@@ -21,9 +21,7 @@
       '<ul class="q-faits">' +
         ligne('👍', 'Son point fort :', o.fort) + ligne('👎', 'Sa limite :', o.limite) +
         ligne('🎂', 'Âge :', o.age) + ligne('⚙️', 'Vos échanges :', o.entrainement) + ligne('🏢', 'Société :', o.societe) +
-      '</ul>' +
-      (o.lien ? '<a class="q-lien" href="' + esc(o.lien) + '" target="_blank" rel="noopener noreferrer">Ouvrir ' + esc(o.nom) + ' <span aria-hidden="true">↗</span></a>' : '') +
-    '</details>';
+      '</ul></details>';
   }
   function intro(x) {
     if (!x) return '';
@@ -46,7 +44,7 @@
         return '<li><span aria-hidden="true">' + esc(r.icone) + '</span> ' + esc(r.texte) + '</li>';
       }).join('') + '</ul><p>' + esc(d.regles.source) + '</p></section>' +
       '<details class="q-sources"><summary>Les sources, lues le ' + esc(d.lu) + '</summary><ul>' + d.sources.map(function (s) {
-        return '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener noreferrer">' + esc(s.t) + '</a></li>';
+        return '<li><a href="' + esc(s.u) + '"' + (/^https?:/.test(s.u) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(s.t) + '</a></li>';
       }).join('') + '</ul></details>' +
     '</div>';
     function clic(e) {
@@ -66,8 +64,7 @@
     return '<section class="q-avis"><h2>' + esc(a.titre) + '</h2><div>' +
       '<div class="q-moi"><h3><span aria-hidden="true">👍</span> ' + esc(a.moiTitre) + '</h3>' + liste(a.moi) + '</div>' +
       '<div class="q-reserves"><h3><span aria-hidden="true">👎</span> ' + esc(a.reservesTitre) + '</h3>' + liste(a.reserves) + '</div>' +
-      '<div class="q-tests"><h3><span aria-hidden="true">📏</span> ' + esc(a.testsTitre) + '</h3><ul>' + a.tests.map(function (t) { return '<li><b>' + esc(t.valeur) + '</b> ' + esc(t.texte) + '</li>'; }).join('') + '</ul></div>' +
-      '</div><p>' + esc(a.chute) + ' <small>' + esc(a.petit) + '</small></p></section>';
+      '</div><p>' + esc(a.chute) + '</p></section>';
   }
   global.FormationQuelleIA = { donnees: D, monter: monter, esc: esc };
 })(window);

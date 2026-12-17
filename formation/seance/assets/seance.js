@@ -703,11 +703,12 @@
     var e = trouverEtape(M.etape);
     return e ? fabriquerCtx(e, role) : null;
   }
-  /* une question de la salle est affichée en grand (assets/reactions.js) :
-     le premier appui la retire, le suivant navigue */
+  /* une question de la salle (assets/reactions.js) ou le QR code (bouton « QR »
+     de la télécommande) est affiché en grand : le premier appui le retire, le
+     suivant navigue */
   function retirerGrand() {
-    if (!etatSeance().grand) return false;
-    poserSeance({ grand: null });
+    if (!etatSeance().grand && !etatSeance().qr) return false;
+    poserSeance({ grand: null, qr: null });
     return true;
   }
   function avancer() {

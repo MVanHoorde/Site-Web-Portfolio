@@ -43,6 +43,11 @@
   <main class="s-scene" id="s-scene" aria-live="polite"></main>
   <section class="s-vuec" id="s-vuec" hidden aria-label="Ma page de conduite"></section>
   <div class="s-coin-qr" id="s-coin-qr" hidden></div>
+  <!-- « J'ai perdu le lien » : le bouton QR de la télécommande, par-dessus l'étape -->
+  <section class="s-qr-plein" id="s-qr-plein" hidden aria-live="polite">
+    <div class="s-qr-plein-code"></div>
+    <div><p class="s-qr-plein-titre">Pour revenir dans la séance</p><p>Scannez, ou tapez l’adresse :</p><p class="s-qr-plein-adresse"></p></div>
+  </section>
 </div>
 
 <script src="contenus/deroule.js"></script>
@@ -94,6 +99,7 @@
   var compteur = document.getElementById('s-compteur');
   var adresse = document.getElementById('s-adresse');
   var coinQr = document.getElementById('s-coin-qr');
+  var qrPlein = document.getElementById('s-qr-plein');
   var vuec = document.getElementById('s-vuec');
   var dernier = 0;
   var enVue = false;
@@ -114,6 +120,8 @@
   P.demarrer = function () {
     adresse.textContent = Seance.adresseCourte();
     coinQr.innerHTML = Seance.qrSvg(Seance.adresseTablette(), { marge: 1 });
+    qrPlein.querySelector('.s-qr-plein-code').innerHTML = Seance.qrSvg(Seance.adresseTablette(), { marge: 1 });
+    qrPlein.querySelector('.s-qr-plein-adresse').textContent = Seance.adresseCourte();
   };
   P.apresRendu = function (etape) {
     majCoin();
@@ -121,6 +129,8 @@
   };
   Seance.surChangement(function () {
     document.getElementById('s-mode-test').hidden = Seance.transport().nom !== 'local';
+    var commun = Seance.etatDe('_seance');
+    qrPlein.hidden = !commun.qr || !!commun.grand;
     var n = Seance.tablettes();
     compteur.querySelector('b').textContent = n;
     if (n > dernier && !document.documentElement.classList.contains('s-reduit')) {
@@ -281,5 +291,6 @@
 })();
 if (window.Seance) Seance.demarrer('projeter');
 </script>
+<script src="assets/veille.js"></script>
 </body>
 </html>

@@ -78,8 +78,7 @@
     { id: 'rituel', ic: '🔔', court: 'Le rituel de séance et le suivi' },
     { id: 'cartes', ic: '🗂️', court: 'La Boîte à cartes' },
     { id: 'redaction', ic: '✍️', court: 'Corriger les réponses rédigées' },
-    { id: 'correcteur', ic: '📷', court: 'Le Correcteur : copies filmées' },
-    { id: 'trombi', ic: '🙂', court: 'Le trombinoscope qui s’apprend' },
+    { id: 'correcteur', ic: '📷', court: 'Le correcteur, en test' },
     { id: 'padago', ic: '🔒', court: 'Padago, les pads à cadenas' },
     { id: 'resonance', ic: '🤝', court: 'Résonance, le tutorat entre pairs' },
     { id: 'fiches-a4', ic: '📄', court: 'Les fiches A4 et leur version PAP' },
@@ -194,7 +193,7 @@
           '</div></fieldset>' +
           '<fieldset class="s-idees-depart"><legend>Votre idée part de…</legend><div class="s-idees-cases">' +
             '<label class="s-idees-case"><input type="radio" name="depart" value="f"><span class="s-idees-case-ic" aria-hidden="true">🧭</span><span class="s-idees-case-t">Une réalisation que j’ai vue<small>« J’y pense pour mon cours »</small></span></label>' +
-            '<label class="s-idees-case"><input type="radio" name="depart" value="neuf"><span class="s-idees-case-ic" aria-hidden="true">✨</span><span class="s-idees-case-t">Une idée nouvelle<small>Que Loïc n’a pas montrée</small></span></label>' +
+            '<label class="s-idees-case"><input type="radio" name="depart" value="neuf"><span class="s-idees-case-ic" aria-hidden="true">✨</span><span class="s-idees-case-t">Une idée nouvelle<small>Que je n’ai pas vue ici</small></span></label>' +
           '</div><div class="s-idees-fiche" data-fiche hidden><label><span class="f-cache">La réalisation</span><select name="fiche"><option value="">Laquelle ?</option></select></label></div>' +
           '<a class="s-idees-biblio" data-biblio target="_blank" rel="opener"><span aria-hidden="true">📚</span> Je retourne voir la bibliothèque</a></fieldset>' +
           '<fieldset class="s-idees-idees"><legend>Vos idées</legend>' +
@@ -209,14 +208,14 @@
             '<span class="s-idees-case-t">Vous pouvez la montrer à l’écran, sans mon nom</span></label>' +
           '<ul class="s-idees-mention" aria-label="Vos données">' +
             '<li><span aria-hidden="true">🎯</span> Pour en reparler avec vous</li>' +
-            '<li><span aria-hidden="true">👤</span> Loïc la lit. La salle, seulement si vous cochez.</li>' +
+            '<li><span aria-hidden="true">👤</span> Je suis seul à la lire. La salle, seulement si vous cochez.</li>' +
             '<li><span aria-hidden="true">🗓️</span> ' + esc(DUREE) + '</li>' +
             '<li><span aria-hidden="true">🙈</span> Jamais votre nom à l’écran, ni à côté de vos autres réponses</li>' +
             '<li><span aria-hidden="true">📊</span> Ce qui vous a inspiré : compté avec les autres</li>' +
           '</ul>' +
           '<div class="s-idees-actions">' +
             '<button type="button" class="s-idees-tard" data-fermer>Plus tard</button>' +
-            '<button type="submit" class="s-idees-envoyer">Envoyer à Loïc</button>' +
+            '<button type="submit" class="s-idees-envoyer">Envoyer</button>' +
           '</div>' +
           '<p class="s-idees-statut" role="status"></p>' +
           '<button type="button" class="s-idees-effacer" data-effacer>Effacer de cette tablette</button>' +
@@ -296,7 +295,7 @@
       statut.className = 's-idees-statut' + (b.envoye && !b.modifie ? ' s-idees-ok' : '');
       // seulement s'il change : dans Safari, réécrire le bouton pendant l'appui
       // (la sortie du champ déclenche « change ») fait perdre le toucher
-      var libelle = b.envoye ? 'Renvoyer' : 'Envoyer à Loïc';
+      var libelle = b.envoye ? 'Renvoyer' : 'Envoyer';
       if (envoyerBtn.textContent !== libelle) envoyerBtn.textContent = libelle;
       majFab();
     }
@@ -340,7 +339,7 @@
         return;
       }
       if (t.hasAttribute('data-effacer')) {
-        if (!global.confirm('Effacer vos idées de cette tablette ?\nCe qui est déjà envoyé reste chez Loïc.')) return;
+        if (!global.confirm('Effacer vos idées de cette tablette ?\nCe qui est déjà envoyé reste gardé.')) return;
         try { sessionStorage.removeItem(CLE_BROUILLON); } catch (er) { /* rien */ }
         b = chargerBrouillon();
         remplir();
@@ -556,8 +555,7 @@
       '<p class="s-idees-c-n"><b data-n-fiches></b> · <b data-n-idees></b></p>' +
       (encadre ? '' :
         '<details class="s-idees-c-details"><summary>Afficher (avec les noms)</summary><ol class="s-idees-c-liste" data-prive></ol></details>' +
-        '<button type="button" class="s-idees-c-export" data-exporter>Exporter en CSV</button>') +
-      '<p class="s-sous s-idees-c-note">Proposition : la mention « ' + esc(DUREE) + ' », la liste « Ce qui vous a inspiré ».</p>';
+        '<button type="button" class="s-idees-c-export" data-exporter>Exporter en CSV</button>');
     if (!encadre) {
       global.SeanceIdees.fiches = lireFiches;
       global.SeanceIdees.oublier = function () { try { sessionStorage.removeItem(cleRecues()); } catch (e) { /* rien */ } rendre(); };

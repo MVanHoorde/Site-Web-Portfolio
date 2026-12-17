@@ -74,7 +74,7 @@
   var RELECTURE_MIN = 4000, RELECTURE_MAX = 6000;   // tablette
   var RELECTURE_CACHEE = 15000;                     // tablette, page cachée
   var RELECTURE_SALLE_ABSENTE = 5000;               // la salle n'est pas encore ouverte
-  var RELECTURE_PROJECTION = 2000;                  // conducteur, projection
+  var RELECTURE_PROJECTION = 900;                   // conducteur, projection : le téléphone commande, la tablette suit
   var RELECTURE_IDEES = 10000;                      // conducteur seul
   var RECOUVREMENT = 3000;                          // relire un peu avant la dernière lecture
   var LOT_MAX = 20, DELAI_LOT = 300;
@@ -1000,6 +1000,9 @@
   global.SeanceBase = {
     transport: transport,
     etat: function () { return transport.etat(); },
+    // Diapason, dans le cadre de la projection, travaille avec cette session (quiz-commun.js)
+    sessionProf: lireSessionProf,
+    jetonProf: jetonProf,
     testerCharge: testerCharge,
     dernierTest: null,
     atelier: function () {

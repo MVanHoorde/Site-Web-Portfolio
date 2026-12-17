@@ -108,7 +108,7 @@
   height: 0;
   max-height: 100%;
   background: #a3434f;
-  transition: height .7s cubic-bezier(.2, .8, .2, 1);
+  transition: height .7s cubic-bezier(.2, .8, .2, 1), background .7s ease;
 }
 .s-mots-carte-mot, .s-mots-jauge { position: relative; }
 .s-mots-carte-mot {
@@ -154,8 +154,8 @@
   text-align: center;
 }
 .s-mots-rang:empty { display: none; }
-/* la première ligne du classement : les mots à expliquer d'abord */
-.s-mots-podium::after, .s-mots-podium:hover::after, .s-mots-active::after { border: calc(var(--s-mots-h) * .45) solid var(--s-mots-or); }
+/* les trois mots les moins connus : ceux à expliquer d'abord */
+.s-mots-podium::after, .s-mots-podium:hover::after, .s-mots-active::after { border: calc(var(--s-mots-h) * .6) solid var(--s-mots-or); }
 .s-mots-podium .s-mots-rang { background: var(--s-mots-or); color: var(--s-mots-marine); }
 
 /* le compte monte : la carte bat, « +3 » s'envole */
@@ -388,6 +388,7 @@
 .s-mots-groupes { display: flex; gap: 1em; }
 .s-mots-groupe { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding: .55em .7em .7em; border-radius: .7em; background: var(--ch-marine-pale, #E7E9F2); }
 .s-mots-groupe + .s-mots-groupe { background: var(--ch-jaune-pale, #FFF5D6); }
+.s-mots-groupe + .s-mots-groupe + .s-mots-groupe { background: #FBE3E0; }
 .s-mots-groupe .s-mots-etiq { color: var(--s-mots-marine); }
 .s-mots-vignettes { flex: 1 1 auto; display: flex; gap: .5em; }
 .s-mots-vignette {
@@ -407,6 +408,38 @@
 .s-mots-vignette b { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.1em; }
 .s-mots-vignette span:last-child { font-size: .74em; color: var(--s-mots-marine-doux); }
 .s-mots-dos-corps { display: grid; min-height: 0; }
+
+/* Le dessin d'une carte : mots découpés, part d'un tout, classement */
+.s-mots-visuel .s-mots-groupe { gap: .35em; }
+.s-mots-coupe { display: flex; align-items: center; justify-content: space-between; gap: .8em; }
+.s-mots-coupe-morceaux { display: flex; flex-wrap: wrap; gap: .2em; }
+.s-mots-coupe-morceaux span { padding: .12em .42em; border-radius: .35em; background: #fff; font-weight: 600; white-space: pre; }
+.s-mots-coupe-morceaux span:nth-child(4n+1) { background: #BFE3DC; }
+.s-mots-coupe-morceaux span:nth-child(4n+2) { background: #FFE08A; }
+.s-mots-coupe-morceaux span:nth-child(4n+3) { background: #FAD0C5; }
+.s-mots-coupe b { flex: 0 0 auto; font-family: 'Space Grotesk', 'Inter', sans-serif; }
+.s-mots-part { position: relative; display: flex; align-items: center; height: 1.9em; border-radius: .5em; background: #fff; overflow: hidden; }
+.s-mots-part span { position: absolute; inset: 0 auto 0 0; background: #BFE3DC; }
+.s-mots-part b { position: relative; padding: 0 .6em; }
+.s-mots-barres { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--s-mots-n), auto); gap: .3em 1.6em; }
+.s-mots-face-arriere .s-mots-visuel { font-size: 1.14em; }
+.s-mots-barre { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 2.2em; align-items: center; gap: .5em; font-size: .88em; line-height: 1.2; }
+.s-mots-barre-piste { height: .85em; border-radius: 99px; background: #fff; overflow: hidden; }
+.s-mots-barre-piste span { display: block; height: 100%; border-radius: 99px; background: #9aa0bd; }
+.s-mots-barre-moi .s-mots-barre-piste span { background: var(--ch-vert, #038C75); }
+.s-mots-barre-fr .s-mots-barre-piste span { background: var(--ch-saumon, #F5A590); }
+.s-mots-barre-moi > span:first-child, .s-mots-barre-fr > span:first-child { font-weight: 700; }
+.s-mots-barre b { text-align: right; font-family: 'Space Grotesk', 'Inter', sans-serif; }
+.s-mots-visuel-pied { margin: .2em 0 0; font-size: .74em; color: var(--s-mots-marine-doux); }
+.s-mots-fface-arriere .s-mots-barres { display: flex; flex-direction: column; }
+/* une photo, et les vignettes empilées à sa droite */
+.s-mots-cote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1em; align-items: stretch; }
+.s-mots-cote .s-mots-groupes { flex-direction: column; gap: .5em; }
+.s-mots-cote .s-mots-visuel { font-size: 1em; }
+.s-mots-face-arriere .s-mots-cote { margin-bottom: calc(var(--s-mots-h) * 1.6); }
+.s-mots-face-arriere .s-mots-cote .s-mots-groupes { margin-bottom: 0; }
+.s-mots-photo { display: block; width: 100%; aspect-ratio: 2.6; object-fit: cover; border-radius: .5em; }
+.s-mots-fface-arriere .s-mots-cote { grid-template-columns: 1fr; gap: 0; }
 .s-mots-col { display: flex; flex-direction: column; min-width: 0; }
 .s-mots-bloc p { margin: 0; }
 .s-mots-etiq {
@@ -959,8 +992,7 @@ html.s-mots-bloque, html.s-mots-bloque body { overflow: hidden; }
 .s-mots-cond .s-mots-cond-vue { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 0; background: #fff; color: var(--s-mots-marine); font-weight: 700; }
 .s-mots-cond .s-mots-cond-vue[aria-pressed="true"] { background: var(--s-mots-marine); color: #fff; text-decoration: underline; text-underline-offset: .25em; }
 .s-mots-cond-n { font-weight: 600; font-variant-numeric: tabular-nums; }
-.s-mots-cond-aide { margin: 8px 0; font-size: 13.5px; color: var(--s-mots-marine-doux); }
-.s-mots-cond-mots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.s-mots-cond-mots { margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .s-mots-cond .s-mots-cond-mot {
   position: relative;
   display: grid;
@@ -976,6 +1008,7 @@ html.s-mots-bloque, html.s-mots-bloque body { overflow: hidden; }
   color: var(--s-mots-marine);
   text-align: left;
 }
+.s-mots-cond .s-mots-cond-mot.s-mots-top { box-shadow: 0 0 0 4px var(--ch-jaune, #FFCE44); }
 .s-mots-cond .s-mots-cond-mot:hover { border-color: var(--s-mots-marine); background: #fff; }
 .s-mots-cond .s-mots-cond-mot[aria-pressed="true"] { border-color: var(--s-mots-marine); background: var(--s-mots-or); box-shadow: 0 0 0 2px var(--s-mots-marine); }
 .s-mots-cond-nom { grid-column: 1 / -1; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
@@ -991,10 +1024,7 @@ html.s-mots-bloque, html.s-mots-bloque body { overflow: hidden; }
 .s-mots-cond .s-mots-cond-fermer { flex: 0 0 auto; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 10px; background: var(--s-mots-marine); color: #fff; font-weight: 700; }
 .s-mots-cond-plus { margin-top: 10px; font-size: 14px; color: var(--s-mots-marine-doux); }
 .s-mots-cond-plus summary { cursor: pointer; font-weight: 700; color: var(--s-mots-marine); min-height: 28px; }
-.s-mots-cond-plus p { margin: 6px 0; }
-.s-mots-cond-notes summary { color: var(--ch-jaune-fort, #6E5400); }
-.s-mots-cond-captures, .s-mots-cond-presse { margin: 8px 0 0; padding-left: 22px; }
-.s-mots-cond-captures li + li { margin-top: 8px; }
+.s-mots-cond-presse { margin: 8px 0 0; padding-left: 22px; }
 .s-mots-cond-presse li + li { margin-top: 4px; }
 .s-mots-cond-presse a { color: var(--s-mots-marine); }
 .s-mots-cond button:focus-visible, .s-mots-cond a:focus-visible, .s-mots-cond summary:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 2px; }

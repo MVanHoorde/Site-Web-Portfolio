@@ -151,12 +151,14 @@
     n('rect', { x: c.x0, y: 0.7, width: c.places, height: 1.05, rx: 0.2, fill: '#1c2142', stroke: '#8C92B8', 'stroke-width': 0.05 }, svg);
     n('text', { x: c.x0 + c.places / 2, y: 1.25, 'font-size': 0.62, fill: '#DfE2F2', 'letter-spacing': 0.2 }, svg).textContent = 'ÉCRAN';
     var etiq = {};
+    // largeur d'un texte, en hauteurs de caractère (Space Grotesk 700)
+    function largeur(s) { return s.split('').reduce(function (n, c) { return n + (/[\s\u00a0\u202f]/.test(c) ? 0.3 : c === 'm' ? 0.92 : /[i.,]/.test(c) ? 0.3 : 0.64); }, 0); }
     EQUIPES.forEach(function (e) {
       var b = boites[e.id]; if (!b) return;
       var g = n('g', {}, svg), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, larg = b[2] - b[0];
       // un bloc bas (le Milieu : un seul rang de zones) serre ses trois lignes
       var bas = b[3] - b[1] < 3.6, k = bas ? 0.78 : 1;
-      etiq[e.id] = { g: g, bas: bas, cx: cx, cy: cy, l: larg, dy: bas ? 0.95 : (larg > 6 ? 1.3 : 1),
+      etiq[e.id] = { g: g, bas: bas, cx: cx, cy: cy, l: larg, dy: bas ? 0.95 : (larg > 6 ? 1.3 : 1), gros: (larg > 6 ? 1.7 : 1.35) * k,
         nom: n('text', { x: cx, y: cy - 1, 'font-size': (larg > 6 ? 1.15 : 0.95) * k }, g),
         val: n('text', { x: cx, y: cy + (bas ? 0.12 : 0.25), 'font-size': (larg > 6 ? 1.7 : 1.35) * k }, g),
         sous: n('text', { x: cx, y: cy + (bas ? 1.12 : 1.4), 'font-size': bas ? 0.55 : 0.62 }, g) };
@@ -195,6 +197,8 @@
         var fort = mode === 'equipes' && (q.force != null ? q.force : (q.texte ? 1 : 0)) > 0.35;
         [t.nom, t.val, t.sous].forEach(function (x) { x.setAttribute('fill', fort ? e.encre : '#fff'); });
         t.val.textContent = q.texte != null ? q.texte : '';
+        // « 63 min » ne tient pas en grand dans une colonne de quatre places : le nombre se serre
+        t.val.setAttribute('font-size', Math.min(t.gros, (t.l - 0.5) / Math.max(1, largeur(t.val.textContent))).toFixed(2));
         t.sous.textContent = q.sous != null ? q.sous : '';
         t.nom.setAttribute('y', q.texte != null ? t.cy - t.dy : t.cy);
       });

@@ -116,7 +116,11 @@ const LUS_IDEE = 700; // une idée, sans document
 
 // cleTri et anon ne servent qu'au tri (tri.ts)
 type Env = { url: string; service: string; cle: string; anon?: string; cleTri?: string };
-type Options = { fetch?: typeof fetch };
+type Options = { fetch?: typeof fetch; maintenant?: number };
+
+/** L'atelier s'arrête tout seul après les deux séances du 18/12/2026 (13 h à Paris), même si une
+ *  salle est restée ouverte. Pour une autre séance : changer la date, puis redéployer. */
+export const FIN = Date.parse("2026-12-18T13:00:00+01:00");
 
 function entetes(origine: string | null): Record<string, string> {
   return {
@@ -192,8 +196,10 @@ export async function traiter(req: Request, env: Env, options: Options = {}): Pr
     new Response(JSON.stringify(corps), { status: statut, headers: { ...h, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   // Le conducteur demande si tout est en place : la clé est là, ou non. Jamais sa valeur.
-  if (req.method === "GET") return repondre({ pret: !!env.cle });
+  const fini = (options.maintenant ?? Date.now()) >= FIN;
+  if (req.method === "GET") return repondre({ pret: !!env.cle && !fini });
   if (req.method !== "POST") return repondre({ erreur: "METHODE" }, 405);
+  if (fini) return repondre({ refus: "FERME" }, 403);
 
   let corps: Record<string, unknown>;
   try {

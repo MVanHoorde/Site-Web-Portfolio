@@ -9,13 +9,12 @@
      Démo 33, vue prof : l'onglet « Signalements » du tableau de bord.
      Repris de prof/index.html (styles .sig, rendreSignalements et son
      écouteur de clics, quandCourt), branché sur FauxBase au lieu de
-     ProfAPI. Les boutons font ce qu'ils font en vrai : ✓ Traité,
-     +0,5 (qui passe le signalement en traité, comme le déclencheur de
-     bdd/schema/026), Supprimer.
+     ProfAPI. Les boutons sont réduits à l'essentiel : « Corrigé,
+     merci ! » passe le signalement en traité et prévient l'élève ;
+     « Remettre à traiter » et « Supprimer » comme en vrai.
      🔴 La RÉPONSE à un signalement existe en base (045) mais n'a pas
-     encore d'écran dans le vrai tableau de bord (DECISIONS.md, 15/11/2026 :
-     « Claude l'écrit en base à la demande »). La démo la laisse essayer,
-     et le dit.
+     encore d'écran dans le vrai tableau de bord (DECISIONS.md, 15/11/2026).
+     La démo la laisse essayer, et le dit.
      ============================================================ -->
 <link rel="stylesheet" href="../../../assets/css/fonts.css">
 <link rel="stylesheet" href="../../assets/demo.css">
@@ -69,8 +68,8 @@ main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
 .sig .sig-act{display:flex;gap:8px;flex-wrap:wrap}
 .sig .sig-act a{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line);
   border-radius:var(--r);background:var(--surface);color:var(--link);text-decoration:none}
-.sig .sig-bonus{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
-.sig .sig-bonus b{color:var(--ok)}
+.sig .sig-merci{font-size:13px;color:var(--ink-soft);margin:0 0 8px}
+.sig .sig-merci b{color:var(--ok)}
 .sig.neuf{animation:arrivee 1.4s ease-out}
 @keyframes arrivee{from{box-shadow:0 0 0 4px #ffd27a}to{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion: reduce){ .sig.neuf{animation:none} }
@@ -114,8 +113,10 @@ main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
     return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
 
   /* Deux signalements d'autres élèves fictifs, pour que la liste ne soit
-     pas vide : l'un déjà traité avec son +0,5 vu, l'autre à traiter.
-     Les textes sont inventés, sur le modèle de ce que les élèves écrivent. */
+     pas vide : l'un déjà corrigé, merci lu par l'élève, l'autre à traiter.
+     Les textes sont inventés, sur le modèle de ce que les élèves écrivent.
+     (bonus_le et bonus_vu_le : les noms de la base pour « merci envoyé »
+     et « merci lu ».) */
   var H = 3600 * 1000, maintenant = Date.now();
   function iso(ms){ return new Date(ms).toISOString(); }
   FauxBase.semer('signalements', [
@@ -161,28 +162,27 @@ main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
     }
     z.innerHTML = liste.map(function(x){
       var neuf = Object.keys(vus).length && !vus[x.id];
-      return '<div class="sig' + (x.traite ? ' traite' : '') + (x.bonus_le ? ' bonus' : '') + (neuf ? ' neuf' : '') + '" data-id="' + echapper(x.id) + '">' +
+      return '<div class="sig' + (x.traite ? ' traite' : '') + (neuf ? ' neuf' : '') + '" data-id="' + echapper(x.id) + '">' +
         '<div class="sig-tete"><b>' + echapper(nomDe(x)) + '</b>' +
         '<span class="sig-classe">2nde démo</span>' +
         '<span>' + echapper(quandCourt(x.cree_le)) + '</span>' +
         '<span>' + echapper(nomSequence(x.cle)) + (x.etape ? ' · étape ' + echapper(x.etape) : '') + '</span>' +
         (x.appareil ? '<span>' + echapper(x.appareil) + '</span>' : '') + '</div>' +
         '<div class="sig-msg">' + echapper(x.message) + '</div>' +
-        (x.bonus_le ? '<div class="sig-bonus"><b>+0,5 accordé</b> ' + echapper(quandCourt(x.bonus_le)) +
-          ' · ' + (x.bonus_vu_le ? '✓ vu par l’élève ' + echapper(quandCourt(x.bonus_vu_le))
+        (x.bonus_le ? '<div class="sig-merci"><b>Merci envoyé</b> ' + echapper(quandCourt(x.bonus_le)) +
+          ' · ' + (x.bonus_vu_le ? '✓ lu par l’élève ' + echapper(quandCourt(x.bonus_vu_le))
                                  : 'l’élève le verra à sa prochaine connexion') + '</div>' : '') +
         '<div class="sig-act">' +
           '<a href="../../../pages/' + encodeURIComponent(x.page) + '.html" target="_blank" rel="noopener">Ouvrir la page</a>' +
-          '<button data-sig-traite="' + (x.traite ? '0' : '1') + '">' + (x.traite ? 'Remettre à traiter' : '✓ Traité') + '</button>' +
-          (x.bonus_le ? '<button data-sig-bonus="0">Retirer le +0,5</button>'
-                      : '<button data-sig-bonus="1" class="primaire" title="Signalement retenu : +0,5 au prochain contrôle. Le signalement passe en traité ; l’élève est prévenu à sa prochaine connexion.">+0,5</button>') +
+          (x.traite ? '<button data-sig-traite="0">Remettre à traiter</button>'
+                    : '<button data-sig-traite="1" class="primaire" title="Le signalement passe dans les traités ; l’élève reçoit un merci.">Corrigé, merci&nbsp;!</button>') +
           '<button data-sig-suppr>Supprimer</button>' +
         '</div>' +
         (x.reponse
           ? '<p class="sig-rep-faite">📬 Votre réponse : «&nbsp;' + echapper(x.reponse) + '&nbsp;» · ' +
             (x.reponse_vu_le ? '✓ lue par l’élève' : 'l’élève la verra à sa prochaine ouverture de page') + '</p>'
           : '<details class="sig-rep"><summary>📬 Répondre à l’élève <i>(pas encore d’écran dans le vrai tableau de bord)</i></summary>' +
-            '<p class="note">En vrai, la base sait porter une réponse et l’élève la voit une fois, dans la même fenêtre que le +0,5. Mais l’écran pour l’écrire reste à faire : pour l’instant, elle est écrite en base à la demande.</p>' +
+            '<p class="note">En vrai, la base sait porter une réponse et l’élève la voit une fois, dans la même fenêtre que le merci. Mais l’écran pour l’écrire reste à faire.</p>' +
             '<textarea rows="2" maxlength="800" placeholder="Merci, c’est corrigé."></textarea>' +
             '<button data-sig-repondre>Envoyer la réponse</button></details>') +
         '</div>';
@@ -196,18 +196,15 @@ main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
     var id = carte.dataset.id;
     var bt = e.target.closest('[data-sig-traite]');
     if(bt){
-      if(bt.dataset.sigTraite === '1') FauxBase.traiterSignalement(id); else FauxBase.remettreATraiter(id);
-      rendreSignalements(); return;
-    }
-    var bb = e.target.closest('[data-sig-bonus]');
-    if(bb){
-      var donner = bb.dataset.sigBonus === '1';
-      if(!donner && !confirm('Retirer le +0,5 de ce signalement ?')) return;
-      if(donner){
-        FauxBase.accorderBonus(id);
-        $('#sig-etat').textContent = '+0,5 enregistré — le signalement est passé dans les traités.';
-        Demo.evenement('+0,5 accordé : l’élève le découvre à sa prochaine ouverture de page (ici, tout de suite).');
-      } else FauxBase.retirerBonus(id);
+      if(bt.dataset.sigTraite === '1'){
+        FauxBase.accorderBonus(id);      /* traité, et l'élève est prévenu */
+        $('#sig-etat').textContent = 'Merci envoyé : le signalement est passé dans les traités.';
+        Demo.evenement('Corrigé, merci ! L’élève le lit à sa prochaine ouverture de page (ici, tout de suite).');
+      } else {
+        FauxBase.remettreATraiter(id);
+        FauxBase.retirerBonus(id);       /* un nouveau merci pourra repartir */
+        $('#sig-etat').textContent = '';
+      }
       rendreSignalements(); return;
     }
     var br = e.target.closest('[data-sig-repondre]');
@@ -219,9 +216,7 @@ main{padding:0 16px 28px;width:100%;max-width:1120px;margin:0 auto}
       rendreSignalements(); return;
     }
     if(e.target.closest('[data-sig-suppr]')){
-      var avecBonus = carte.classList.contains('bonus');
-      if(!confirm('Supprimer ce signalement ? Il ne pourra pas être récupéré.'
-                  + (avecBonus ? '\nSon +0,5 disparaît avec lui (l’élève n’en sera pas prévenu s’il ne l’a pas encore vu).' : ''))) return;
+      if(!confirm('Supprimer ce signalement ? Il ne pourra pas être récupéré.')) return;
       FauxBase.supprimerSignalement(id);
       rendreSignalements();
     }

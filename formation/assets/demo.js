@@ -33,6 +33,36 @@
   try { dansCadre = global.self !== global.top; } catch (e) { dansCadre = true; }
   html.setAttribute('data-vue', vue);
 
+  /* Aucun clic dans une démo ne déplace la fiche autour (Loïc, 17/12) : dans
+     un cadre, scrollIntoView(), focus() et une ancre « #… » font aussi défiler
+     la page qui l'entoure. Ici, seule la démo défile. */
+  if (dansCadre) (function () {
+    var focusNatif = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function () { focusNatif.call(this, { preventScroll: true }); };
+    function ecart(r, haut, h, block, marge) {
+      if (block === 'center') return r.top + r.height / 2 - haut - h / 2;
+      if (block === 'end') return r.bottom - haut - h;
+      if (block === 'nearest') return r.top - marge < haut ? r.top - marge - haut : r.bottom > haut + h ? Math.min(r.bottom - haut - h, r.top - marge - haut) : 0;
+      return r.top - marge - haut;
+    }
+    Element.prototype.scrollIntoView = function (o) {
+      var block = o === false ? 'end' : o && o.block || 'start', behavior = o && o.behavior || 'auto';
+      var marge = parseFloat(getComputedStyle(this).scrollMarginTop) || 0;
+      for (var p = this.parentElement; p && p !== document.body && p !== html; p = p.parentElement) {
+        if (p.scrollHeight <= p.clientHeight || !/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
+        p.scrollBy({ top: ecart(this.getBoundingClientRect(), p.getBoundingClientRect().top, p.clientHeight, block, marge), behavior: behavior });
+      }
+      global.scrollBy({ top: ecart(this.getBoundingClientRect(), 0, global.innerHeight, block, marge), behavior: behavior });
+    };
+    document.addEventListener('click', function (e) {
+      var a = !e.defaultPrevented && e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      e.preventDefault();
+      var cible = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if (cible) cible.scrollIntoView();
+    });
+  })();
+
   /* Une vue peut vivre dans son propre fichier, quand elle charge un moteur
      qui prendrait toute la page (le moteur des séquences, par exemple) :
        data-fichiers="eleve:eleve.html"   (les autres vues : index.html)

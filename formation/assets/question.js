@@ -175,7 +175,7 @@
         '</fieldset>' +
         '<label class="f-q-champ"><span data-invite>Votre message</span><textarea name="texte" rows="4" maxlength="1000"></textarea></label>' +
         '<label class="f-q-champ"><span>Prénom <small>(facultatif, pour que je vous réponde)</small></span><input name="prenom" maxlength="60" autocomplete="given-name"></label>' +
-        '<p class="f-q-mention"><span aria-hidden="true">🔒</span> Lu par Loïc seul, effacé sur demande. Aucun nom d’élève.</p>' +
+        '<p class="f-q-mention"><span aria-hidden="true">🔒</span> Je suis le seul à le lire, je l’efface sur demande. Aucun nom d’élève.</p>' +
         '<p class="f-q-statut" role="status"></p>' +
         '<div class="f-q-actions"><button type="submit" class="f-q-envoi">Envoyer</button><button type="button" class="f-q-copier" data-copier hidden>Copier mon message</button></div>' +
       '</form>' +

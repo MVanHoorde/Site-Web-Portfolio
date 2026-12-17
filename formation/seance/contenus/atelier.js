@@ -5,8 +5,10 @@
  *  prix, sont ceux de la fonction supabase/functions/seance-atelier/
  *  atelier.ts : un essai (atelier_test.ts) vérifie qu'ils se suivent.
  *  « lu », « ecrit » : dollars par million de tokens (prix publics du
- *  15/12/2026). « environ » : le coût d'une demande ordinaire, en cents
- *  de dollar (une page lue, une page et demie écrite).
+ *  15/12/2026), l'unité de la facture et de la base. « euro » : ce que vaut
+ *  un dollar en euros, pour tout ce qui s'affiche (1 € = 1,08 $, Banque de
+ *  France, 04/12/2026). « environ » : le coût d'une demande ordinaire, en
+ *  centimes d'euro (une page lue, une page et demie écrite).
  *  « plafond » : la part de tokens de chacun, réglable en direct dans le
  *  conducteur. Une demande ordinaire en prend environ 4 000, un petit
  *  jeu environ 8 000 : 25 000 laisse passer trois essais, et arrête qui
@@ -16,6 +18,7 @@ window.SEANCE_ATELIER = {
   titre: 'À vous d’essayer',
   sous: 'En ce moment, dans la salle',
   plafond: 25000,
+  euro: 1 / 1.08,
 
   /* les trois chemins : sur la tablette, et sur l'écran avant l'ouverture */
   chemins: [
@@ -36,7 +39,7 @@ window.SEANCE_ATELIER = {
   regle: 'Aucun nom d’élève, aucune note.',
   // au-dessus du bouton d'envoi ; la durée et ses exceptions : LISEZMOI.md, « Ce qui part, ce qui reste »
   depart: 'Votre texte part chez Anthropic, aux États-Unis, qui l’efface en principe sous 30 jours. Rien de personnel, sur vous non plus.',
-  // à l'écran, après « 25 $ pour toute la salle. »
+  // à l'écran, après « 37 € pour toute la salle. »
   budgetPhrase: 'Quand c’est vide, on s’arrête.',
   vide: 'C’est vide, on s’arrête.',
   bilanTitre: 'Ce que la salle a dépensé',
@@ -75,9 +78,14 @@ window.SEANCE_ATELIER = {
     { id: 'haiku', nom: 'Haiku', mot: 'le plus rapide', environ: '0,2', lu: 0.1, ecrit: 0.5 },
     { id: 'sonnet', nom: 'Sonnet', mot: 'l’équilibré', environ: '3', lu: 2, ecrit: 10 },
     { id: 'opus', nom: 'Opus', mot: 'celui avec qui je travaille', environ: '6', lu: 4, ecrit: 20 },
-    { id: 'fable', nom: 'Fable', mot: 'le plus puissant', environ: '12', lu: 8, ecrit: 40 }
+    { id: 'fable', nom: 'Fable', mot: 'le plus puissant', environ: '11', lu: 8, ecrit: 40 }
   ],
   modeleChoisi: 'opus',
+
+  /* l'électricité, à l'écran : wattheures par token écrit, du plus bas au plus
+     haut des trois études citées par la carte « Data center » (60 à 300 Wh pour
+     100 000 tokens écrits). Anthropic ne publie rien : une fourchette, pas une mesure. */
+  energie: { bas: 0.0006, haut: 0.003, phrase: 'd’électricité, selon les études' },
 
   /* quand la part de chacun est prise (essais ou tokens) */
   merci: { titre: 'C’est tout pour vous, merci !', phrase: 'On laisse la place aux autres. Les exemples, eux, sont sans limite.',

@@ -838,7 +838,6 @@
     racine.appendChild(outils);
     var liste = h('ul', 's-nuage-cond-liste');
     racine.appendChild(liste);
-    racine.appendChild(h('p', 's-nuage-cond-note s-pas-projete', 'Un clic masque ou rétablit un mot sur l’écran.'));
 
     /* les champs lexicaux, et ce qui n'a pas trouvé de champ */
     var blocChamps = h('div', 's-nuage-cond-champs');

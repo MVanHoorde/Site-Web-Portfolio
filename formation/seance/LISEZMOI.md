@@ -24,11 +24,10 @@ défaut (un seul navigateur : de quoi répéter seul) ; la base se branche par
   existe toujours ; il suffit de le remettre dans le déroulé pour le montrer.
 - Le quiz v4 (13 questions, des paris) est importé dans Diapason, salle
   `SEANCE`, hors catalogue ; Loïc doit encore auditer ses questions.
-- La base : `bdd/schema/063` et `064` sont **en production** (vérifié en lecture
-  le 15/12) ; `065` (tokens par onglet, tri des mots, atelier limité à son
-  étape) est éprouvé sur un banc local et **reste à coller**. La fonction `seance-atelier` est écrite
-  et testée avec un faux Claude ; **elle n'est pas déployée**, et le vrai
-  Claude n'a jamais été appelé par elle.
+- La base : `bdd/schema/063`, `064`, `065` et `067` sont **en production**
+  (vérifié en lecture le 17/12). La fonction `seance-atelier` est **en ligne** ;
+  sans clé, elle répond `pret: false`. Le vrai Claude n'a pas encore été appelé
+  par elle.
 
 ## Ouvrir en local
 
@@ -40,6 +39,18 @@ puis `http://127.0.0.1:8000/formation/seance/` (le conducteur). En local, les
 pages doivent être ouvertes **dans le même navigateur** : elles se parlent par
 `BroadcastChannel`. La pastille de l'en-tête du conducteur le rappelle :
 « local · ce navigateur » (saumon) ou « en ligne » (vert).
+
+## Téléphone et tablette
+
+Le **téléphone pilote** (`telecommande.html`) : de gros boutons, l'étape, ce qui vient
+ensuite ; les volets « Étapes », « Questions » et « Tout » pour le reste. Elle presse
+les boutons du pilotage complet, gardé dans « Tout » : une seule logique. Ouvrir
+`index.html` sur un téléphone y mène ; `?complet=1` l'évite. La **tablette projette**
+(`projeter.html`) et relit la salle toutes les 900 ms. Elle porte aussi la connexion du
+tableau de bord, que Diapason reprend (`quiz-commun.js`, `hote()`) : une seule connexion.
+La touche **QR**, au pied, met le QR code et l'adresse en grand à l'écran (`_seance.qr`) ;
+« Suivant » ou un deuxième appui le retire, et l'étape reprend où elle en était. Au-delà de
+onze touches (le schéma, les mots), tout se serre (`t-serre`) pour tenir sans défiler.
 
 ## Mode test, mode réel (`lancer.html`)
 
@@ -245,15 +256,15 @@ Vérifié ? »
 
 **Mise en service, par Loïc** (dans l'ordre) :
 
-1. Coller `bdd/schema/065-seance-atelier-tokens-tri.sql` dans l'éditeur SQL (063
-   et 064 y sont déjà). La dernière ligne doit rendre 1, 1, 1, 2, true, false,
-   false.
+1. Fait le 17/12 : les migrations 063 à 065 et 067 sont en base, la fonction est
+   en ligne. 🔴 Elle s'arrête seule le 18/12/2026 à 13 h (constante `FIN` de
+   `atelier.ts`) : pour resservir, changer la date et redéployer.
 2. Les crédits : l'abonnement Max comprend 100 $ de crédits d'API par mois
    (claude.ai, *Settings*, *Billing*, *API credits*). Il faut les rattacher à
    une organisation de la console, et **ce choix ne se change pas seul** :
    [la page d'aide](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers).
 3. Dans la console (platform.claude.com) : un espace de travail « atelier »,
-   une limite de dépense de 25 $, une clé créée **dans cet espace** ; de même un
+   une limite de dépense de 80 $ (40 $ par séance, deux séances), une clé créée **dans cet espace** ; de même un
    espace « tri » pour « Claude range le reste » (les mots du nuage, 25 $ au
    plus en tout ; 400 mots coûtent moins d'un cent).
 4. Depuis `Site-Web-Portfolio/`, dans un terminal à soi. La clé ne se colle ni
@@ -279,7 +290,7 @@ monte d'un coup : la tablette attend et réessaie d'elle-même. Faire partir la
 salle par rangées étale la charge.
 
 Essais : `deno test --allow-env --allow-read supabase/functions/seance-atelier/`
-(27 essais, faux réseau) ; `python -X utf8 _outils/tests/seance-atelier-base.py
+(28 essais, faux réseau) ; `python -X utf8 _outils/tests/seance-atelier-base.py
 --simultane` (063 à 065 sur un Postgres jetable).
 
 ## Le quiz : Diapason dans la séance

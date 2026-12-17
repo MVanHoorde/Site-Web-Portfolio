@@ -15,8 +15,7 @@
  *            « Suivant » ferme la carte ouverte, passe du vote au classement,
  *            puis à l'étape suivante ; il n'ouvre jamais de carte.
  * Captures : contenus/img/mot-<id>.png, affichées quand capture.prete vaut
- *            true. Ce qui manque se lit dans le conducteur (jamais projeté) ;
- *            le cadre de réservation se voit en mode audit (?audit=1).
+ *            true ; le cadre de réservation se voit en mode audit (?audit=1).
  * État partagé : ctx.etat.vue        'vote' (défaut) | 'classement'
  *                ctx.etat.ouverte    (id montré en grand, ou null)
  *                ctx.etat.zoom       (vrai : la capture de la carte ouverte en grand)
@@ -110,6 +109,20 @@
         if (b.m.niveau !== a.m.niveau) return b.m.niveau - a.m.niveau;
         return a.i - b.i;
       });
+  }
+
+  /* Les trois mots les moins connus : un cadre doré, à l'écran et sur les touches. */
+  function moinsConnus(ctx, st) {
+    return tries(ctx, st).slice(0, 3).filter(function (x) { return x.c > 0; }).map(function (x) { return x.m.id; });
+  }
+  /* La couleur suit la part de « je ne connais pas » : vert, ocre, rouge. Le
+   * texte blanc reste lisible partout (contraste 5 au moins). */
+  var TEINTES = [[0, [3, 120, 100]], [30, [138, 100, 20]], [60, [178, 45, 60]]];
+  function teinte(p) {
+    var a = TEINTES[0], b = TEINTES[1], k;
+    if (p > 30) { a = TEINTES[1]; b = TEINTES[2]; }
+    k = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0])));
+    return 'rgb(' + a[1].map(function (v, i) { return Math.round(v + (b[1][i] - v) * k); }).join(',') + ')';
   }
 
   function nbTablettes(ctx) {
@@ -237,6 +250,42 @@
     }));
   }
 
+  /* Le dessin d'une carte, à la place de la bande de vignettes.
+   * decoupe : des mots coupés en tokens ; jauge : une part d'un tout ;
+   * barres : un classement, la ligne « moi » et la ligne « fr » en couleur ;
+   * photo : une image créditée, à gauche des vignettes. */
+  function blocVisuel(m) {
+    var v = m.visuel;
+    if (!v) return null;
+    var corps = [];
+    if (v.type === 'decoupe') {
+      corps = v.lignes.map(function (l) {
+        return h('div', { class: 's-mots-coupe' }, [
+          h('span', { class: 's-mots-coupe-morceaux' }, l.morceaux.map(function (x) { return h('span', { text: x }); })),
+          h('b', { text: l.compte })
+        ]);
+      });
+    } else if (v.type === 'jauge') {
+      corps = [h('div', { class: 's-mots-part' }, [
+        h('span', { style: 'width:' + (100 * v.valeur / v.max) + '%' }), h('b', { text: v.dit })
+      ])];
+    } else if (v.type === 'photo') {
+      corps = [h('img', { class: 's-mots-photo', src: DOSSIER_IMG + v.img, alt: v.alt })];
+    } else if (v.type === 'barres') {
+      corps = [h('div', { class: 's-mots-barres', style: '--s-mots-n:' + Math.ceil(v.items.length / 2) }, v.items.map(function (x) {
+        return h('div', { class: 's-mots-barre' + (x.moi ? ' s-mots-barre-moi' : '') + (x.fr ? ' s-mots-barre-fr' : '') }, [
+          h('span', { text: x.nom }),
+          h('span', { class: 's-mots-barre-piste' }, [h('span', { style: 'width:' + (100 * x.val / v.max) + '%' })]),
+          h('b', { text: String(x.dit || x.val) })
+        ]);
+      }))];
+    }
+    return h('div', { class: 's-mots-groupes s-mots-visuel' }, [
+      h('div', { class: 's-mots-groupe' }, [v.titre ? h('div', { class: 's-mots-etiq', text: v.titre }) : null].concat(corps)
+        .concat(v.pied ? [h('p', { class: 's-mots-visuel-pied', text: v.pied })] : []))
+    ]);
+  }
+
   /* opts : { pct, n (jauge de la salle), lien (presse cliquable),
    *          puce (fonction : la puce « capture » de la projection),
    *          fermer (fonction : le bouton ✕),
@@ -257,10 +306,10 @@
         h('div', { class: 's-mots-etiq', text: 'En une phrase' }),
         h('p', { text: m.phrase })
       ]),
-      h('div', { class: 's-mots-bloc s-mots-prof' }, [
-        h('div', { class: 's-mots-etiq', text: 'Pour un prof' }),
+      m.pourUnProf ? h('div', { class: 's-mots-bloc s-mots-prof' }, [
+        h('div', { class: 's-mots-etiq', text: m.titreProf || 'Pour un prof' }),
         h('p', { text: m.pourUnProf })
-      ]),
+      ]) : null,
       m.piege ? h('div', { class: 's-mots-bloc s-mots-piege' }, [
         h('div', { class: 's-mots-etiq', text: 'Le piège' }),
         h('p', { text: m.piege })
@@ -268,13 +317,15 @@
     ]);
     var plus = h('div', { class: 's-mots-col s-mots-col-plus' }, [
       m.chiffre ? h('div', { class: 's-mots-bloc s-mots-chiffre' }, [
-        h('div', { class: 's-mots-etiq', text: 'Le chiffre' }),
+        h('div', { class: 's-mots-etiq', text: m.chiffre.titre || 'Le chiffre' }),
         h('div', { class: 's-mots-valeur', text: m.chiffre.valeur }),
         h('p', { text: m.chiffre.texte })
       ]) : null,
-      blocPresse(m, opts.lien)
+      m.presse && m.presse.tablette && !opts.lien ? null : blocPresse(m, opts.lien)
     ]);
-    var blocs = [tete, blocGroupes(m), h('div', { class: 's-mots-dos-corps' }, [texte, plus])];
+    var photo = m.visuel && m.visuel.type === 'photo';
+    var blocs = [tete].concat(photo ? [h('div', { class: 's-mots-cote' }, [blocVisuel(m), blocGroupes(m)])] : [blocGroupes(m), blocVisuel(m)])
+      .concat([h('div', { class: 's-mots-dos-corps' }, [texte, plus])]);
     if (opts.enLigne) {
       var cap = captureEnLigne(m, opts.cadre);
       if (cap) blocs.push(cap);
@@ -283,7 +334,7 @@
     if (m.sources && m.sources.length) {
       blocs.push(h('div', { class: 's-mots-sources', text: 'Sources : ' + m.sources.join(' · ') }));
     }
-    return h('div', { class: 's-mots-dos' + (m.groupes ? ' s-mots-dos-dense' : '') }, blocs);
+    return h('div', { class: 's-mots-dos' + (m.groupes || m.visuel ? ' s-mots-dos-dense' : '') }, blocs);
   }
   function jaugeDos(pct, n) {
     return h('div', { class: 's-mots-repart', 'aria-label': pct + ' % ne le connaissaient pas, sur ' + n + ' réponses' }, [
@@ -380,6 +431,10 @@
       c.carte.appendChild(bulle);
     }
 
+    function podium(ids) {
+      MOTS.forEach(function (m) { cartes[m.id].carte.classList.toggle('s-mots-podium', ids.indexOf(m.id) >= 0); });
+    }
+
     function majJauges() {
       var st = stats(ctx);
       var classement = vue === 'classement';
@@ -389,11 +444,13 @@
         var c = cartes[m.id], n = st.c[m.id], p = st.p[m.id];
         c.n = n;
         c.eau.style.height = (base ? 100 * n / base : 0) + '%';
+        c.eau.style.background = teinte(p);
         c.nombre.textContent = classement ? typo(p + ' %') : String(n);
         c.legende.textContent = classement ? '' : (n > 1 ? 'ne connaissent pas' : 'ne connaît pas');
         c.carte.setAttribute('aria-label', nomComplet(m) + ', ' + (classement ? p + ' % ne le connaissent pas' : n + ' sur ' + st.n + ' ne le connaissent pas'));
         if (!classement) pulser(c); else c.vu = n;
       });
+      if (!classement) podium(moinsConnus(ctx, st));
       compteur.innerHTML = '';
       compteur.appendChild(h('b', { text: String(st.n) }));
       compteur.appendChild(document.createTextNode(st.n > 1 ? ' réponses' : ' réponse'));
@@ -421,8 +478,8 @@
       var ordre = vue === 'classement' ? tries(ctx).map(function (x) { return x.m.id; }) : MOTS.map(function (m) { return m.id; });
       ordre.forEach(function (id, i) {
         cartes[id].rang.textContent = vue === 'classement' ? String(i + 1) : '';
-        cartes[id].carte.classList.toggle('s-mots-podium', vue === 'classement' && i < 4);
       });
+      podium(moinsConnus(ctx));
       var cle = ordre.join(',');
       if (cle === ordreMontre) return;
       var premier = !ordreMontre;
@@ -777,7 +834,6 @@
       h('span', { class: 's-mots-cond-vues', role: 'group', 'aria-label': 'Ce que montre l’écran' }, [bVote, bRang]),
       compte
     ]));
-    racine.appendChild(h('p', { class: 's-mots-cond-aide s-pas-projete', text: 'Un mot : sa carte s’ouvre à l’écran. Encore un clic, ou Échap : elle se ferme.' }));
 
     /* la carte ouverte : de quoi parler sans se retourner */
     var ouverteMot = h('b'), ouvertePhrase = h('span');
@@ -819,13 +875,16 @@
     }
 
     function maj() {
-      var e = etatDe(ctx), st = stats(ctx);
+      var e = etatDe(ctx), st = stats(ctx), top = moinsConnus(ctx, st);
       bVote.setAttribute('aria-pressed', e.vue === 'vote' ? 'true' : 'false');
       bRang.setAttribute('aria-pressed', e.vue === 'classement' ? 'true' : 'false');
       compte.textContent = st.n ? st.n + (st.n > 1 ? ' tablettes ont répondu' : ' tablette a répondu') : 'Aucune réponse pour l’instant';
       MOTS.forEach(function (m) {
         var r = refs[m.id], on = e.ouverte === m.id;
         r.eau.style.width = (st.n ? st.p[m.id] : 0) + '%';
+        r.eau.style.background = teinte(st.p[m.id]);
+        r.b.setAttribute('data-teinte', st.n ? teinte(st.p[m.id]) : '');
+        r.b.classList.toggle('s-mots-top', top.indexOf(m.id) >= 0);
         r.pct.textContent = st.n ? typo(st.p[m.id] + ' %') : '–';
         r.b.setAttribute('aria-pressed', on ? 'true' : 'false');
         r.b.setAttribute('aria-label', nomComplet(m) + (st.n ? ', ' + st.p[m.id] + ' % ne le connaissent pas' : '') + (on ? ', ouverte à l’écran' : ''));
@@ -842,21 +901,6 @@
     }
 
     function rendreFixe() {
-      var avecCapture = MOTS.filter(function (m) { return m.capture; });
-      var aPrendre = avecCapture.filter(function (m) { return !m.capture.prete; });
-      if (aPrendre.length) {
-        racine.appendChild(h('details', { class: 's-mots-cond-plus s-pas-projete' }, [
-          h('summary', { text: '📷 ' + aPrendre.length + (aPrendre.length > 1 ? ' captures de Claude manquent' : ' capture de Claude manque') + ' : quoi photographier' }),
-          h('p', { text: 'Les collègues ne voient rien de tout cela : sans capture, la carte s’affiche sans image.' }),
-          h('ol', { class: 's-mots-cond-captures' }, aPrendre.map(function (m) {
-            return h('li', null, [
-              h('b', { text: (m.emoji || '') + ' ' + m.mot + ' : ' }), m.capture.voir, h('br'),
-              h('code', { text: fichierCapture(m) })
-            ]);
-          })),
-          h('p', null, ['Format : ' + FORMAT + '. Déposer chaque image dans ', h('code', { text: CHEMIN_IMG }), ', puis passer « prete » à true dans ', h('code', { text: 'contenus/mots.js' }), '.'])
-        ]));
-      }
       var avecPresse = MOTS.filter(function (m) { return m.presse; });
       if (avecPresse.length) {
         racine.appendChild(h('details', { class: 's-mots-cond-plus' }, [
@@ -866,18 +910,9 @@
             return h('li', null, [
               h('b', { text: m.mot + ' · ' }),
               p.media + ', ' + p.date + ' : ',
-              h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.titre }),
-              p.verifie ? h('small', { text: ' (relu le ' + p.verifie + ')' }) : null
+              h('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: p.titre })
             ]);
           }))
-        ]));
-      }
-      var notes = (DONNEES.notesConducteur || []).concat(
-        MOTS.filter(function (m) { return m.aVerifier; }).map(function (m) { return 'À vérifier : ' + m.mot; }));
-      if (notes.length) {
-        racine.appendChild(h('details', { class: 's-mots-cond-plus s-mots-cond-notes s-pas-projete' }, [
-          h('summary', { text: 'Proposition à valider (' + notes.length + ')' }),
-          h('ul', null, notes.map(function (n) { return h('li', { text: n }); }))
         ]));
       }
     }

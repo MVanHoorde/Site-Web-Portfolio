@@ -197,7 +197,20 @@
       method: 'POST', headers: entetes(false), body: JSON.stringify(corps || {})
     }).then(lireReponse);
   }
+  /* Dans la séance de formation (animer.html?seance=1, un cadre de la
+     projection), Diapason prend la session du tableau de bord, tenue et
+     renouvelée par la page qui l'entoure : une seule connexion le jour J. */
+  function hote() {
+    try {
+      if (global.parent === global || !/[?&]seance=1\b/.test(global.location.search)) return null;
+      var b = global.parent.SeanceBase;
+      return b && b.jetonProf && b.sessionProf && b.sessionProf() ? b : null;
+    } catch (e) { return null; }
+  }
+  function jetonHote(b, acces) { return { access_token: acces, expires_at: 0, hote: true, email: b.sessionProf().email || '' }; }
   function assure() {
+    var h = hote();
+    if (h) return h.jetonProf().then(function (a) { jeton = jetonHote(h, a); }, function () { throw new Error('SESSION_EXPIREE'); });
     if (!jeton) jeton = lireJeton();
     if (!jeton) return Promise.reject(new Error('SESSION_EXPIREE'));
     if (Date.now() < jeton.expires_at) return Promise.resolve();
@@ -235,13 +248,19 @@
       });
   }
   function deconnecter() {
+    if (jeton && jeton.hote) { jeton = null; return; } // la session du tableau de bord ne se ferme pas d'ici
     var j = jeton; jeton = null; ecrireJeton(null);
     if (j && j.access_token) {
       fetch(URL_PROJET + '/auth/v1/logout', { method: 'POST', headers: { apikey: CLE_ANON, Authorization: 'Bearer ' + j.access_token } })
         .catch(function () {});
     }
   }
-  function session() { if (!jeton) jeton = lireJeton(); return jeton; }
+  function session() {
+    var h = jeton ? null : hote();
+    if (h) jeton = jetonHote(h, h.sessionProf().access_token);
+    if (!jeton) jeton = lireJeton();
+    return jeton;
+  }
   function monUid() {
     try {
       var p = session().access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');

@@ -369,7 +369,7 @@ window.SEANCE_DONNEES_COLLEGUES = {
           }
         ]
       },
-      "note": "Les cinq premiers de chaque liste. « Découvrir l’IA » arrive loin derrière. [à compléter par Loïc] : ce qui sera proposé après le 18/12."
+      "note": ""
     },
     {
       "id": "niveau",
@@ -411,7 +411,7 @@ window.SEANCE_DONNEES_COLLEGUES = {
           "libelle": "pour des échanges courts le midi (oui ou peut-être)"
         }
       ],
-      "note": "Charte, équipe de test, partages, midis : je reviens vers vous. [à compléter par Loïc]"
+      "note": ""
     }
   ]
 };

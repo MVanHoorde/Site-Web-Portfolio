@@ -30,21 +30,14 @@ window.FORMATION_QUELLE_IA = {
     { icone: '🔒', besoin: 'Parler d’un élève', outil: 'Aucune', id: '', sous: 'jamais un nom, jamais une copie signée' }
   ],
 
-  /* pourquoi lui utilise Claude : pour, contre, et les mesures */
+  /* pourquoi lui utilise Claude : pour, contre */
   avis: {
     titre: 'Pourquoi j’utilise Claude',
     moiTitre: 'Ce qui me convainc',
-    moi: ['Un feeling, à force d’échanger : plus factuel dans sa façon de répondre.', 'Il comprend souvent ce que j’ai en tête, et va au bout d’un long travail.', 'Une profusion d’idées, qui m’interroge.', 'La protection de la jeunesse : pas de compte avant 18 ans.'],
+    moi: ['La protection de la jeunesse : pas de compte avant 18 ans.', 'Il est plus factuel, dans sa façon de répondre.', 'Il comprend souvent ce que j’ai en tête.', 'Un feeling, à force d’échanger.', 'Une profusion d’idées, qui m’interroge.'],
     reservesTitre: 'Mes réserves',
-    reserves: ['J’ai bien moins utilisé ChatGPT et Copilot : je ne suis pas un spécialiste.', 'Une entreprise américaine.', 'Un développement effréné, alors qu’elle dit vouloir freiner.'],
-    testsTitre: 'Les mesures',
-    tests: [
-      { valeur: '79 %', texte: 'de réponses exactes : 1er d’un test de connaissances' },
-      { valeur: '59 %', texte: 'd’inventions quand il ne sait pas. Gemini : 14 %.', alerte: true },
-      { valeur: '0', texte: 'publicité. ChatGPT gratuit en affiche.' }
-    ],
-    chute: 'Aucune ne dispense de vérifier.',
-    petit: 'Test AA-Omniscience 1.1, Claude Fable 5.2 (compte payant), lu le 15/12/2026.'
+    reserves: ['Une entreprise aux États-Unis.', 'Une course effrénée, alors qu’elle dit vouloir freiner.', 'J’ai bien moins utilisé les autres : je ne suis pas un spécialiste.'],
+    chute: 'Aucune ne dispense de vérifier.'
   },
 
   outils: [
@@ -53,74 +46,65 @@ window.FORMATION_QUELLE_IA = {
       fort: 'Fabriquer une page, un exercice interactif, reprendre un long document.',
       limite: 'Pas d’images : des schémas et des pages. Le compte gratuit a des quotas.',
       age: '18 ans. Donc pas pour nos élèves.',
-      entrainement: 'Vos échanges peuvent servir à l’entraîner. À refuser : Paramètres, Confidentialité.',
-      lien: 'https://claude.ai' },
+      entrainement: 'Vos échanges peuvent servir à l’entraîner. À refuser : Paramètres, Confidentialité.' },
     { id: 'chatgpt', icone: '💬', nom: 'ChatGPT', societe: 'OpenAI, États-Unis',
-      moi: 'Pour créer des images, là où Claude ne sait pas faire.',
+      moi: 'Je l’ai bien moins utilisé que Claude. Il sait créer des images.',
       fort: 'Les images : c’est ChatGPT Images 2.6, un modèle distinct de celui qui écrit.',
       limite: 'Publicité dans les comptes gratuits en France depuis août 2026.',
       age: '13 ans, avec accord parental avant 18 ans.',
-      entrainement: 'Vos échanges peuvent servir à l’entraîner. À refuser : Paramètres, Gestion des données.',
-      lien: 'https://chatgpt.com' },
+      entrainement: 'Vos échanges peuvent servir à l’entraîner. À refuser : Paramètres, Gestion des données.' },
     { id: 'notebook', icone: '📚', nom: 'NotebookLM', devenu: 'Gemini Notebook', societe: 'Google, États-Unis',
-      moi: 'Mon préféré pour réviser à partir de ses propres cours.',
+      moi: 'Mon préféré à conseiller aux élèves, pour réviser. Moi, je ne l’utilise pas.',
       fort: 'Il répond à partir de vos documents, et montre le passage.',
       limite: 'Il ne connaît que ce que vous lui donnez.',
       age: 'Compte Google : 15 ans en France.',
-      entrainement: 'Vos documents ne l’entraînent pas, sauf si vous envoyez un avis.',
-      lien: 'https://notebooklm.google.com' },
+      entrainement: 'Vos documents ne l’entraînent pas, sauf si vous envoyez un avis.' },
     { id: 'canva', icone: '🖼️', nom: 'Canva', societe: 'Canva, Australie',
-      moi: 'Pour les visuels, quand il me manque une image.',
+      moi: 'Très pratique pour créer un visuel. Je l’anime ensuite avec Claude.',
       fort: 'La mise en page : affiche, diaporama, infographie.',
       limite: 'Ce n’est pas un outil pour chercher ou vérifier.',
       age: '13 ans ; Canva Éducation passe par l’établissement.',
-      entrainement: '',
-      lien: 'https://www.canva.com/fr_fr/education/' },
+      entrainement: '' },
     { id: 'mistral', icone: '🗺️', nom: 'Le Chat', devenu: 'Vibe', societe: 'Mistral, France',
-      moi: 'Celui que je préfère pour la souveraineté.',
+      moi: 'J’aimerais l’utiliser, pour la souveraineté. J’ai seulement essayé un petit modèle, sur mon ordinateur.',
       fort: 'Société française, données en Europe par défaut.',
-      limite: 'Derrière les meilleurs dans les tests. Des transferts hors d’Europe restent possibles.',
+      limite: 'Des transferts hors d’Europe restent possibles.',
       age: '13 ans, avec accord parental.',
-      entrainement: 'Vos échanges peuvent servir à l’entraîner. À refuser dans les réglages de confidentialité.',
-      lien: 'https://chat.mistral.ai' },
+      entrainement: 'Vos échanges peuvent servir à l’entraîner. À refuser dans les réglages de confidentialité.' },
     { id: 'gemini', icone: '✨', nom: 'Gemini', societe: 'Google, États-Unis',
-      moi: 'Je l’utilise très peu.',
-      fort: 'Quand il ne sait pas, il le dit plus souvent que les autres.',
+      moi: 'Je ne l’ai pas utilisé.',
+      fort: '',
       limite: 'Des échanges peuvent être relus par des personnes, selon vos réglages.',
       age: 'Compte Google : 15 ans en France.',
-      entrainement: 'À refuser dans le réglage « Historique ».',
-      lien: 'https://gemini.google.com' },
+      entrainement: 'À refuser dans le réglage « Historique ».' },
     { id: 'copilot', icone: '🪟', nom: 'Copilot', societe: 'Microsoft, États-Unis',
-      moi: 'Je l’utilise très peu.',
+      moi: 'Essayé pour organiser mon travail. Pas assez longtemps, pas convaincu : je peux me tromper.',
       fort: 'Il est déjà là, dans Word, Excel et Teams.',
       limite: 'Les règles changent selon le compte : personnel ou établissement.',
-      age: '13 ans, parfois plus.',
-      entrainement: '',
-      lien: 'https://copilot.microsoft.com' }
+      age: '',
+      entrainement: '' }
   ],
 
   regles: {
     titre: 'Avant de commencer',
     liste: [
-      { icone: '🌍', texte: 'Je n’y mets que ce qui pourrait être public.' },
+      { icone: '🌍', texte: 'N’y mettre que ce qui pourrait être public.' },
       { icone: '🚫', texte: 'Aucun nom, aucune copie signée, aucun bulletin.' },
-      { icone: '⚙️', texte: 'Je refuse l’entraînement dans les réglages.' },
+      { icone: '⚙️', texte: 'Refuser l’entraînement dans les réglages.' },
       { icone: '🧒', texte: 'On ne demande jamais à un élève de créer un compte.' },
-      { icone: '🔎', texte: 'Je vérifie avant de m’en servir.' }
+      { icone: '🔎', texte: 'Vérifier avant de s’en servir.' }
     ],
     source: 'Cadre d’usage de l’IA en éducation, ministère, juin 2025.'
   },
 
   sources: [
     { t: 'Claude : conditions (18 ans)', u: 'https://www.anthropic.com/legal/consumer-terms' },
-    { t: 'Claude : sans publicité', u: 'https://www.anthropic.com/news/claude-is-a-space-to-think' },
     { t: 'ChatGPT : publicité en Europe', u: 'https://openai.com/fr-FR/index/chatgpt-ads-expands-across-europe' },
     { t: 'ChatGPT : notes de version (Images 2.6)', u: 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes' },
     { t: 'NotebookLM devient Gemini Notebook', u: 'https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook' },
     { t: 'Google : âge du compte', u: 'https://support.google.com/accounts/answer/1350409?hl=fr' },
     { t: 'Le Chat devient Vibe', u: 'https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe' },
     { t: 'Mistral : où sont les données', u: 'https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data' },
-    { t: 'Test AA-Omniscience', u: 'https://artificialanalysis.ai/evaluations/omniscience' },
-    { t: 'Cadre d’usage du ministère (copie académique)', u: 'https://philosophie.ac-normandie.fr/IMG/pdf/ia-education.pdf' }
+    { t: 'Cadre d’usage du ministère (PDF)', u: 'documents/cadre-usage-ia-education-juin-2025.pdf' }
   ]
 };

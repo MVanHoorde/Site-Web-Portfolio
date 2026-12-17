@@ -1,21 +1,22 @@
 /* ============================================================
- *  hub.js — l'accueil (data-page="accueil") et le hub des dix
- *  portes (data-page="decouvrir") de la formation.
+ *  hub.js — le hub des dix portes (decouvrir.html).
  *
- *  S'appuie sur window.Formation (formation.js), chargé avant, et dans
- *  le hub sur window.FormationVolets (volets.js : fiches à onglets,
- *  relecture de Loïc).
+ *  S'appuie sur window.Formation (formation.js) et sur
+ *  window.FormationVolets (volets.js : fiches à onglets, relecture de
+ *  Loïc), chargés avant.
  *  Rien ne part sur le réseau : favoris et remarques restent sur
  *  l'appareil (formation.js s'en charge).
  *
- *  Hub : l'état vit dans l'adresse, pour qu'un lien ou le bouton
+ *  L'état vit dans l'adresse, pour qu'un lien ou le bouton
  *  « retour » rouvre la même vue :
  *    #porte=accompagner&pole=2nde,tle&q=quiz   (&tout=1, &fav=1, &cdc=1)
  *
  *  Balade (séance du 18/12) : ?profil=la2 dans l'adresse, ou le
- *  profil gardé dans l'onglet (donnees/profils.js), colore les
- *  fiches selon leur proximité ; sans profil, rien ne change.
- *  Coups de cœur (donnees/coups-de-coeur.js) : en doré partout.
+ *  profil gardé dans l'onglet (donnees/profils.js), range les fiches
+ *  de la plus proche à la moins proche, les cinq premières sur fond
+ *  vert ; sans profil, rien ne change.
+ *  Une carte ne montre que le titre, une ligne, l'étoile « coup de
+ *  cœur » (donnees/coups-de-coeur.js), « ▶ démo » et le cœur.
  * ============================================================ */
 (function () {
   'use strict';
@@ -28,7 +29,6 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function txt(s) { return typo(esc(s)); }
   function vide(s) { return s == null || String(s).trim() === ''; }
-  function nf(n) { return typeof n === 'number' ? n.toLocaleString('fr-FR') : String(n == null ? '' : n); }
   function pluriel(n, mot) { return n + NB + mot + (n > 1 ? 's' : ''); }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function couper(s, n) {
@@ -39,83 +39,18 @@
   }
   var calme = (function () { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 
-  /* Liens vers des pages pas encore écrites (coulisses, avenir) : le href
-     est posé ici. Voir le commentaire en tête de index.html. */
-  $$('[data-href]').forEach(function (a) { a.setAttribute('href', a.getAttribute('data-href')); });
-
-
-  /* ======================= ACCUEIL ======================= */
-  function dateLongue(s) {
-    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || '');
-    if (!m) return '';
-    return new Date(+m[3], +m[2] - 1, +m[1]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  var MOIS = { 'juin': 'Juin', 'juil.': 'Juillet', 'août': 'Août', 'sept.': 'Septembre', 'oct.': 'Octobre', 'nov.': 'Novembre', 'déc.': 'Décembre' };
-  function accueil() {
-    var c = (D.cadre && D.cadre.chiffres) || {};
-    var date = dateLongue(D.date_formation);
-    $$('[data-f-date]').forEach(function (e) { if (date) e.textContent = date; });
-    $$('[data-f-nb-fiches]').forEach(function (e) { e.textContent = D.total || D.fiches.length; });
-
-    /* les pôles, avec le nombre de réalisations de chacun */
-    var hp = $('#h-poles');
-    if (hp) hp.innerHTML = D.poles.map(function (p) {
-      var n = D.fiches.filter(function (f) { return (f.poles || []).indexOf(p.id) >= 0; }).length;
-      return '<a class="h-puce" href="decouvrir.html#pole=' + encodeURIComponent(p.id) + '">' + esc(p.nom) +
-        ' <span class="h-n">' + n + '</span></a>';
-    }).join('');
-
-    /* les chiffres : seulement ceux qui existent dans cadre.json */
-    var tuiles = [
-      { v: c.heures_tracables, avant: 'au moins', apres: NB + 'h', l: 'de travail traçables' + (c.periode ? ' (' + c.periode + ')' : '') },
-      { v: c.comptes_eleves_site, l: 'comptes élèves sur le site du cours' + (c.classes_et_groupes ? ', dans ' + c.classes_et_groupes + ' classes et groupes' : '') },
-      { v: c.reponses_ecrites, l: 'réponses écrites par des élèves sur le site' },
-      { v: c.retours_enseignant, l: 'retours écrits par des enseignants sur ces réponses' },
-      { v: c.enseignants_avec_compte, l: 'enseignants ont un compte sur le site' + (c.collegues_utilisateurs ? ' ; ' + c.collegues_utilisateurs + ' collègues s’en servent' : '') },
-      { v: c.signalements, l: 'erreurs signalées par des élèves avec le bouton 🐞, depuis octobre' }
-    ].filter(function (t) { return t.v != null && t.v !== ''; });
-    var hc = $('#h-chiffres');
-    if (hc) hc.innerHTML = tuiles.map(function (t) {
-      return '<div class="f-chiffre">' + (t.avant ? '<small>' + esc(t.avant) + '</small>' : '') +
-        '<b>' + esc(nf(t.v)) + (t.apres || '') + '</b><span>' + txt(t.l) + '</span></div>';
-    }).join('');
-
-    var dec = (c.heures_par_mois || []).filter(function (m) { return m.note; })[0];
-    var hs = $('#h-source');
-    if (hs) hs.innerHTML = (c.source ? 'D’où viennent ces chiffres' + NB + ': ' + txt(c.source) : '') +
-      (dec ? ' ' + esc(MOIS[dec.mois] || dec.mois) + ' est ' + txt(dec.note) + '.' : '');
-
-    /* « Du temps » : la phrase se construit sur les vrais chiffres */
-    var ht = $('#h-temps-phrase');
-    if (ht && c.heures_tracables) {
-      var p = 'Au moins ' + nf(c.heures_tracables) + NB + 'heures traçables en six mois' +
-        (c.jours_travailles ? ', réparties sur ' + nf(c.jours_travailles) + NB + 'jours' : '') + '.';
-      if (c.part_week_end != null || c.part_apres_21h != null) {
-        p += ' Une bonne part tombe en dehors des heures de cours' + NB + ':' +
-          (c.part_week_end != null ? ' ' + c.part_week_end + NB + '% le week-end' : '') +
-          (c.part_week_end != null && c.part_apres_21h != null ? ',' : '') +
-          (c.part_apres_21h != null ? ' ' + c.part_apres_21h + NB + '% après 21' + NB + 'h' : '') + '.';
-      }
-      ht.textContent = p;
-    }
-  }
-
   /* ======================= HUB ======================= */
   function decouvrir() {
     var V = window.FormationVolets;
     if (!V) return;
-    var TYPES = {
-      scinde: { ic: '◧', nom: 'Démo côte à côte' },
-      bascule: { ic: '⇄', nom: 'Démo à plusieurs vues, une à la fois' },
-      seule: { ic: '▢', nom: 'Démo à une seule vue' },
-      aucune: { ic: '✎', nom: 'Sans démo : des extraits ou mon retour' }
-    };
     var etat = { porte: '', poles: [], q: '', tout: false, fav: false, cdc: false };
 
     /* --- coups de cœur et profil de balade (fichiers facultatifs) --- */
-    var CDC = {};
-    (window.FORMATION_COUPS_DE_COEUR || []).forEach(function (c) { if (c && c.id && F.fiche(String(c.id))) CDC[String(c.id)] = c; });
+    var CDC = {};   // numéro de la fiche → son rang dans la liste, à partir de 1
+    (window.FORMATION_COUPS_DE_COEUR || []).forEach(function (c, i) {
+      var x = c && c.id ? F.fiche(String(c.id)) : null;
+      if (x && !CDC[x.id]) CDC[x.id] = i + 1;
+    });
     var aDesCdc = Object.keys(CDC).length > 0;
     var P = window.FORMATION_PROFILS || null;
     var profil = null, NIV = {}, RANG = {};
@@ -137,7 +72,6 @@
       history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
       rendre();
     }
-    var NOMS_NIV = { 3: 'Pour vous', 2: 'Proche', 1: 'Un peu' };
     var index = {};
     D.fiches.forEach(function (f) {
       index[f.id] = norm([f.id, f.titre, f.exemple, f.accroche].concat(V.liste(f).map(function (v) {
@@ -145,9 +79,8 @@
       })).join(' '));
     });
 
-    /* dans une porte : trois réalisations d'abord (donnees/a-voir-dabord.js,
-       ou les plus proches du profil), les autres repliées */
-    var VITRINE = window.FORMATION_A_VOIR_DABORD || {}, NB_DABORD = 3, deplie = {};
+    /* dans une porte, celles-ci d'abord (donnees/a-voir-dabord.js) */
+    var VITRINE = window.FORMATION_A_VOIR_DABORD || {};
 
     var nav = $('#h-portes'), res = $('#h-resultats'), cartes = $('#h-cartes'), champ = $('#h-q');
 
@@ -185,12 +118,17 @@
     }
 
     function mots() { return norm(etat.q).split(/\s+/).filter(Boolean); }
-    function filtreActif() { return !!(etat.poles.length || etat.q.trim() || etat.fav || etat.cdc); }
-    function garde(f, m, sansPorte) {
-      if (!sansPorte && etat.porte && F.maison(f) !== etat.porte) return false;
+    function filtreActif() { return !!(etat.poles.length || etat.q.trim()); }
+    function vueOuverte() { return !!(etat.porte || etat.tout || etat.fav || etat.cdc); }
+    /* filtres : le public et la recherche ; vues : une porte, tout, les favoris,
+       les coups de cœur (en ouvrir une ferme les autres) */
+    function garde(f, m, sansVue) {
       if (etat.poles.length && !etat.poles.some(function (p) { return (f.poles || []).indexOf(p) >= 0; })) return false;
-      if (etat.fav && !F.favoris.a(f.id)) return false;
-      if (etat.cdc && !CDC[f.id]) return false;
+      if (!sansVue) {
+        if (etat.porte && F.maison(f) !== etat.porte) return false;
+        if (etat.fav && !F.favoris.a(f.id)) return false;
+        if (etat.cdc && !CDC[f.id]) return false;
+      }
       for (var i = 0; i < m.length; i++) if (index[f.id].indexOf(m[i]) < 0) return false;
       return true;
     }
@@ -201,64 +139,49 @@
     }).join('');
 
     function portes(m) {
-      var actif = filtreActif();
-      nav.classList.toggle('compact', !!(etat.porte || etat.tout || actif));
+      var filtre = filtreActif();
+      nav.classList.toggle('compact', filtre || vueOuverte());
       nav.innerHTML = D.portes.map(function (p) {
         var toutes = F.fichesDe(p.id);
         var n = toutes.filter(function (f) { return garde(f, m, true); }).length;
         var ouverte = etat.porte === p.id;
-        var href = hash(avec({ porte: ouverte ? '' : p.id, tout: false })) || '#';
-        var compte = window.FORMATION_RELECTURE && !toutes.length ? '🚧 en travaux' : actif ? n + ' sur ' + toutes.length : pluriel(toutes.length, 'réalisation');
+        var href = hash(avec({ porte: ouverte ? '' : p.id, tout: false, fav: false, cdc: false })) || '#';
+        var compte = window.FORMATION_RELECTURE && !toutes.length ? '🚧 en travaux' : filtre ? String(n) : '';
         return '<a class="h-porte' + (ouverte ? ' ouverte' : '') + (n ? '' : ' vide') + '" href="' + esc(href) + '"' +
           ' style="--c: var(--p-' + esc(p.id) + ')"' + (ouverte ? ' aria-current="true"' : '') + '>' +
           '<span class="h-porte-ic" aria-hidden="true">' + esc(p.icone) + '</span>' +
           '<span class="h-porte-nom">' + esc(p.nom) + '</span>' +
           '<span class="h-porte-phrase">' + txt(p.phrase) + '</span>' +
-          '<span class="h-porte-n">' + compte + '</span></a>';
+          (compte ? '<span class="h-porte-n">' + compte + '</span>' : '') + '</a>';
       }).join('');
+      /* téléphone : les portes défilent sur une ligne, l'ouverte reste visible */
+      var o = $('.ouverte', nav);
+      if (o) nav.scrollLeft = o.offsetLeft - nav.offsetLeft - 16;
     }
 
     function ligneAudit(f) {
       var lue = V.relues.a(f.id);
       var r = F.remarques.lire(f.id), m = V.manquants(f);
-      return '<p class="h-carte-audit"><span class="f-pastille f-statut" data-statut="' + (lue ? 'valide' : 'brouillon') + '">' +
+      return '<p class="h-carte-audit">n°' + NB + esc(f.id) + ' <span class="f-pastille f-statut" data-statut="' + (lue ? 'valide' : 'brouillon') + '">' +
         (lue ? '✔ relue par Loïc' : '○ pas encore relue') + '</span>' +
         (r.texte || r.verdict ? ' <span class="f-pastille" title="Remarque écrite sur cet appareil">💬 ' + esc(r.verdict || 'remarque') + '</span>' : '') +
         (m.length ? ' <span class="tresmuet">vide' + NB + ': ' + esc(m.join(' · ')) + '</span>' : '') + '</p>';
     }
 
+    function aDemo(f) {
+      return V.liste(f).some(function (v) { var d = v.demo || {}; return !!d.type && d.type !== 'aucune' && !d.absente; });
+    }
+
     function carte(f) {
-      var d = f.demo || {}, ty = TYPES[d.type] || TYPES.seule, l = f.volets || [];
-      /* fiche à onglets : combien de démos, plutôt que leur forme */
-      var nd = l.filter(function (v) { return v.demo.type !== 'aucune' && !v.demo.absente; }).length;
-      var p0 = (f.portes || [])[0] || 'coulisses';
-      var accroche = f.accroche || (f.enBref ? couper(f.enBref, 170) : '');
-      var fav = F.favoris.a(f.id);
-      var niv = profil ? (NIV[f.id] || 0) : 0, cdc = CDC[f.id];
-      var cl = 'h-carte' + (niv ? ' h-proche h-proche-' + niv : '') + (cdc ? ' h-cdc' : '');
-      return '<li class="' + cl + '" style="--c: var(--p-' + esc(p0) + ')">' +
-        (cdc || niv === 3 ? '<p class="h-marques">' +
-          (niv === 3 ? '<span class="h-pour-vous">Pour vous</span>' : '') +
-          (cdc ? '<span class="h-mention-cdc"><span aria-hidden="true">★</span> Coup de cœur</span>' : '') + '</p>' : '') +
-        '<div class="h-carte-haut">' +
-          '<span class="h-num">n°' + NB + esc(f.id) + '</span>' +
-          (nd > 1 ? '<span class="h-type h-type-n">▶ ' + pluriel(nd, 'démo') + '</span>' :
-            '<span class="h-type" title="' + esc(ty.nom) + '"><span aria-hidden="true">' + ty.ic + '</span><span class="f-cache">' + esc(ty.nom) + '</span></span>') +
-          (d.absente ? '<span class="h-construction">en construction</span>' : '') +
-          '<button type="button" class="h-coeur" data-coeur="' + esc(f.id) + '" aria-pressed="' + fav + '" title="Ça me parle">' +
-            '<span aria-hidden="true">♥</span><span class="f-cache">Ça me parle' + NB + ': n°' + NB + esc(f.id) + '</span></button>' +
-        '</div>' +
+      var ligne = f.exemple || couper(f.accroche || f.enBref, 110), cdc = CDC[f.id], demo = aDemo(f);
+      return '<li class="h-carte' + (cdc ? ' h-cdc' : '') + (profil && NIV[f.id] === 3 ? ' h-proche' : '') + '" style="--c: var(--p-' + esc(F.maison(f) || 'coulisses') + ')">' +
         '<h3 class="h-carte-titre"><a href="' + esc(F.urlFiche(f.id)) + '">' + txt(f.titre) + '</a></h3>' +
-        (f.exemple ? '<p class="h-exemple">' + txt(f.exemple) + '</p>' : '') +
-        (accroche ? '<p class="h-accroche">' + txt(accroche) + '</p>' : '') +
-        (l.length ? '<p class="h-carte-onglets">' + l.map(function (v) { return '<span>' + txt(v.onglet) + '</span>'; }).join(' ') + '</p>' : '') +
-        (cdc && cdc.pourquoi ? '<p class="h-cdc-pourquoi">' + txt(cdc.pourquoi) + '</p>' : '') +
-        (niv && niv < 3 ? '<span class="f-cache">' + esc(NOMS_NIV[niv]) + ' de votre profil</span>' : '') +
-        (F.audit && vide(f.accroche) ? '<p><span class="f-a-rediger">accroche à rédiger</span></p>' : '') +
-        '<p class="h-carte-poles">' + (f.poles || []).map(function (id) {
-          var p = F.pole(id);
-          return '<span class="f-pastille">' + esc(p ? p.nom : id) + '</span>';
-        }).join(' ') + '</p>' +
+        '<button type="button" class="h-coeur" data-coeur="' + esc(f.id) + '" aria-pressed="' + F.favoris.a(f.id) + '" title="Ça me parle">' +
+          '<span aria-hidden="true">♥</span><span class="f-cache">Ça me parle' + NB + ': ' + txt(f.titre) + '</span></button>' +
+        (vide(ligne) ? '' : '<p class="h-exemple">' + txt(ligne) + '</p>') +
+        (cdc || demo ? '<p class="h-marques">' +
+          (cdc ? '<span class="h-mention-cdc"><span aria-hidden="true">★</span> Coup de cœur</span>' : '') +
+          (demo ? '<span class="h-mention-demo"><span aria-hidden="true">▶</span> démo</span>' : '') + '</p>' : '') +
         (F.audit ? ligneAudit(f) : '') +
         '</li>';
     }
@@ -268,14 +191,17 @@
       ent.style.removeProperty('--c');
       if (etat.porte) {
         var p = F.porte(etat.porte);
-        ic = p.icone; titre = p.nom; phrase = p.phrase;
-        fermer = '<a class="h-puce" href="' + esc(hash(avec({ porte: '' })) || '#') + '">Fermer <span aria-hidden="true">✕</span></a>';
+        ic = p.icone; titre = p.nom; phrase = p.phrase || '';
         ent.style.setProperty('--c', 'var(--p-' + p.id + ')');
       } else if (etat.tout) titre = 'Toutes les réalisations';
-      else if (etat.fav && !etat.poles.length && !etat.q && !etat.cdc) titre = 'Ce qui vous a parlé';
-      else if (etat.cdc && !etat.poles.length && !etat.q && !etat.fav) { titre = 'Mes coups de cœur'; ic = '★'; }
-      else if (profil && !filtreActif()) titre = 'Votre balade';
+      else if (etat.fav) titre = 'Ce qui vous a parlé';
+      else if (etat.cdc) { titre = 'Mes coups de cœur'; ic = '★'; }
+      else if (profil && !filtreActif()) {
+        titre = 'Votre balade'; phrase = profil.qui.libelle + ' · ' + profil.besoin.libelle;
+        fermer = '<button type="button" class="h-puce" data-fermer-profil>Fermer <span aria-hidden="true">✕</span></button>';
+      }
       else titre = 'Les réalisations retenues';
+      if (vueOuverte()) fermer = '<a class="h-puce" href="' + esc(hash(avec({ porte: '', tout: false, fav: false, cdc: false })) || '#') + '">Fermer <span aria-hidden="true">✕</span></a>';
       ent.innerHTML = (ic ? '<span class="h-ep-ic" aria-hidden="true">' + esc(ic) + '</span>' : '') +
         '<div class="h-ep-texte"><h2 id="h-res-titre">' + esc(titre) + '</h2>' + (phrase ? '<p>' + txt(phrase) + '</p>' : '') + '</div>' + fermer;
     }
@@ -285,15 +211,14 @@
       portes(m);
       $$('#h-poles [data-pole]').forEach(function (b) { b.setAttribute('aria-pressed', String(etat.poles.indexOf(b.getAttribute('data-pole')) >= 0)); });
       $('#h-fav').setAttribute('aria-pressed', String(etat.fav));
-      var bc = $('#h-cdc');
-      if (bc) { bc.hidden = !aDesCdc; bc.setAttribute('aria-pressed', String(etat.cdc)); }
-      bandeauProfil();
+      $('#h-cdc').hidden = !aDesCdc;
+      $('#h-cdc').setAttribute('aria-pressed', String(etat.cdc));
       var tout = $('#h-tout');
-      tout.setAttribute('href', hash(avec({ porte: '', tout: true })));
+      tout.setAttribute('href', hash(avec({ porte: '', tout: true, fav: false, cdc: false })));
       if (etat.tout) tout.setAttribute('aria-current', 'true'); else tout.removeAttribute('aria-current');
       $('#h-effacer').hidden = !filtreActif();
 
-      var visible = !!(etat.porte || etat.tout || filtreActif() || profil);
+      var visible = vueOuverte() || filtreActif() || !!profil;
       res.hidden = !visible;
       if (!visible) { cartes.innerHTML = ''; return; }
       res.setAttribute('aria-labelledby', 'h-res-titre');
@@ -301,52 +226,28 @@
       var liste = D.fiches.filter(function (f) { return garde(f, m, false); });
       if (profil) {
         /* la balade seule : les fiches proches ; ailleurs : les plus proches d'abord */
-        if (!etat.porte && !etat.tout && !filtreActif()) liste = liste.filter(function (f) { return NIV[f.id] > 0; });
+        if (!vueOuverte() && !filtreActif()) liste = liste.filter(function (f) { return NIV[f.id] > 0; });
         liste.sort(function (a, b) { return RANG[a.id] - RANG[b.id]; });
       }
-      var pliable = !!etat.porte && !filtreActif() && liste.length > NB_DABORD + 1;
-      if (pliable && !profil) {
+      if (etat.porte && !profil) {
         var choisies = VITRINE[etat.porte] || [];
         liste = choisies.map(function (id) { return liste.filter(function (f) { return f.id === id; })[0]; }).filter(Boolean)
           .concat(liste.filter(function (f) { return choisies.indexOf(f.id) < 0; }));
-      }
-      var plie = pliable && !deplie[etat.porte], bs = $('#h-suite');
-      cartes.innerHTML = (plie ? liste.slice(0, NB_DABORD) : liste).map(carte).join('');
-      if (bs) {
-        bs.hidden = !plie;
-        bs.textContent = 'Voir les ' + (liste.length - NB_DABORD) + ' autres';
-      }
-      $('#h-rien').hidden = liste.length > 0;
-      var n = liste.length, filtres = [];
+      } else if (etat.cdc) liste.sort(function (a, b) { return CDC[a.id] - CDC[b.id]; });
+      cartes.innerHTML = liste.map(carte).join('');
+      var n = liste.length, filtres = [], sansCoeur = etat.fav && !F.favoris.liste().length;
+      $('#h-rien').hidden = n > 0;
+      $('#h-rien-dit').innerHTML = sansCoeur ?
+        'Vous n’avez encore rien marqué. Le cœur <span aria-hidden="true">♥</span> d’une réalisation la garde ici, pour y revenir plus tard.' :
+        'Aucune réalisation ne correspond à ces filtres.';
+      $('#h-rien-effacer').textContent = sansCoeur ? 'Tout voir' : 'Effacer les filtres';
       if (etat.poles.length) filtres.push(etat.poles.map(function (id) { return F.pole(id).nom; }).join(' ou '));
       if (etat.q.trim()) filtres.push('« ' + etat.q.trim() + ' »');
-      if (etat.fav) filtres.push('favoris');
-      if (etat.cdc) filtres.push('coups de cœur');
-      $('#h-compte').textContent = (plie ? (profil ? 'Les 3 plus proches de vous' : 'À voir d’abord') + ' · ' + NB_DABORD + ' sur ' + n : n ? pluriel(n, 'réalisation') : 'Aucune réalisation') + (filtres.length ? NB + '· ' + filtres.join(' · ') : '');
+      $('#h-compte').textContent = filtres.length && n ? pluriel(n, 'réalisation') + NB + '· ' + filtres.join(' · ') : '';
       majAudit();
     }
 
-    /* le bandeau du profil : qui, la légende des trois intensités, effacer */
-    function bandeauProfil() {
-      var h = $('#h-profil'); if (!h) return;
-      h.hidden = !profil;
-      if (!profil) { h.innerHTML = ''; h.removeAttribute('data-code'); return; }
-      if (h.getAttribute('data-code') === profil.code) return;
-      h.setAttribute('data-code', profil.code);
-      h.innerHTML = '<div class="h-profil-texte"><p class="h-etiquette">Votre balade</p>' +
-        '<p class="h-profil-qui"><span aria-hidden="true">' + esc(profil.qui.icone) + '</span> ' + esc(profil.qui.libelle) +
-        ' <span class="h-profil-sep" aria-hidden="true">·</span> <span aria-hidden="true">' + esc(profil.besoin.icone) + '</span> ' + esc(profil.besoin.libelle) + '</p></div>' +
-        '<ul class="h-profil-legende" aria-label="Légende des couleurs">' +
-          '<li><span class="h-pastille-niv h-niv-3" aria-hidden="true"></span>Pour vous</li>' +
-          '<li><span class="h-pastille-niv h-niv-2" aria-hidden="true"></span>Proche</li>' +
-          '<li><span class="h-pastille-niv h-niv-1" aria-hidden="true"></span>Un peu</li>' +
-          (aDesCdc ? '<li><span class="h-pastille-niv h-niv-cdc" aria-hidden="true">★</span>Coup de cœur</li>' : '') +
-        '</ul>' +
-        '<button type="button" class="h-puce h-effacer" id="h-profil-effacer">Effacer mon profil <span aria-hidden="true">✕</span></button>';
-      $('#h-profil-effacer').addEventListener('click', effacerProfil);
-    }
-
-    function effacer() { etat.poles = []; etat.q = ''; etat.fav = false; etat.cdc = false; if (champ) champ.value = ''; remplacer(); }
+    function effacer() { etat.poles = []; etat.q = ''; if (champ) champ.value = ''; remplacer(); }
 
     /* --- écouteurs --- */
     $('#h-poles').addEventListener('click', function (e) {
@@ -355,15 +256,17 @@
       if (i >= 0) etat.poles.splice(i, 1); else etat.poles.push(id);
       remplacer();
     });
-    $('#h-fav').addEventListener('click', function () { etat.fav = !etat.fav; remplacer(); });
-    if ($('#h-cdc')) $('#h-cdc').addEventListener('click', function () { etat.cdc = !etat.cdc; remplacer(); });
-    if ($('#h-suite')) $('#h-suite').addEventListener('click', function () {
-      deplie[etat.porte] = true; rendre();
-      var l = cartes.children[NB_DABORD], a = l && l.querySelector('a'); if (a) a.focus();
-    });
+    function vue(nom) {
+      var oui = !etat[nom];
+      etat.porte = ''; etat.tout = etat.fav = etat.cdc = false; etat[nom] = oui;
+      remplacer();
+    }
+    $('#h-fav').addEventListener('click', function () { vue('fav'); });
+    $('#h-cdc').addEventListener('click', function () { vue('cdc'); });
     $('#h-effacer').addEventListener('click', effacer);
     $('#h-rien-effacer').addEventListener('click', function () {
-      if (filtreActif()) effacer(); else { etat.porte = ''; etat.tout = true; remplacer(); }
+      if (!filtreActif() || (etat.fav && !F.favoris.liste().length)) { etat.porte = ''; etat.fav = etat.cdc = false; etat.tout = true; }
+      effacer();
     });
     var minuterie = null;
     if (champ) {
@@ -375,6 +278,7 @@
         if (e.key === 'Enter') { e.preventDefault(); etat.q = champ.value; remplacer(); defiler(true); }
       });
     }
+    res.addEventListener('click', function (e) { if (e.target.closest('[data-fermer-profil]')) effacerProfil(); });
     cartes.addEventListener('click', function (e) {
       var b = e.target.closest('[data-coeur]'); if (!b) return;
       F.favoris.basculer(b.getAttribute('data-coeur'));
@@ -383,12 +287,12 @@
       if (etat.fav) { rendre(); return; }
       $$('[data-coeur]', cartes).forEach(function (b) { b.setAttribute('aria-pressed', String(F.favoris.a(b.getAttribute('data-coeur')))); });
     });
-    function defiler(force) {
+    function defiler(force, sec) {
       if (res.hidden) return;
       var haut = res.getBoundingClientRect().top;
-      if (force || haut > window.innerHeight * 0.55 || haut < 0) res.scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
+      if (force || haut > window.innerHeight * 0.55 || haut < 0) res.scrollIntoView({ block: 'start', behavior: calme || sec ? 'auto' : 'smooth' });
     }
-    window.addEventListener('hashchange', function () { lire(); rendre(); if (etat.porte || etat.tout) defiler(false); });
+    window.addEventListener('hashchange', function () { lire(); rendre(); if (vueOuverte()) defiler(false); });
 
     /* --- mode audit : compteurs et export des remarques --- */
     function majAudit() {
@@ -463,24 +367,11 @@
     panneauAudit();
     lire();
     rendre();
+    /* retour d'une fiche vers son thème : les cartes tout de suite ; le bouton
+       « précédent » du navigateur, lui, retrouve seul sa place */
+    var nav0 = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (vueOuverte() && !(nav0 && nav0.type === 'back_forward')) window.addEventListener('load', function () { defiler(false, true); });
   }
 
-  /* les décomptes écrits dans les pages, recalculés d'après les fiches :
-     [data-f-nb-demos] fiches avec au moins une démo, [data-f-nb-sans-demo] fiches sans aucune */
-  function decomptes() {
-    var demos = 0, sans = 0;
-    D.fiches.forEach(function (f) {
-      var d = f.demo || {};
-      if (d.type === 'aucune') sans++;
-      else if (!d.absente) demos++;
-    });
-    $$('[data-f-nb-demos]').forEach(function (e) { e.textContent = demos; });
-    $$('[data-f-nb-sans-demo]').forEach(function (e) { e.textContent = sans; });
-  }
-
-  /* en dernier : MOIS et les autres var ci-dessus sont alors posées */
-  var page = document.body.getAttribute('data-page');
-  decomptes();
-  if (page === 'accueil') accueil();
-  if (page === 'decouvrir') decouvrir();
+  if (document.body.getAttribute('data-page') === 'decouvrir') decouvrir();
 })();

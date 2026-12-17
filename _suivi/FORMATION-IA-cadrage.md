@@ -50,9 +50,9 @@ portes de `formation/donnees/cadre.json`), `fiche.html?f=NN`, `coulisses.html`,
 `formation/donnees/fiches.js` (généré, jamais édité à la main). Le hub est
 statique : ni base, ni compte, ni requête hors du site.
 
-**30 fiches pour 49 réalisations** (Loïc, 15/12 : « 49, c'est trop long ») :
-12 fiches en réunissent plusieurs, en onglets. Table de passage :
-`formation/donnees/regroupements.json`.
+**29 fiches pour 49 réalisations** (Loïc, 15/12 : « 49, c'est trop long » ; 17/12 :
+textes refaits avec ses notes). Tout le texte vit dans `formation/donnees/textes.json`,
+qui porte aussi la table de passage des anciens numéros (`anciens`).
 Le tableau ci-dessous garde les numéros des réalisations. Chaque réalisation a son retour
 (pourquoi, ce qui a marché, ce qui a raté, ce que ça a coûté, ce que ça
 apporte, « Pour vous »), un verdict proposé, des chiffres et des traces datées,

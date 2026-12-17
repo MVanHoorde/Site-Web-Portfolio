@@ -3,10 +3,9 @@
  *  après « Une dernière chose… » (demande de Loïc, 16/12/2026).
  *
  *  TABLETTE : quatre questions en touches rapides, puis « Autre remarque ».
- *  PROJECTION (ctx.etat.vue) : 0 l'invitation et le nombre d'avis reçus ;
- *    1 le résumé, seulement si Loïc avance. Les remarques écrites n'y
- *    paraissent jamais.
- *  CONDUCTEUR : les totaux, les remarques, l'export CSV.
+ *  PROJECTION : l'invitation et le nombre d'avis reçus, rien d'autre.
+ *  CONDUCTEUR et TÉLÉPHONE : les totaux, les moments aimés, les remarques ;
+ *    l'export CSV sur le conducteur.
  *  RÉPONSES : 'note' et 'rythme' (un id), 'utile' et 'maintenant' (des
  *    listes d'id), 'remarque' (un texte). Sans nom.
  *  Questions et choix : QUESTIONS, ci-dessous. Les id servent de clés : ne
@@ -39,37 +38,17 @@
     });
     return { c: c, n: n };
   }
-  function vue(ctx) { return Number(ctx.etat && ctx.etat.vue) === 1 ? 1 : 0; }
+
+  /* en fin de séance, une fois : ce que l'IA a fait, ce que Loïc a fait (demande du 17/12) */
+  var MENTION = '<p class="s-monavis-ia"><b>Une création assistée par IA : Claude Opus 5.5.</b> Je lui confie le code, la mise en page, les recherches. Les idées, les choix et la relecture sont de moi.</p>';
 
   function projeter(el, ctx) {
-    var der = -1;
     el.classList.add('s-monavis');
+    el.innerHTML = '<div class="s-monavis-scene s-monavis-v0"><p class="s-monavis-ic" aria-hidden="true">🙏</p><h2>Votre avis, en une minute</h2><p class="s-monavis-sous">Sur votre tablette, sans votre nom. Vous pouvez tout dire.</p><p class="s-monavis-n"><b data-n>0</b> <span data-l>avis reçu</span></p>' + MENTION + '</div>';
     function maj() {
-      var v = vue(ctx), x = compter(ctx);
-      if (v !== der) {
-        der = v;
-        el.innerHTML = v === 0
-          ? '<div class="s-monavis-scene s-monavis-v0"><p class="s-monavis-ic" aria-hidden="true">🙏</p><h2>Votre avis, en une minute</h2><p class="s-monavis-sous">Sur votre tablette, sans votre nom. Vous pouvez tout dire.</p><p class="s-monavis-n"><b data-n>0</b> <span data-l>avis reçu</span></p></div>'
-          : '<div class="s-monavis-scene s-monavis-v1">' + QUESTIONS.map(function (q) {
-              return '<section class="s-monavis-' + q.id + '"><h3>' + esc(q.titre) + '</h3><ul>' + q.choix.map(function (c) {
-                return '<li data-id="' + q.id + '.' + c[0] + '"><span aria-hidden="true">' + c[1] + '</span><b>' + esc(c[2]) + '</b><i><u></u></i><em></em></li>';
-              }).join('') + '</ul></section>';
-            }).join('') + '</div>';
-      }
-      if (v === 0) {
-        el.querySelector('[data-n]').textContent = x.n;
-        el.querySelector('[data-l]').textContent = 'avis reçu' + (x.n > 1 ? 's' : '');
-        return;
-      }
-      QUESTIONS.forEach(function (q) {
-        var max = q.choix.reduce(function (m, c) { return Math.max(m, x.c[q.id][c[0]] || 0); }, 0);
-        q.choix.forEach(function (c) {
-          var li = el.querySelector('[data-id="' + q.id + '.' + c[0] + '"]'), k = x.c[q.id][c[0]] || 0;
-          li.querySelector('u').style.width = (max ? 100 * k / max : 0) + '%';
-          li.querySelector('em').textContent = k;
-          li.classList.toggle('s-monavis-tete', k > 0 && k === max);
-        });
-      });
+      var n = compter(ctx).n;
+      el.querySelector('[data-n]').textContent = n;
+      el.querySelector('[data-l]').textContent = 'avis reçu' + (n > 1 ? 's' : '');
     }
     maj(); ctx.surChangement(maj); ctx.surEtat(maj);
   }
@@ -81,9 +60,9 @@
       return '<fieldset class="s-monavis-q-' + q.id + '"><legend>' + esc(q.titre) + (q.un ? '' : ' <small>plusieurs choix</small>') + '</legend><div>' + q.choix.map(function (c) {
         return '<button type="button" data-q="' + q.id + '" data-c="' + c[0] + '" aria-pressed="' + (rep[q.id].indexOf(c[0]) >= 0) + '"><span aria-hidden="true">' + c[1] + '</span><b>' + esc(c[2]) + '</b></button>';
       }).join('') + '</div></fieldset>';
-    }).join('') + (R ? R.champ(ctx, 'remarque', 'Autre remarque', 'Ce qui a marché, ce qui a raté, ce qui manque…') : '') + '</div>';
+    }).join('') + (R ? R.champ(ctx, 'remarque', 'Autre remarque', 'Ce qui a marché, ce qui est à peaufiner, ce qui manque…') : '') + MENTION + '</div>';
     var st = el.querySelector('[data-statut]');
-    function dire() { st.textContent = QUESTIONS.some(function (q) { return rep[q.id].length; }) ? 'C’est noté ✓ Merci !' : 'Sans votre nom. Loïc lit tout.'; }
+    function dire() { st.textContent = QUESTIONS.some(function (q) { return rep[q.id].length; }) ? 'C’est noté ✓ Merci !' : 'Sans votre nom. Je lis tout.'; }
     dire();
     if (R) R.lierChamps(el, ctx);
     el.addEventListener('click', function (ev) {
@@ -98,12 +77,11 @@
 
   function conducteur(el, ctx) {
     function maj() {
-      var x = compter(ctx), v = vue(ctx), l = R ? R.remarques(ctx, ['remarque']) : [];
-      el.innerHTML = '<div class="s-monavis-cond"><p><b>' + x.n + '</b> avis · à l’écran : ' +
-        '<button type="button" data-vue="0" aria-pressed="' + (v === 0) + '">L’invitation</button> <button type="button" data-vue="1" aria-pressed="' + (v === 1) + '">Le résumé</button></p>' +
-        '<ul class="s-monavis-c-liste">' + QUESTIONS.map(function (q) {
+      var x = compter(ctx), l = R ? R.remarques(ctx, ['remarque']) : [];
+      el.innerHTML = '<div class="s-monavis-cond"><p><b>' + x.n + '</b> avis. L’écran n’en montre que le nombre.</p>' +
+        '<div data-detail><ul class="s-monavis-c-liste">' + QUESTIONS.map(function (q) {
           return '<li><b>' + esc(q.titre) + '</b> ' + q.choix.map(function (c) { return '<span>' + c[1] + ' ' + esc(c[2]) + ' <b>' + (x.c[q.id][c[0]] || 0) + '</b></span>'; }).join('') + '</li>';
-        }).join('') + '</ul>' + (R ? R.htmlRemarques(l) : '') +
+        }).join('') + '</ul>' + (R && R.htmlMoments ? R.htmlMoments() : '') + (R ? R.htmlRemarques(l) : '') + '</div>' +
         (ctx.vueProjetee ? '' : '<p><button type="button" data-csv>Exporter les avis en CSV</button></p>') + '</div>';
     }
     function csv() {
@@ -120,7 +98,6 @@
     el.onclick = function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-csv')) csv();
-      else if (b.hasAttribute('data-vue')) ctx.poser({ vue: Number(b.getAttribute('data-vue')) });
     };
     ctx.surChangement(maj); ctx.surEtat(maj);
   }
@@ -129,8 +106,6 @@
   S.enregistrer('avis', {
     qrCoin: false,
     projeter: projeter, participer: participer, conducteur: conducteur,
-    avancer: function (ctx) { if (vue(ctx)) return false; ctx.poser({ vue: 1 }); return true; },
-    reculer: function (ctx) { if (!vue(ctx)) return false; ctx.poser({ vue: 0 }); return true; },
     simuler: function (p) {
       if (p.alea() > 0.72) return [];
       var t = 1500 + p.alea() * 15000, n = p.alea(), r = p.alea();
@@ -141,6 +116,6 @@
       if (p.alea() < 0.08) out.push(['remarque', MOTS[Math.floor(p.alea() * MOTS.length)], t + 7000]);
       return out;
     },
-    decrire: function (ctx) { return vue(ctx) ? 'Le résumé de vos avis sur la séance.' : 'Votre avis, en une minute, sur votre tablette, sans votre nom.'; }
+    decrire: function () { return 'Votre avis, en une minute, sur votre tablette, sans votre nom.'; }
   });
 })();

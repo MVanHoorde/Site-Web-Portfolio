@@ -44,22 +44,22 @@
   }
   function decouvertes() {
     var l = liste('decouvertes');
-    return l.length ? '<ul class="e-cartes">' + l.map(function (d) {
+    return '<ul class="e-cartes">' + l.map(function (d) {
       return '<li><span class="e-icone" aria-hidden="true">' + F.esc(d.icone || '🔎') + '</span><b>' + t(d.titre) + '</b><p>' + t(d.texte || '') + '</p>' + lien(d.lien) + '</li>';
-    }).join('') + '</ul>' : vide('decouvertes');
+    }).join('') + '</ul>';
   }
   function projets() {
     var l = liste('projets');
-    return l.length ? '<ul class="e-cartes">' + l.map(function (p) {
+    return '<ul class="e-cartes">' + l.map(function (p) {
       return '<li><span class="e-icone" aria-hidden="true">' + F.esc(p.icone || '🛠️') + '</span><b>' + t(p.titre) + '</b><i>' + t([p.equipe, p.etat].filter(Boolean).join(' · ')) + '</i><p>' + t(p.texte || '') + '</p>' + lien(p.lien) + '</li>';
-    }).join('') + '</ul>' : vide('projets');
+    }).join('') + '</ul>';
   }
   function comptes() {
     var l = liste('comptes').sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    return l.length ? l.map(function (c, i) {
+    return l.map(function (c, i) {
       return '<details class="e-compte"' + (i ? '' : ' open') + '><summary><b>' + t(c.titre) + '</b><i>' + t(jour(c.date)) + '</i></summary><ul>' +
         (c.points || []).map(function (p) { return '<li>' + t(p) + '</li>'; }).join('') + '</ul>' + lien(c.lien) + '</details>';
-    }).join('') : vide('comptes');
+    }).join('');
   }
   function echanges() {
     var l = liste('echanges');
@@ -103,9 +103,12 @@
   }
 
   hote('rendezvous').innerHTML = rendezvous();
-  hote('decouvertes').innerHTML = decouvertes();
-  hote('projets').innerHTML = projets();
-  hote('comptes').innerHTML = comptes();
-  if (liste('echanges').length) { hote('echanges').innerHTML = echanges(); document.getElementById('echanges').hidden = false; }
+  /* une partie sans rien à montrer reste cachée, avec son lien en haut de page */
+  [['decouvertes', decouvertes], ['projets', projets], ['comptes', comptes], ['echanges', echanges]].forEach(function (p) {
+    var plein = !!liste(p[0]).length, a = document.querySelector('.e-sommaire a[href="#' + p[0] + '"]');
+    document.getElementById(p[0]).hidden = !plein;
+    if (a) a.hidden = !plein;
+    if (plein) hote(p[0]).innerHTML = p[1]();
+  });
   demande(hote('demande'));
 })();

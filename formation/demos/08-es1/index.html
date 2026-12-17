@@ -15,11 +15,18 @@
          étape 3.5 : la simulation de désintégration, script et styles
          recopiés sans changement (ils sont dans la page, pas dans un
          fichier partagé).
-       · La nucléosynthèse (pages/1re-es-t1-c1-nucleosynthese.html) :
-         le panneau « Classification périodique », script recopié, et
-         son tableau SVG (généré par _outils/es/tableau_periodique.py)
-         recopié lui aussi, caché : dans la vraie page, c'est la figure
-         de l'étape 1.2, que le panneau clone.
+       · La classification (pages/1re-es-t1-c1-nucleosynthese.html) :
+         le panneau « Classification périodique » et son tableau SVG
+         (généré par _outils/es/tableau_periodique.py), recopié lui
+         aussi, caché : dans la vraie page, c'est une figure du cours,
+         que le panneau clone. L'ouverture et la fermeture sont celles
+         de la démo.
+     🔴 AUCUN CLIC NE DÉPLACE LA PAGE (retour de Loïc, 17/12/2026).
+     Les extraits sont des onglets, pas des ancres (#…) : dans un cadre,
+     une ancre fait aussi défiler la page qui l'entoure. Chaque extrait
+     défile dans sa propre zone ; le focus ne fait jamais défiler (voir
+     le script de tête) ; les fenêtres ouvertes couvrent tout le cadre et
+     se ferment par « ✕ Fermer », un toucher à côté, ou Échap.
      Sans le moteur des séquences : pas de compte, rien n'est
      enregistré, pas de glossaire, pas de réponses rédigées. Aucune
      donnée d'élève : seulement du contenu de cours.
@@ -28,6 +35,43 @@
 <link rel="stylesheet" href="../../../assets/css/sequence-snt.css?v=56">
 <link rel="stylesheet" href="../../assets/demo.css">
 <script src="../../assets/demo.js"></script>
+<script>
+/* ---------- propre à la démo : rien ne fait sauter la page ----------
+   Le vrai cristaux-3d.js n'est pas modifié ; on adapte ici ce dont il se
+   sert. focus() fait défiler la page, y compris celle qui entoure le
+   cadre : on le lui interdit. showModal() aussi, sur iPad : la fenêtre
+   agrandie (⤢) s'ouvre donc en couche simple, plein cadre. */
+(function(){
+  'use strict';
+  var focusNatif = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function(){ focusNatif.call(this, { preventScroll: true }); };
+
+  var dernierBouton = null, ouverte = null;
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if(b && !b.closest('.voile-08, .v3d-dlg')) dernierBouton = b;
+  }, true);
+  function fond(inerte){ var a = document.getElementById('ex-app'); if(a) a.inert = inerte; }
+
+  /* Voile.ouvrir(fermer) : la page derrière est mise en sommeil, Échap appelle fermer */
+  window.Voile = {
+    ouvrir: function(fermer){ ouverte = fermer; fond(true); },
+    fermer: function(){ ouverte = null; fond(false); if(dernierBouton) dernierBouton.focus(); }
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && ouverte){ e.preventDefault(); ouverte(); }
+  });
+
+  if(window.HTMLDialogElement){
+    HTMLDialogElement.prototype.showModal = function(){
+      var dlg = this;
+      if(!dlg.__branchee){ dlg.__branchee = true; dlg.setAttribute('aria-modal', 'true'); dlg.addEventListener('close', Voile.fermer); }
+      dlg.setAttribute('open', '');
+      Voile.ouvrir(function(){ dlg.close(); });
+    };
+  }
+})();
+</script>
 <style>
   /* ---------- repris de pages/1re-es-t1-c1-nucleosynthese.html (variables, .tuto) ---------- */
   :root{--cle:#b3122b; --cle-wash:#fceaed; --activity-line:#e0b075;
@@ -163,25 +207,12 @@
     fill:var(--ink-soft)}
   .tp .lg rect{stroke-width:1}
   .tp .c:hover rect{stroke-width:2.4}
-  #tp-ouvrir{position:fixed;right:14px;bottom:66px;z-index:41;min-height:44px;padding:0 15px;
-    border-radius:999px;border:1px solid var(--link);background:var(--surface);color:var(--link);
-    font:600 14px/1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:var(--shadow)}
-  #tp-ouvrir[aria-expanded="true"]{background:var(--link);color:var(--sur-couleur)}
-  #tp-panneau{position:fixed;right:14px;bottom:120px;z-index:42;width:min(640px,calc(100vw - 28px));
-    max-height:calc(100vh - var(--barre-h,96px) - 132px);overflow:auto;background:var(--surface);
-    border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px var(--ombre-panneau);
-    padding:10px 14px 14px}
-  .tpp-tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .tpp-tete h2{font:600 15px/1.3 "Space Grotesk","Inter",system-ui,sans-serif;margin:0}
-  .tpp-fermer{min-width:44px;min-height:44px;border:0;background:none;font-size:18px;
-    color:var(--ink-soft);cursor:pointer;border-radius:9px}
-  .tpp-fermer:hover{background:var(--surface-2)}
-  .tpp-aide{font-size:13px;color:var(--ink-soft);margin:0 0 6px}
+  .tpp-aide{font-size:15px;color:var(--ink-soft);margin:0 0 10px}
   .tpp-svg .tp g.c[data-z]{cursor:pointer;outline:none}
   .tpp-svg .tp g.c[data-z]:focus-visible rect,
   .tpp-svg .tp g.c.choisi rect{stroke:var(--link);stroke-width:3.2}
-  .tpp-fiche{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:10px 12px;
-    border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:14px;line-height:1.45}
+  .tpp-fiche{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:15px;line-height:1.45}
   .tpp-fiche:empty{display:none}
   .tpp-case{flex:none;width:62px;height:62px;border:1.5px solid var(--ink);border-radius:6px;
     background:var(--surface);display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px}
@@ -192,52 +223,96 @@
   .tpp-fiche li{margin:1px 0}
 
   /* ---------- propre à la démo ---------- */
-  /* La démo tient dans une moitié d'écran : on resserre l'en-tête. */
-  header.masthead{padding:22px 0 16px}
-  h1.title{font-size:clamp(30px,5.6vw,46px)}
-  section.seance{padding-top:28px}
-  html.demo-hors-cadre nav.seances{top:38px}
-  nav.seances a{min-height:40px}
+  html{scroll-behavior:auto}
+  /* L'en-tête tient sur une ligne, puis les onglets ; chaque extrait défile
+     dans sa propre zone, et garde sa place quand on passe de l'un à l'autre. */
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  #ex-app{flex:1;min-height:0;display:flex;flex-direction:column}
+  .ex-tete{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 20px 0}
+  .ex-tete > div{max-width:1060px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px}
+  .ex-tete h1{font:700 21px/1.2 "Space Grotesk","Inter",sans-serif;margin:0 0 8px}
+  .ex-tete h1 span{display:block;font:500 13px/1.3 "Inter",sans-serif;color:var(--ink-soft);margin-bottom:1px}
+  .ex-onglets{display:flex;gap:4px;margin-left:auto;align-self:flex-end}
+  .ex-onglets button{min-height:48px;padding:8px 18px;border:1px solid transparent;border-bottom:0;border-radius:11px 11px 0 0;
+    background:none;color:var(--ink-soft);font:500 16px/1.2 "Inter",sans-serif;cursor:pointer}
+  .ex-onglets button:hover{background:var(--surface-2);color:var(--ink)}
+  .ex-onglets button[aria-selected="true"]{background:var(--bg);border-color:var(--line);color:var(--ink);font-weight:600;box-shadow:inset 0 3px 0 var(--link)}
+  .ex-corps{flex:1;min-height:0;position:relative}
+  section.seance.ex-extrait{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:18px 0 34px}
+  section.seance.ex-extrait[hidden]{display:none}
+  .ex-extrait:focus-visible{outline:2px solid var(--link);outline-offset:-3px}
+  .ex-extrait .seance-goal{font-size:15.5px;margin:0;max-width:none}
+  .ex-extrait .steps{margin-top:14px}
+  @media (max-width:720px){
+    .ex-tete{padding:8px 12px 0}
+    .ex-onglets{margin-left:0;width:100%}
+    .ex-onglets button{flex:1;padding:8px 4px;font-size:14.5px}
+    .ex-extrait .wrap{padding:0 12px}
+    .ex-extrait .step{padding-left:0} .ex-extrait .rail,.ex-extrait .step-pip{display:none}
+  }
+
+  /* ---------- les deux fenêtres (la classification, la vue agrandie ⤢) ----------
+     Une couche plein cadre ; un gros « ✕ Fermer » toujours visible en haut à
+     droite ; toucher à côté ferme ; rien ne reste dans la page ensuite. */
+  .voile-08,.v3d-dlg[open]{position:fixed;inset:0;z-index:2147483002;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;border-radius:0;
+    padding:14px;background:rgba(16,24,44,.72);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;overscroll-behavior:contain;cursor:pointer}
+  .voile-08[hidden]{display:none}
+  .voile-08 > *,.v3d-dlg[open] > *{cursor:auto}
+  #tp-panneau{width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 12px 36px var(--ombre-panneau)}
+  .tpp-tete,.v3d-dlg-tete{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:10px 10px 10px 18px;
+    background:var(--surface);border-bottom:1px solid var(--line);font:600 19px/1.25 "Space Grotesk","Inter",sans-serif}
+  .tpp-tete h2{font:inherit;margin:0}
+  .tpp-tete h2:focus{outline:none}
+  .tpp-fermer,.v3d-dlg .btn.v3d-fermer{flex:none;min-height:54px;min-width:54px;padding:0 22px;border:0;border-radius:12px;background:#2A3058;color:#fff;
+    font:600 18px/1 "Inter",system-ui,sans-serif;word-spacing:.18em;cursor:pointer;white-space:nowrap}
+  .tpp-fermer:hover,.v3d-dlg .btn.v3d-fermer:hover{background:#BE3B45;color:#fff}
+  .tpp-corps{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:16px;align-items:start}
+  .tpp-cote{position:sticky;top:0}
+  .tpp-svg .tp{max-height:calc(100dvh - 130px)}
+  .tpp-cote .tpp-fiche{flex-direction:column;gap:8px}
+  .tpp-cote .tpp-case{width:78px;height:78px}
+  .tpp-cote .tpp-case .s{font-size:32px}
+  .tpp-cote .tpp-nom{font-size:19px}
+  @media (max-width:860px){
+    .tpp-corps{grid-template-columns:minmax(0,1fr);gap:10px}
+    .tpp-cote{position:static;order:-1;min-height:150px}
+    .tpp-cote .tpp-fiche{flex-direction:row;gap:14px}
+  }
+  @media (max-width:640px){ .tpp-cote{min-height:200px} .tpp-svg{overflow-x:auto} .tpp-svg .tp{width:640px;max-height:none} .voile-08{padding:8px} .tpp-tete{font-size:17px;padding-left:12px} .tpp-fermer,.v3d-dlg .btn.v3d-fermer{padding:0 16px;font-size:17px} }
+  .v3d-dlg-tete{width:min(1000px,100%);border-radius:16px 16px 0 0}
+  .v3d-dlg .v3d-grande{flex:0 1 640px;min-height:0;width:min(1000px,100%);height:auto;background:var(--surface);border-radius:0 0 16px 16px;padding:8px}
+  .v3d-dlg .v3d-grande .v3d-legende{left:18px;right:18px;top:16px;max-width:calc(100% - 36px)}
+  #tp-ouvrir{display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 26px;margin:2px 0 16px;border:0;border-radius:14px;background:var(--link);color:#fff;
+    font:600 18px/1.2 "Inter",system-ui,sans-serif;cursor:pointer}
+  #tp-ouvrir:hover{background:#2A3058}
   .demo-piste{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1px solid #f1d9a6;font-size:14px;line-height:1.5}
   .demo-note{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px dashed var(--line);background:var(--surface-2);font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
   /* Règle de la formation : des cibles d'au moins 40 px au doigt.
      Dans la vraie page, ⤢ et « ↻ Rejouer » sont plus petits (≈ 22 px). */
   .v3d-btn{min-height:40px;min-width:40px}
-  .v3d-dlg .btn{min-height:40px}
   a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-  /* hors du cadre de la fiche, la barre des extraits se cale sous le bandeau de la démo */
-  html.demo-hors-cadre nav.seances{top:var(--demo-bandeau-h)}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .v3d-aide{transition:none} }
+  @media (prefers-reduced-motion: reduce){ .v3d-aide{transition:none} }
 </style>
 </head>
 <body class="prog-reduit"><!-- démo sans moteur : le moteur pose cette classe quand son sommaire est replié ; sans elle, sequence-snt.css colle le contenu à gauche sous 1180 px -->
 
-<header class="masthead">
-  <div class="wrap">
-    <div class="eyebrow">Enseignement scientifique · 1re · Thème 1</div>
-    <h1 class="title">Une longue histoire de la matière <span class="tag">trois extraits</span></h1>
-    <p class="lede">Une maille qu'on fait tourner au doigt, mille noyaux qui se désintègrent sous les yeux, une classification qui suit l'élève dans tout le chapitre. Trois extraits des pages ouvertes aux élèves de 1re.</p>
-    <div class="meta-row">
-      <span class="m"><b>Extraits</b> : sortis de leurs étapes, sans compte, rien n'est enregistré</span>
+<div id="ex-app">
+<header class="ex-tete">
+  <div>
+    <h1><span>Enseignement scientifique, 1re</span>Une longue histoire de la matière</h1>
+    <div class="ex-onglets" role="tablist" aria-label="Trois extraits du cours">
+      <button type="button" role="tab" id="o-cristaux" aria-controls="p-cristaux" aria-selected="true">Les cristaux</button>
+      <button type="button" role="tab" id="o-radioactivite" aria-controls="p-radioactivite" aria-selected="false" tabindex="-1">La radioactivité</button>
+      <button type="button" role="tab" id="o-classification" aria-controls="p-classification" aria-selected="false" tabindex="-1">La classification</button>
     </div>
   </div>
 </header>
-<nav class="seances" aria-label="Les trois extraits">
-  <div class="wrap">
-    <a href="#cristaux"><span class="n">C3</span>Les cristaux</a>
-    <a href="#radioactivite"><span class="n">C2</span>La radioactivité</a>
-    <a href="#nucleosynthese"><span class="n">C1</span>La nucléosynthèse</a>
-  </div>
-</nav>
 
-<div class="wrap">
+<div class="ex-corps">
 
   <!-- ====================== LES CRISTAUX ====================== -->
-  <section class="seance" id="cristaux" data-seance="1">
-    <div class="seance-head">
-      <h2><span class="s-num">C3</span>Les cristaux</h2>
-      <span class="seance-time">étapes 1.2, 1.1, 2.3</span>
-    </div>
+  <section class="seance ex-extrait" id="p-cristaux" data-seance="1" role="tabpanel" aria-labelledby="o-cristaux" tabindex="0">
+   <div class="wrap">
     <p class="seance-goal">Les figures du cours qu'on fait tourner au doigt, à la souris ou au clavier.</p>
 
     <div class="steps">
@@ -246,12 +321,11 @@
         <div class="rail"></div><div class="step-pip"></div>
         <div class="card">
           <div class="card-top">
-            <div class="step-kicker">ÉTAPE 1.2 <span class="badge gate">à valider</span></div>
             <h3 class="step-title">La maille élémentaire</h3>
             <div class="objective"><span>🎯</span><span><b>Objectif —</b> savoir ce qu'est une maille, et reconnaître les <b>trois mailles cubiques</b> au programme.</span></div>
           </div>
           <div class="card-body">
-            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> faites tourner une maille au doigt&nbsp;: les six tournent ensemble. Le bouton ⤢ l'agrandit.</p>
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> faites tourner une maille au doigt&nbsp;: les six tournent ensemble. Le bouton ⤢ l'agrandit, «&nbsp;✕ Fermer&nbsp;» la referme.</p>
 
             <!-- repris de pages/1re-es-t1-c3-cristaux.html (étape 1.2 : « À retenir » et Figure 6) -->
             <div class="block-label">À retenir — les trois mailles cubiques au programme<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
@@ -288,7 +362,6 @@
         <div class="rail"></div><div class="step-pip"></div>
         <div class="card">
           <div class="card-top">
-            <div class="step-kicker">ÉTAPE 1.1 <span class="badge gate">à valider</span></div>
             <h3 class="step-title">Un solide cristallin, c'est une répétition</h3>
           </div>
           <div class="card-body">
@@ -321,7 +394,7 @@
         <div class="rail"></div><div class="step-pip" style="border-style:dotted"></div>
         <div class="card">
           <div class="card-top">
-            <div class="step-kicker">ÉTAPE 2.3 <span class="badge">pour aller plus loin · non évalué</span></div>
+            <div class="step-kicker"><span class="badge">pour aller plus loin · non évalué</span></div>
             <h3 class="step-title">Toutes les mailles ne sont pas des cubes</h3>
           </div>
           <div class="card-body">
@@ -335,27 +408,25 @@
       </div>
 
     </div>
+   </div>
   </section>
 
   <!-- ====================== LA RADIOACTIVITÉ ====================== -->
-  <section class="seance" id="radioactivite" data-seance="3">
-    <div class="seance-head">
-      <h2><span class="s-num">C2</span>La radioactivité</h2>
-      <span class="seance-time">étape 3.5</span>
-    </div>
-    <p class="seance-goal">La simulation recodée dans la page le 15/11, à la place d'une animation extérieure qui ne tournait plus sur iPad.</p>
+  <section class="seance ex-extrait" id="p-radioactivite" data-seance="3" role="tabpanel" aria-labelledby="o-radioactivite" tabindex="0" hidden>
+   <div class="wrap">
+    <p class="seance-goal">Une simulation dans la page, à la place d'une animation extérieure qui ne tournait plus sur iPad.</p>
 
     <div class="steps">
       <div class="step">
         <div class="rail"></div><div class="step-pip"></div>
         <div class="card activite">
           <div class="card-top">
-            <div class="step-kicker">ÉTAPE 3.5 <span class="badge gate">à valider</span> <span class="badge act">activité</span></div>
+            <div class="step-kicker"><span class="badge act">activité</span></div>
             <h3 class="step-title">La demi-vie dépend-elle du nombre de noyaux&nbsp;?</h3>
             <div class="objective"><span>🎯</span><span><b>Objectif —</b> établir, par la simulation, que le temps de demi-vie caractérise <b>la nature du noyau</b> — et pas la taille de l'échantillon.</span></div>
           </div>
           <div class="card-body">
-            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> lancez et attendez la fin, puis montez N₀ et relancez&nbsp;: l'ancienne courbe reste en gris. Touchez la courbe pour lire t et N.</p>
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> lancez et attendez la fin, puis baissez N₀ et relancez&nbsp;: l'ancienne courbe reste en gris. Touchez la courbe pour lire t et N.</p>
             <!-- repris de pages/1re-es-t1-c2-radioactivite.html (étape 3.5, balisage de la simulation, sans changement) -->
             <p class="transi">Tu sais lire une demi-vie. Si la classe avait eu deux fois plus de noyaux, la moitié serait-elle partie plus vite, ou plus lentement&nbsp;? Une simulation va trancher.</p>
             <div class="activite">
@@ -388,41 +459,42 @@
         </div>
       </div>
     </div>
+   </div>
   </section>
 
   <!-- ====================== LA NUCLÉOSYNTHÈSE ====================== -->
-  <section class="seance" id="nucleosynthese" data-seance="2">
-    <div class="seance-head">
-      <h2><span class="s-num">C1</span>La nucléosynthèse</h2>
-      <span class="seance-time">étape 1.2</span>
-    </div>
-    <p class="seance-goal">Le tableau de l'étape 1.2 se rouvre à tout moment, par-dessus la page.</p>
+  <section class="seance ex-extrait" id="p-classification" data-seance="2" role="tabpanel" aria-labelledby="o-classification" tabindex="0" hidden>
+   <div class="wrap">
+    <p class="seance-goal">Le tableau périodique du cours s'ouvre par-dessus la page, et se referme d'un geste.</p>
 
     <div class="steps">
       <div class="step">
         <div class="rail"></div><div class="step-pip"></div>
         <div class="card">
           <div class="card-top">
-            <div class="step-kicker">ÉTAPE 1.2 <span class="badge gate">à valider</span></div>
             <h3 class="step-title">Qu'est-ce qu'un élément chimique&nbsp;?</h3>
             <div class="objective"><span>🎯</span><span><b>Objectif —</b> savoir que c'est le nombre de protons, et lui seul, qui décide de l'élément — et savoir lire un tableau périodique.</span></div>
           </div>
           <div class="card-body">
-            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> touchez <b>🧪 Classification</b>, en bas à droite, puis une case. Fermez avec ✕ ou Échap.</p>
-            <!-- repris de pages/1re-es-t1-c1-nucleosynthese.html (étape 1.2, encart du tutoriel) -->
+            <button type="button" id="tp-ouvrir" aria-haspopup="dialog" aria-controls="tp-panneau"><span aria-hidden="true">🧪</span> Ouvrir la classification</button>
+            <p class="demo-piste">🔎 <b>Pour la démo&nbsp;:</b> touchez une case du tableau pour lire la fiche de l'élément. Pour refermer&nbsp;: «&nbsp;✕ Fermer&nbsp;», un toucher à côté, ou la touche Échap.</p>
+            <!-- d'après pages/1re-es-t1-c1-nucleosynthese.html (encart du tutoriel) -->
             <div class="tuto">
               <span class="tl">🧭 La classification te suit</span>
-              Ce tableau te servira tout le chapitre. Le bouton <b>🧪 Classification</b>, en bas à
-              droite de l'écran, le rouvre à tout moment par-dessus ta page&nbsp;: touche une case, et
-              la fiche de l'élément s'affiche — son nom, son numéro atomique, son état à 20&nbsp;°C.
-              Il s'efface pendant les QCM et les réponses rédigées.
+              Ce tableau sert tout le chapitre. Dans la vraie page, un bouton le rouvre à tout moment, sans quitter
+              l'activité&nbsp;: touche une case, et la fiche de l'élément s'affiche — son nom, son numéro atomique,
+              son état à 20&nbsp;°C. Il s'efface pendant les QCM et les réponses rédigées.
             </div>
-            <p class="demo-note">Dans la vraie page, le tableau est d'abord une figure de l'étape 1.2&nbsp;; le bouton le rouvre ensuite partout. Il sert, par exemple, à l'activité 2.4&nbsp;: les noyaux à trier n'ont pas leur numéro atomique, il faut aller le chercher.</p>
+            <p class="demo-note">Il sert, par exemple, à trier des noyaux dont le numéro atomique n'est pas donné&nbsp;: il faut aller le chercher.</p>
           </div>
         </div>
       </div>
     </div>
+   </div>
   </section>
+
+</div>
+</div><!-- /ex-app -->
 
   <div hidden>
 <!-- repris de pages/1re-es-t1-c1-nucleosynthese.html (SVG:tableau-etats, généré par _outils/es/tableau_periodique.py ; ne pas éditer à la main, recopier depuis la page) -->
@@ -583,10 +655,39 @@
 </svg>
   </div>
 
-</div>
+<script>
+/* ---------- propre à la démo : les onglets ----------
+   Des boutons, et non des liens « #… » : aucun défilement, ni ici ni dans
+   la page qui entoure le cadre. */
+(function(){
+  'use strict';
+  var onglets = [].slice.call(document.querySelectorAll('.ex-onglets [role="tab"]'));
+  function id(o){ return o.id.slice(2); }
+  function ouvrir(nom, focus){
+    onglets.forEach(function(o){
+      var actif = id(o) === nom;
+      o.setAttribute('aria-selected', actif ? 'true' : 'false');
+      o.tabIndex = actif ? 0 : -1;
+      document.getElementById('p-' + id(o)).hidden = !actif;
+      if(actif && focus) o.focus();
+    });
+    Demo.ecrire('onglet', nom);
+  }
+  onglets.forEach(function(o, i){
+    o.addEventListener('click', function(){ ouvrir(id(o)); });
+    o.addEventListener('keydown', function(e){
+      var n = onglets.length, j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+      if(j == null) return;
+      e.preventDefault(); ouvrir(id(onglets[(j + n) % n]), true);
+    });
+  });
+  var depart = location.hash.slice(1) || Demo.lire('onglet', 'cristaux');
+  ouvrir(onglets.some(function(o){ return id(o) === depart; }) ? depart : 'cristaux');
+})();
+</script>
 
 <script>
-/* ---------- repris de pages/1re-es-t1-c1-nucleosynthese.html (panneau « Classification périodique », recopié sans changement) ---------- */
+/* ---------- repris de pages/1re-es-t1-c1-nucleosynthese.html (panneau « Classification périodique » : le tableau et les fiches sont recopiés ; l'ouverture et la fermeture sont propres à la démo) ---------- */
 /* ---------- Panneau « Classification périodique » (audit du 12/09/2026) ----------
    Le tableau de l'étape 1.2, rouvert à la demande par-dessus la page. On
    CLONE le SVG déjà injecté plutôt que d'en écrire un second : le nom, le
@@ -597,20 +698,16 @@
   var source = document.querySelector('svg.tp-etats');
   if(!source) return;
 
-  var bouton = document.createElement('button');
-  bouton.type = 'button'; bouton.id = 'tp-ouvrir';
-  bouton.setAttribute('aria-expanded', 'false');
-  bouton.setAttribute('aria-controls', 'tp-panneau');
-  bouton.textContent = '🧪 Classification';
-
-  var pan = document.createElement('section');
-  pan.id = 'tp-panneau'; pan.hidden = true;
-  pan.setAttribute('role', 'dialog');
-  pan.setAttribute('aria-labelledby', 'tp-pan-titre');
-  pan.innerHTML = '<div class="tpp-tete"><h2 id="tp-pan-titre" tabindex="-1">Classification périodique</h2>'
-    + '<button type="button" class="tpp-fermer" aria-label="Fermer la classification">✕</button></div>'
+  var bouton = document.getElementById('tp-ouvrir');
+  var voile = document.createElement('div');
+  voile.className = 'voile-08'; voile.hidden = true;
+  voile.innerHTML = '<section id="tp-panneau" role="dialog" aria-modal="true" aria-labelledby="tp-pan-titre">'
+    + '<div class="tpp-tete"><h2 id="tp-pan-titre" tabindex="-1">Classification périodique</h2>'
+    + '<button type="button" class="tpp-fermer">✕ Fermer</button></div>'
+    + '<div class="tpp-corps"><div class="tpp-svg"></div><div class="tpp-cote">'
     + '<p class="tpp-aide">Touche une case pour lire la fiche de l’élément.</p>'
-    + '<div class="tpp-svg"></div><div class="tpp-fiche" aria-live="polite"></div>';
+    + '<div class="tpp-fiche" aria-live="polite"></div></div></div></section>';
+  var pan = voile.querySelector('#tp-panneau');
 
   var copie = source.cloneNode(true);
   copie.removeAttribute('aria-labelledby');
@@ -635,8 +732,7 @@
       + '<div><p class="tpp-nom">' + m[1] + '</p><ul><li>' + lignes.join('</li><li>') + '</li></ul></div>';
     if(choisie) choisie.classList.remove('choisi');
     choisie = g; g.classList.add('choisi');
-    /* en paysage, le panneau défile : la fiche tombait sous le bord */
-    fiche.scrollIntoView({block: 'nearest'});
+    pan.querySelector('.tpp-aide').hidden = true;
   }
   copie.querySelectorAll('g.c[data-z]').forEach(function(g){
     g.setAttribute('tabindex', '0');
@@ -649,20 +745,15 @@
   });
 
   function ouvrir(){
-    pan.hidden = false; bouton.setAttribute('aria-expanded', 'true');
+    voile.hidden = false;
+    Voile.ouvrir(fermer);
     pan.querySelector('#tp-pan-titre').focus();
   }
-  function fermer(rendreFocus){
-    pan.hidden = true; bouton.setAttribute('aria-expanded', 'false');
-    if(rendreFocus) bouton.focus();
-  }
-  bouton.addEventListener('click', function(){ pan.hidden ? ouvrir() : fermer(false); });
-  pan.querySelector('.tpp-fermer').addEventListener('click', function(){ fermer(true); });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && !pan.hidden && pan.contains(document.activeElement)) fermer(true);
-  });
-  document.body.appendChild(bouton);
-  document.body.appendChild(pan);
+  function fermer(){ voile.hidden = true; Voile.fermer(); }
+  bouton.addEventListener('click', ouvrir);
+  pan.querySelector('.tpp-fermer').addEventListener('click', fermer);
+  voile.addEventListener('click', function(e){ if(e.target === voile) fermer(); });   /* toucher à côté */
+  document.body.appendChild(voile);
 })();
 </script>
 

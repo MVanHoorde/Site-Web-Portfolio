@@ -1,8 +1,9 @@
 // Banc d'essai de atelier.ts, sur un faux réseau (aucun appel réel, aucune dépense).
 //   deno test --allow-env --allow-read supabase/functions/seance-atelier/
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { contenu, cout, facture, lusAuPlus, MODELES, systemeDe, TACHES, traiter } from "./atelier.ts";
+import { contenu, cout, facture, lusAuPlus, MODELES, systemeDe, TACHES, FIN, traiter } from "./atelier.ts";
 
+const AVANT = FIN - 3600e3; // une heure avant la fermeture programmée
 const ENV = { url: "https://projet.test", service: "cle-service", cle: "sk-essai" };
 const P = "11111111-2222-4333-8444-555555555555";
 const BASE = { salle: "ESSAI", participant: P, tache: "quiz", modele: "opus", texte: "Le corbeau et le renard." };
@@ -55,7 +56,7 @@ Deno.test("le coût se compte en millionièmes de dollar", () => {
 
 Deno.test("une demande complète : texte au fil de l'eau, coût réel, solde", async () => {
   const f = faux();
-  const l = await lignes(await traiter(demande(BASE), ENV, { fetch: f.aller }));
+  const l = await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller }));
   assertEquals(l.filter((x) => x.t).map((x) => x.t).join(""), "Bonjour à tous.");
   const fin = l.at(-1).fin;
   assertEquals(fin, { cout: 0.022, lus: 500, ecrits: 1000, coupe: false });
@@ -76,14 +77,14 @@ Deno.test("une demande complète : texte au fil de l'eau, coût réel, solde", a
 
 Deno.test("Haiku : pas de modèle de secours (il n'en a pas côté serveur)", async () => {
   const f = faux();
-  await lignes(await traiter(demande({ ...BASE, modele: "haiku" }), ENV, { fetch: f.aller }));
+  await lignes(await traiter(demande({ ...BASE, modele: "haiku" }), ENV, { maintenant: AVANT, fetch: f.aller }));
   assertEquals(f.appels.find((x) => x.chemin === "/v1/messages")!.corps.fallbacks, undefined);
 });
 
 Deno.test("un refus de la base n'appelle jamais Claude", async () => {
   for (const [refus, statut] of [["BUDGET", 403], ["FERME", 403], ["ETAPE", 403], ["ESSAIS", 403], ["JETONS", 403], ["FILE", 429]] as const) {
     const f = faux({ refus });
-    const r = await traiter(demande(BASE), ENV, { fetch: f.aller });
+    const r = await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller });
     assertEquals(r.status, statut);
     assertEquals(await r.json(), { refus });
     assertEquals(f.appels.length, 1);
@@ -93,7 +94,7 @@ Deno.test("un refus de la base n'appelle jamais Claude", async () => {
 Deno.test("document trop long ou illisible : rien n'est compté", async () => {
   for (const [r, erreur] of [[{ lus: 50000 }, "TROP_LONG"], [{ panne: "compte" as const }, "ILLISIBLE"]] as const) {
     const f = faux(r);
-    const rep = await traiter(demande(BASE), ENV, { fetch: f.aller });
+    const rep = await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller });
     assertEquals((await rep.json()).erreur, erreur);
     assertEquals(solde(f.appels)[0].p_etat, "annule");
     assert(!f.appels.some((x) => x.chemin === "/v1/messages"));
@@ -102,11 +103,11 @@ Deno.test("document trop long ou illisible : rien n'est compté", async () => {
 
 Deno.test("panne avant tout texte : annulée ; coupure au milieu : comptée", async () => {
   const a = faux({ panne: "flux" });
-  const la = await lignes(await traiter(demande(BASE), ENV, { fetch: a.aller }));
+  const la = await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: a.aller }));
   assertEquals(la.at(-1), { erreur: "CLAUDE" });
   assertEquals(solde(a.appels)[0].p_etat, "annule");
   const b = faux({ panne: "milieu" });
-  const lb = await lignes(await traiter(demande(BASE), ENV, { fetch: b.aller }));
+  const lb = await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: b.aller }));
   assertEquals(lb.at(-1).erreur, "COUPURE");
   assertEquals(solde(b.appels), [{ p_id: P, p_etat: "fini", p_cout: 72000, p_lus: 500, p_ecrits: null }]); // 500 lus, 3 500 écrits au plus
 });
@@ -125,13 +126,13 @@ Deno.test("la réservation est le coût maximal : aucune réponse possible ne co
       const c = contenu(corps);
       assert("blocs" in c);
       const t = TACHES[corps.tache], au = lusAuPlus(systemeDe(t), c.blocs), f = faux({ lus: au });
-      await lignes(await traiter(demande(corps), ENV, { fetch: f.aller }));
+      await lignes(await traiter(demande(corps), ENV, { maintenant: AVANT, fetch: f.aller }));
       const envoye = f.appels.find((a) => a.chemin === "/v1/messages")!.corps;
       // le document le plus lourd admis, et la réponse la plus longue demandée : la somme mise de côté
       assertEquals(f.appels[0].corps.p_cout, cout(MODELES[modele], au, envoye.max_tokens));
       // un document plus lourd que la réservation n'est jamais envoyé
       const g = faux({ lus: au + 1 });
-      assertEquals((await (await traiter(demande(corps), ENV, { fetch: g.aller })).json()).erreur, "TROP_LONG");
+      assertEquals((await (await traiter(demande(corps), ENV, { maintenant: AVANT, fetch: g.aller })).json()).erreur, "TROP_LONG");
       assert(!g.appels.some((a) => a.chemin === "/v1/messages"));
     }
   }
@@ -154,7 +155,7 @@ Deno.test("un modèle de secours a répondu : les deux passages sont comptés", 
 
 Deno.test("la tablette s'en va : la demande est soldée", async () => {
   const f = faux({ lent: true });
-  const r = await traiter(demande(BASE), ENV, { fetch: f.aller });
+  const r = await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller });
   const lecteur = r.body!.getReader();
   await lecteur.read(); await lecteur.read();
   await lecteur.cancel();
@@ -164,7 +165,7 @@ Deno.test("la tablette s'en va : la demande est soldée", async () => {
 
 Deno.test("réponse coupée au maximum : c'est dit", async () => {
   const f = faux({ stop: "max_tokens" });
-  const l = await lignes(await traiter(demande(BASE), ENV, { fetch: f.aller }));
+  const l = await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller }));
   assertEquals(l.at(-1).fin.coupe, true);
 });
 
@@ -176,7 +177,7 @@ Deno.test("les formes refusées, sans réserver", async () => {
   ];
   for (const [corps, erreur] of cas) {
     const f = faux();
-    const r = await traiter(demande(corps), ENV, { fetch: f.aller });
+    const r = await traiter(demande(corps), ENV, { maintenant: AVANT, fetch: f.aller });
     assertEquals((await r.json()).erreur, erreur);
     assertEquals(f.appels.length, 0);
   }
@@ -207,7 +208,7 @@ Deno.test("une autre origine n'est pas autorisée à lire", async () => {
 Deno.test("une idée seule : pas de document, la demande suffit", async () => {
   const f = faux();
   const idee = "Un jeu pour réviser les angles en cinquième.";
-  const l = await lignes(await traiter(demande({ salle: "ESSAI", participant: P, tache: "idee", modele: "opus", demande: idee }), ENV, { fetch: f.aller }));
+  const l = await lignes(await traiter(demande({ salle: "ESSAI", participant: P, tache: "idee", modele: "opus", demande: idee }), ENV, { maintenant: AVANT, fetch: f.aller }));
   assert(l.at(-1).fin);
   const m = f.appels.find((x) => x.chemin === "/v1/messages")!.corps;
   assertEquals(m.messages[0].content.length, 1);
@@ -221,23 +222,23 @@ Deno.test("une idée seule : pas de document, la demande suffit", async () => {
 
 Deno.test("les tokens probables partent à la réservation", async () => {
   const f = faux();
-  await lignes(await traiter(demande(BASE), ENV, { fetch: f.aller }));
+  await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller }));
   assertEquals(f.appels[0].corps.p_jetons, 3000 + 3500 / 2);
 });
 
 Deno.test("la part de tokens borne la réponse, et ce qu'il reste est dit", async () => {
   const f = faux({ jetons: 3000 });
-  const l = await lignes(await traiter(demande(BASE), ENV, { fetch: f.aller }));
+  const l = await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: f.aller }));
   assertEquals(f.appels.find((x) => x.chemin === "/v1/messages")!.corps.max_tokens, 2500); // 3000 − 500 lus
   assertEquals(l.at(-1).fin.jetons, 1500); // 3000 − 500 lus − 1000 écrits
   const large = faux({ jetons: 25000 });
-  await lignes(await traiter(demande(BASE), ENV, { fetch: large.aller }));
+  await lignes(await traiter(demande(BASE), ENV, { maintenant: AVANT, fetch: large.aller }));
   assertEquals(large.appels.find((x) => x.chemin === "/v1/messages")!.corps.max_tokens, 3500);
 });
 
 Deno.test("un document trop lourd pour ce qu'il reste : annulé, sans appeler Claude", async () => {
   const f = faux({ jetons: 10000, lus: 9000 });
-  const r = await traiter(demande({ ...BASE, texte: undefined, fichier: { type: "application/pdf", donnees: "AAAA" } }), ENV, { fetch: f.aller });
+  const r = await traiter(demande({ ...BASE, texte: undefined, fichier: { type: "application/pdf", donnees: "AAAA" } }), ENV, { maintenant: AVANT, fetch: f.aller });
   assertEquals([r.status, await r.json()], [403, { refus: "JETONS_DOC" }]);
   assertEquals(solde(f.appels)[0].p_etat, "annule");
   assert(!f.appels.some((x) => x.chemin === "/v1/messages"));
@@ -252,4 +253,12 @@ Deno.test("la page et la fonction parlent des mêmes tâches, des mêmes modèle
   assertEquals([...ids(A.taches), ...ids(A.rendus)].sort(), Object.keys(TACHES).sort());
   assertEquals(ids(A.modeles), Object.keys(MODELES).sort());
   for (const m of A.modeles) assertEquals([m.lu, m.ecrit], [MODELES[m.id].lu, MODELES[m.id].ecrit]);
+});
+
+Deno.test("après les deux séances, l'atelier est fermé : rien ne part, même salle ouverte", async () => {
+  const f = faux();
+  const r = await traiter(demande(BASE), ENV, { maintenant: FIN, fetch: f.aller });
+  assertEquals([r.status, (await r.json()).refus, f.appels.length], [403, "FERME", 0]);
+  const g = await traiter(new Request("https://x.test", { method: "GET" }), ENV, { maintenant: FIN });
+  assertEquals(await g.json(), { pret: false });
 });

@@ -1,6 +1,6 @@
 /* Étape « atelier » : un document ou une idée, une IA, un budget commun.
  * Contenu : contenus/atelier.js (SEANCE_ATELIER).
- * Projection : avant (les trois chemins), ouvert (dollars et tokens qui
+ * Projection : avant (les trois chemins), ouvert (euros et tokens qui
  *   montent, la part de chaque modèle), bilan.
  * Tablette : trois chemins. « J'ai un document » et « J'ai juste une idée »
  *   appellent une IA, la réponse s'écrit au fil de l'eau, puis l'essai dit
@@ -40,7 +40,11 @@
   function trouver(liste, id) { for (var i = 0; i < liste.length; i++) if (liste[i].id === id) return liste[i]; return null; }
   function tacheDe(id) { return trouver(A.taches, id) || trouver(A.rendus, id); }
   function estPage(id) { return id === 'jeu' || id === 'idee-jeu'; }
-  function dollars(x) { return (x > 0 && x < 0.005 ? '< 0,01' : virgule(x, 2)) + ' $'; }
+  /* un ordre de grandeur : à l'unité, à la dizaine au-delà de 100 */
+  function rond(x) { return milliers(x < 100 ? Math.max(1, x) : Math.round(x / 10) * 10); }
+  /* la base et la facture comptent en dollars ; tout ce qui s'affiche est en euros */
+  function eur(x) { return Number(x) * A.euro; }
+  function euros(x) { x = eur(x); return (x > 0 && x < 0.005 ? '< 0,01' : virgule(x, 2)) + ' €'; }
   /* 12400 → « 12 400 » */
   function milliers(x) { return String(Math.round(Number(x) || 0)).replace(/\B(?=(\d{3})+$)/g, '\u202f'); }
   function pluriel(n, mot) { return milliers(n) + ' ' + mot + (n > 1 ? 's' : ''); }
@@ -51,12 +55,12 @@
   }
   function nombre(s) { return parseFloat(String(s).replace(',', '.')); }
   function virgule(x, n) { return Number(x).toFixed(n).replace('.', ','); }
-  /* un coût en dollars, dit en cents : « 0,2 cent », « 6 cents » */
+  /* un coût, dit en centimes : « 0,2 centime », « 6 centimes » */
   function cents(c) {
-    var x = Number(c) * 100;
-    if (!(x > 0)) return '0 cent';
-    if (x < 0.1) return 'moins de 0,1 cent';
-    return (x < 2 ? virgule(x, 1) : String(Math.round(x))) + (x < 2 ? ' cent' : ' cents');
+    var x = eur(c) * 100;
+    if (!(x > 0)) return '0 centime';
+    if (x < 0.1) return 'moins de 0,1 centime';
+    return (x < 2 ? virgule(x, 1) : String(Math.round(x))) + (x < 2 ? ' centime' : ' centimes');
   }
   function base() { try { return window.SeanceBase && window.SeanceBase.atelier ? window.SeanceBase.atelier() : null; } catch (e) { return null; } }
 
@@ -293,7 +297,7 @@
     }
     function blocModeles() {
       return '<div class="s-ate-modeles">' + A.modeles.map(function (x) {
-        return bouton('modele', x, x.id === M.modele, '<b>' + esc(x.nom) + '</b><i>' + esc(x.mot) + '</i><span>≈ ' + esc(x.environ) + (nombre(x.environ) >= 2 ? ' cents' : ' cent') + '</span>', 's-ate-modele');
+        return bouton('modele', x, x.id === M.modele, '<b>' + esc(x.nom) + '</b><i>' + esc(x.mot) + '</i><span>≈ ' + esc(x.environ) + (nombre(x.environ) >= 2 ? ' centimes' : ' centime') + '</span>', 's-ate-modele');
       }).join('') + '</div>';
     }
     function libelleEnvoi() {
@@ -651,13 +655,13 @@
       if (ph === 'avant') {
         el.innerHTML = '<div class="s-ate-scene"><h2 class="s-ate-titre">' + esc(A.titre) + '</h2><ol class="s-ate-pas">' + A.chemins.map(function (p, i) {
           return '<li style="--j:' + i + '"><span aria-hidden="true">' + esc(p.icone) + '</span>' + esc(p.nom) + '<i>' + esc(p.detail) + '</i></li>';
-        }).join('') + '</ol><p class="s-ate-budget"><b>' + e.budget + ' $</b> pour toute la salle.<br>' + esc(A.budgetPhrase) + '</p>' +
+        }).join('') + '</ol><p class="s-ate-budget"><b>' + Math.round(eur(e.budget)) + ' €</b> pour toute la salle.<br>' + esc(A.budgetPhrase) + '</p>' +
           '<p class="s-ate-regle"><span aria-hidden="true">🔒</span> ' + esc(A.regle) + '</p></div>';
         return;
       }
       if (!el.querySelector('.s-ate-chiffres')) {
         el.innerHTML = '<div class="s-ate-scene s-ate-direct"><h2 class="s-ate-titre" data-q="titre"></h2>' +
-          '<div class="s-ate-chiffres"><div class="s-ate-argent"><b><span data-q="depense">0,00</span> $</b><i class="s-ate-jauge" role="img"><i></i></i><span data-q="reste"></span></div>' +
+          '<div class="s-ate-chiffres"><div class="s-ate-argent"><b><span data-q="depense">0,00</span> €</b><i class="s-ate-jauge" role="img"><i></i></i><span data-q="reste"></span></div>' +
           '<div><b data-q="lus">0</b><span>tokens lus</span></div><div><b data-q="ecrits">0</b><span>tokens écrits</span></div></div>' +
           '<div class="s-ate-explique">' + tokenHtml('s-ate-token') + '<p>' + esc(A.token.prix) + '</p></div>' +
           '<ul class="s-ate-cols">' + A.modeles.map(function (m) {
@@ -667,29 +671,30 @@
       el.querySelector('.s-ate-direct').setAttribute('data-phase', ph);
       var q = function (n) { return el.querySelector('[data-q="' + n + '"]'); };
       q('titre').textContent = ph === 'bilan' ? A.bilanTitre : s.vide ? A.vide : A.sous;
-      monte.vers(q('depense'), 'depense', s.depense, function (x) { return virgule(x, 2); });
+      monte.vers(q('depense'), 'depense', eur(s.depense), function (x) { return virgule(x, 2); });
       monte.vers(q('lus'), 'lus', s.lus, milliers);
       monte.vers(q('ecrits'), 'ecrits', s.ecrits, milliers);
       var part = Math.max(0, Math.min(1, s.depense / e.budget)), j = el.querySelector('.s-ate-jauge');
       j.style.setProperty('--part', part);
-      j.setAttribute('aria-label', virgule(s.depense, 2) + ' dollars dépensés sur ' + e.budget);
-      q('reste').textContent = 'dépensés sur ' + e.budget + ' $';
+      j.setAttribute('aria-label', virgule(eur(s.depense), 2) + ' euros dépensés sur ' + Math.round(eur(e.budget)));
+      q('reste').textContent = 'dépensés sur ' + Math.round(eur(e.budget)) + ' €';
       var max = 0;
       A.modeles.forEach(function (m) { if (s.modeles[m.id]) max = Math.max(max, s.modeles[m.id].c); });
       A.modeles.forEach(function (m) {
         var c = el.querySelector('[data-m="' + m.id + '"]'), x = s.modeles[m.id] || { n: 0, c: 0, j: 0 };
         c.style.setProperty('--part', max ? x.c / max : 0);
-        c.querySelector('[data-c="cout"]').textContent = dollars(x.c);
+        c.querySelector('[data-c="cout"]').textContent = euros(x.c);
         c.querySelector('[data-c="n"]').textContent = pluriel(x.n, 'essai');
         c.querySelector('[data-c="j"]').textContent = milliers(x.j) + ' tokens';
       });
-      q('compte').innerHTML = ph === 'bilan'
+      var watts = A.energie && s.ecrits >= 1000 ? '<span><span aria-hidden="true">⚡</span> <b>' + rond(s.ecrits * A.energie.bas) + ' à ' + rond(s.ecrits * A.energie.haut) + ' Wh</b> ' + esc(A.energie.phrase) + '</span>' : '';
+      q('compte').innerHTML = (ph === 'bilan'
         ? A.taches.concat({ id: 'idees', icone: '💡', nom: 'Une idée' }).filter(function (t) { return s.taches[t.id]; }).map(function (t) { return '<span>' + esc(t.icone + ' ' + t.nom) + ' <b>' + s.taches[t.id] + '</b></span>'; }).join('')
         : s.n || s.cours || voient
           ? (s.n ? '<span><b>' + milliers(s.n) + '</b> essai' + (s.n > 1 ? 's' : '') + ', ' + cents(s.depense / s.n) + ' en moyenne</span>' : '') +
             (s.cours ? '<span><b>' + s.cours + '</b> en train de s’écrire</span>' : '') +
             (voient ? '<span><span aria-hidden="true">👀</span> <b>' + voient + '</b> ' + (voient > 1 ? 'regardent' : 'regarde') + ' sans rien dépenser</span>' : '')
-          : '<span>Qui commence ?</span>';
+          : '<span>Qui commence ?</span>') + watts;
     });
     return function () { off(); monte.fin(); };
   }
@@ -701,8 +706,7 @@
   }
   function conducteur(el, ctx) {
     el.innerHTML = '<div class="s-ate-cond"><p data-q="etat"></p><p><button type="button" data-faire="ouvrir"></button> <button type="button" class="s-pas-projete" data-faire="neuf">Repartir de zéro</button></p>' +
-      '<p class="s-pas-projete s-ate-regles"><label>Budget <input type="number" min="1" max="100" step="1" data-regle="budget"> $</label> <label>Essais par onglet <input type="number" min="1" max="10" step="1" data-regle="essais"></label> <label>Tokens par onglet <input type="number" min="5000" max="200000" step="1000" data-regle="jetons" class="s-ate-large"></label></p>' +
-      '<p class="s-pas-projete s-ate-aide">Un essai ordinaire prend environ 4 000 tokens, une petite page à toucher environ 8 000.</p>' +
+      '<p class="s-pas-projete s-ate-regles"><label>Budget <input type="number" min="1" max="100" step="1" data-regle="budget"> €</label> <label>Essais par onglet <input type="number" min="1" max="10" step="1" data-regle="essais"></label> <label>Tokens par onglet <input type="number" min="5000" max="200000" step="1000" data-regle="jetons" class="s-ate-large"></label></p>' +
       '<p class="s-ate-detail" data-q="modeles"></p><p class="s-pas-projete" data-q="pret" role="status"></p></div>';
     var q = function (n) { return el.querySelector('[data-q="' + n + '"]'); };
     var acces = base();
@@ -721,17 +725,17 @@
     el.addEventListener('change', function (ev) {
       var n = ev.target.getAttribute('data-regle'), v = Number(ev.target.value), p = {};
       if (!n || !(v > 0)) return;
-      p[n] = n === 'jetons' ? Math.max(5000, Math.min(v, 200000)) : Math.min(v, n === 'budget' ? 100 : 10); ctx.poser(p);
+      p[n] = n === 'jetons' ? Math.max(5000, Math.min(v, 200000)) : n === 'budget' ? Math.min(100, Math.round(v / A.euro)) : Math.min(v, 10); ctx.poser(p);
     });
     var off = suivreDemandes(ctx, function (liste, tokens) {
       var e = etat(ctx), s = bilanDe(liste, tokens, e.budget);
-      q('etat').innerHTML = '<b>' + (e.ouvert ? 'Ouvert' : e.bilan ? 'Fermé, bilan à l’écran' : 'Pas encore ouvert') + '</b> · ' + pluriel(s.n, 'essai') + ' · ' + virgule(s.depense, 2) + ' $ sur ' + e.budget + ' $ · ' + milliers(s.lus) + ' tokens lus, ' + milliers(s.ecrits) + ' écrits';
+      q('etat').innerHTML = '<b>' + (e.ouvert ? 'Ouvert' : e.bilan ? 'Fermé, bilan à l’écran' : 'Pas encore ouvert') + '</b> · ' + pluriel(s.n, 'essai') + ' · ' + euros(s.depense) + ' sur ' + Math.round(eur(e.budget)) + ' € · ' + milliers(s.lus) + ' tokens lus, ' + milliers(s.ecrits) + ' écrits';
       q('modeles').innerHTML = A.modeles.map(function (m) {
         var x = s.modeles[m.id] || { n: 0, c: 0, j: 0 };
-        return '<span><b>' + esc(m.nom) + '</b> ' + pluriel(x.n, 'essai') + ' · ' + esc(dollars(x.c)) + ' · ' + milliers(x.j) + ' tokens</span>';
+        return '<span><b>' + esc(m.nom) + '</b> ' + pluriel(x.n, 'essai') + ' · ' + esc(euros(x.c)) + ' · ' + milliers(x.j) + ' tokens</span>';
       }).join('');
       el.querySelector('[data-faire="ouvrir"]').textContent = e.ouvert ? 'Fermer et montrer le bilan' : 'Ouvrir l’atelier';
-      [].forEach.call(el.querySelectorAll('[data-regle]'), function (i) { if (document.activeElement !== i) i.value = e[i.getAttribute('data-regle')]; });
+      [].forEach.call(el.querySelectorAll('[data-regle]'), function (i) { if (document.activeElement !== i) { var k = i.getAttribute('data-regle'); i.value = k === 'budget' ? Math.round(eur(e.budget)) : e[k]; } });
     });
     return function () {
       off();
@@ -769,8 +773,8 @@
     },
     decrire: function (ctx) {
       var e = etat(ctx), ph = phase(ctx);
-      if (ph === 'avant') return A.titre + '. Trois chemins : ' + A.chemins.map(function (p) { return p.nom; }).join(', ') + '. ' + e.budget + ' dollars pour toute la salle. ' + A.budgetPhrase + ' ' + A.regle;
-      return ph === 'ouvert' ? 'L’écran montre ce que la salle dépense, en dollars et en tokens, au fur et à mesure, et la part de chaque modèle. ' + A.token.phrase : 'L’écran montre le bilan : ce que la salle a dépensé, avec quels modèles et pour quoi faire.';
+      if (ph === 'avant') return A.titre + '. Trois chemins : ' + A.chemins.map(function (p) { return p.nom; }).join(', ') + '. ' + Math.round(eur(e.budget)) + ' euros pour toute la salle. ' + A.budgetPhrase + ' ' + A.regle;
+      return ph === 'ouvert' ? 'L’écran montre ce que la salle dépense, en euros et en tokens, au fur et à mesure, et la part de chaque modèle. ' + A.token.phrase : 'L’écran montre le bilan : ce que la salle a dépensé, avec quels modèles et pour quoi faire.';
     }
   });
 })();

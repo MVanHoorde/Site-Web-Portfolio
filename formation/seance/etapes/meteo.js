@@ -1112,9 +1112,6 @@
     cote.appendChild(lieux);
     var apercu = cree('div', 's-meteo-cond-apercu');
     cote.appendChild(apercu);
-    cote.appendChild(cree('p', 's-meteo-cond-note s-pas-projete',
-      'Le plan (' + plan.blocs.map(function (b) { return b.places; }).join(' · ') + ' places, ' +
-      plan.blocs[0].niveaux + ' rangs) se règle dans contenus/deroule.js.'));
     racine.appendChild(bloc);
     el.appendChild(racine);
     quitterNuage = ctx.monter(idNuage(ctx), hoteNuage, 'conducteur');

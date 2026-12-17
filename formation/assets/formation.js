@@ -1,13 +1,14 @@
 /* ============================================================
  *  formation.js — le noyau commun des pages de la formation
- *  (accueil, découvrir, fiche, quelle IA, ensemble, questionnaire,
- *  coulisses, et vous ?).
+ *  (accueil, les outils, fiche, quelle IA, les textes, ensemble,
+ *  questionnaire). coulisses.html et avenir.html restent en ligne, mais
+ *  plus aucun lien n'y mène (Loïc, 17/12).
  *
  *  Données : window.FORMATION_DONNEES (donnees/fiches.js, généré par
- *  `node _outils/formation/assembler.mjs` depuis demos/<dossier>/fiche.json
- *  et donnees/cadre.json — ne pas l'éditer à la main).
+ *  `node _outils/formation/assembler.mjs` depuis donnees/textes.json,
+ *  demos/<dossier>/fiche.json et donnees/cadre.json — ne pas l'éditer à la main).
  *
- *  Chaque page porte <body class="f-page" data-page="accueil|decouvrir|fiche|quelle-ia|ensemble|questionnaire|coulisses|avenir">
+ *  Chaque page porte <body class="f-page" data-page="accueil|decouvrir|fiche|quelle-ia|textes|ensemble|questionnaire|coulisses|avenir">
  *  et deux hôtes vides : <header id="f-entete"></header> … <footer id="f-pied"></footer>
  *  (un <div> convient aussi : la barre prend alors elle-même la balise).
  *
@@ -167,13 +168,12 @@
   }
 
   /* ---------- en-tête et pied ---------- */
+  /* le logo mène lui aussi aux outils : c'est la page où l'on revient */
   var PAGES = [
-    { id: 'accueil', url: 'index.html', nom: 'Accueil' },
-    { id: 'decouvrir', url: 'decouvrir.html', nom: 'Découvrir' },
+    { id: 'decouvrir', url: 'decouvrir.html', nom: 'Les outils' },
     { id: 'quelle-ia', url: 'quelle-ia.html', nom: 'Quelle IA\u00a0?' },
-    { id: 'ensemble', url: 'ensemble.html', nom: 'Ensemble' },
-    { id: 'coulisses', url: 'coulisses.html', nom: 'Coulisses' },
-    { id: 'avenir', url: 'avenir.html', nom: 'Et vous\u00a0?' }
+    { id: 'textes', url: 'textes.html', nom: 'Les textes' },
+    { id: 'ensemble', url: 'ensemble.html', nom: 'Ensemble' }
   ];
   function majCompteur() {
     var n = favoris.liste().length;
@@ -185,20 +185,19 @@
     var hote = document.getElementById('f-entete'); if (!hote) return;
     var actif = document.body.getAttribute('data-page');
     if (actif === 'fiche') actif = 'decouvrir';
-    if (actif === 'questionnaire') actif = 'ensemble';
     /* pas de <header> dans un <header> : l'hôte donne déjà la balise */
     var balise = hote.tagName === 'HEADER' ? 'div' : 'header';
     /* le logo de la charte, version courte « couleurs sur fond foncé » ;
        le nom de l'établissement n'est jamais écrit en texte */
     hote.innerHTML = '<' + balise + ' class="f-barre">' +
-      '<a class="f-marque" href="index.html">' +
+      '<a class="f-marque" href="decouvrir.html" title="Les outils">' +
       '<img class="f-logo" src="assets/img/logo-court-couleurs-blanc.png" alt="logo de l’établissement" width="900" height="283">' +
       '<span class="f-marque-texte"><span class="f-marque-ia">IA</span><span class="f-marque-suite">&nbsp;&amp; pédagogie</span></span></a>' +
-      '<nav class="f-nav" aria-label="Parties de la formation">' +
+      '<nav class="f-nav" aria-label="Parties du site">' +
       PAGES.map(function (p) {
         return '<a href="' + p.url + '"' + (p.id === actif ? ' aria-current="page"' : '') + '>' + p.nom + '</a>';
       }).join('') + '</nav>' +
-      '<a class="f-favoris-lien" href="avenir.html#favoris" title="Ce qui vous a parlé">♥ <span data-f-compteur-favoris>0</span></a>' +
+      '<a class="f-favoris-lien" href="decouvrir.html#fav=1" title="Ce qui vous a parlé"><span aria-hidden="true">♥</span><span class="f-cache">Ce qui vous a parlé\u00a0:</span> <span data-f-compteur-favoris>0</span></a>' +
       (audit ? '<span class="f-audit-tag" title="Mode audit allumé sur cet appareil (?audit=0 pour l’éteindre)">audit</span>' : '') +
       '</' + balise + '>';
     /* téléphone : la partie ouverte est visible dans la ligne qui défile */
@@ -218,8 +217,11 @@
     var balise = hote.tagName === 'FOOTER' ? 'div' : 'footer';
     hote.innerHTML = '<' + balise + ' class="f-pied">' +
       '<img class="f-pied-logo" src="assets/img/logo-couleurs.png" alt="logo de l’établissement" width="900" height="326" loading="lazy">' +
-      '<p>Choix pédagogiques, conception, relecture\u00a0: Loïc Van Hoorde, professeur de physique-chimie, référent numérique pédagogique. Développement et mise en forme assistés par Claude (Anthropic).</p>' +
-      '<p class="f-tresmuet">Toutes les démos tournent sur des données fictives\u00a0: aucun nom d’élève, aucune donnée réelle. ' +
+      '<section class="f-ia" aria-labelledby="f-ia-titre"><h2 id="f-ia-titre">Une création assistée par IA</h2>' +
+      '<p class="f-ia-qui">Loïc Van Hoorde, professeur de physique-chimie, référent numérique pédagogique, avec <b>Claude Opus 5.5</b> (Anthropic), dans Claude Code.</p>' +
+      '<div class="f-ia-deux"><div><h3><span aria-hidden="true">🤖</span> Ce que je lui confie</h3><p>Écrire le code, mettre en page, chercher des sources, proposer des formulations, traquer les bugs.</p></div>' +
+      '<div><h3><span aria-hidden="true">✍️</span> Ce que je fais toujours</h3><p>L’idée de départ, les choix pédagogiques, la relecture de chaque page. Les noms des élèves restent chez moi.</p></div></div></section>' +
+      '<p class="f-tresmuet">Les démos tournent sur des données fictives. Aucun nom d’élève. ' +
       'Rien de ce que vous faites ici ne quitte votre tablette, sauf les messages que vous m’envoyez' + (enSeance()
         ? ' et, pendant la séance, vos ♥\u00a0: ils s’affichent à l’écran, sans votre nom.' : '.') + (c.maj ? ' Mise à jour : ' + esc(c.maj) + '.' : '') + '</p>' +
       '</' + balise + '>';

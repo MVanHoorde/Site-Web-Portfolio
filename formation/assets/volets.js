@@ -1,20 +1,20 @@
 /* ============================================================
- *  volets.js — les fiches à onglets, et l'avancement de la relecture.
- *  Chargé après formation.js par decouvrir.html, fiche.html et
- *  coulisses.html. N'affiche rien de lui-même.
+ *  volets.js — les fiches à plusieurs démos, et l'avancement de la
+ *  relecture. Chargé après formation.js par decouvrir.html, fiche.html
+ *  et coulisses.html. N'affiche rien de lui-même.
  *
- *  Une fiche réunit parfois plusieurs réalisations : fiche.volets, un
- *  par onglet, chacun avec son numéro, sa démo, son récit et ses liens
- *  (donnees/regroupements.json, assemblé dans donnees/fiches.js). Une
- *  fiche sans volets est son propre et unique volet.
+ *  Une fiche montre parfois plusieurs démos : fiche.volets, une par
+ *  onglet, avec son numéro, son dossier et sa démo (champ « demos » de
+ *  donnees/textes.json). Une fiche sans volets est son propre et unique
+ *  volet.
  *
- *  Adresses : fiche.html?f=13 ouvre la fiche 06 sur l'onglet de la
- *  réalisation 13. Quand l'onglet d'ouverture n'a pas le numéro de la
- *  fiche (18, 39), l'onglet de même numéro s'adresse par &volet=39.
+ *  Adresses : fiche.html?f=02 ouvre la fiche 01 sur l'onglet de la
+ *  démo 02. Quand l'onglet d'ouverture n'a pas le numéro de la fiche,
+ *  l'onglet de même numéro s'adresse par &volet=NN.
  *
  *  window.FormationVolets :
  *    liste(f) · trouver(f, adresse) · adresse(f, volet) · manquants(f)
- *    nomDe(id) → « fiche 34, « En lot » » pour un renvoi dans un texte
+ *    nomDe(id) → « fiche 34, « Le corrigé à distance » » pour un renvoi dans un texte
  *    relues.a(id) · relues.poser(id, oui) · relues.nombre() · relues.suivante(id)
  *  Les relues de Loïc restent dans son navigateur
  *  (localStorage 'formation.relues' : { "01": "2026-12-15" }).
@@ -43,13 +43,8 @@
     if (v.id === f.id && liste(f)[0] !== v) return 'fiche.html?f=' + f.id + '&volet=' + v.id;
     return 'fiche.html?f=' + (liste(f)[0] === v ? f.id : v.id);
   }
-  function manquants(f) {
-    var m = [];
-    liste(f).forEach(function (v) {
-      F.manquants(v).forEach(function (x) { m.push(f.volets ? v.id + ' ' + x : x); });
-    });
-    return m;
-  }
+  /* l'assembleur refuse une fiche incomplète : rien ne manque jamais en ligne */
+  function manquants() { return []; }
   function nomDe(id) {
     id = deux(id);
     var f = F.fiche(id); if (!f) return '';
@@ -75,7 +70,7 @@
     }
   };
 
-  /* Une remarque écrite sur une réalisation réunie suit sa fiche. */
+  /* Une remarque écrite sur un ancien numéro suit la fiche d'aujourd'hui. */
   (function rattacher() {
     var t = F.remarques.toutes(), change = false;
     Object.keys(t).forEach(function (id) {

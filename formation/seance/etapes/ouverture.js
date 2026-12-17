@@ -213,7 +213,7 @@
       (c ? '<p class="s-ouv-commandes"><span class="s-ouv-cmd-n">' + esc(c.nombre) + '</span> ' + esc(c.texte) +
         (c.ex || []).map(function (e) { return ' <code>' + esc(e) + '</code>'; }).join('') + '</p>' : '');
   }
-  /* avant / après : de vraies captures, et ce qui n'a pas changé */
+  /* avant / après : de vraies captures */
   function corpsAvantApres(it) {
     function cote(c, nom, classe) {
       var n = (c.images || []).length;
@@ -223,8 +223,7 @@
         }).join('') : '<span class="s-aa-icone" aria-hidden="true">' + esc(c.icone || '') + '</span>') + '</div></div>';
     }
     return '<h3 class="s-ouv-panneau-titre">' + esc(it.titre) + '</h3>' +
-      '<div class="s-aa">' + cote(it.avant, 'Avant', 's-aa-avant') + '<span class="s-aa-fleche" aria-hidden="true">➜</span>' + cote(it.apres, 'Maintenant', 's-aa-apres') + '</div>' +
-      '<p class="s-aa-garde"><b>Ce qui reste :</b> ' + esc(it.garde) + '</p>';
+      '<div class="s-aa">' + cote(it.avant, 'Avant', 's-aa-avant') + '<span class="s-aa-fleche" aria-hidden="true">➜</span>' + cote(it.apres, 'Maintenant', 's-aa-apres') + '</div>';
   }
   function imageAA(nom) { return depuisFormation('seance/contenus/img/avant-apres/' + nom + '.webp'); }
   function panneau(o, revele) {
@@ -248,19 +247,21 @@
       }).join('') + '</ul>';
     } else if (d.leitmotiv) {
       h += '<div class="s-ouv-leit">' + d.leitmotiv.map(function (c, j) {
-        return '<div class="s-ouv-leit-carte" style="--j:' + j + '"><span aria-hidden="true">' + esc(c.icone) + '</span><b>' + esc(c.texte) + '</b><i>' + esc(c.sous) + '</i></div>';
+        return '<div class="s-ouv-leit-carte" style="--j:' + j + '"><span aria-hidden="true">' + esc(c.icone) + '</span><b>' + esc(c.texte) + '</b>' + (c.sous ? '<i>' + esc(c.sous) + '</i>' : '') + '</div>';
       }).join('') + '</div>' +
       '<div class="s-ouv-revers"><span>' + esc(d.revers.etiquette) + '</span><b>' + esc(d.revers.texte) + '</b><i>' + esc(d.revers.sous) + '</i></div>';
     } else if (d.noeuds) {
       h += '<div class="s-ouv-chaine-boite">' + chaine(d) + '</div>';
     } else if (d.cycle) {
-      h += cycle(d.cycle, d.retour, { l: 390, h: 240, trou: 95, large: 86 }) +
-        '<p class="s-ouv-total"><b>' + esc(d.chiffre.valeur) + '</b> ' + esc(d.chiffre.libelle) + '</p>';
+      h += cycle(d.cycle, d.retour, { l: 390, h: 240, trou: 95, large: d.chiffres ? 72 : 86 }) +
+        (d.chiffres ? tuiles(d.chiffres, 's-ouv-couts') : '');
+      if (montrable(d.calcul)) h += '<p class="s-ouv-calcul">' + esc(d.calcul) + '</p>';
     } else if (d.idee) {
       var dessin = (window.SEANCE_DESSINS || {})[d.idee];
       h += (montrable(d.phrase) ? '<p class="s-ouv-phrase">' + esc(d.phrase) + '</p>' : '') +
         '<div class="s-ouv-dessin s-ouv-dessin-' + esc(d.idee) + '">' + (dessin ? dessin(d, { url: depuisFormation }) : '') + '</div>' +
-        (montrable(d.question) ? '<p class="s-ouv-question">' + esc(d.question) + '</p>' : '');
+        (montrable(d.question) ? '<p class="s-ouv-question">' + esc(d.question) + '</p>' : '') +
+        (montrable(d.pied) ? '<p class="s-ouv-calcul">' + esc(d.pied) + '</p>' : '');
     } else if (d.maintenant) {
       h += '<p class="s-ouv-avant"><span>' + esc(d.avant.etiquette) + '</span>' + esc(d.avant.texte) + '</p>' +
         '<div class="s-ouv-apres"><span>' + esc(d.maintenant.etiquette) + '</span>' +
@@ -277,6 +278,8 @@
       var couts = (d.couts || []).slice();
       if (d.abonnement && montrable(d.abonnement.valeur)) couts.push(d.abonnement);
       h += tuiles(couts, 's-ouv-couts');
+      if (d.faut) h += '<p class="s-ouv-faut"><b>' + esc(d.faut.titre) + '</b>' + d.faut.points.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>';
+      if (montrable(d.calcul)) h += '<p class="s-ouv-calcul">' + esc(d.calcul) + '</p>';
     }
     return '<section class="s-ouv-diapo s-ouv-d-' + esc(d.id) + (d.idee ? ' s-ouv-idee' : '') + (d.eclat ? ' s-ouv-eclat' : '') + '">' + h + '</section>';
   }
@@ -566,7 +569,6 @@
       var f = x.fiche || {};
       if (x.aVerifier) l.push(x.nom + ' : à vérifier');
       [['quoi', 'quoi'], ['moi', 'ce que j’en fais'], ['cout', 'coût']].forEach(function (c) { if (f[c[0]] && aCompleter(f[c[0]])) l.push(x.nom + ' : ' + c[1] + ' à compléter'); });
-      if (!f.lien || !montrable(f.lien.url)) l.push(x.nom + ' : pas de lien');
     });
     if (d.abonnement && aCompleter(d.abonnement.valeur)) l.push('abonnement à compléter (tuile masquée)');
     return l;
@@ -583,7 +585,7 @@
     return '<p class="s-pas-projete s-ouv-cond-copie"><label class="s-ouv-cond-fichier">Charger une copie (sans nom)' +
       '<input type="file" accept="application/json,.json"></label> ' +
       '<button type="button" data-copie="effacer"' + (c ? '' : ' disabled') + '>Effacer</button> ' +
-      '<span role="status">' + (c ? 'Une vraie réponse est chargée (' + c.versions.length + ' versions).' : 'Exemple inventé à l’écran.') + '</span></p>';
+      '<span role="status">' + (c ? 'Une vraie réponse est chargée (' + c.versions.length + ' versions).' : 'À l’écran : l’exemple de mon cours de SNT.') + '</span></p>';
   }
   function brancherCopie(el) {
     var K = window.SEANCE_COPIE, bloc = el.querySelector('.s-ouv-cond-copie');
@@ -603,7 +605,7 @@
       };
       r.readAsText(f);
     });
-    b.addEventListener('click', function () { K.effacer(); b.disabled = true; etat.textContent = 'Effacée. Exemple inventé à l’écran.'; });
+    b.addEventListener('click', function () { K.effacer(); b.disabled = true; etat.textContent = 'Effacée. À l’écran : l’exemple de mon cours de SNT.'; });
   }
 
   function conducteur(el, ctx) {
@@ -684,14 +686,14 @@
       (o.modeles || []).forEach(function (m) { l.push(m.nom + ' : ' + m.duree + ', ' + m.cout); });
       (o.vues || []).forEach(function (v) { l.push(v.nom + (revele && v.mot ? ' : ' + v.mot : ' : une image de la Lune')); });
       (o.fichiers || []).forEach(function (x) { l.push(x.nom); });
-      if (o.type === 'avantapres') { l.push('Avant : ' + o.avant.texte, 'Maintenant : ' + o.apres.texte, 'Ce qui reste : ' + o.garde); }
+      if (o.type === 'avantapres') { l.push('Avant : ' + o.avant.texte, 'Maintenant : ' + o.apres.texte); }
       if (o.type !== 'erreur' || revele) dit(o.pied);
     } else if (d.objectif) { dit(O().phrase); (O().points || []).forEach(function (x) { dit(x.texte); }); }
     else if (d.leitmotiv) d.leitmotiv.concat([d.revers]).forEach(function (c) { l.push(c.texte, c.sous); });
     else if (d.noeuds) {
       d.noeuds.forEach(function (x) { if (x.pas <= p.n) l.push(x.nom + ' : ' + x.legende); });
       if (p.n >= 4) dit(d.etiquettes.retour);
-    } else if (d.cycle) { d.cycle.forEach(function (x) { l.push(x.nom); }); dit(d.retour); l.push(d.chiffre.valeur + ' ' + d.chiffre.libelle); }
+    } else if (d.cycle) { d.cycle.forEach(function (x) { l.push(x.nom); }); dit(d.retour); }
     else if (d.maintenant) { l.push(d.avant.etiquette + ' : ' + d.avant.texte, d.maintenant.etiquette + ' : ' + d.maintenant.mots.join(' ')); dit(d.maintenant.sous); }
     else if (d.eclat) { l.push(d.reponse); (d.suite || []).forEach(dit); }
     else {
@@ -708,7 +710,7 @@
       (d.limites || []).forEach(function (x) { dit(x.texte); });
       (d.mots || []).forEach(dit);
       (d.chiffres || d.couts || []).forEach(function (c) { if (montrable(c.valeur)) l.push(c.valeur + ' ' + c.libelle); });
-      dit(d.apres); dit(d.question);
+      dit(d.question);
     }
     return l.filter(Boolean).map(function (s) { s = String(s).trim(); return /[.!?…]$/.test(s) ? s : s + '.'; }).join(' ');
   }

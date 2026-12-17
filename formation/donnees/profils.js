@@ -8,7 +8,7 @@
  *  Un profil = une lettre, une à quatre lettres, un chiffre (ex. « la2 »,
  *  « lde2 » pour deux besoins ; l'ordre est celui des touches) :
  *    1. qui      c l p b v a
- *    2. besoin   une lettre par porte de cadre.json, jusqu'à MAX_BESOINS
+ *    2. besoin   une lettre par porte de cadre.json (sauf « coulisses »), jusqu'à MAX_BESOINS
  *    3. ia       0 1 2 3
  *  Il voyage dans l'adresse (decouvrir.html?profil=la2) et dans
  *  sessionStorage['formation.profil'] : rien d'identifiant.
@@ -31,11 +31,10 @@
       { code: 's', icone: '🧭', libelle: 'Voir où en est chacun',       porte: 'suivre' },
       { code: 'd', icone: '🧩', libelle: 'Différencier',                porte: 'adapter' },
       { code: 'm', icone: '🤝', libelle: 'Faire réviser',               porte: 'accompagner' },
-      { code: 'j', icone: '🎲', libelle: 'Jouer, sans perdre l’exigence', porte: 'ludifier' },
+      { code: 'j', icone: '🎲', libelle: 'Jouer pour apprendre',        porte: 'ludifier' },
       { code: 'q', icone: '👥', libelle: 'Travailler en équipe',        porte: 'cocreer' },
       { code: 'e', icone: '📚', libelle: 'Créer un cours en ligne',     porte: 'enseigner' },
-      { code: 'x', icone: '🧪', libelle: 'Manipuler, simuler',          porte: 'experimenter' },
-      { code: 'k', icone: '🔧', libelle: 'Voir comment c’est fait',     porte: 'coulisses' }
+      { code: 'x', icone: '🧪', libelle: 'Manipuler, simuler',          porte: 'experimenter' }
     ] },
     { id: 'ia', titre: 'L’IA et vous', choix: [
       { code: '0', icone: '🌱', libelle: 'Jamais essayé' },

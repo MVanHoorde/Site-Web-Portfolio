@@ -14,9 +14,9 @@
  *      (assets/reactions.js), zone par zone, l'équipe en tête cerclée ;
  *    5 la morale : « On peut garder le contrôle » ;
  *    6 l'objectif du jour (window.SEANCE_OBJECTIF) et l'invitation 💡.
- *  Somme ou moyenne par tablette (ctx.etat.mode ; touche M, pastille à
- *  l'écran, bouton du conducteur) : sans choix, la somme pour le temps, la
- *  moyenne pour le reste. En somme, pas d'équipe en tête : les équipes n'ont
+ *  Total ou moyenne par tablette (ctx.etat.mode ; touche M, pastille à
+ *  l'écran, deux boutons du conducteur) : sans choix, le total pour le temps, la
+ *  moyenne pour le reste. En total, pas d'équipe en tête : les équipes n'ont
  *  pas la même taille.
  *  On ne compare que des groupes : sous SeanceAmphi.SEUIL personnes une
  *  équipe n'a pas de chiffre, sous SEUIL_ZONE une zone reste muette.
@@ -180,7 +180,7 @@
     return '<div class="s-stats-v s-stats-va">' +
       '<div class="s-stats-amphi" data-amphi></div>' +
       '<div class="s-stats-cote">' +
-        '<button type="button" class="s-stats-mode" data-mode title="Somme ou moyenne (touche M)"><span data-m="somme">Somme</span><span data-m="moyenne">Moyenne</span></button>' +
+        '<button type="button" class="s-stats-mode" data-mode title="Total ou moyenne (touche M)"><span data-m="somme">Total</span><span data-m="moyenne">Moyenne</span></button>' +
         '<h2 class="s-stats-titre" data-k="titre">' + (M ? '' : 'Pendant ce temps-là, vos tablettes comptaient.') + '</h2>' +
         '<p class="s-stats-gros"><i class="s-stats-ic" aria-hidden="true">' + (M ? M.ic : '⏱️') + '</i><b data-k="total"></b><span data-k="quoi"></span></p>' +
         (M ? '<ul class="s-stats-rangs" data-k="rangs"></ul>' : '') +
@@ -382,12 +382,11 @@
         '<div class="s-stats-cond-choix">' + TEXTES.titres.map(function (t, i) {
           return '<button type="button" data-vue="' + i + '" aria-pressed="' + (i === v) + '">' + (i + 1) + ' · ' + esc(t) + '</button>';
         }).join('') + '</div>' +
-        (v < MORALE ? '<p><button type="button" data-mode>Passer en ' + (modeDe(ctx, v) === 'somme' ? 'moyenne' : 'somme') + '</button> À l’écran : la ' + (modeDe(ctx, v) === 'somme' ? 'somme' : 'moyenne par tablette') + ' (touche M)</p>' : '') +
-        (ctx.vueProjetee ? '' : '<p class="s-stats-cond-note">Proposition à valider : tous les titres. Une équipe de moins de ' + (A() ? A().SEUIL : 5) + ' personnes n’a pas de chiffre.</p>') + '</div>';
+        (v < MORALE ? '<p>' + [['somme', 'Total'], ['moyenne', 'Moyenne']].map(function (x) { return '<button type="button" data-mode="' + x[0] + '" aria-pressed="' + (modeDe(ctx, v) === x[0]) + '">' + x[1] + '</button>'; }).join(' ') + ' (touche M)</p>' : '') + '</div>';
     }
     rendre();
     el.onclick = function (e) {
-      if (e.target.closest('[data-mode]')) { basculer(ctx); rendre(); return; }
+      var m = e.target.closest('[data-mode]'); if (m) { ctx.poser({ mode: m.getAttribute('data-mode') }); rendre(); return; }
       var b = e.target.closest('[data-vue]'); if (!b) return;
       ctx.poser({ vue: Number(b.getAttribute('data-vue')) });
       rendre();

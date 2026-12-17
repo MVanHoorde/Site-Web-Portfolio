@@ -18,12 +18,11 @@ window.SEANCE_SUITE = {
     { id: 'projet', icone: '🛠️', nom: 'Un projet d’équipe', detail: 'Vous avez l’idée, on la construit.' },
     { id: 'pratiques', icone: '🤝', nom: 'Partager ses pratiques', detail: 'Chacun montre un usage.' },
     { id: 'tests', icone: '🧪', nom: 'Tester un outil', detail: 'On essaie, on en dit du bien et du mal.' },
-    { id: 'retours', icone: '🔁', nom: 'Raconter un essai', detail: 'Ce qui a marché, ce qui a raté.' },
+    { id: 'retours', icone: '🔁', nom: 'Raconter un essai', detail: 'Ce qui a marché, ce qui reste à peaufiner.' },
     { id: 'charte', icone: '📜', nom: 'Écrire notre charte', detail: 'Nos règles à nous, pour l’IA.' },
     { id: 'autre', icone: '💡', nom: 'Votre proposition', detail: 'Vous proposez, j’organise.' }
   ],
   /* le format : réponse « format » = { quand: [id…], duree: [id…], comment: [id…] } */
-  formatTitre: 'Et plutôt…',
   formats: [
     { id: 'quand', titre: 'Quand ?', choix: [
       { id: 'midi', icone: '🕛', nom: 'Le midi' },
@@ -40,23 +39,21 @@ window.SEANCE_SUITE = {
       { id: 'seul', icone: '👤', nom: 'En individuel' }
     ] }
   ],
-  /* les trois temps, à l'écran et sur la tablette ; chacun a son « Autre remarque » */
-  temps: ['Pour quoi', 'Quand et comment', 'La page qui reste'],
+  /* les deux états de l'écran : les questions, puis les réponses */
+  temps: ['L’enquête', 'Les réponses'],
   idee: 'J’ai déjà une idée',
   phrase: 'Je peux aussi juste animer, et écouter.',
   reste: {
     titre: 'Cette page reste',
     lien: 'La page qui reste',              // le bouton de la tablette
-    sous: 'Elle se remplira avec nous.',
-    question: 'Qu’aimeriez-vous y trouver ?',   // la tablette, phase 3 : réponse « page »
-    provisoire: 'Version provisoire : je la revois avec vos réponses.',
+    question: 'Qu’aimeriez-vous y trouver ?',            // réponse « page »
+    questionCourte: 'Sur la page qui reste ?',           // la même, sur la tablette
     points: [
       { id: 'rdv', icone: '📅', texte: 'Les rendez-vous' },
       { id: 'cr', icone: '📝', texte: 'Les comptes rendus' },
       { id: 'trouvailles', icone: '🔎', texte: 'Les découvertes' },
       { id: 'demandes', icone: '🙋', texte: 'Vos demandes' }
     ],
-    chemin: '../ensemble.html',            // depuis formation/seance/
-    affiche: 'Le QR code sera en salle des profs.'
+    chemin: '../ensemble.html'             // depuis formation/seance/
   }
 };
