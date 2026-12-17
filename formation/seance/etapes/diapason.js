@@ -142,9 +142,11 @@
   }
 
   /* ============================================================
-   *  2. Le quiz direct (plan B) : le fichier, les règles
-   *     Le fichier contient les réponses : il reste dans le navigateur de
-   *     l'ordinateur qui conduit, jusqu'au lendemain de la séance.
+   *  2. Le quiz de secours (sans Diapason) : les questions, les règles
+   *     Les questions viennent de la base, avec la session du gestionnaire
+   *     (ou d'un fichier choisi à la main). Elles contiennent les réponses :
+   *     elles restent dans le navigateur de l'appareil qui conduit et de
+   *     celui qui projette, jusqu'au lendemain de la séance.
    * ============================================================ */
   var Fichier = {
     cle: 'seance.quiz', jusqua: '2026-12-19T23:59:59',
@@ -157,11 +159,25 @@
     },
     ecrire: function (t) {
       var d = JSON.parse(t);
-      if (Array.isArray(d)) d = d[0];
-      if (!d || !Array.isArray(d.questions)) throw new Error('Ce n’est pas un fichier de quiz Diapason.');
-      var bonnes = d.questions.filter(jouable);
-      if (!bonnes.length) throw new Error('Aucune question jouable sans Diapason dans ce fichier.');
-      localStorage.setItem(this.cle, JSON.stringify({ jusqua: this.jusqua, titre: String(d.titre || 'Quiz'), questions: bonnes, sautees: d.questions.length - bonnes.length }));
+      this.garder(Array.isArray(d) ? d[0] : d, 'fichier');
+    },
+    garder: function (d, source) {
+      if (!d || !Array.isArray(d.questions)) throw new Error('Ce n’est pas un quiz Diapason.');
+      var bonnes = [], rangs = [];               // rangs : leur place dans Diapason
+      d.questions.forEach(function (q, i) { if (jouable(q)) { bonnes.push(q); rangs.push(i); } });
+      if (!bonnes.length) throw new Error('Aucune question jouable sans Diapason.');
+      localStorage.setItem(this.cle, JSON.stringify({ jusqua: this.jusqua, source: source, titre: String(d.titre || 'Quiz'), questions: bonnes, rangs: rangs, sautees: d.questions.length - bonnes.length }));
+    },
+    chercher: function () {
+      var moi = this, B = window.SeanceBase;
+      if (!B || !B.quiz) return Promise.reject(new Error('Pas de base : choisissez un fichier.'));
+      return B.quiz(C().salle || 'SEANCE').then(function (q) {
+        if (!q) throw new Error('Le quiz n’est pas dans Diapason.');
+        moi.garder(q, 'base');
+        return moi.lire();
+      }, function (e) {
+        throw new Error(/SESSION|HTTP_40[13]/.test(String(e && e.code)) ? 'Cet appareil n’est pas connecté au tableau de bord.' : 'Les questions ne sont pas arrivées : vérifiez le réseau.');
+      });
     },
     effacer: function () { try { localStorage.removeItem(this.cle); } catch (e) { /* rien */ } }
   };
@@ -212,6 +228,18 @@
     return nombre(c.valeur) + (u ? ' ' + u : '');
   }
 
+  /* cet appareil a-t-il bien le quiz qui se joue ? (le téléphone et la projection ont chacun le leur) */
+  function aLeQuiz(d) {
+    var f = Fichier.lire(), q = f && f.questions[d.i];
+    return !!q && f.questions.length === d.n && q.enonce === d.pub.enonce;
+  }
+  /* la première question à jouer : le début, ou là où Diapason s'est arrêté */
+  function reprise(e) {
+    var f = Fichier.lire(), d = dia(e), i = -1;
+    if (!f || d.ecran !== 'scene' || !(d.idx >= 0) || d.phase === 'accueil' || d.phase === 'fin') return 0;
+    (f.rangs || []).some(function (r, k) { if (r >= d.idx + (d.phase === 'correction' ? 1 : 0)) { i = k; return true; } return false; });
+    return Math.max(0, i);
+  }
   function poserDirect(ctx, i) {
     var f = Fichier.lire(); if (!f || !f.questions[i]) return false;
     var d = ctx.etat.direct || { g: 'direct-' + Date.now().toString(36), corrs: {} };
@@ -220,8 +248,9 @@
     return true;
   }
   function corrigerDirect(ctx) {
-    var f = Fichier.lire(), d = ctx.etat.direct, q = f && d && f.questions[d.i];
-    if (!q || d.phase !== 'question') return;
+    var d = ctx.etat.direct;
+    if (!d || d.phase !== 'question' || !aLeQuiz(d)) return;
+    var q = Fichier.lire().questions[d.i];
     var c = corrige(q), corrs = Object.assign({}, d.corrs), complet = Object.assign({ cours: q.cours || '' }, c);
     corrs[d.i] = Object.assign({ duree: d.pub.temps * 1000 }, c);
     ctx.poser({ direct: Object.assign({}, d, { phase: 'correction', corr: complet, corrs: corrs }) });
@@ -254,6 +283,14 @@
       return true;
     }
     if (e.direct) {
+      if (!aLeQuiz(e.direct)) {                // lancé depuis un autre appareil : on va chercher les questions
+        var la = e.direct;
+        Fichier.chercher().then(function () {
+          var x = ctx.etat.direct;
+          if (x && x.i === la.i && x.phase === la.phase && aLeQuiz(x)) avancer(ctx);
+        }, function () { ctx.poser({ alerte: Date.now() }); });
+        return true;
+      }
       if (e.direct.phase === 'question') corrigerDirect(ctx);
       else if (e.direct.i + 1 >= e.direct.n || !poserDirect(ctx, e.direct.i + 1)) ctx.poser({ pas: 'finale' });
       return true;
@@ -302,7 +339,7 @@
     var entete = $('.s-dia-entete'), rangs = $('.s-dia-rangs'), revele = $('.s-dia-revele');
     var amphi = window.SeanceAmphi ? window.SeanceAmphi.dessiner($('.s-dia-amphi'), { mode: 'equipes', label: 'L’amphi par équipes, écran en bas' })
       : { maj: function () {}, fin: function () {} };
-    var lignes = {}, clePanneau = '', minuterieSimu = null, chrono = null, alterne = 0, tourne = null, parti = false;
+    var lignes = {}, clePanneau = '', minuterieSimu = null, chrono = null, alterne = 0, tourne = null, parti = false, demande = false;
 
     (window.SeanceAmphi ? window.SeanceAmphi.equipes : []).forEach(function (x) {
       var li = document.createElement('li');
@@ -471,7 +508,11 @@
         panneau.innerHTML = cle === 'cadre' ? '' : cle === 'invite' ? invitation() : simu ? panneauSimu(e) : panneauDirect(e.direct);
       }
       clearInterval(chrono); chrono = null;
-      if (cle.indexOf('direct') === 0) { tic(); chrono = setInterval(tic, 250); }
+      if (cle.indexOf('direct') === 0) {
+        // à la fin du temps, c'est la projection qui corrige : il lui faut les questions
+        if (!aLeQuiz(e.direct) && !demande) { demande = true; Fichier.chercher().catch(function () { /* « Suivant » corrige */ }); }
+        tic(); chrono = setInterval(tic, 250);
+      }
       if (simu && !minuterieSimu && !embarquee) minuterieSimu = setInterval(function () {
         var x = ctx.etat;
         if (pas(x) !== 'jeu' || x.direct || dia(x).ecran === 'scene' || !simule(ctx) || (x.simuQ || 0) >= nQuestions(x)) { clearInterval(minuterieSimu); minuterieSimu = null; return; }
@@ -813,11 +854,30 @@
    *  6. Le conducteur
    * ============================================================ */
   function conducteur(el, ctx) {
-    var c = C(), cle = '', message = '';
+    var c = C(), cle = '', message = '', arme = 0, garde = Fichier.lire();
     el.classList.add('s-dia-cond');
+    // les questions de secours, prêtes d'avance : le bouton marche même si le réseau faiblit
+    if (!ctx.etat.direct && (!garde || garde.source !== 'fichier')) Fichier.chercher().then(function () { dessiner(); }, function () { /* le bouton réessaiera */ });
+    function lancerSecours() {
+      function partir() {
+        var i = reprise(ctx.etat);
+        message = ''; arme = 0;
+        ctx.poser({ direct: null });
+        poserDirect(ctx, i); dessiner();
+      }
+      // Diapason marche : un appui de trop ne doit pas l'interrompre
+      if (!bloque(ctx) && !dia(ctx.etat).erreur && !arme) {
+        arme = setTimeout(function () { arme = 0; dessiner(); }, 5000);
+        return dessiner();
+      }
+      clearTimeout(arme);
+      if (Fichier.lire()) return partir();
+      message = 'Je cherche les questions…'; dessiner();
+      Fichier.chercher().then(partir, function (e) { message = e.message; arme = 0; dessiner(); });
+    }
     function statut(e) {
       var d = dia(e), n = nQuestions(e);
-      if (e.direct) return ['ok', 'Quiz direct · question ' + (e.direct.i + 1) + ' sur ' + n + (e.direct.phase === 'question' ? ' en cours' : ' corrigée')];
+      if (e.direct) return ['ok', 'Quiz de secours · question ' + (e.direct.i + 1) + ' sur ' + n + (e.direct.phase === 'question' ? ' en cours' : ' corrigée')];
       if (d.erreur) return ['non', d.erreur];
       if (d.ecran === 'scene') return ['ok', d.phase === 'accueil' ? 'Diapason : les tablettes entrent dans la partie' : d.phase === 'fin' ? 'Diapason : partie terminée'
         : 'Diapason : question ' + (d.idx + 1) + ' sur ' + d.total + (d.phase === 'question' ? ' en cours' : ' corrigée')];
@@ -827,7 +887,7 @@
     }
     function suite(e) {
       var d = dia(e), p = pas(e);
-      if (bloque(ctx)) return 'attend Diapason, ou le quiz direct';
+      if (bloque(ctx)) return 'attend Diapason, ou le quiz de secours';
       if (p === 'revele') return 'étape suivante';
       if (p === 'finale') return 'C’était Diapason';
       if (p === 'invite') return e.direct ? 'le jeu' : d.ecran === 'bibliotheque' ? 'ouvrir la partie' : 'le jeu';
@@ -842,28 +902,31 @@
       var d = dia(e), refus = !e.direct && d.erreur && d.ecran !== 'scene' && /^(invite|jeu)$/.test(pas(e));
       if (!refus && !(bloque(ctx) && (e.alerte || d.ecran === 'connexion'))) return '';
       var titre = refus ? 'Diapason n’a pas ouvert la partie' : d.ecran === 'connexion' ? 'Diapason n’est pas connecté' : 'Diapason ne répond pas';
-      var quoi = refus ? '« Suivant » réessaie. Ou lancez le quiz direct.'
-        : d.ecran === 'connexion' ? 'Connectez-vous, puis touchez « Suivant ». Ou lancez le quiz direct.'
-        : 'Ouvrez la projection, puis touchez « Suivant ». Ou lancez le quiz direct.';
+      var quoi = refus ? '« Suivant » réessaie. Ou lancez le quiz de secours.'
+        : d.ecran === 'connexion' ? 'Connectez-vous, puis touchez « Suivant ». Ou lancez le quiz de secours.'
+        : 'Ouvrez la projection, puis touchez « Suivant ». Ou lancez le quiz de secours.';
       return '<div class="s-dia-secours" role="alert" style="margin:.6rem 0;padding:.7rem 1rem;border:3px solid var(--ch-rouge,#D2555E);border-radius:12px;background:var(--ch-jaune-pale,#FFF5D6);color:var(--ch-marine,#2A3058)">' +
         '<p style="font-size:1.2em;font-weight:700">' + titre + '</p><p>' + quoi + '</p>' +
         '<div class="s-dia-boutons">' +
           (refus ? '' : d.ecran === 'connexion' ? '<a class="s-dia-lien" href="' + esc(adresse('../../outils/quiz/animer.html')) + '" target="_blank" rel="noopener">Me connecter à Diapason ↗</a>'
             : '<a class="s-dia-lien" href="' + esc(adresse('projeter.html' + location.search)) + '" target="_blank" rel="noopener">Ouvrir la projection ↗</a>') +
-          (f ? '<button type="button" data-direct="go">Lancer le quiz direct</button>'
-            : '<label class="s-dia-fichier">Quiz direct : choisir le fichier<input type="file" accept="application/json,.json"></label>') +
+          boutonSecours() +
           '<button type="button" data-pas="revele">Passer sans jouer</button>' +
-        '</div>' + (message ? '<p>' + esc(message) + '</p>' : '') + '</div>';
+        '</div></div>';
+    }
+    function boutonSecours() {
+      return '<button type="button" data-direct="secours">' + (arme ? '🛟 Touchez encore pour lancer' : '🛟 Quiz de secours') + '</button>';
     }
     function dessiner() {
       var e = ctx.etat, f = Fichier.lire(), st = statut(e), vue = VUES[e.vue] ? e.vue : 'moitie', d = dia(e), p = pas(e);
-      var neuve = JSON.stringify([e.pas, vue, d, e.direct && [e.direct.i, e.direct.phase, e.direct.g], e.simuQ, e.montrerDia, f && f.titre, message, simule(ctx), bloque(ctx), e.alerte]);
+      var neuve = JSON.stringify([e.pas, vue, d, e.direct && [e.direct.i, e.direct.phase, e.direct.g], e.simuQ, e.montrerDia, f && f.titre, message, simule(ctx), bloque(ctx), e.alerte, !!arme]);
       if (neuve !== cle) {
         cle = neuve;
-        var ouvert = el.querySelector('details') && el.querySelector('details').open;
+        var ouvert = el.querySelector('details') && el.querySelector('details').open, alarme = secours(e, f);
         el.innerHTML =
           '<p class="s-dia-etat ' + st[0] + '"><span aria-hidden="true">' + (st[0] === 'ok' ? '✓' : '!') + '</span> ' + esc(st[1]) + '</p>' +
-          secours(e, f) +
+          alarme +
+          '<p class="s-dia-msg" role="status">' + esc(message) + '</p>' +
           '<p>Suivant → <b>' + esc(suite(e)) + '</b></p>' +
           '<div class="s-dia-boutons" role="group" aria-label="À l’écran">' + Object.keys(VUES).map(function (k, i) {
             return '<button type="button" data-vue="' + k + '" aria-pressed="' + (k === vue) + '">' + VUES[k] + ' <kbd>' + (i + 1) + '</kbd></button>';
@@ -871,6 +934,7 @@
           '<div class="s-dia-boutons">' +
             (p !== 'finale' ? '<button type="button" data-pas="finale">Aller à la finale</button>' : '') +
             (p !== 'revele' ? '<button type="button" data-pas="revele">C’était Diapason</button>' : '') +
+            (p !== 'invite' && p !== 'jeu' ? '' : e.direct ? '<button type="button" data-direct="stop">Revenir à Diapason</button>' : alarme ? '' : boutonSecours()) +
           '</div>' +
           '<ol class="s-dia-ctab"></ol>' +
           '<details class="s-pas-projete"' + (ouvert || e.direct ? ' open' : '') + '><summary>Si Diapason coince</summary>' +
@@ -880,16 +944,15 @@
               '<button type="button" data-cmd="lancer">' + (d.ecran === 'scene' ? 'Nouvelle partie' : 'Ouvrir la partie') + '</button>' +
               '<button type="button" data-montrer aria-pressed="' + !!e.montrerDia + '">Montrer Diapason à l’écran</button>' +
             '</div>' +
-            '<p class="s-dia-sst">Quiz direct, sans Diapason</p>' +
+            '<p class="s-dia-sst">Quiz de secours, sans Diapason</p>' +
             '<div class="s-dia-boutons">' +
               '<label class="s-dia-fichier">Charger un fichier de quiz<input type="file" accept="application/json,.json"></label>' +
               (f ? '<label class="s-dia-num">À partir de la question <input type="number" min="1" max="' + f.questions.length + '" value="1"></label>' +
-                '<button type="button" data-direct="go">' + (e.direct ? 'Recommencer' : 'Jouer en direct') + '</button>' : '') +
-              (e.direct ? '<button type="button" data-direct="stop">Revenir à Diapason</button>' : '') +
-              (f ? '<button type="button" data-direct="effacer">Effacer le fichier</button>' : '') +
+                '<button type="button" data-direct="go">' + (e.direct ? 'Recommencer' : 'Jouer') + '</button>' : '') +
+              (f ? '<button type="button" data-direct="effacer">Effacer les questions</button>' : '') +
             '</div>' +
-            '<p class="s-dia-note" role="status">' + esc(message || (f ? f.titre + ' : ' + f.questions.length + ' questions jouables' + (f.sautees ? ', ' + f.sautees + ' sautées (association, remise en ordre, image)' : '') + '. Le fichier reste dans ce navigateur.'
-              : 'Le fichier contient les réponses : il reste dans ce navigateur, rien n’est publié.')) + '</p>' +
+            '<p class="s-dia-note">' + esc(f ? f.titre + ' : ' + f.questions.length + ' questions jouables' + (f.sautees ? ', ' + f.sautees + ' sautées (association, remise en ordre, image)' : '') + '. Elles restent dans ce navigateur.'
+              : 'Les questions viennent de Diapason. Avec leurs réponses, elles restent dans ce navigateur.') + '</p>' +
           '</details>';
       }
       var t = tableau(ctx), ol = el.querySelector('.s-dia-ctab');
@@ -908,7 +971,8 @@
         var n = Number((el.querySelector('.s-dia-num input') || {}).value) || 1;
         ctx.poser({ direct: null });
         if (!poserDirect(ctx, Math.max(0, n - 1))) { message = 'Cette question n’existe pas.'; dessiner(); }
-      } else if (b.dataset.direct === 'stop') ctx.poser({ direct: null });
+      } else if (b.dataset.direct === 'secours') lancerSecours();
+      else if (b.dataset.direct === 'stop') ctx.poser({ direct: null });
       else if (b.dataset.direct === 'effacer') { Fichier.effacer(); message = ''; dessiner(); }
     }
     function surFichier(ev) {

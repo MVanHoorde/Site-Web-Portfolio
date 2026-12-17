@@ -62,13 +62,33 @@ onze touches (le schéma, les mots), tout se serre (`t-serre`) pour tenir sans d
 | **Réel**, 10 h 30 | `index.html?base=1&salle=IA18-2&debut=10:30` | deuxième séance (10 h 30 – 11 h 45), dans sa propre salle : jamais de remise à zéro entre les deux, elle effacerait les réponses de la première |
 
 Le conducteur porte un bandeau de couleur qui dit toujours le mode (saumon, jaune,
-vert) ; la projection, une pastille « Mode test » en local. Le bouton 🙋, lui,
-écrit pour de vrai à Loïc (salle `HUB`), même en mode test.
+vert) ; la projection, une pastille « Mode test » en local.
 
 **Relecture** : `&relecture=1` (`../donnees/exemples.js`) ne montre que six fiches et
 annonce les autres « en travaux », dans la balade comme dans le hub. Sans ce
 paramètre, rien ne change. Lien donné aux relecteurs : `formation/relecture.html`,
 qui ouvre le mode test avec ce paramètre.
+
+## 🔴 La page des tablettes se fabrique
+
+`participer.html`, `etapes/tablette.js` et `etapes/tablette.css` sont **générés** :
+
+    node _outils/formation/regrouper.mjs
+
+On modifie `participer.source.html`, les `etapes/*`, `assets/*`, `contenus/*`,
+puis on relance (`--verifier` dit si c'est périmé). Sans cela, les tablettes
+gardent l'ancienne version alors que l'écran et le téléphone ont la nouvelle.
+
+Motif : GitHub Pages refuse une adresse IP trop gourmande (erreur 429). Mesuré le
+17/12/2026 : environ 6 000 fichiers en une minute, puis 4 à 7 minutes sans plus
+rien. 80 tablettes × 65 fichiers y arrivaient ; à 5 fichiers chacune, non. Si un
+fichier manque quand même, la page se recharge seule.
+
+## La connexion de Loïc
+
+Les deux appareils (téléphone, écran) utilisent la session du tableau de bord,
+qui tient **12 h** à partir de la connexion. `lancer.html` dit jusqu'à quand : se
+reconnecter le matin même, sinon elle tombe en pleine séance.
 
 ## Rôles et adresses
 
@@ -76,7 +96,8 @@ qui ouvre le mode test avec ce paramètre.
 |---|---|---|
 | `index.html` | Loïc (ordinateur) | le conducteur : déroulé minuté, notes, ← →, pilotage de l'étape, idées reçues (nominatives, repliées), QR des tablettes, compteur, simulation, remise à zéro, répétition, « Montrer ma page » |
 | `projeter.html` | le vidéoprojecteur | une scène 16:9 par étape ; en-tête (logo, titre, compteur, adresse), petit QR en coin à partir de la météo ; la vue conducteur (touche V) |
-| `participer.html` | les iPad | suit l'étape en cours ; « Regardez l'écran 👀 » quand l'étape n'a rien sur tablette ; le bouton 💡 des idées |
+| `telecommande.html` | le téléphone de Loïc | « Suivant », les grosses touches de l'étape, les questions |
+| `participer.html` | les iPad | suit l'étape en cours ; « Regardez l'écran 👀 » quand l'étape n'a rien sur tablette ; les boutons 💡 « Mon idée » et 💛 « J'ai beaucoup apprécié ce moment » |
 
 - `?salle=XXXX` sur les trois pages : une salle séparée (défaut `DEMO`).
 - `?base=1` : le transport par la base ; il passe dans l'adresse et le QR des tablettes, la projection et la répétition.
@@ -302,7 +323,13 @@ tout : ouvrir la partie (mise libre cochée), poser, corriger, finir.
 
 - **Avant** : se connecter à Diapason dans le navigateur qui projette ; coller
   `bdd/schema/067-quiz-400-joueurs.sql` (🔴 sans lui, le 121e joueur est refusé) ;
-  charger `Séance IA - quiz Diapason v3.json` dans « Si Diapason coince ».
+  importer le quiz dans Diapason (salle `SEANCE`).
+- **Le quiz de secours** : le bouton 🛟 du téléphone joue les mêmes questions sans
+  Diapason. Elles se lisent dans la base à l'arrivée sur l'étape (session du
+  gestionnaire, jamais le dépôt) et restent dans le navigateur. Si Diapason
+  s'arrête en route, il reprend à la question en cours. L'association et la
+  remise en ordre sont sautées. Deux appuis quand Diapason marche, un seul
+  quand il est en panne.
 - **Le pont** (`quiz-eleve.js`, `quiz-animer.js`) n'existe que dans un cadre avec
   `seance=1` : des messages de même origine, des points et des numéros de
   question, jamais un pseudo ni une bonne réponse.
@@ -415,8 +442,7 @@ lit en entier sur l'ordinateur.
   les faux noms absents de la projection et de `localStorage` (14/12).
 - Aucune erreur de console, aucun débordement ; cibles d'au moins 44 px.
 - Requêtes externes, en répétition locale (sans `?base=1`) : aucune tant que
-  Diapason n'est pas connecté sur la projection (sauf le bouton 🙋, qui interroge
-  la base quand on l'ouvre). Au quiz, dès que Loïc s'y connecte,
+  Diapason n'est pas connecté sur la projection. Au quiz, dès que Loïc s'y connecte,
   la tablette interrogerait la vraie base de Diapason (`quiz_salle`, en lecture) :
   c'est le vrai jeu.
 - `node verifier.mjs` : aucun problème dans les pages de la séance ni du hub ; sous
@@ -583,8 +609,10 @@ médiane, le 95e centile et les erreurs ; la salle `CHARGE` est ensuite remise
   tablettes (`RELECTURE_MIN`, `RELECTURE_MAX` en tête du fichier).
 - Il mesure **le serveur**, pas le wifi de l'amphi : faire aussi un essai sur
   place avec quelques vrais iPad.
-- Sur la base locale du banc : 60 tablettes, 14 requêtes par seconde,
-  aucune erreur (le serveur de Supabase reste à mesurer).
+- **Fait le 17/12/2026, 80 tablettes simulées depuis une seule connexion**
+  (arrivée en 4 s, réponses groupées, puis relectures au rythme du quiz) :
+  60 requêtes par seconde, 4 000 requêtes, aucune erreur, 95e centile 57 à 134 ms,
+  0,4 s au pire.
 
 ### La limite de l'offre gratuite, et Diapason
 

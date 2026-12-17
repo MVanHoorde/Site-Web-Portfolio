@@ -176,13 +176,11 @@
       var ligne = f.exemple || couper(f.accroche || f.enBref, 110), cdc = CDC[f.id], demo = aDemo(f);
       return '<li class="h-carte' + (cdc ? ' h-cdc' : '') + (profil && NIV[f.id] === 3 ? ' h-proche' : '') + '" style="--c: var(--p-' + esc(F.maison(f) || 'coulisses') + ')">' +
         '<h3 class="h-carte-titre"><a href="' + esc(F.urlFiche(f.id)) + '">' + txt(f.titre) + '</a></h3>' +
-        '<button type="button" class="h-coeur" data-coeur="' + esc(f.id) + '" aria-pressed="' + F.favoris.a(f.id) + '" title="Ça me parle">' +
-          '<span aria-hidden="true">♥</span><span class="f-cache">Ça me parle' + NB + ': ' + txt(f.titre) + '</span></button>' +
         (vide(ligne) ? '' : '<p class="h-exemple">' + txt(ligne) + '</p>') +
         (cdc || demo ? '<p class="h-marques">' +
           (cdc ? '<span class="h-mention-cdc"><span aria-hidden="true">★</span> Coup de cœur</span>' : '') +
           (demo ? '<span class="h-mention-demo"><span aria-hidden="true">▶</span> démo</span>' : '') + '</p>' : '') +
-        (F.audit ? ligneAudit(f) : '') +
+        (F.audit ? ligneAudit(f) : '') + window.FormationAvis.html(f.id, f.titre) +
         '</li>';
     }
 
@@ -279,13 +277,9 @@
       });
     }
     res.addEventListener('click', function (e) { if (e.target.closest('[data-fermer-profil]')) effacerProfil(); });
-    cartes.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-coeur]'); if (!b) return;
-      F.favoris.basculer(b.getAttribute('data-coeur'));
-    });
+    window.FormationAvis.brancher(cartes);
     document.addEventListener('formation-favoris', function () {
-      if (etat.fav) { rendre(); return; }
-      $$('[data-coeur]', cartes).forEach(function (b) { b.setAttribute('aria-pressed', String(F.favoris.a(b.getAttribute('data-coeur')))); });
+      if (etat.fav) rendre();      // les boutons, eux, se tiennent à jour (avis-fiche.js)
     });
     function defiler(force, sec) {
       if (res.hidden) return;

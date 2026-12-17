@@ -1010,6 +1010,16 @@
       return { url: URL_PROJET + '/functions/v1/seance-atelier', cle: CLE_ANON, salle: transport.salle, moi: transport.moi };
     },
     effacerIdees: function () { return transport.effacerIdees(); },
+    // le quiz de secours : les questions se lisent dans Diapason, avec la session du gestionnaire
+    quiz: function (salle) {
+      return jetonProf().then(function (j) {
+        return fetch(URL_PROJET + '/rest/v1/quiz_quiz?select=titre,questions&order=modifie_le.desc&limit=1&salle=eq.' + encodeURIComponent(salle),
+          { headers: { apikey: CLE_ANON, Authorization: 'Bearer ' + j }, cache: 'no-store', credentials: 'omit' });
+      }).then(function (r) {
+        if (!r.ok) throw erreur('HTTP_' + r.status);
+        return r.json();
+      }).then(function (l) { return (l && l[0]) || null; });
+    },
     demandes: function (debut) {
       if (transport.arrete) return Promise.reject(erreur('SANS_BASE'));
       var chemin = '/rest/v1/seance_atelier_demandes?select=modele,tache,etat,cout,jetons_lus,jetons_ecrits&etat=neq.annule&order=cree_le&limit=2000' +

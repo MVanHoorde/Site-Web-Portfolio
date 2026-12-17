@@ -48,7 +48,7 @@ window.SEANCE_DEROULE = [
 
   { id: 'diapason', type: 'diapason', titre: 'À vous de jouer', duree: 9,
     ecran: 'D’abord le plan de l’amphi, partagé en équipes : Devant, Milieu, Fond, Gauche, Droite et Furtifs. Puis les questions du quiz, une par une, et à la fin le classement des équipes.',
-    notes: ['On parie ses points.', '🔒 Si Diapason coince : le quiz direct, dans le pilotage.'] },
+    notes: ['On parie ses points.', '🔒 Si Diapason coince : 🛟 « Quiz de secours », sur le téléphone.'] },
 
   { id: 'mots', type: 'mots', titre: 'Les mots de l’IA', duree: 6,
     ecran: 'Seize cartes, une par mot de l’IA, avec le nombre de personnes qui ne le connaissent pas. Ensuite, les cartes se rangent du mot le moins connu au mieux connu, et certaines s’ouvrent sur leur définition.',

@@ -40,11 +40,11 @@ demande reçue ne s'y recopie qu'avec l'accord de son auteur. Lire les
 demandes : `seance/LISEZMOI.md`, « Après la séance ».
 
 **Rien ne quitte la tablette**, sauf les messages que l'on envoie soi-même :
-« À vous » (`ensemble.html`) et le bouton 🙋 « J'ai vu un bug, j'ai une
-question », en bas à gauche de toutes les pages (`assets/question.js`, qui charge
-sa feuille de style). Les deux passent par `window.FormationEnvoi` et arrivent
-dans la salle `HUB` (063). En cas de panne, la fenêtre le dit et propose de
-copier le message.
+« À vous » (`ensemble.html`) et « Votre mot » (✍️) sur une fiche
+(`assets/avis-fiche.js`, avec ♥ et 👎). Les deux passent par
+`window.FormationEnvoi` (`assets/envoi.js`) et arrivent dans la salle `HUB`
+(063) ; pendant la séance, les avis passent par la tablette, vers la balade. En
+cas de panne, la fenêtre le dit et propose de copier le message.
 
 Communs : `assets/formation.js` (données, favoris, remarques d'audit, en-tête,
 pied) et `assets/formation.css` (style EMC, chargé après `../assets/css/emc.css`).

@@ -4,7 +4,9 @@
  *
  *  TABLETTE : le bouton « Réagir », dans la barre du haut, sur toutes les
  *    étapes. Six émojis (un toucher : c'est parti), et un mot (140
- *    caractères), qu'on peut marquer « C'est une question ».
+ *    caractères), qu'on peut marquer « C'est une question ». En bas à gauche,
+ *    💛 « J'ai beaucoup apprécié ce moment » (Loïc, 17/12) : un toucher le
+ *    pose pour l'étape en cours, un deuxième le retire.
  *  PROJECTION : un fil en filigrane, en bas à gauche, jamais cliquable :
  *    les émojis montent et s'effacent, les mots passent quelques secondes.
  *    Le bouton 💬 de l'en-tête et la touche E l'allument ou l'éteignent.
@@ -16,6 +18,7 @@
  *    que la base (063 : une ligne par tablette, étape et clé) garde tout :
  *      { t: 'e', e: '👏', s: <étape> }        un émoji
  *      { t: 'm', m: '…', q: true, s: <étape> } un mot, une question
+ *    et une clé par moment aimé, 'a-<étape>' : { t: 'a', s: <étape> }, ou null.
  *    Sans nom. Plafonds par tablette : MAX_E et MAX_M (la base accepte 300
  *    clés par tablette, toutes étapes comprises).
  *  ÉTAT (commun à la séance, Seance.poserSeance) :
@@ -29,7 +32,7 @@
  *  seul le gestionnaire lit les réponses).
  *
  *  window.SeanceReactions = { EMOJIS, NOMS, liste(), compte(), visible(x),
- *    enAttente(), montrerQuestion(x), traiter(x), filAllume(),
+ *    enAttente(), montrerQuestion(x), traiter(x), moments(), filAllume(),
  *    basculerFil(), telecharger(nom, lignes) } : les statistiques, « On en
  *    parle », « La suite » et « Votre avis » s'en servent.
  * ============================================================ */
@@ -40,7 +43,7 @@
   var esc = S.esc, ETAPE = 'reactions';
   var EMOJIS = ['👏', '❤️', '😂', '🤔', '😮', '👍'];
   var NOMS = { '👏': 'Bravo', '❤️': 'J’aime', '😂': 'Ça m’amuse', '🤔': 'Je m’interroge', '😮': 'Surprise', '👍': 'D’accord' };
-  var MAX_E = 120, MAX_M = 40, MAX_C = 140, PAUSE = 700;
+  var MAX_E = 120, MAX_M = 40, MAX_C = 140, PAUSE = 700, AIME = '💛';
 
   function court(t) { // un identifiant court : l'état partagé reste petit
     var h = 5381, g = 52711, i;
@@ -69,8 +72,23 @@
     });
     return l.sort(function (a, b) { return a.quand - b.quand; });
   }
+  /* les moments aimés, dans l'ordre reçu : [{ s, p, t }] */
+  function aimes() {
+    var t = S.toutes(ETAPE), l = [];
+    Object.keys(t).forEach(function (cle) {
+      if (cle.slice(0, 2) === 'a-') t[cle].forEach(function (r) { if (r.v && r.v.t === 'a') l.push({ s: String(r.v.s || ''), p: r.p, t: r.t }); });
+    });
+    return l;
+  }
+  /* … et par étape, la plus aimée d'abord : [{ id, titre, n }] */
+  function moments() {
+    var n = {};
+    aimes().forEach(function (x) { n[x.s] = (n[x.s] || 0) + 1; });
+    return Object.keys(n).map(function (s) { return { id: s, titre: titreEtape(s) || s, n: n[s] }; }).sort(function (a, b) { return b.n - a.n; });
+  }
   function compte() {
     var c = { total: 0, emojis: {}, mots: 0, questions: 0, parP: {} };
+    aimes().forEach(function (x) { c.total++; c.parP[x.p] = (c.parP[x.p] || 0) + 1; c.emojis[AIME] = (c.emojis[AIME] || 0) + 1; });
     liste().forEach(function (x) {
       c.total++; c.parP[x.p] = (c.parP[x.p] || 0) + 1;
       if (x.t === 'e') c.emojis[x.e] = (c.emojis[x.e] || 0) + 1;
@@ -111,7 +129,14 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
   var R = global.SeanceReactions = {
-    EMOJIS: EMOJIS, NOMS: NOMS, liste: liste, compte: compte, visible: visible,
+    EMOJIS: EMOJIS, NOMS: NOMS, liste: liste, compte: compte, visible: visible, moments: moments,
+    /* pour le téléphone et le conducteur, à l'étape « Votre avis » */
+    htmlMoments: function () {
+      var l = moments();
+      return '<h3><span aria-hidden="true">' + AIME + '</span> Les moments aimés</h3>' + (l.length ? '<ul class="s-reac-liste">' + l.map(function (x) {
+        return '<li><span class="s-reac-txt">' + esc(x.titre) + '</span><small>' + x.n + ' ' + AIME + '</small></li>';
+      }).join('') + '</ul>' : '<p class="s-reac-vide">Aucun pour l’instant.</p>');
+    },
     filAllume: filAllume, basculerFil: basculerFil, telecharger: telecharger,
     enAttente: function () { return liste().filter(function (x) { return x.q && !dans('filFait', x.id) && !dans('filNon', x.id); }); },
     montrerQuestion: function (x) { var p = ajouter('filFait', x.id); p.grand = { texte: x.m }; S.poserSeance(p); },
@@ -177,7 +202,7 @@
       }).join('') + '</div>' +
       '<form class="s-reac-form" novalidate>' +
         '<label class="s-reac-champ"><span class="f-cache">Votre mot</span><input name="m" maxlength="' + MAX_C + '" autocomplete="off" enterkeyhint="send" placeholder="Un mot, une remarque, une question…"></label>' +
-        '<div class="s-reac-bas"><label class="s-reac-q"><input type="checkbox" name="q"><span><span aria-hidden="true">🙋</span> C’est une question</span></label>' +
+        '<div class="s-reac-bas"><label class="s-reac-q"><input type="checkbox" name="q"><span><span aria-hidden="true">❓</span> C’est une question</span></label>' +
         '<button type="submit" class="s-reac-envoi">Envoyer</button></div>' +
       '</form>' +
       '<p class="s-reac-mention" data-statut role="status">Sans votre nom. Peut s’afficher à l’écran.</p>';
@@ -214,8 +239,32 @@
     });
     document.addEventListener('pointerdown', function (ev) { if (!t.hidden && !t.contains(ev.target) && !b.contains(ev.target)) ouvrir(false); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !t.hidden) { ouvrir(false); b.focus(); } });
-    function maj() { var non = commun().reagir === false; b.hidden = non; if (non && !t.hidden) ouvrir(false); }
-    maj(); S.surChangement(maj);
+
+    /* ---- 💛 « J'ai beaucoup apprécié ce moment », en bas à gauche ---- */
+    var SANS = { accueil: 1, avis: 1 };          // rien à aimer encore, ou l'avis s'en charge
+    var c = document.createElement('button');
+    c.type = 'button'; c.className = 's-aime';
+    c.innerHTML = '<span class="s-aime-ic" aria-hidden="true">' + AIME + '</span><span class="s-aime-t"></span>';
+    document.body.appendChild(c);
+    function majAime() {
+      var e = S.etapeCourante(), oui = !!(e && S.maReponse(ETAPE, 'a-' + e.id));
+      c.hidden = !e || !!SANS[e.type] || commun().reagir === false;
+      c.setAttribute('aria-pressed', String(oui));
+      var txt = oui ? 'Moment aimé ✓' : 'J’ai beaucoup apprécié ce moment', z = c.lastChild;
+      if (z.textContent !== txt) z.textContent = txt;
+      c.setAttribute('aria-label', 'J’ai beaucoup apprécié ce moment');
+    }
+    c.addEventListener('click', function () {
+      var e = S.etapeCourante(); if (!e) return;
+      var cle = 'a-' + e.id, oui = !S.maReponse(ETAPE, cle);
+      S.repondre(ETAPE, cle, oui ? { t: 'a', s: e.id } : null);
+      majAime();
+      if (oui) { c.classList.remove('s-aime-bat'); void c.offsetWidth; c.classList.add('s-aime-bat'); }
+    });
+    if (global.FormationFlottant) global.FormationFlottant(c, { textes: true, reduire: function (oui) { c.classList.toggle('s-aime-court', oui); }, inactif: function () { return c.hidden; } });
+
+    function maj() { var non = commun().reagir === false; b.hidden = non; if (non && !t.hidden) ouvrir(false); majAime(); }
+    maj(); S.surChangement(maj); S.surEtape(maj); S.surRemiseAZero(maj);
   }
 
   /* ======================= PROJECTION ======================= */
@@ -248,6 +297,10 @@
         if (!pret) return;
         if (x.t === 'm') aMontrer.push(x); else file[x.e] = (file[x.e] || 0) + 1;
       });
+      aimes().forEach(function (x) {
+        var id = 'a/' + x.p + '/' + x.s; if (vus[id]) return;
+        vus[id] = 1; if (pret) file[AIME] = (file[AIME] || 0) + 1;
+      });
     }
     function monter(e, n) {
       var i = document.createElement('i');
@@ -274,7 +327,7 @@
       if (!visible(x)) return;
       var li = document.createElement('li');
       li.setAttribute('data-id', x.id);
-      li.textContent = (x.q ? '🙋 ' : '') + x.m;
+      li.textContent = (x.q ? '❓ ' : '') + x.m;
       zoneM.appendChild(li);
       while (zoneM.children.length > 2) zoneM.firstChild.remove();
       setTimeout(function () { li.remove(); }, 9000);
@@ -289,7 +342,7 @@
       var txt = g && g.texte ? String(g.texte) : '';
       grand.hidden = !txt;
       if (txt && grand.getAttribute('data-t') !== txt) {
-        grand.innerHTML = '<div><p><span aria-hidden="true">🙋</span> Une question de la salle</p><blockquote class="' + (txt.length > 90 ? 's-grand-long' : '') + '">' + esc(txt) + '</blockquote></div>';
+        grand.innerHTML = '<div><p><span aria-hidden="true">❓</span> Une question de la salle</p><blockquote class="' + (txt.length > 90 ? 's-grand-long' : '') + '">' + esc(txt) + '</blockquote></div>';
       }
       grand.setAttribute('data-t', txt);
     }
@@ -323,9 +376,9 @@
           '<button type="button" data-direct aria-pressed="' + direct + '">' + (direct ? 'Mots : affichés aussitôt' : 'Mots : je relis d’abord') + '</button>' +
           '<button type="button" data-reagir aria-pressed="' + (C.reagir !== false) + '">' + (C.reagir !== false ? 'Tablettes : peuvent réagir' : 'Tablettes : en pause') + '</button>' +
         '</div>' +
-        '<p class="s-reac-comptes">' + EMOJIS.map(function (e) { return '<span>' + e + ' <b>' + (c.emojis[e] || 0) + '</b></span>'; }).join('') + '<span>✍️ <b>' + c.mots + '</b></span></p>' +
+        '<p class="s-reac-comptes"><span>' + AIME + ' <b>' + (c.emojis[AIME] || 0) + '</b></span>' + EMOJIS.map(function (e) { return '<span>' + e + ' <b>' + (c.emojis[e] || 0) + '</b></span>'; }).join('') + '<span>✍️ <b>' + c.mots + '</b></span></p>' +
         (C.grand ? '<p class="s-reac-grand"><b>Une question est à l’écran.</b> <button type="button" data-ranger>La retirer</button></p>' : '') +
-        '<h3><span aria-hidden="true">🙋</span> Questions en attente <small>' + att.length + '</small></h3>' +
+        '<h3><span aria-hidden="true">❓</span> Questions en attente <small>' + att.length + '</small></h3>' +
         (att.length ? '<ul class="s-reac-liste">' + att.map(function (x) {
           return ligne(x, '<button type="button" class="primaire" data-a="grand">À l’écran</button><button type="button" data-a="fait">Traitée</button>');
         }).join('') + '</ul>' : '<p class="s-reac-vide">Aucune pour l’instant.</p>') +
@@ -343,6 +396,9 @@
       telecharger('reactions-' + S.salle, [['heure', 'étape', 'tablette', 'sorte', 'réaction', 'à l’écran']].concat(liste().map(function (x) {
         if (!num[x.p]) num[x.p] = ++k;       // un numéro d'ordre, jamais l'identifiant
         return [new Date(x.quand).toLocaleTimeString('fr-FR'), titreEtape(x.s), num[x.p], x.t === 'e' ? 'émoji' : x.q ? 'question' : 'mot', x.t === 'e' ? x.e + ' ' + NOMS[x.e] : x.m, x.t === 'e' || visible(x) ? 'oui' : 'non'];
+      }), aimes().map(function (x) {
+        if (!num[x.p]) num[x.p] = ++k;
+        return [new Date(x.t).toLocaleTimeString('fr-FR'), titreEtape(x.s), num[x.p], 'moment aimé', AIME, 'oui'];
       })));
     }
     sec.addEventListener('click', function (ev) {
@@ -377,12 +433,16 @@
       else { var x = Math.random(); v = { t: 'e', e: EMOJIS[Math.floor(x * x * EMOJIS.length)], s: s }; }
       return { e: ETAPE, cle: 'r' + (++k), p: p, v: v };
     }
+    function unAime(s) {
+      return { e: ETAPE, cle: 'a-' + s, p: 'sim-' + ('00' + (1 + Math.floor(Math.random() * Math.max(1, S.simulation.n())))).slice(-3), v: { t: 'a', s: s } };
+    }
     setInterval(function () {
       if (!S.simulation.locale()) { fait = false; return; }
       var e = S.etapeCourante(), s = e ? e.id : '', l = [], i, j, n, d = S.deroule, ic = d.indexOf(e);
+      if (s && Math.random() < 0.25) l.push(unAime(s));
       if (!fait) { // arrivée en cours de route : les étapes d'avant ont eu leurs réactions
         fait = true;
-        for (i = 0; i < ic; i++) for (j = 0; j < 25; j++) l.push(une(d[i].id));
+        for (i = 0; i < ic; i++) for (j = 0; j < 25; j++) l.push(j % 4 ? une(d[i].id) : unAime(d[i].id));
       }
       if (Math.random() < 0.6) { n = 1 + Math.floor(Math.random() * 3); while (n--) l.push(une(s)); }
       if (l.length) S.simulation.poser(l);

@@ -20,15 +20,17 @@ window.SEANCE_ATELIER = {
   plafond: 25000,
   euro: 1 / 1.08,
 
-  /* les trois chemins : sur la tablette, et sur l'écran avant l'ouverture */
+  /* les trois chemins : le point de départ de la tablette, où l'on revient
+     toujours, et l'écran avant l'ouverture */
   chemins: [
-    { id: 'document', icone: '📄', nom: 'J’ai un document', detail: 'une photo, un PDF, un texte' },
-    { id: 'idee', icone: '💡', nom: 'J’ai juste une idée', detail: 'je l’écris, l’IA s’y met' },
-    { id: 'voir', icone: '👀', nom: 'Je regarde sans rien envoyer', detail: 'des exemples déjà faits' }
+    { id: 'document', icone: '📄', nom: 'Avec mon document', detail: 'une photo, un PDF, un texte', geste: 'J’essaie' },
+    { id: 'idee', icone: '💡', nom: 'À partir d’une idée', detail: 'un texte, ou un petit outil à toucher', geste: 'J’essaie' },
+    { id: 'voir', icone: '👀', nom: 'Ce qui est déjà fait', detail: '8 sujets, plusieurs IA à comparer', geste: 'Je regarde' }
   ],
+  hub: { phrase: 'Trois chemins. Vous revenez ici quand vous voulez.', retour: 'Les trois chemins', rien: 'Rien n’est envoyé, rien n’est dépensé' },
   galerie: {
     adresse: '../seance/modeles/index.html',
-    titre: 'Déjà fait, à regarder',
+    titre: 'Ce qui est déjà fait',
     mention: 'Tout est déjà fait. Rien n’est envoyé, rien n’est dépensé.'
   },
 

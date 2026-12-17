@@ -11,7 +11,7 @@
  *  Chaque envoi prend un identifiant neuf : deux demandes ne s'écrasent
  *  pas, et rien ne relie deux demandes entre elles.
  *  Salle absente ou fermée : pas de formulaire, une phrase à la place.
- *  Le circuit d'envoi est celui de question.js (window.FormationEnvoi).
+ *  Le circuit d'envoi est celui d'envoi.js (window.FormationEnvoi).
  * ============================================================ */
 (function () {
   'use strict';

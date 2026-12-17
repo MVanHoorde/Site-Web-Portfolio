@@ -14,12 +14,10 @@
  *
  *  Favoris, remarques d'audit et réglages restent sur la tablette
  *  (localStorage, préfixe « formation. »). Ne partent, au bouton Envoyer,
- *  que les messages du bouton 🙋 (question.js) et du formulaire « À vous »
- *  (ensemble.html) ; le pied de page le dit.
+ *  que les messages du formulaire « À vous » (ensemble.html) et « Un mot »
+ *  sur une fiche (avis-fiche.js) ; le pied de page le dit.
  *
- *  Chargés d'ici, sur toutes les pages : question.js (« J'ai vu un bug,
- *  j'ai une question ») et, si la tablette vient de la séance,
- *  seance-pont.js.
+ *  Chargé d'ici, si la tablette vient de la séance : seance-pont.js.
  *
  *  Fiches regroupées : window.FORMATION_ALIAS { ancien: nouveau }
  *  (donnees/fiches.js) rattache un ancien numéro (favori, lien) à la
@@ -223,7 +221,7 @@
       '<div><h3><span aria-hidden="true">✍️</span> Ce que je fais toujours</h3><p>L’idée de départ, les choix pédagogiques, la relecture de chaque page. Les noms des élèves restent chez moi.</p></div></div></section>' +
       '<p class="f-tresmuet">Les démos tournent sur des données fictives. Aucun nom d’élève. ' +
       'Rien de ce que vous faites ici ne quitte votre tablette, sauf les messages que vous m’envoyez' + (enSeance()
-        ? ' et, pendant la séance, vos ♥\u00a0: ils s’affichent à l’écran, sans votre nom.' : '.') + (c.maj ? ' Mise à jour : ' + esc(c.maj) + '.' : '') + '</p>' +
+        ? ' et, pendant la séance, vos ♥ (à l’écran), vos 👎 et vos mots sur les fiches (pour moi seul). Jamais votre nom.' : '.') + (c.maj ? ' Mise à jour : ' + esc(c.maj) + '.' : '') + '</p>' +
       '</' + balise + '>';
   }
 
@@ -233,7 +231,7 @@
     var s = document.createElement('script'); s.src = ici + nom; document.body.appendChild(s);
   }
   function monter() {
-    entete(); pied(); notesDePage(); charger('question.js');
+    entete(); pied(); notesDePage();
     if (R && document.getElementById('f-entete')) document.getElementById('f-entete').insertAdjacentHTML('afterend', '<p class="f-travaux" role="note"><span aria-hidden="true">🚧</span> ' + esc(R.message) + '</p>');
     if (enSeance()) charger('seance-pont.js');
   }

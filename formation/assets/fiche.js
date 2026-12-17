@@ -62,7 +62,7 @@
     var de = /^\d{2}$/.test(q.get('de') || '') && q.get('de') !== f.id ? F.fiche(q.get('de')) : null;
     return '<div class="fi-barre"><a class="fi-barre-retour" href="decouvrir.html"><span aria-hidden="true">←</span> Tous les outils</a>' +
       (de ? '<a class="fi-barre-de" href="' + esc(F.urlFiche(de.id)) + '"><span aria-hidden="true">↩</span> ' + txt(de.court) + '</a>' : '') +
-      '<button type="button" class="f-coeur fi-coeur" data-coeur aria-pressed="' + F.favoris.a(f.id) + '"><span aria-hidden="true">♥</span> Ça me parle</button></div>';
+      window.FormationAvis.html(f.id, f.titre) + '</div>';
   }
   function tete() {
     return '<header class="fi-tete">' +
@@ -322,9 +322,8 @@
     else if (b) Visio.image(+b.getAttribute('data-image'));
   });
 
-  /* ---------- ♥ ---------- */
-  $('[data-coeur]').addEventListener('click', function () { F.favoris.basculer(f.id); });
-  document.addEventListener('formation-favoris', function () { $('[data-coeur]').setAttribute('aria-pressed', String(F.favoris.a(f.id))); });
+  /* ---------- ♥, 👎, un mot (avis-fiche.js) ---------- */
+  window.FormationAvis.brancher($('.fi-barre'));
 
   /* ---------- la démo à l'écran ---------- */
   var surMessage = null, surPlein = null;

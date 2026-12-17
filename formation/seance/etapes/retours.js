@@ -279,7 +279,7 @@
   function conducteur(el, ctx) {
     var prive = S.role === 'conducteur' && !ctx.vueProjetee;
     el.innerHTML = '<div class="s-ret-cond"><div class="s-ret-c-vues" data-vues></div><p data-resume></p>' +
-      '<section class="s-ret-c-prive s-ret-c-quest" aria-label="Questions en attente"><h3><span aria-hidden="true">🙋</span> Questions en attente <small data-nq></small></h3><ul class="s-reac-liste" data-questions></ul></section>' +
+      '<section class="s-ret-c-prive s-ret-c-quest" aria-label="Questions en attente"><h3><span aria-hidden="true">❓</span> Questions en attente <small data-nq></small></h3><ul class="s-reac-liste" data-questions></ul></section>' +
       (prive ? '<section class="s-ret-c-prive" aria-label="Montrer une idée"><h3><span aria-hidden="true">💡</span> Montrer une idée <small>rien ne s’affiche sans vous</small></h3>' +
         '<p>Seulement celles que leur auteur accepte de montrer.</p>' +
         '<details><summary>Choisir parmi <b data-n>0 idée</b></summary><ul data-liste></ul></details>' +

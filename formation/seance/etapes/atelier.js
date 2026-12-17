@@ -60,7 +60,7 @@
     var x = eur(c) * 100;
     if (!(x > 0)) return '0 centime';
     if (x < 0.1) return 'moins de 0,1 centime';
-    return (x < 2 ? virgule(x, 1) : String(Math.round(x))) + (x < 2 ? ' centime' : ' centimes');
+    return (x < 1.95 ? virgule(x, 1) : String(Math.round(x))) + (x < 1.95 ? ' centime' : ' centimes');
   }
   function base() { try { return window.SeanceBase && window.SeanceBase.atelier ? window.SeanceBase.atelier() : null; } catch (e) { return null; } }
 
@@ -217,7 +217,8 @@
     }
     function ouvertOuAvant() { return phase(ctx) !== 'bilan'; }
 
-    /* ---------- l'accueil : trois chemins ---------- */
+    /* ---------- l'accueil : trois chemins, et le retour qui y mène de partout ---------- */
+    function versHub(faire) { return '<button type="button" class="s-ate-versle" data-faire="' + (faire || 'accueil') + '"><span aria-hidden="true">←</span> ' + esc(A.hub.retour) + '</button>'; }
     function relire() {
       return M.resultats.length ? '<div class="s-ate-deja">' + M.resultats.map(function (x, i) {
         return '<button type="button" data-voir="' + i + '">' + esc(nomDe(x)) + ' · relire</button>';
@@ -225,20 +226,22 @@
     }
     function accueil() {
       var n = restants(), plus = n <= 0 || !ouvertOuAvant();
-      return '<header class="s-ate-tete"><h1>' + esc(A.titre) + '</h1>' + (plus ? '' : '<p class="s-ate-essais"><b>' + n + '</b> essai' + (n > 1 ? 's' : '') + ' pour vous</p>') + '</header>' +
+      return '<header class="s-ate-hubtete"><h1>' + esc(A.titre) + '</h1><p>' + esc(A.hub.phrase) + '</p></header>' +
         (plus ? '<div class="s-ate-merci" role="status"><b>' + esc(ouvertOuAvant() ? A.merci.titre : A.merci.ferme) + '</b><p>' + esc(ouvertOuAvant() ? A.merci.phrase : A.merci.fermePhrase) + '</p></div>' : '') +
-        (M.message ? '<p class="s-ate-message" role="alert">' + esc(M.message) + '</p>' : '') + relire() +
+        (M.message ? '<p class="s-ate-message" role="alert">' + esc(M.message) + '</p>' : '') +
         '<div class="s-ate-chemins">' + A.chemins.map(function (x) {
           var voir = x.id === 'voir';
           return '<button type="button" class="s-ate-chemin' + (voir ? ' s-ate-chemin-voir' : '') + '" data-chemin="' + x.id + '"' + (plus && !voir ? ' disabled' : '') + '>' +
             '<span aria-hidden="true">' + esc(x.icone) + '</span><b>' + esc(x.nom) + '</b><i>' + esc(x.detail) + '</i>' +
-            (voir ? '<em><span>Rien n’est envoyé,</span> <span>rien n’est dépensé</span></em>' : '') + '</button>';
-        }).join('') + '</div>' + (M.resultats.length ? compteur() : '');
+            '<em>' + (voir ? esc(A.hub.rien) : plus ? 'Terminé' : n + ' essai' + (n > 1 ? 's' : '') + ' pour vous') + '</em>' +
+            (plus && !voir ? '' : '<strong>' + esc(x.geste) + ' <span aria-hidden="true">→</span></strong>') + '</button>';
+        }).join('') + '</div>' + (M.resultats.length ? '<section class="s-ate-mes"><h2>Vos essais</h2>' + relire() + compteur() + '</section>' : '');
     }
+    /* « En grand » : un autre onglet, qui sait fermer et rendre la main à celui-ci (seance-pont.js) */
     function galerie() {
-      return '<header class="s-ate-tete"><button type="button" data-faire="accueil">← Retour</button><h1>' + esc(A.galerie.titre) + '</h1>' +
-        '<a class="s-ate-onglet" href="' + esc(A.galerie.adresse) + '" target="_blank" rel="noopener">En grand ↗</a></header>' +
-        '<p class="s-ate-mention">' + esc(A.galerie.mention) + '</p>' +
+      var grand = A.galerie.adresse + '?seance=' + encodeURIComponent(Seance.salle) + '&sp=' + encodeURIComponent(Seance.moi || '') + (base() ? '&base=1' : '');
+      return '<header class="s-ate-tete">' + versHub() + '<h1>' + esc(A.galerie.titre) + '</h1>' +
+        '<a class="s-ate-onglet" href="' + esc(grand) + '" target="_blank" rel="opener">En grand ↗</a></header>' +
         '<iframe class="s-ate-galerie" src="' + esc(A.galerie.adresse) + '" title="' + esc(A.galerie.titre) + '"></iframe>';
     }
 
@@ -313,9 +316,9 @@
     }
     function formulaire() {
       var libelle = libelleEnvoi(), n = restants(), idee = M.chemin === 'idee';
-      return '<header class="s-ate-tete"><button type="button" data-faire="accueil">← Retour</button><h1>' + esc(trouver(A.chemins, M.chemin).nom) + '</h1><p class="s-ate-essais">' + (n > 0 ? 'Encore <b>' + n + '</b> essai' + (n > 1 ? 's' : '') : 'Plus d’essai') + '</p></header>' + relire() +
-        (idee ? bloc(1, 'Votre idée', blocIdee()) + bloc(2, 'Vous recevez', blocRendus())
-          : bloc(1, 'Un document', blocDocument()) + bloc(2, 'Ce qu’on en fait', blocTaches())) +
+      return '<header class="s-ate-tete">' + versHub() + '<h1>' + esc(trouver(A.chemins, M.chemin).nom) + '</h1><p class="s-ate-essais">' + (n > 0 ? 'Encore <b>' + n + '</b> essai' + (n > 1 ? 's' : '') : 'Plus d’essai') + '</p></header>' + relire() +
+        '<div class="s-ate-deux">' + (idee ? bloc(1, 'Votre idée', blocIdee()) + bloc(2, 'Vous recevez', blocRendus())
+          : bloc(1, 'Un document', blocDocument()) + bloc(2, 'Ce qu’on en fait', blocTaches())) + '</div>' +
         bloc(3, 'L’IA qui s’en charge', blocModeles()) +
         (M.message ? '<p class="s-ate-message" role="alert">' + esc(M.message) + '</p>' : '') +
         '<footer class="s-ate-envoi"><p class="s-ate-depart">' + esc(A.depart) + '</p><p><span aria-hidden="true">🔒</span> ' + esc(A.regle) + ' Vérifié ?</p>' +
@@ -337,7 +340,7 @@
         (!r.fin ? '' : (r.fin.coupe ? '<p class="s-ate-message">La réponse s’est arrêtée à la longueur maximale.</p>' : '') +
           '<p class="s-ate-verif"><span aria-hidden="true">👀</span> ' + esc(A.verifier) + '</p>' + recu(r.fin) +
           '<footer class="s-ate-suite">' + (restants() > 0 && phase(ctx) === 'ouvert' ? '<button type="button" class="s-ate-go" data-faire="autre">Refaire avec une autre IA</button>' : '') +
-          (page ? '' : '<button type="button" data-faire="copier">Copier</button>') + '<button type="button" data-faire="retour">Retour</button></footer>');
+          (page ? '' : '<button type="button" data-faire="copier">Copier</button>') + versHub('retour') + '</footer>');
     }
 
     function rendre(force) {
@@ -348,6 +351,7 @@
       // on ne retire pas le clavier de quelqu'un qui écrit
       var a = document.activeElement, saisie = a && z.contains(a) && a.getAttribute('data-saisie'), pos = saisie ? a.selectionStart : null;
       derniere = html; z.innerHTML = html;
+      z.className = 's-ate-tab' + (r ? '' : M.chemin === 'voir' ? ' s-ate-voir' : z.querySelector('.s-ate-hubtete') ? ' s-ate-hub' : ' s-ate-form');
       if (saisie) {
         var b = z.querySelector('[data-saisie="' + saisie + '"]');
         if (b) { b.focus(); try { b.setSelectionRange(pos, pos); } catch (e) { /* rien */ } }
@@ -427,7 +431,7 @@
       else if (q('voir')) { M.vu = Number(q('voir')); window.scrollTo(0, 0); }
       else if (faire === 'changer') { M.doc = null; M.message = ''; }
       else if (faire === 'coller') M.doc = { id: 'colle', nom: 'Votre texte', icone: '📋', texte: M.collage };
-      else if (faire === 'retour') { M.vu = null; M.message = ''; }
+      else if (faire === 'retour') { M.vu = null; M.chemin = null; M.message = ''; window.scrollTo(0, 0); }
       else if (faire === 'envoyer') {
         if (M.chemin === 'idee' || M.doc.id !== 'colle' || M.doc.texte.trim().length >= 20) { envoyer(0); return; }
         M.message = A.refus.VIDE;
@@ -488,7 +492,7 @@
 
   /* ============================================================
    *  « Relire mes réponses », aux étapes qui suivent l'atelier : un bouton
-   *  dans la barre du haut, où il ne recouvre ni 💡, ni 🙋, ni l'étape, et
+   *  dans la barre du haut, où il ne recouvre ni 💡, ni 💛, ni l'étape, et
    *  une fenêtre. Effacé avec les réponses par la remise à zéro.
    * ============================================================ */
   var relireBouton = null, relireFenetre = null;

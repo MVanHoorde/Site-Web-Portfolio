@@ -20,6 +20,9 @@
   .l-deux span { font-size: 1.7rem; }
   .l-essai .l-deux a { min-height: 64px; background: rgba(255, 255, 255, .14); color: #fff; }
   .l-autres a { color: #fff; display: inline-block; padding: .6rem 0; margin-right: 1.4rem; }
+  .l-session { margin: 0 0 1.4rem; padding: .8rem 1rem; border-radius: 14px; background: rgba(255, 255, 255, .12); }
+  .l-session.l-alerte { background: #FFCE44; color: #2A3058; font-weight: 600; }
+  .l-session a { color: inherit; }
   a:focus-visible { outline: 3px solid #FFCE44; outline-offset: 3px; }
 </style>
 </head>
@@ -33,6 +36,7 @@
 <body>
 <main>
   <h1>Lancer la séance</h1>
+  <p class="l-session" id="l-session" role="status"></p>
   <section>
     <h2>9 h</h2>
     <div class="l-deux">
@@ -54,7 +58,26 @@
       <a href="telecommande.html?base=1&amp;salle=ESSAI">📱 Piloter</a>
     </div>
   </section>
-  <p class="l-autres"><a href="index.html?base=0&amp;salle=TEST&amp;simu=200&amp;repetition=1&amp;complet=1">Sur ordinateur, en test</a><a href="../../prof/index.html">Tableau de bord</a></p>
+  <p class="l-autres"><a href="../../prof/index.html">Tableau de bord</a></p>
 </main>
+<script>
+/* La session du tableau de bord tient 12 h (prof-api.js), sur cet appareil. Elle ne doit pas
+   tomber au milieu de la séance : on dit jusqu'à quand elle tient, et quoi faire. */
+(function () {
+  var FIN = new Date(2026, 11, 18, 12, 0).getTime(), p = document.getElementById('l-session');
+  function dire() {
+    var v = null, la = Date.now();
+    try { v = JSON.parse(localStorage.getItem('snt.prof') || 'null'); } catch (e) { /* illisible : pas connecté */ }
+    var fin = v && v.refresh_token && v.ouverte ? v.ouverte + 12 * 3600000 : 0, d = new Date(fin);
+    var heure = d.getHours() + ' h ' + ('0' + d.getMinutes()).slice(-2), demain = d.toDateString() !== new Date(la).toDateString();
+    var court = fin > la && (la < FIN ? fin < FIN : fin - la < 3 * 3600000);
+    p.className = 'l-session' + (fin <= la || court ? ' l-alerte' : '');
+    p.innerHTML = fin <= la ? 'Cet appareil n’est pas connecté. <a href="../../prof/index.html">Me connecter au tableau de bord</a>'
+      : '✓ Connecté jusqu’à ' + (demain ? 'demain, ' : '') + heure + '.' + (court ? ' Ça coupera pendant la séance. Juste avant : <a href="../../prof/index.html">déconnecte-toi, puis reconnecte-toi</a>.' : '');
+  }
+  dire();
+  document.addEventListener('visibilitychange', dire); window.addEventListener('storage', dire); window.addEventListener('pageshow', dire);
+})();
+</script>
 </body>
 </html>

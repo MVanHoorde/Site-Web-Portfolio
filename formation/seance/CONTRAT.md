@@ -62,7 +62,8 @@ formation/seance/
   CONTRAT.md · LISEZMOI.md
   index.html                 le conducteur (ordinateur de Loïc)
   projeter.html              l'écran projeté
-  participer.html            la tablette des collègues
+  participer.source.html     la tablette des collègues (participer.html en est fabriqué :
+                             _outils/formation/regrouper.mjs, voir LISEZMOI.md)
   assets/seance.js + .css    le noyau (§ 4), styles communs (préfixe s-)
   assets/seance-supabase.js  le transport par la base (§ 7)
   assets/traces.js           les compteurs anonymes de la tablette (§ 6)
@@ -80,7 +81,8 @@ formation/seance/
                              comparer (les écrans « Quelle IA » de la balade)
   modeles/                   « Déjà essayé » : 18 pages brutes, huit sujets
 formation/assets/seance-pont.js       le pont hub → séance (les ♥, « Mon idée »)
-formation/assets/question.js          le bouton 🙋 « J'ai vu un bug, j'ai une question »
+formation/assets/envoi.js             l'envoi d'un message (window.FormationEnvoi, salle HUB)
+formation/assets/avis-fiche.js        ♥, 👎 et ✍️ « Votre mot » sur chaque fiche
 formation/donnees/profils.js · coups-de-coeur.js   la balade
 formation/donnees/quelle-ia.js · assets/quelle-ia.js   « Quelle IA pour quoi ? »
 bdd/schema/063-seance-formation.sql   la base (en production, § 7)
@@ -101,11 +103,12 @@ body : `contenus/*.js`, `../donnees/profils.js`, `../donnees/coups-de-coeur.js`,
 `../donnees/quelle-ia.js`,
 `../../assets/js/vendor/qrcode-generator-1.4.4.js`, `assets/seance.js`,
 `assets/seance-supabase.js`, `assets/tri-mots.js` (conducteur seul),
-`assets/traces.js`, `assets/idees.js`, `../assets/question.js` (tablette
+`assets/traces.js`, `assets/idees.js`, `../assets/envoi.js` et `../assets/avis-fiche.js` (tablette
 seule), `assets/amphi.js`, `../assets/quelle-ia.js`, **tous** les `etapes/*.js`, puis le script de la page, qui finit par
 `Seance.demarrer('conducteur'|'projeter'|'participer')`.
 Un fichier absent (404) ne doit rien casser. Un nouveau type d'étape = un
-couple `etapes/<type>.js` + `.css`, ajouté aux trois pages.
+couple `etapes/<type>.js` + `.css`, ajouté aux trois pages (la tablette :
+`participer.source.html`, puis `regrouper.mjs`).
 
 ## 3. Le déroulé — `contenus/deroule.js`
 

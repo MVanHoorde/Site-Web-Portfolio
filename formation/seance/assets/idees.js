@@ -473,7 +473,7 @@
     A.ouvrir = function (fiche) { ouvrir(false, fiche); };
     A.fermer = fermer;
     A.envoye = function () { return !!b.envoye; };
-    /* le 💡 ne se pose jamais sur un bouton (la logique de question.js) */
+    /* le 💡 ne se pose jamais sur un bouton (la logique d'envoi.js) */
     if (global.FormationFlottant) global.FormationFlottant(fab, { textes: true, reduire: function (oui) { fab.classList.toggle('s-idees-fab-court', oui); }, inactif: function () { return ouvert || fab.hidden; } });
     A.bouton = function (texte) {
       return '<button type="button" class="s-idees-bouton" data-idees-ouvrir><span aria-hidden="true">💡</span> ' +

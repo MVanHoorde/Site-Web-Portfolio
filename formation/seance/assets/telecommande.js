@@ -79,15 +79,19 @@
     },
 
     diapason: function (p, e) {
-      var dia = e.dia || {}, pas = e.pas || 'invite', secours = un('.s-dia-secours');
+      var dia = e.dia || {}, pas = e.pas || 'invite', secours = un('.s-dia-secours'), x = e.direct, phase = x ? x.phase : dia.phase;
+      var mot = texte(un('.s-dia-msg')), bouee = un('[data-direct="secours"]');
       var suite = texte(tous('p').filter(function (x) { return /^Suivant →/.test(texte(x)); })[0]).replace(/^Suivant →\s*/, '');
-      var q = dia.ecran === 'scene' && dia.idx != null && dia.phase !== 'accueil' ? 'Question ' + (dia.idx + 1) + (dia.total ? ' sur ' + dia.total : '') : '';
+      var q = x ? 'Question ' + (x.i + 1) + ' sur ' + x.n : dia.ecran === 'scene' && dia.idx != null && dia.phase !== 'accueil' ? 'Question ' + (dia.idx + 1) + (dia.total ? ' sur ' + dia.total : '') : '';
       return { ecran: { invite: 'L’invitation', finale: 'La finale', revele: 'C’était Diapason' }[pas] || q || 'Le quiz',
-        info: pas === 'jeu' && dia.phase === 'question' ? 'Chrono en cours' : dia.phase === 'correction' ? 'Correction' : '',
-        alerte: secours ? texte(secours.querySelector('p')) + '. Regarde la tablette.' : window.SeanceBase && window.SeanceBase.transport && /[?&]base=1\b/.test(location.search) && dia.ecran === 'connexion' ? 'Tablette déconnectée : ouvre le tableau de bord dessus.' : '',
+        info: (pas === 'jeu' && phase === 'question' ? 'Chrono en cours' : pas === 'jeu' && phase === 'correction' ? 'Correction' : '') + (x && pas === 'jeu' ? ' · quiz de secours' : ''),
+        alerte: mot ? mot : x ? '' : secours ? texte(secours.querySelector('p')) + '. Regarde la tablette.' : window.SeanceBase && window.SeanceBase.transport && /[?&]base=1\b/.test(location.search) && dia.ecran === 'connexion' ? 'Tablette déconnectée : ouvre le tableau de bord dessus.' : '',
         suite: /^étape suivante/i.test(suite) ? null : suite.charAt(0).toUpperCase() + suite.slice(1),
         touches: [t('Quiz et amphi', '[data-vue="moitie"]'), t('Quiz seul', '[data-vue="quiz"]'), t('Amphi seul', '[data-vue="amphi"]')]
-          .concat(pas === 'jeu' ? t('🏁 La finale', '[data-pas="finale"]') : null, secours ? t('Passer sans jouer', secours.querySelector('[data-pas="revele"]'), { large: true, muet: true }) : null) };
+          .concat(pas === 'jeu' ? t('🏁 La finale', '[data-pas="finale"]') : null, '-',
+            bouee ? t(texte(bouee), bouee, { large: true, muet: true, d: 'sans Diapason' }) : null,
+            t('↩ Revenir à Diapason', '[data-direct="stop"]', { large: true, muet: true }),
+            secours ? t('Passer sans jouer', secours.querySelector('[data-pas="revele"]'), { large: true, muet: true }) : null) };
     },
 
     mots: function (p, e) {
@@ -103,8 +107,8 @@
       var ias = tous('[data-ia]'), ia = ias.filter(presse)[0], l = Object.keys(M).map(function (x) { return t(M[x], '[data-mode="' + x + '"]'); });
       if (ias[0]) l.push(t('🤖 Quelle IA ?', ia || ias[0]));
       if (ia) l.push('-'), ias.forEach(function (b) { l.push(t(texte(b), b)); });
-      var coeurs = tous('p').map(texte).filter(function (x) { return /♥ sur/.test(x); })[0] || '';
-      return { ecran: mode ? M[mode].replace(/^\S+\s/, function (x) { return mode === 'qui' ? x : ''; }) : ia ? 'Quelle IA ?' : 'Une fiche', info: coeurs,
+      var coeurs = tous('p').map(texte).filter(function (x) { return /♥ sur/.test(x); })[0] || '', d = un('[data-detail]');
+      return { detail: d ? d.innerHTML : '', ecran: mode ? M[mode].replace(/^\S+\s/, function (x) { return mode === 'qui' ? x : ''; }) : ia ? 'Quelle IA ?' : 'Une fiche', info: coeurs,
         suite: mode === 'salle' ? 'Par équipe' : mode === 'amphi' ? null : 'Retour aux cœurs', touches: l };
     },
 
@@ -120,7 +124,7 @@
       var l = tous('[data-vues] [data-vue]').filter(function (b) { return !b.disabled; }), q = tous('[data-questions] [data-qid]');
       var ici = texte(l.filter(presse)[0]), touches = l.map(function (b) { return t(texte(b), b); });
       touches.push({ titre: q.length ? 'Questions reçues : touche, elle s’affiche en grand' : 'Aucune question reçue pour l’instant' });
-      q.slice(0, 8).forEach(function (x) { touches.push(t('🙋 ' + texte(x.querySelector('.s-reac-txt')), x.querySelector('[data-q="grand"]'), { ligne: true, prive: true })); });
+      q.slice(0, 8).forEach(function (x) { touches.push(t('❓ ' + texte(x.querySelector('.s-reac-txt')), x.querySelector('[data-q="grand"]'), { ligne: true, prive: true })); });
       return { ecran: e.idee ? 'Une idée de la salle' : ici, info: /question/i.test(ici) ? 'L’écran invite à parler, et compte les questions écrites.' : '',
         suite: e.idee ? 'Retirer l’idée' : dansLOrdre(l), touches: touches };
     },

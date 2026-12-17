@@ -1,12 +1,12 @@
 /* ============================================================
  *  etapes/balade.js — « La balade » (séance du 18/12).
  *
- *  Tablette : trois questions (donnees/profils.js ; plusieurs besoins
- *  possibles), puis « À voir en premier » : 4 fiches, avec les besoins
- *  auxquels chacune répond, un ♥ sur chacune, le lien vers le hub coloré,
- *  et quatre autres pistes (LIEUX) : quelle IA, les essais déjà faits,
- *  le questionnaire, le formulaire d'idées. Dans le hub, « Ça me parle »
- *  envoie les choix à la séance (formation/assets/seance-pont.js).
+ *  Tablette, plein écran (Loïc, 17/12) : trois questions (donnees/profils.js ;
+ *  plusieurs besoins possibles), un message qui dit quoi faire, puis « À voir
+ *  en premier » : 4 fiches, avec les besoins auxquels chacune répond et l'avis
+ *  (♥, 👎, un mot : formation/assets/avis-fiche.js), le lien vers toutes les
+ *  réalisations, et les autres portes (LIEUX). Les mêmes trois boutons sont
+ *  sur chaque carte de la bibliothèque et sur chaque fiche.
  *  Projection (etat.mode) :
  *    salle   où aller, les coups de cœur de Loïc, le top 5 de la salle
  *    amphi   ce que chaque équipe de l'amphi aime (assets/amphi.js)
@@ -16,9 +16,11 @@
  *  « Suivant » va de salle à amphi, puis à l'étape suivante ; depuis un
  *  écran à la demande, il le referme.
  *
- *  Clés de réponse : 'profil' (ex. « la2 », ou « lde2 » pour deux besoins) et
+ *  Clés de réponse : 'profil' (ex. « la2 », ou « lde2 » pour deux besoins),
  *  'coeurs' (la liste des fiches « Ça me parle » de la tablette,
- *  ex. ['21', '43'] ; la dernière remplace).
+ *  ex. ['21', '43'] ; la dernière remplace) et 'f-21' : { n: -1 | 0, m: '…' },
+ *  « ça ne me plaît pas » et le mot écrit sur la fiche 21. Les ♥ vont à
+ *  l'écran ; les 👎 et les mots, au téléphone et au conducteur seulement.
  *  Les ♥ vivent dans localStorage['formation.favoris'] (le même que
  *  le hub) ; la tablette les renvoie à la séance quand ils changent
  *  (événement storage, retour sur la page), ce qui relaie aussi le
@@ -108,9 +110,6 @@
   function favoris() {
     try { return propres(JSON.parse(localStorage.getItem(CLE_FAV) || '[]')); } catch (e) { return []; }
   }
-  function ecrireFavoris(l) {
-    try { localStorage.setItem(CLE_FAV, JSON.stringify(l)); } catch (e) { /* refusé */ }
-  }
 
   /* une réponse hors de l'étape courante (noyau v2, sinon repli local) */
   var canalRepli = null;
@@ -135,6 +134,23 @@
     if (ctxTablette && ctxTablette.vivant !== false) ctxTablette.repondre('coeurs', l);
     else repondreHors(etapeBalade, 'coeurs', l);
   }
+  /* les 👎 et les mots, fiche par fiche (avis-fiche.js) : seulement ceux
+     écrits dans cette salle, et seulement ce qui a changé */
+  function envoyerRetours() {
+    var A = window.FormationAvis; if (!A) return;
+    var r = A.tous(), cle = 'formation.seance.' + S.salle + '.retours', dit = {}, change = false;
+    try { dit = JSON.parse(sessionStorage.getItem(cle)) || {}; } catch (e) { /* neuf */ }
+    Object.keys(r).forEach(function (id) {
+      var x = r[id], f = numero(id);
+      if (!f || (x.s && x.s !== S.salle)) return;
+      var v = { n: x.non ? -1 : 0, m: String(x.m || '').slice(0, 400) }, s = JSON.stringify(v);
+      if (dit[f] === s || (!dit[f] && !v.n && !v.m)) return;
+      dit[f] = s; change = true;
+      if (ctxTablette && ctxTablette.vivant !== false) ctxTablette.repondre('f-' + f, v);
+      else repondreHors(etapeBalade, 'f-' + f, v);
+    });
+    if (change) try { sessionStorage.setItem(cle, JSON.stringify(dit)); } catch (e) { /* refusé */ }
+  }
   /* la balade est-elle atteinte ? (avant, les ♥ du hub attendent) */
   function baladeAtteinte() {
     var d = S.deroule || [], e = S.etapeCourante ? S.etapeCourante() : null, ib = -1, ic = -1;
@@ -146,12 +162,13 @@
   }
   function relais() {
     if (S.role !== 'participer') return;
-    function voir() { if (baladeAtteinte()) envoyerCoeurs(false); }
-    window.addEventListener('storage', function (e) { if (e.key === CLE_FAV) voir(); });
+    function voir() { if (baladeAtteinte()) { envoyerCoeurs(false); envoyerRetours(); } }
+    window.addEventListener('storage', function (e) { if (e.key === CLE_FAV || e.key === 'formation.retours') voir(); });
+    ['formation-favoris', 'formation-retours'].forEach(function (n) { document.addEventListener(n, voir); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) voir(); });
     setInterval(voir, 5000);
     // après une remise à zéro, les ♥ gardés sur la tablette repartent
-    if (S.surRemiseAZero) S.surRemiseAZero(function () { try { sessionStorage.removeItem(cleEnvoi()); } catch (e) { /* rien */ } });
+    if (S.surRemiseAZero) S.surRemiseAZero(function () { try { sessionStorage.removeItem(cleEnvoi()); sessionStorage.removeItem('formation.seance.' + S.salle + '.retours'); } catch (e) { /* rien */ } });
   }
   /* la projection et le conducteur prennent les fiches d'avance : la simulation en a besoin */
   function preparer() { relais(); if (S.role && S.role !== 'participer') charger(function () {}); }
@@ -175,7 +192,7 @@
   function lieux() {
     return '<ul class="s-balade-lieux">' + LIEUX.map(function (l) {
       return '<li><a target="_blank" rel="opener" href="' + esc(lien(l.url)) + '"><span class="s-balade-ic" aria-hidden="true">' + esc(l.icone) + '</span><span><b>' + t(l.nom) + '</b>' + t(l.sous) + '</span></a></li>';
-    }).join('') + (window.SeanceIdees ? '<li><button type="button" class="s-balade-idee" data-idee="1"><span class="s-balade-ic" aria-hidden="true">💡</span><span><b>Une idée vous vient ?</b>Le bouton jaune, jusqu’à la fin</span></button></li>' : '') + '</ul>';
+    }).join('') + '</ul>';
   }
 
   function participer(el, ctx) {
@@ -183,7 +200,7 @@
     ctxTablette = ctx;
     var deja = P.decoder(ctx.maReponse('profil')) || null;
     var rep = deja ? { qui: deja.qui.code, besoin: deja.besoins.map(function (b) { return b.code; }), ia: deja.ia.code } : { besoin: [] };
-    var n = deja ? 3 : 0;
+    var n = deja ? 4 : 0;          // 0 à 2 : les questions ; 3 : le message ; 4 : sa liste
 
     function points(i) {
       var h = '<p class="s-balade-points" aria-label="Question ' + (i + 1) + ' sur 3">';
@@ -200,52 +217,53 @@
           return '<button type="button" class="s-balade-bouton" data-c="' + esc(c.code) + '" aria-pressed="' + (q.plusieurs ? rep[q.id].indexOf(c.code) >= 0 : rep[q.id] === c.code) + '">' +
             '<span class="s-balade-ic" aria-hidden="true">' + esc(c.icone) + '</span><span>' + t(c.libelle) + '</span></button>';
         }).join('') + '</div>' +
-        (q.plusieurs ? '<button type="button" class="s-balade-suite" data-suite' + (rep[q.id].length ? '' : ' disabled') + '>Continuer <span aria-hidden="true">→</span></button>' : '') +
-        (i > 0 ? '<button type="button" class="s-balade-retour" data-retour="1"><span aria-hidden="true">←</span> Retour</button>' : '') +
-        '</div>';
+        '<div class="s-balade-bas">' + (i > 0 ? '<button type="button" class="s-balade-retour" data-retour="1"><span aria-hidden="true">←</span> Retour</button>' : '') +
+          (q.plusieurs ? '<button type="button" class="s-balade-suite" data-suite' + (rep[q.id].length ? '' : ' disabled') + '>Continuer <span aria-hidden="true">→</span></button>' : '') + '</div></div>';
+    }
+    /* après « L'IA et vous » : ce qu'on attend d'eux, en trois gestes */
+    var GESTES = [
+      ['👆', 'Ouvrez une fiche', 'Quatre choisies pour vous, et toutes les autres.'],
+      ['<span class="s-balade-coeur-ic">♥</span> 👎', 'Dites si ça vous parle', 'Ou si ça ne vous plaît pas. C’est utile aussi.'],
+      ['✍️', 'Écrivez un mot', 'Une envie, un doute, une critique.']
+    ];
+    function message() {
+      el.innerHTML = '<div class="s-balade-tab s-balade-msg"><h2 class="s-balade-titre">À vous de vous promener</h2><ol class="s-balade-gestes">' + GESTES.map(function (g) {
+        return '<li><span class="s-balade-ic" aria-hidden="true">' + g[0] + '</span><b>' + t(g[1]) + '</b><span>' + t(g[2]) + '</span></li>';
+      }).join('') + '</ol><p class="s-balade-prive"><span aria-hidden="true">🔒</span> Jamais votre nom. Les ♥ s’affichent à l’écran. Les 👎 et les mots, je suis le seul à les lire.</p>' +
+        '<div class="s-balade-bas"><button type="button" class="s-balade-suite" data-partir>C’est parti <span aria-hidden="true">→</span></button></div></div>';
     }
     function maBalade() {
       var p = P.decoder(P.coder(rep.qui, rep.besoin, rep.ia));
       if (!p) { n = 0; rendre(); return; }
-      el.innerHTML = '<div class="s-balade-tab s-balade-fin"><h2 class="s-balade-titre">À voir en premier</h2>' +
-        (window.FORMATION_RELECTURE ? '<p class="s-travaux" role="note"><span aria-hidden="true">🚧</span> ' + t(window.FORMATION_RELECTURE.message) + '</p>' : '') +
+      el.innerHTML = '<div class="s-balade-tab s-balade-fin"><header class="s-balade-tete"><h2 class="s-balade-titre">À voir en premier</h2>' +
         '<p class="s-balade-qui">' + p.besoins.map(function (b) { return '<span class="s-balade-besoin"><span aria-hidden="true">' + esc(b.icone) + '</span> ' + t(b.libelle) + '</span>'; }).join('') + '</p>' +
+        '<button type="button" class="s-balade-retour" data-changer="1">Changer mes réponses</button></header>' +
+        (window.FORMATION_RELECTURE ? '<p class="s-travaux" role="note"><span aria-hidden="true">🚧</span> ' + t(window.FORMATION_RELECTURE.message) + '</p>' : '') +
         '<ol class="s-balade-liste" aria-busy="true"><li class="s-balade-charge">…</li></ol>' +
-        '<p class="s-balade-astuce"><span class="s-balade-coeur-ic" aria-hidden="true">♥</span> « Ça me parle » sur une fiche : elle s’affiche à l’écran, sans votre nom.</p>' +
         '<a class="s-balade-grand" target="_blank" rel="opener" href="' + esc(lien('../decouvrir.html?profil=' + encodeURIComponent(p.code))) + '">Voir toutes les réalisations <span aria-hidden="true">→</span></a>' +
-        '<h3 class="s-balade-sous">Et aussi</h3>' + lieux() +
-        '<button type="button" class="s-balade-retour" data-changer="1">Changer mes réponses</button></div>';
+        '<h3 class="s-balade-sous">Ou par une autre porte</h3>' + lieux() + '</div>';
       charger(function (D) {
         var ol = el.querySelector('.s-balade-liste'); if (!ol) return;
         ol.removeAttribute('aria-busy');
         if (!D) { ol.innerHTML = ''; return; }
-        var fav = favoris();
         ol.innerHTML = P.balade(p, D.fiches, 4).map(function (f) {
           var oui = p.besoins.length > 1 ? P.criteres(p, f) : [];
-          var cdc = estCdc(f.id), aime = fav.indexOf(f.id) >= 0;
-          return '<li class="s-balade-ligne"><a class="s-balade-fiche' + (cdc ? ' cdc' : '') + '" target="_blank" rel="opener" href="' + esc(lien('../fiche.html?f=' + encodeURIComponent(f.id))) + '">' +
+          var cdc = estCdc(f.id);
+          return '<li class="s-balade-ligne' + (cdc ? ' cdc' : '') + '"><a class="s-balade-fiche" target="_blank" rel="opener" href="' + esc(lien('../fiche.html?f=' + encodeURIComponent(f.id))) + '">' +
             '<b>' + (cdc ? '<span class="s-balade-etoile" aria-label="Coup de cœur">★</span> ' : '') + t(f.titre) + '</b>' +
             (f.accroche ? '<span>' + t(f.accroche) + '</span>' : '') +
             (oui.length ? '<small class="s-balade-repond">' + oui.map(function (b) { return '<span><span aria-hidden="true">' + esc(b.icone) + '</span> ' + t(b.libelle) + '</span>'; }).join('') + '</small>' : '') + '</a>' +
-            '<button type="button" class="s-balade-aime" data-aime="' + esc(f.id) + '" aria-pressed="' + aime + '" aria-label="Ça me parle : ' + esc(f.titre) + '">♥</button></li>';
+            (window.FormationAvis ? window.FormationAvis.html(f.id, f.titre) : '') + '</li>';
         }).join('');
+        if (window.FormationAvis) window.FormationAvis.brancher(ol);
       });
       envoyerCoeurs(false);
     }
-    function rendre() { if (n >= 3) maBalade(); else question(n); }
+    function rendre() { if (n > 3) maBalade(); else if (n === 3) message(); else question(n); window.scrollTo(0, 0); }
 
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-aime')) {
-        var id = b.getAttribute('data-aime'), l = favoris(), i = l.indexOf(id);
-        if (i >= 0) l.splice(i, 1); else l.push(id);
-        ecrireFavoris(l);
-        b.setAttribute('aria-pressed', String(i < 0));
-        if (i < 0 && !ctx.reduireMouvement) { b.classList.remove('s-balade-bat'); void b.offsetWidth; b.classList.add('s-balade-bat'); }
-        envoyerCoeurs(true);
-        return;
-      }
-      if (b.hasAttribute('data-idee')) { if (window.SeanceIdees) window.SeanceIdees.ouvrir(); return; }
+      if (b.hasAttribute('data-partir')) { n = 4; rendre(); return; }
       if (b.hasAttribute('data-retour')) { n = Math.max(0, n - 1); rendre(); return; }
       if (b.hasAttribute('data-changer')) { n = 0; rendre(); return; }
       var c = b.getAttribute('data-c'), q = P.questions[n];
@@ -266,17 +284,8 @@
       }
       rendre();
     };
-    /* un ♥ posé dans le hub, dans un autre onglet : la liste suit */
-    function surStockage(e) {
-      if (e.key !== CLE_FAV) return;
-      var fav = favoris();
-      Array.prototype.forEach.call(el.querySelectorAll('[data-aime]'), function (b) {
-        b.setAttribute('aria-pressed', String(fav.indexOf(b.getAttribute('data-aime')) >= 0));
-      });
-    }
-    window.addEventListener('storage', surStockage);
     rendre();
-    return function () { window.removeEventListener('storage', surStockage); if (ctxTablette === ctx) ctxTablette = null; };
+    return function () { if (ctxTablette === ctx) ctxTablette = null; };
   }
 
   /* ======================= PROJECTION ======================= */
@@ -294,6 +303,29 @@
     });
     var top = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || Number(a) - Number(b); }).slice(0, 5);
     return { parFiche: c, top: top, tablettes: tablettes, total: total };
+  }
+
+  /* les 👎 et les mots reçus : { non: [{ id, n }], mots: [{ id, m, t }] } */
+  function avisSalle(ctx) {
+    var t = ctx.toutes(), non = [], mots = [];
+    Object.keys(t).forEach(function (cle) {
+      var m = /^f-(\d{1,2})$/.exec(cle), id = m && numero(m[1]), n = 0; if (!id) return;
+      t[cle].forEach(function (r) {
+        if (!r.v) return;
+        if (r.v.n === -1) n++;
+        var x = String(r.v.m || '').trim(); if (x) mots.push({ id: id, m: x, t: r.t });
+      });
+      if (n) non.push({ id: id, n: n });
+    });
+    return { non: non.sort(function (a, b) { return b.n - a.n; }), mots: mots.sort(function (a, b) { return b.t - a.t; }) };
+  }
+  function htmlAvis(D, ctx) {
+    var x = avisSalle(ctx);
+    function nom(id) { return t(court(fiche(D, id)) || 'Fiche ' + id); }
+    return '<div data-detail><h3><span aria-hidden="true">✍️</span> Leurs mots sur les fiches <small>' + x.mots.length + '</small></h3>' +
+      (x.mots.length ? '<ul class="s-reac-liste">' + x.mots.slice(0, 80).map(function (m) { return '<li><span class="s-reac-txt" data-prive>' + esc(m.m) + '</span><small>' + nom(m.id) + '</small></li>'; }).join('') + '</ul>' : '<p class="s-reac-vide">Aucun pour l’instant.</p>') +
+      '<h3><span aria-hidden="true">👎</span> Ce qui ne plaît pas</h3>' +
+      (x.non.length ? '<ul class="s-reac-liste">' + x.non.slice(0, 12).map(function (f) { return '<li><span class="s-reac-txt">' + nom(f.id) + '</span><small>' + f.n + ' 👎</small></li>'; }).join('') + '</ul>' : '<p class="s-reac-vide">Rien pour l’instant.</p>') + '</div>';
   }
 
   function blocQui(ctx) {
@@ -500,7 +532,7 @@
         '<p><b>Une fiche en grand</b></p><div class="s-balade-cond-choix">' +
           coups().map(function (x) { return bouton('data-presenter="' + esc(x.id) + '"', mode === 'zoom' && c && c.id === x.id, '★ ' + nomFiche(x.id)); }).join('') +
           autres.map(function (id) { return bouton('data-presenter="' + esc(id) + '"', mode === 'zoom' && c && c.id === id, '♥ ' + nomFiche(id) + ' (' + s.parFiche[id] + ')'); }).join('') + '</div>' +
-        '<p><b>' + s.total + ' ♥</b> sur ' + s.tablettes + ' tablette' + (s.tablettes > 1 ? 's' : '') + '</p></div>';
+        '<p><b>' + s.total + ' ♥</b> sur ' + s.tablettes + ' tablette' + (s.tablettes > 1 ? 's' : '') + '</p>' + (ctx.vueProjetee ? '' : htmlAvis(D, ctx)) + '</div>';
       if (html !== fait) { fait = html; el.innerHTML = html; }
     }
     rendre();
@@ -527,6 +559,8 @@
     for (k in poids) { x -= poids[k]; if (x < 0) return k; }
     return k;
   }
+  var FAUX_MOTS = [['J’aimerais l’essayer en anglais.', 'Combien de temps pour le préparer ?', 'Très bien pour mes secondes.'],
+    ['Trop d’écran pour mes élèves.', 'Je le fais déjà sur papier.', 'Trop long à mettre en place.']];
   function simuler(p) {
     var qui = tirer(p.alea(), { l: 44, p: 14, b: 12, c: 9, v: 13, a: 8 });
     var besoins = qui === 'v'
@@ -554,6 +588,10 @@
       var t1 = Math.max(3000, t0 + 800) + Math.floor(p.alea() * 8000);
       sortie.push(['coeurs', l.slice(0, Math.max(1, l.length - 1)), t1]);
       if (l.length > 1) sortie.push(['coeurs', l, t1 + 1000 + Math.floor(p.alea() * Math.max(0, 29000 - t1))]);
+      if (p.alea() < 0.3) {
+        var autre = toutes[Math.floor(p.alea() * toutes.length)], non = p.alea() < 0.5;
+        if (autre && l.indexOf(autre) < 0) sortie.push(['f-' + autre, { n: non ? -1 : 0, m: !non || p.alea() < 0.4 ? FAUX_MOTS[non ? 1 : 0][Math.floor(p.alea() * 3)] : '' }, t1 + 2000]);
+      }
     }
     return sortie;
   }
