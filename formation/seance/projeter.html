@@ -37,7 +37,7 @@
     <div class="s-coin">
       <span class="s-mode-test" id="s-mode-test" hidden>Mode test</span>
       <span class="s-compteur" id="s-compteur" title="tablettes connectées"><span aria-hidden="true">📱</span> <b>0</b></span>
-      <span class="s-adresse" id="s-adresse" hidden></span>
+      <span class="s-minuteur" id="s-minuteur" title="le temps qui reste pour cette étape" hidden><span aria-hidden="true">⏱️</span> <b></b></span>
     </div>
   </header>
   <main class="s-scene" id="s-scene" aria-live="polite"></main>
@@ -46,7 +46,7 @@
   <!-- « J'ai perdu le lien » : le bouton QR de la télécommande, par-dessus l'étape -->
   <section class="s-qr-plein" id="s-qr-plein" hidden aria-live="polite">
     <div class="s-qr-plein-code"></div>
-    <div><p class="s-qr-plein-titre">Pour revenir dans la séance</p><p>Scannez, ou tapez l’adresse :</p><p class="s-qr-plein-adresse"></p></div>
+    <div><p class="s-qr-plein-titre">Pour revenir dans la séance</p><p>Scannez ce code.</p></div>
   </section>
 </div>
 
@@ -69,6 +69,7 @@
 <script src="assets/reactions.js"></script>
 <script src="assets/miroir.js"></script>
 <script src="assets/idees.js"></script>
+<script src="assets/minuteur.js"></script>
 <script src="etapes/accueil.js"></script>
 <script src="etapes/meteo.js"></script>
 <script src="assets/amphi.js"></script>
@@ -87,7 +88,7 @@
 <script src="etapes/atelier.js"></script>
 <script src="etapes/suite.js"></script>
 <script>
-/* la page de projection : en-tête (logo, titre, compteur, adresse, QR en coin)
+/* la page de projection : en-tête (logo, titre, compteur, minuteur, QR en coin)
    et la vue conducteur (touche V, ou « Montrer ma page » sur le conducteur) */
 (function () {
   if (!window.Seance) return;
@@ -97,7 +98,6 @@
   var scene = document.getElementById('s-scene');
   var titre = document.getElementById('s-titre');
   var compteur = document.getElementById('s-compteur');
-  var adresse = document.getElementById('s-adresse');
   var coinQr = document.getElementById('s-coin-qr');
   var qrPlein = document.getElementById('s-qr-plein');
   var vuec = document.getElementById('s-vuec');
@@ -106,11 +106,10 @@
 
   function majCoin() {
     var etape = Seance.etapeCourante();
-    // l'adresse et le petit QR, à partir de la météo (l'accueil a le sien, en grand)
+    // le petit QR, à partir de la météo (l'accueil a le sien, en grand)
     var d = Seance.deroule, i = -1, iMeteo = -1;
     for (var k = 0; k < d.length; k++) { if (etape && d[k].id === etape.id) i = k; if (d[k].type === 'meteo' && iMeteo < 0) iMeteo = k; }
     var montrer = !!etape && etape.type !== 'accueil' && i >= (iMeteo < 0 ? 1 : iMeteo);
-    adresse.hidden = !montrer;
     // un module dont la scène occupe le coin bas droite le dit par qrCoin: false
     var mod = etape && Seance.modules ? Seance.modules[etape.type] : null;
     coinQr.hidden = enVue || !montrer || !!(mod && mod.qrCoin === false);
@@ -118,10 +117,8 @@
   }
 
   P.demarrer = function () {
-    adresse.textContent = Seance.adresseCourte();
     coinQr.innerHTML = Seance.qrSvg(Seance.adresseTablette(), { marge: 1 });
     qrPlein.querySelector('.s-qr-plein-code').innerHTML = Seance.qrSvg(Seance.adresseTablette(), { marge: 1 });
-    qrPlein.querySelector('.s-qr-plein-adresse').textContent = Seance.adresseCourte();
   };
   P.apresRendu = function (etape) {
     majCoin();

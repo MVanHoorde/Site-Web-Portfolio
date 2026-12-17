@@ -763,6 +763,24 @@
     var d = etatSeance().durees, v = d && e ? d[e.id] : null;
     return typeof v === 'number' && v >= 0 ? v : Number(e && e.duree) || 0;
   }
+  /* le temps de l'étape en cours, en secondes : { etape, debut (ms), ecoule, duree,
+     reste }. La première part à l'heure prévue (&debut=09:00) si on ouvre en
+     avance (ecoule est alors négatif), sinon quand le téléphone s'ouvre (t0). */
+  function temps() {
+    var e = trouverEtape(M.etape), la = Date.now(), s = etatSeance();
+    if (!e) return null;
+    var t0 = M.depuis || la;
+    if (deroule[0] && e.id === deroule[0].id) {
+      t0 = Math.max(t0, Number(s.t0) || 0);
+      var h = /^(\d{1,2}):(\d{2})$/.exec(String(s.debut || ''));
+      if (h) {
+        var d = new Date(la); d.setHours(Number(h[1]), Number(h[2]), 0, 0);
+        if (Math.abs(d - la) < 2 * 3600000) t0 = Math.max(t0, d.getTime());
+      }
+    }
+    var m = Math.round(dureeDe(e) * 60), n = Math.floor((la - t0) / 1000);
+    return { etape: e, debut: t0, ecoule: n, duree: m, reste: m - n };
+  }
   /* le déroulé minuté : [{etape, debut: 'HH:MM', fin: 'HH:MM', duree}] */
   function horaires() {
     var v = debutSeance().split(':');
@@ -922,7 +940,7 @@
         if (M.etape !== m.id) {
           M.etape = m.id; M.depuis = Number(m.t) || Date.now();
           copier(true); rendre(); signalerChangement();
-        } else if (m.t && !M.depuis) { M.depuis = Number(m.t); }
+        } else if (m.t && (!M.depuis || !m.annonce)) { M.depuis = Number(m.t); }   // la base fait foi sur l'heure
         break;
       case 'rep':
         if (estSimule(m.p) && !simu.actif && !(M.simu > 0)) break; // partie juste avant l'arrêt
@@ -1179,6 +1197,7 @@
     horaires: horaires,
     dureeDe: dureeDe,
     depuis: function () { return M.depuis || Date.now(); },
+    temps: temps,
     estPrivee: estPrivee,
     hhmm: hhmm,
     /* pour les pages du noyau (conducteur, projection, tablette) */

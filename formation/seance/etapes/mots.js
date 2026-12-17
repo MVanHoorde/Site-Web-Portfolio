@@ -980,7 +980,7 @@
   }
 
   window.Seance.enregistrer('mots', {
-    qrCoin: false,   // la grille occupe le coin bas droite : pas de petit QR (l'adresse reste en tête)
+    qrCoin: false,   // la grille occupe le coin bas droite : pas de petit QR
     projeter: projeter,
     participer: participer,
     conducteur: conducteur,

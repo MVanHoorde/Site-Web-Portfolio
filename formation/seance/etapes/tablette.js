@@ -59,12 +59,15 @@ window.SEANCE_DEROULE = [
 
   { id: 'balade', type: 'balade', titre: 'La balade', duree: 14,
     ecran: 'À gauche, ce que vous pouvez explorer et mes coups de cœur. À droite, les réalisations qui reçoivent le plus de cœurs dans la salle. Ensuite, ce que chaque coin de l’amphi préfère.',
-    notes: ['🔒 Trois minutes avant la fin, je rappelle tout le monde.'] },
+    // à la 11e minute, un message à l'écran et sur les tablettes, fiches comprises (assets/minuteur.js)
+    options: { alerte: { a: 11, titre: 'C’est bientôt fini : encore {n} minutes.', texte: 'Tout reste en ligne : vous pourrez y revenir.' } },
+    notes: ['🔒 Trois minutes avant la fin, un message s’affiche partout : je rappelle tout le monde.'] },
 
   { id: 'atelier', type: 'atelier', titre: 'À vous d’essayer', duree: 8,
     // le budget de la salle (en dollars), puis les essais et les tokens par
     // onglet ouvert (rouvrir la page en redonne) : modifiables en direct depuis le conducteur
-    options: { budget: 40, essais: 3, jetons: 25000 },
+    options: { budget: 40, essais: 3, jetons: 25000,
+      alerte: { a: 6, ecran: false, titre: 'Encore {n} minutes.', texte: 'C’est le moment de finir votre essai.' } },
     notes: ['Essayez un petit modèle, puis un grand.', '🔒 Claude pas branché : je passe cette étape.'] },
 
   { id: 'retours', type: 'retours', titre: 'On en parle', duree: 4,
@@ -273,10 +276,10 @@ window.SEANCE_OUVERTURE = {
       retour: 'On recommence',
       chiffres: [
         { valeur: '≈ 6 h', libelle: 'de réflexion' },
-        { valeur: '≈ 11 h', libelle: 'à l’écran, avec Claude' },
-        { valeur: '≈ 35 h', libelle: 'de travail d’agents, en parallèle : 145 agents' }
+        { valeur: '15 h', libelle: 'au moins, à l’écran avec Claude' },
+        { valeur: '≈ 35 h', libelle: 'de travail d’agents, en parallèle : 146 agents' }
       ],
-      calcul: 'Une estimation. La réflexion : au jugé. Le reste : l’heure de chaque échange, du 13 au 17 décembre, sans les pauses de plus de 15 minutes.',
+      calcul: 'Une estimation, du 13 au 17 décembre. La réflexion : au jugé. Le reste : l’heure de chaque échange.',
       notes: 'La même boucle, pour cette séance : je l’ai testée moi-même, j’ai dicté ce qui n’allait pas, et on a recommencé.',
       source: 'Décisions du 15/12 au soir'
     },
@@ -611,7 +614,7 @@ window.SEANCE_OUVERTURE = {
         { valeur: '8', libelle: 'types de questions, les paris en plus' },
         { valeur: 'Un code', libelle: 'et on joue : aucun compte à créer' },
         { valeur: 'Moins cher', libelle: 'ni abonnement, ni publicité' },
-        { valeur: 'Un caoutchouc', libelle: 'on code ce qu’on veut, selon l’envie' }
+        { valeur: 'Modelable', libelle: 'je le change comme je veux, selon l’envie' }
       ]
     }
   }
@@ -1894,7 +1897,7 @@ window.SEANCE_SUITE = {
       { id: 'rdv', icone: '📅', texte: 'Les rendez-vous' },
       { id: 'cr', icone: '📝', texte: 'Les comptes rendus' },
       { id: 'trouvailles', icone: '🔎', texte: 'Les découvertes' },
-      { id: 'demandes', icone: '🙋', texte: 'Vos demandes' }
+      { id: 'demandes', icone: '✉️', texte: 'Vos demandes' }
     ],
     chemin: '../ensemble.html'             // depuis formation/seance/
   }
@@ -5304,6 +5307,24 @@ try {
     var d = etatSeance().durees, v = d && e ? d[e.id] : null;
     return typeof v === 'number' && v >= 0 ? v : Number(e && e.duree) || 0;
   }
+  /* le temps de l'étape en cours, en secondes : { etape, debut (ms), ecoule, duree,
+     reste }. La première part à l'heure prévue (&debut=09:00) si on ouvre en
+     avance (ecoule est alors négatif), sinon quand le téléphone s'ouvre (t0). */
+  function temps() {
+    var e = trouverEtape(M.etape), la = Date.now(), s = etatSeance();
+    if (!e) return null;
+    var t0 = M.depuis || la;
+    if (deroule[0] && e.id === deroule[0].id) {
+      t0 = Math.max(t0, Number(s.t0) || 0);
+      var h = /^(\d{1,2}):(\d{2})$/.exec(String(s.debut || ''));
+      if (h) {
+        var d = new Date(la); d.setHours(Number(h[1]), Number(h[2]), 0, 0);
+        if (Math.abs(d - la) < 2 * 3600000) t0 = Math.max(t0, d.getTime());
+      }
+    }
+    var m = Math.round(dureeDe(e) * 60), n = Math.floor((la - t0) / 1000);
+    return { etape: e, debut: t0, ecoule: n, duree: m, reste: m - n };
+  }
   /* le déroulé minuté : [{etape, debut: 'HH:MM', fin: 'HH:MM', duree}] */
   function horaires() {
     var v = debutSeance().split(':');
@@ -5463,7 +5484,7 @@ try {
         if (M.etape !== m.id) {
           M.etape = m.id; M.depuis = Number(m.t) || Date.now();
           copier(true); rendre(); signalerChangement();
-        } else if (m.t && !M.depuis) { M.depuis = Number(m.t); }
+        } else if (m.t && (!M.depuis || !m.annonce)) { M.depuis = Number(m.t); }   // la base fait foi sur l'heure
         break;
       case 'rep':
         if (estSimule(m.p) && !simu.actif && !(M.simu > 0)) break; // partie juste avant l'arrêt
@@ -5720,6 +5741,7 @@ try {
     horaires: horaires,
     dureeDe: dureeDe,
     depuis: function () { return M.depuis || Date.now(); },
+    temps: temps,
     estPrivee: estPrivee,
     hhmm: hhmm,
     /* pour les pages du noyau (conducteur, projection, tablette) */
@@ -6110,6 +6132,17 @@ try {
         if (T.role === 'participer') { T.file = []; sauverFile(); }
         if (T.razAttendues > 0) T.razAttendues--; else emettre({ k: 'raz' });
       }
+      /* la page s'ouvre : sa copie locale date peut-être d'avant une remise à zéro
+         (une répétition, un autre jour). On ne la garde que si c'est la même partie. */
+      var coffre = T.tient ? global.localStorage : global.sessionStorage;
+      if (premier) {
+        var gardee = lireJSON(coffre, cleSession('partie'), null);
+        if (gardee !== s.g && (T.tient || gardee !== null)) {
+          if (!T.tient) { T.file = []; sauverFile(); }
+          emettre({ k: 'raz' });
+        }
+      }
+      if (s.g !== T.connu.g) ecrireJSON(coffre, cleSession('partie'), s.g);
       T.connu.g = s.g;
 
       // l'état partagé, étape par étape (avant l'étape : elle se rend avec)
@@ -8136,6 +8169,87 @@ try {
 })(window);
 
 } catch (e) { setTimeout(function () { throw e; }); }
+/* assets/minuteur.js */
+try {
+/* ============================================================
+ *  minuteur.js — le temps de l'étape, et « c'est bientôt fini »
+ *
+ *  Chargé par projeter.html et par la tablette (participer.source.html).
+ *  Le calcul vit dans Seance.temps() (seance.js) : le téléphone
+ *  (telecommande.js) lit le même, donc les deux disent la même chose.
+ *
+ *  ÉCRAN    ce qui reste, dans le coin de l'en-tête (#s-minuteur) : jaune à
+ *           deux minutes de la fin, saumon et « + » quand c'est dépassé.
+ *  ALERTE   une étape qui porte options.alerte { a: minutes, titre, texte }
+ *           l'affiche à l'écran et sur les tablettes à cette minute-là.
+ *           {n} : les minutes qui restent. ecran: false : tablettes seulement.
+ *  FICHES   pendant la balade, la tablette est sur une fiche, dans un autre
+ *           onglet, et celui de la séance dort : on lui laisse l'heure de
+ *           l'alerte dans localStorage['formation.seance.alerte'], et
+ *           ../../assets/seance-pont.js l'affiche là-bas.
+ * ============================================================ */
+(function () {
+  'use strict';
+  var S = window.Seance;
+  if (!S || !S.temps) return;
+  var CLE = 'formation.seance.alerte', pose = '', fermee = '', boite = null;
+
+  function alerteDe(t) {
+    var a = t && t.etape && t.etape.options && t.etape.options.alerte;
+    if (!a || !t.duree || (a.ecran === false && S.role === 'projeter')) return null;
+    return { cle: t.etape.id + t.debut, quand: t.debut + a.a * 60000, fin: t.debut + t.duree * 1000,
+      titre: String(a.titre || ''), texte: String(a.texte || '') };
+  }
+  /* le même calcul est dans seance-pont.js, pour les fiches */
+  function titreDe(a) {
+    var n = Math.max(1, Math.ceil((a.fin - Date.now()) / 60000));
+    return a.titre.replace('{n}', n).replace('minutes', n > 1 ? 'minutes' : 'minute');
+  }
+  function horloge(s) { s = Math.abs(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+
+  /* l'heure passée, l'alerte s'efface : le minuteur suffit (les fiches, elles, disent de revenir) */
+  function montrer(a) {
+    var la = Date.now(), oui = !!a && la >= a.quand && la < a.fin && fermee !== a.cle;
+    if (!oui) { if (boite) { boite.remove(); boite = null; } return; }
+    if (boite) {
+      var tt = titreDe(a), g = boite.querySelector('b');
+      if (g.textContent !== tt) g.textContent = tt;
+      return;
+    }
+    boite = document.createElement('div');
+    boite.className = 's-bientot'; boite.setAttribute('role', 'status');
+    boite.innerHTML = '<span aria-hidden="true">⏳</span><p><b>' + S.esc(titreDe(a)) + '</b> ' + S.esc(a.texte) + '</p>' +
+      (S.role === 'participer' ? '<button type="button" aria-label="Fermer ce message">✕</button>' : '');
+    var b = boite.querySelector('button');
+    if (b) b.addEventListener('click', function () { fermee = a.cle; montrer(null); });
+    (S.role === 'projeter' ? document.getElementById('s-cadre') : document.body).appendChild(boite);
+  }
+  function laisser(a) {                     // pour les onglets des fiches
+    var v = a ? JSON.stringify({ salle: S.salle, quand: a.quand, fin: a.fin, titre: a.titre, texte: a.texte }) : '';
+    if (v === pose) return;
+    pose = v;
+    try { if (v) localStorage.setItem(CLE, v); else localStorage.removeItem(CLE); } catch (e) { /* refusé */ }
+  }
+
+  function tic() {
+    var t = S.role === 'projeter' || S.role === 'participer' ? S.temps() : null;
+    var a = alerteDe(t);
+    montrer(a);
+    if (S.role === 'participer') return laisser(a);
+    var m = document.getElementById('s-minuteur');
+    if (!m) return;
+    m.hidden = !t || !t.duree;
+    if (m.hidden) return;
+    var avant = t.ecoule < 0;
+    m.querySelector('b').textContent = (avant ? 'dans ' : t.reste < 0 ? '+' : '') + horloge(avant ? t.ecoule : t.reste);
+    m.classList.toggle('s-bientot-fini', !avant && t.reste >= 0 && t.reste <= 120);
+    m.classList.toggle('s-depasse', t.reste < 0);
+  }
+  setInterval(tic, 500);
+  S.surChangement(tic);
+})();
+
+} catch (e) { setTimeout(function () { throw e; }); }
 /* ../assets/envoi.js */
 try {
 /* ============================================================
@@ -8404,7 +8518,7 @@ try {
  *  etapes/accueil.js — « On s'installe » (module de la séance)
  *
  *  Projection : le logo de l'établissement en grand, l'accroche, un grand
- *  QR, l'adresse, le compteur de tablettes qui monte en direct (une bulle
+ *  QR, le compteur de tablettes qui monte en direct (une bulle
  *  à chaque arrivée), et en bas la ligne discrète sur les traces.
  *  Tablette   : le logo, « Je suis là » → ctx.repondre('present', true),
  *               puis attente ; la ligne sur les traces dès le premier écran.
@@ -8438,7 +8552,6 @@ try {
             '<img class="s-accueil-logo" src="' + LOGO_ECRAN + '" width="900" height="325" alt="' + ALT + '">' +
             (accroche ? '<p class="s-accueil-accroche">' + esc(accroche) + '</p>' : '') +
             '<p class="s-accueil-consigne">Scannez avec votre iPad</p>' +
-            '<p class="s-accueil-adresse">' + esc(Seance.adresseCourte()) + '</p>' +
             '<div class="s-accueil-compteur" aria-live="polite">' +
               '<span class="s-accueil-nombre">0</span>' +
               '<span class="s-accueil-libelle">tablettes</span>' +
@@ -11559,7 +11672,7 @@ try {
   }
 
   window.Seance.enregistrer('donnees', {
-    qrCoin: false,   // le pied de la scène occupe le coin : pas de petit QR (l'adresse reste en tête)
+    qrCoin: false,   // le pied de la scène occupe le coin : pas de petit QR
     projeter: projeter,
     participer: participer,
     conducteur: conducteur,
@@ -14576,7 +14689,7 @@ try {
   }
 
   window.Seance.enregistrer('mots', {
-    qrCoin: false,   // la grille occupe le coin bas droite : pas de petit QR (l'adresse reste en tête)
+    qrCoin: false,   // la grille occupe le coin bas droite : pas de petit QR
     projeter: projeter,
     participer: participer,
     conducteur: conducteur,

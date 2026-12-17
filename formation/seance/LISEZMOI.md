@@ -48,9 +48,21 @@ les boutons du pilotage complet, gardé dans « Tout » : une seule logique. Ouv
 `index.html` sur un téléphone y mène ; `?complet=1` l'évite. La **tablette projette**
 (`projeter.html`) et relit la salle toutes les 900 ms. Elle porte aussi la connexion du
 tableau de bord, que Diapason reprend (`quiz-commun.js`, `hote()`) : une seule connexion.
-La touche **QR**, au pied, met le QR code et l'adresse en grand à l'écran (`_seance.qr`) ;
+La touche **QR**, au pied, met le QR code en grand à l'écran, sans l'adresse (`_seance.qr`) ;
 « Suivant » ou un deuxième appui le retire, et l'étape reprend où elle en était. Au-delà de
 onze touches (le schéma, les mots), tout se serre (`t-serre`) pour tenir sans défiler.
+
+**Le temps** se lit au téléphone (en haut à droite) et à l'écran (`#s-minuteur`, dans
+l'en-tête) : ce qui **reste** de l'étape, en jaune à deux minutes de la fin, en saumon avec
+un « + » quand c'est dépassé. Les deux viennent de `Seance.temps()`. Avant l'heure prévue,
+ils comptent à rebours. Une étape qui porte `options.alerte` prévient la salle
+(`assets/minuteur.js`) : la **balade à 11 minutes**, à l'écran, sur les tablettes et sur
+les fiches ouvertes ; l'atelier à 6 minutes, sur les tablettes seulement.
+
+**Séance déjà commencée** : en ouvrant le téléphone sur une salle qui n'est pas à la
+première étape, « Reprendre là » ou « Recommencer à zéro » (deux appuis). Recharger la page
+ne repose pas la question. Le même bouton est dans ⚙️. Chaque appareil retient la
+génération de sa salle : si elle a été remise à zéro ailleurs, il jette sa copie locale.
 
 ## Mode test, mode réel (`lancer.html`)
 
@@ -95,7 +107,7 @@ reconnecter le matin même, sinon elle tombe en pleine séance.
 | Page | Qui | Ce qu'elle fait |
 |---|---|---|
 | `index.html` | Loïc (ordinateur) | le conducteur : déroulé minuté, notes, ← →, pilotage de l'étape, idées reçues (nominatives, repliées), QR des tablettes, compteur, simulation, remise à zéro, répétition, « Montrer ma page » |
-| `projeter.html` | le vidéoprojecteur | une scène 16:9 par étape ; en-tête (logo, titre, compteur, adresse), petit QR en coin à partir de la météo ; la vue conducteur (touche V) |
+| `projeter.html` | le vidéoprojecteur | une scène 16:9 par étape ; en-tête (logo, titre, compteur, minuteur), petit QR en coin à partir de la météo ; la vue conducteur (touche V) |
 | `telecommande.html` | le téléphone de Loïc | « Suivant », les grosses touches de l'étape, les questions |
 | `participer.html` | les iPad | suit l'étape en cours ; « Regardez l'écran 👀 » quand l'étape n'a rien sur tablette ; les boutons 💡 « Mon idée » et 💛 « J'ai beaucoup apprécié ce moment » |
 

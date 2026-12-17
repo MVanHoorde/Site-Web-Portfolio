@@ -52,7 +52,7 @@ window.SEANCE_SUITE = {
       { id: 'rdv', icone: '📅', texte: 'Les rendez-vous' },
       { id: 'cr', icone: '📝', texte: 'Les comptes rendus' },
       { id: 'trouvailles', icone: '🔎', texte: 'Les découvertes' },
-      { id: 'demandes', icone: '🙋', texte: 'Vos demandes' }
+      { id: 'demandes', icone: '✉️', texte: 'Vos demandes' }
     ],
     chemin: '../ensemble.html'             // depuis formation/seance/
   }

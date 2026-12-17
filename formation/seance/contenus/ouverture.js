@@ -167,10 +167,10 @@ window.SEANCE_OUVERTURE = {
       retour: 'On recommence',
       chiffres: [
         { valeur: '≈ 6 h', libelle: 'de réflexion' },
-        { valeur: '≈ 11 h', libelle: 'à l’écran, avec Claude' },
-        { valeur: '≈ 35 h', libelle: 'de travail d’agents, en parallèle : 145 agents' }
+        { valeur: '15 h', libelle: 'au moins, à l’écran avec Claude' },
+        { valeur: '≈ 35 h', libelle: 'de travail d’agents, en parallèle : 146 agents' }
       ],
-      calcul: 'Une estimation. La réflexion : au jugé. Le reste : l’heure de chaque échange, du 13 au 17 décembre, sans les pauses de plus de 15 minutes.',
+      calcul: 'Une estimation, du 13 au 17 décembre. La réflexion : au jugé. Le reste : l’heure de chaque échange.',
       notes: 'La même boucle, pour cette séance : je l’ai testée moi-même, j’ai dicté ce qui n’allait pas, et on a recommencé.',
       source: 'Décisions du 15/12 au soir'
     },
@@ -505,7 +505,7 @@ window.SEANCE_OUVERTURE = {
         { valeur: '8', libelle: 'types de questions, les paris en plus' },
         { valeur: 'Un code', libelle: 'et on joue : aucun compte à créer' },
         { valeur: 'Moins cher', libelle: 'ni abonnement, ni publicité' },
-        { valeur: 'Un caoutchouc', libelle: 'on code ce qu’on veut, selon l’envie' }
+        { valeur: 'Modelable', libelle: 'je le change comme je veux, selon l’envie' }
       ]
     }
   }

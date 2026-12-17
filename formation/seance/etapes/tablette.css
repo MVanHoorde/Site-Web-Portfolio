@@ -606,7 +606,25 @@ body.s-projeter.s-curseur-cache, body.s-projeter.s-curseur-cache * { cursor: non
 .s-compteur b { font-weight: 700; color: #fff; }
 .s-compteur.s-bump b { animation: s-bump .5s ease; }
 @keyframes s-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); color: var(--s-or); } 100% { transform: scale(1); } }
-.s-adresse { color: var(--s-texte-3); font-family: 'IBM Plex Mono', monospace; font-size: .85em; }
+/* le temps qui reste (assets/minuteur.js) */
+.s-minuteur { display: inline-flex; align-items: center; gap: .35em; min-width: 5.6em; justify-content: center; box-sizing: border-box; padding: .2em .7em; border-radius: 999px; background: rgba(255, 255, 255, .1); font-variant-numeric: tabular-nums; color: #fff; }
+.s-minuteur b { font-weight: 700; font-size: 1.25em; line-height: 1.1; }
+.s-minuteur.s-bientot-fini { background: var(--ch-jaune, #FFCE44); color: var(--ch-marine, #2A3058); }
+.s-minuteur.s-depasse { background: var(--ch-saumon, #F5A590); color: var(--ch-marine, #2A3058); }
+html:not(.s-reduit) .s-minuteur.s-bientot-fini { animation: s-minuteur-bat 2s ease-in-out infinite; }
+@keyframes s-minuteur-bat { 50% { transform: scale(1.08); } }
+/* « c'est bientôt fini » : à l'écran, et sur les tablettes */
+.s-bientot { position: fixed; z-index: 58; left: 50%; bottom: 84px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: .8rem; padding: .7rem .7rem .7rem 1.2rem; border-radius: 18px; background: var(--ch-jaune, #FFCE44); color: var(--ch-marine, #2A3058); box-shadow: 0 8px 28px rgba(20, 24, 50, .35); font-size: 1.1rem; line-height: 1.3; }
+.s-bientot > span { font-size: 1.7rem; }
+.s-bientot p { margin: 0; }
+.s-bientot button { flex: none; min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: rgba(42, 48, 88, .12); color: inherit; font: 700 1.1rem Inter, sans-serif; cursor: pointer; }
+/* à l'écran : exactement sur la barre jaune de la balade, à gauche du QR code */
+.s-projeter .s-bientot { position: absolute; left: calc(var(--s-u) * 2); bottom: calc(var(--s-u) * 1.9); transform: none; width: calc(var(--s-u) * 87.6); max-width: none; min-height: calc(var(--s-u) * 5); justify-content: center; padding: calc(var(--s-u) * .5) calc(var(--s-u) * 2); border-radius: 999px; font-size: calc(var(--s-u) * 2); gap: calc(var(--s-u) * 1.2); }
+.s-projeter .s-bientot > span { font-size: calc(var(--s-u) * 3); }
+html:not(.s-reduit) .s-bientot { animation: s-bientot-entre .5s ease both; }
+html:not(.s-reduit) .s-projeter .s-bientot { animation-name: s-bientot-ecran; }
+@keyframes s-bientot-ecran { from { opacity: 0; transform: translateY(20px); } }
+@keyframes s-bientot-entre { from { opacity: 0; transform: translate(-50%, 20px); } }
 .s-coin-qr {
   position: absolute; right: calc(var(--s-u) * 1.2); bottom: calc(var(--s-u) * 1.2); z-index: 5;
   width: calc(var(--s-u) * 6.5); height: calc(var(--s-u) * 6.5);
@@ -622,7 +640,6 @@ body.s-projeter.s-curseur-cache, body.s-projeter.s-curseur-cache * { cursor: non
 .s-qr-plein-code svg { display: block; width: 100%; height: 100%; }
 .s-qr-plein p { margin: 0 0 .6em; font-size: clamp(1rem, 2vw, 2.2rem); }
 .s-qr-plein .s-qr-plein-titre { font: 700 clamp(1.6rem, 3.6vw, 4rem)/1.15 'Space Grotesk', Inter, sans-serif; }
-.s-qr-plein .s-qr-plein-adresse { font-weight: 700; color: var(--ch-jaune, #FFCE44); overflow-wrap: anywhere; }
 .s-scene { position: relative; flex: 1; min-height: 0; }
 .s-projeter .s-etape { position: absolute; inset: 0; }
 /* une étape montée dans une autre (ctx.monter) : elle remplit sa boîte */
@@ -1217,11 +1234,7 @@ body.s-vue-conducteur .s-fil { display: none; }
 }
 .s-accueil-consigne {
   font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600;
-  font-size: calc(var(--s-u) * 2.3); margin: 0; color: var(--s-or, #FFCE44);
-}
-.s-accueil-adresse {
-  font-family: 'IBM Plex Mono', monospace; font-size: calc(var(--s-u) * 1.15);
-  color: var(--s-texte-3, #a9afd0); margin: calc(var(--s-u) * .4) 0 calc(var(--s-u) * 2.4); word-break: break-all;
+  font-size: calc(var(--s-u) * 2.3); margin: 0 0 calc(var(--s-u) * 2.4); color: var(--s-or, #FFCE44);
 }
 .s-accueil-compteur {
   position: relative; display: inline-flex; align-items: baseline; gap: calc(var(--s-u) * 1);

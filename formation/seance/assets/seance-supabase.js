@@ -357,6 +357,17 @@
         if (T.role === 'participer') { T.file = []; sauverFile(); }
         if (T.razAttendues > 0) T.razAttendues--; else emettre({ k: 'raz' });
       }
+      /* la page s'ouvre : sa copie locale date peut-être d'avant une remise à zéro
+         (une répétition, un autre jour). On ne la garde que si c'est la même partie. */
+      var coffre = T.tient ? global.localStorage : global.sessionStorage;
+      if (premier) {
+        var gardee = lireJSON(coffre, cleSession('partie'), null);
+        if (gardee !== s.g && (T.tient || gardee !== null)) {
+          if (!T.tient) { T.file = []; sauverFile(); }
+          emettre({ k: 'raz' });
+        }
+      }
+      if (s.g !== T.connu.g) ecrireJSON(coffre, cleSession('partie'), s.g);
       T.connu.g = s.g;
 
       // l'état partagé, étape par étape (avant l'étape : elle se rend avec)

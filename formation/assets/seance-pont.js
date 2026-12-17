@@ -202,5 +202,32 @@
     if (e) e.textContent = n;
     if (!calme) { pastille.classList.remove('f-pont-bat'); void pastille.offsetWidth; pastille.classList.add('f-pont-bat'); }
   }
+  /* « c'est bientôt fini » : l'heure vient de l'onglet de la séance
+     (seance/assets/minuteur.js), qui dort pendant qu'on lit une fiche */
+  var CLE_ALERTE = 'formation.seance.alerte', bande = null, fermee = 0;
+  function alerte() {
+    var a = null, la = Date.now();
+    try { a = JSON.parse(global.localStorage.getItem(CLE_ALERTE) || 'null'); } catch (e) { a = null; }
+    var oui = !!a && a.salle === info.salle && la >= a.quand && la < a.fin + 600000 && fermee !== a.quand;
+    if (!oui) { if (bande) { bande.remove(); bande = null; } return; }
+    var n = Math.max(1, Math.ceil((a.fin - la) / 60000));
+    var titre = la >= a.fin ? 'C’est l’heure : revenez à la séance.' : String(a.titre).replace('{n}', n).replace('minutes', n > 1 ? 'minutes' : 'minute');
+    if (bande) { var g = bande.querySelector('b'); if (g.textContent !== titre) g.textContent = titre; return; }
+    if (!document.body) return;
+    bande = document.createElement('div');
+    bande.setAttribute('role', 'status');
+    bande.style.cssText = 'position:fixed;z-index:56;left:50%;bottom:84px;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);' +
+      'display:flex;align-items:center;gap:.8rem;padding:.7rem .7rem .7rem 1.2rem;border-radius:18px;background:var(--ch-jaune,#FFCE44);color:var(--ch-marine,#2A3058);' +
+      'box-shadow:0 8px 28px rgba(20,24,50,.35);font:500 1.1rem/1.3 Inter,sans-serif';
+    bande.innerHTML = '<span aria-hidden="true" style="font-size:1.7rem">⏳</span><p style="margin:0"><b></b> <span></span></p>' +
+      '<button type="button" aria-label="Fermer ce message" style="flex:none;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgba(42,48,88,.12);color:inherit;font:700 1.1rem Inter,sans-serif;cursor:pointer">✕</button>';
+    bande.querySelector('b').textContent = titre;
+    bande.querySelector('p span').textContent = a.texte;
+    bande.querySelector('button').addEventListener('click', function () { fermee = a.quand; alerte(); });
+    document.body.appendChild(bande);
+  }
+  setInterval(alerte, 1000);
+  global.addEventListener('storage', function (e) { if (e.key === CLE_ALERTE) alerte(); });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monter); else monter();
 })(window);

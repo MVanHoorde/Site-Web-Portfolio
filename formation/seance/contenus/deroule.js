@@ -56,12 +56,15 @@ window.SEANCE_DEROULE = [
 
   { id: 'balade', type: 'balade', titre: 'La balade', duree: 14,
     ecran: 'À gauche, ce que vous pouvez explorer et mes coups de cœur. À droite, les réalisations qui reçoivent le plus de cœurs dans la salle. Ensuite, ce que chaque coin de l’amphi préfère.',
-    notes: ['🔒 Trois minutes avant la fin, je rappelle tout le monde.'] },
+    // à la 11e minute, un message à l'écran et sur les tablettes, fiches comprises (assets/minuteur.js)
+    options: { alerte: { a: 11, titre: 'C’est bientôt fini : encore {n} minutes.', texte: 'Tout reste en ligne : vous pourrez y revenir.' } },
+    notes: ['🔒 Trois minutes avant la fin, un message s’affiche partout : je rappelle tout le monde.'] },
 
   { id: 'atelier', type: 'atelier', titre: 'À vous d’essayer', duree: 8,
     // le budget de la salle (en dollars), puis les essais et les tokens par
     // onglet ouvert (rouvrir la page en redonne) : modifiables en direct depuis le conducteur
-    options: { budget: 40, essais: 3, jetons: 25000 },
+    options: { budget: 40, essais: 3, jetons: 25000,
+      alerte: { a: 6, ecran: false, titre: 'Encore {n} minutes.', texte: 'C’est le moment de finir votre essai.' } },
     notes: ['Essayez un petit modèle, puis un grand.', '🔒 Claude pas branché : je passe cette étape.'] },
 
   { id: 'retours', type: 'retours', titre: 'On en parle', duree: 4,

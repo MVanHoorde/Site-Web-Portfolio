@@ -161,7 +161,6 @@
   function rendre() {
     var e = S.etapeCourante(), d = decrire(); if (!e || !d) return;
     var i = S.deroule.indexOf(e), apres = suivanteDe(e), commun = S.etatDe('_seance'), qr = !!commun.qr && !commun.grand, grand = !!commun.grand || qr;
-    poser('t-num', (i + 1) + ' / ' + S.deroule.length);
     poser('t-titre', e.titre || e.id);
     poser('t-ecran', qr ? 'Le QR code, en grand' : grand ? 'Une question de la salle' : d.ecran || e.titre || '');
     poser('t-info', grand ? '' : d.info || '');
@@ -192,17 +191,27 @@
   }
   function signature() { var e = S.etapeCourante(), x = e ? S.etatDe(e.id) : {}; return (e && e.id) + JSON.stringify([x.pas, x.dia, x.simuQ, x.direct && [x.direct.i, x.direct.phase]]); }
 
-  /* le temps : passé sur l'étape, prévu, et l'écart avec la fin prévue */
+  /* le temps : ce qui reste pour l'étape (Seance.temps, le même qu'à l'écran), et
+     l'écart avec la fin prévue. Deux petites vibrations à deux minutes, trois à zéro. */
+  function horloge(s) { s = Math.abs(s); return s > 5999 ? '—' : Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  var sonne = '';
   function minutesDebut() { var v = S.debutSeance().split(':'); return Number(v[0]) * 60 + Number(v[1]); }
   function chrono() {
     var e = S.etapeCourante(); if (!e) return;
-    var s = Math.max(0, Math.floor((Date.now() - S.depuis()) / 1000)), m = S.dureeDe(e), d = S.deroule, i = d.indexOf(e), prevu = 0, reste = 0, n = new Date();
-    poser('t-chrono', s > 5999 ? '—' : Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2));
+    var T = S.temps(), avant = T.ecoule < 0, s = Math.max(0, T.ecoule), m = S.dureeDe(e), d = S.deroule, i = d.indexOf(e), prevu = 0, reste = 0, n = new Date();
+    poser('t-chrono', avant ? horloge(T.ecoule) : !m ? horloge(s) : (T.reste < 0 && T.reste > -6000 ? '+' : '') + horloge(T.reste));
+    $('t-chrono').classList.toggle('t-bientot', !!m && !avant && T.reste >= 0 && T.reste <= 120);
+    document.querySelector('.t-tete').classList.toggle('t-fini', !!m && T.reste < 0);
+    var seuil = !m || avant ? '' : T.reste <= 0 ? 'fin' : T.reste <= 120 ? 'bientot' : '', cle = e.id + T.debut + seuil;
+    if (seuil && sonne !== cle && T.reste > -5) { try { if (navigator.vibrate) navigator.vibrate(seuil === 'fin' ? [250, 120, 250, 120, 250] : [200, 120, 200]); } catch (x) { /* iPhone : pas de vibration */ } }
+    sonne = cle;
     d.forEach(function (x, k) { prevu += Number(x.duree) || 0; if (k > i) reste += S.dureeDe(x); });
     var la = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60, debut = minutesDebut(), fin = debut + prevu;
     var ecart = Math.round(fin - (la + Math.max(0, m - s / 60) + reste)), enSeance = la >= debut - 5 && la <= fin + 45;
-    poser('t-prevu', !m ? 'bonus' : enSeance && ecart <= -2 ? 'retard ' + (-ecart) + ' min' : enSeance && ecart >= 2 ? 'avance ' + ecart + ' min' : 'sur ' + m + ' min');
-    document.querySelector('.t-temps').classList.toggle('t-retard', enSeance && ecart <= -2);
+    poser('t-prevu', avant ? 'avant le début' : !m ? 'bonus' : T.reste < 0 ? 'dépassé' : 'reste, sur ' + m + ' min');
+    var dit = enSeance && !avant && ecart <= -2 ? ' · <i>retard ' + (-ecart) + ' min</i>' : enSeance && !avant && ecart >= 2 ? ' · avance ' + ecart + ' min' : '';
+    var num = (i + 1) + ' / ' + d.length + dit;
+    if ($('t-num').innerHTML !== num) $('t-num').innerHTML = num;
     var b = $('t-barre'); b.style.width = (m ? Math.min(100, s / 60 / m * 100) : 0) + '%'; b.classList.toggle('t-depasse', m > 0 && s > m * 60);
   }
 
@@ -244,10 +253,50 @@
     else if (ev.target.closest('[data-fermer]')) ouvrir(null);
   });
 
+  /* ---------- le départ ----------
+     Une salle qui a déjà servi (une répétition, la veille) ne repart pas d'elle-même
+     à la première étape : on demande. Recharger la page en pleine séance ne demande
+     rien. À la première étape, le minuteur part quand le téléphone s'ouvre. */
+  var DEBUT = (/[?&]debut=(\d\d:\d\d)(?:&|$)/.exec(decodeURIComponent(location.search)) || [])[1], EN_BASE = /[?&]base=1(?:&|$)/.test(location.search);
+  function poserDepart(neuf) {
+    var x = {};
+    if (DEBUT) x.debut = DEBUT;
+    if (neuf) x.t0 = Date.now();
+    if (DEBUT || neuf) S.poserSeance(x);
+  }
+  function recharge() { try { var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type !== 'navigate'; } catch (e) { return false; } }
+  function zero(b) {
+    if (!b.hasAttribute('data-sur')) {         // deux appuis : des réponses vont disparaître
+      var dit = b.innerHTML;
+      b.setAttribute('data-sur', ''); b.innerHTML = 'Toucher encore : tout effacer<small>les réponses de cette salle</small>';
+      setTimeout(function () { b.removeAttribute('data-sur'); b.innerHTML = dit; }, 5000);
+      return;
+    }
+    $('t-depart').hidden = true; ouvrir(null);
+    S.remettreAZero(); poserDepart(true); rendre(); chrono();
+  }
+  function demander() {
+    var e = S.etapeCourante(), i = S.deroule.indexOf(e), n = S.tablettes();
+    if (i <= 0) { if (!recharge()) poserDepart(true); return; }
+    if (recharge()) return;
+    $('t-depart-ou').textContent = 'Étape ' + (i + 1) + ' sur ' + S.deroule.length + ' : ' + (e.titre || e.id) + (n ? ' · ' + n + (n > 1 ? ' tablettes' : ' tablette') : '') + '.';
+    // une répétition repart d'ordinaire de zéro ; une vraie séance se reprend
+    document.querySelector('#t-depart ' + (DEBUT ? '[data-reprendre]' : '[data-zero]')).classList.add('t-d-abord');
+    $('t-depart').hidden = false;
+  }
+  $('t-depart').addEventListener('click', function (ev) { if (ev.target.closest('[data-reprendre]')) $('t-depart').hidden = true; });
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-zero]'); if (b) zero(b); });
+  S.surRemiseAZero(function () { setTimeout(function () { poserDepart(false); }, 0); });
+
   P.etape = function () { attente = null; setTimeout(rendre, 0); chrono(); };
   P.demarrer = function () {
-    var dep = (/[?&]debut=(\d\d:\d\d)(?:&|$)/.exec(decodeURIComponent(location.search)) || [])[1];
-    if (dep) S.poserSeance({ debut: dep });
+    poserDepart(false);
+    var fois = 0, voir = setInterval(function () {          // en base : attendre de savoir où en est la salle
+      var B = window.SeanceBase, su = !EN_BASE || (B && B.etat().synchro);
+      if (!su && ++fois < 240) return;
+      clearInterval(voir);
+      if (su) setTimeout(demander, EN_BASE ? 600 : 0);
+    }, 250);
     $('t-complet').href = 'index.html' + (location.search ? location.search + '&' : '?') + 'complet=1';
   };
   S.surChangement(rendre);

@@ -514,7 +514,7 @@
   }
 
   window.Seance.enregistrer('donnees', {
-    qrCoin: false,   // le pied de la scène occupe le coin : pas de petit QR (l'adresse reste en tête)
+    qrCoin: false,   // le pied de la scène occupe le coin : pas de petit QR
     projeter: projeter,
     participer: participer,
     conducteur: conducteur,

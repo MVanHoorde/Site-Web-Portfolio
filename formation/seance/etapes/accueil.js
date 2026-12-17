@@ -2,7 +2,7 @@
  *  etapes/accueil.js — « On s'installe » (module de la séance)
  *
  *  Projection : le logo de l'établissement en grand, l'accroche, un grand
- *  QR, l'adresse, le compteur de tablettes qui monte en direct (une bulle
+ *  QR, le compteur de tablettes qui monte en direct (une bulle
  *  à chaque arrivée), et en bas la ligne discrète sur les traces.
  *  Tablette   : le logo, « Je suis là » → ctx.repondre('present', true),
  *               puis attente ; la ligne sur les traces dès le premier écran.
@@ -36,7 +36,6 @@
             '<img class="s-accueil-logo" src="' + LOGO_ECRAN + '" width="900" height="325" alt="' + ALT + '">' +
             (accroche ? '<p class="s-accueil-accroche">' + esc(accroche) + '</p>' : '') +
             '<p class="s-accueil-consigne">Scannez avec votre iPad</p>' +
-            '<p class="s-accueil-adresse">' + esc(Seance.adresseCourte()) + '</p>' +
             '<div class="s-accueil-compteur" aria-live="polite">' +
               '<span class="s-accueil-nombre">0</span>' +
               '<span class="s-accueil-libelle">tablettes</span>' +

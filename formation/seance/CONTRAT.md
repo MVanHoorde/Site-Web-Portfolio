@@ -66,6 +66,7 @@ formation/seance/
                              _outils/formation/regrouper.mjs, voir LISEZMOI.md)
   assets/seance.js + .css    le noyau (§ 4), styles communs (préfixe s-)
   assets/seance-supabase.js  le transport par la base (§ 7)
+  assets/minuteur.js         le temps qui reste, et l'alerte d'une étape (écran, tablettes)
   assets/traces.js           les compteurs anonymes de la tablette (§ 6)
   assets/idees.js + .css     le formulaire d'idées (§ 6)
   contenus/deroule.js        window.SEANCE_DEROULE (§ 3)
@@ -135,6 +136,8 @@ Chaque entrée peut porter `options` (lues par le module), `ecran` (ce que montr
 la projection, lu sur la tablette par le panneau Aa) et `notes` (ce que Loïc dit) : dans le conducteur, et sur la projection quand il
 montre sa page, sauf une note qui commence par 🔒 ou contient « [à compléter ».
 `enchainer` : sur la tablette, l'étape suivante s'affiche dès la réponse donnée.
+`options.alerte` : `{ a: minutes, titre, texte, ecran }`, le message « bientôt fini » ;
+`{n}` dans le titre donne les minutes qui restent, `ecran: false` le garde aux tablettes.
 
 `options.plan` de la météo (défauts du module) :
 
@@ -201,6 +204,7 @@ ce qui vit hors d'une étape) :
 | `Seance.montrerPage(oui)` · `Seance.vue()` | la vue conducteur projetée (`'conducteur'` ou `'scene'`) |
 | `Seance.monter(etapeId, el, vue, extra)` | monte une vue d'étape hors du rendu courant |
 | `Seance.horaires()` · `Seance.depuis()` · `Seance.dureeDe(e)` | le déroulé minuté, durées réglées comprises ; le début de l'étape en cours |
+| `Seance.temps()` | `{ etape, debut (ms), ecoule, duree, reste (s) }` de l'étape en cours ; `ecoule` négatif avant l'heure prévue |
 | `Seance.poserSeance(patch)` · `Seance.etatDe('_seance')` | l'état commun : `vue`, `debut`, `durees`, `reagir`, `fil`, `filDirect`, `filOk`, `filNon`, `filFait`, `grand` |
 | `SeanceReactions` | `champ` et `lierChamps` (« Autre remarque »), `remarques`, `enAttente`, `montrerQuestion`, `compte`, `telecharger` (CSV) |
 | `Seance.allerA(id)` · `Seance.etapeCourante()` · `Seance.remettreAZero()` | navigation, lecture, remise à zéro |
