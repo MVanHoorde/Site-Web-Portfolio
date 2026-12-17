@@ -14,7 +14,7 @@ comment une démo et sa fiche sont faites.
 |---|---|
 | `index.html` | Accueil : le fil rouge, les six chemins, quelques chiffres |
 | `decouvrir.html` | Le hub : dix thèmes (« Manipuler pour comprendre »…), filtre par pôle, recherche, favoris ♥ |
-| `carnet.html` | Le carnet de notes vocales de Loïc, une note par fiche ; bouton « Séance IA » du tableau de bord (gestionnaire seul) |
+| `carnet.html` | Le carnet de notes vocales de Loïc, une note par fiche ; ouvert depuis `seance/lancer.html`, où mène le bouton « Séance IA » du tableau de bord (gestionnaire seul) |
 | `fiche.html?f=NN` | Une fiche : le contexte, les liens en gros, les étapes ou les images, la démo, quatre cartes courtes, puis la chronologie de l'année |
 | `textes.html` | Le cadre du ministère, l’IA Act, le RGPD : l’essentiel et les originaux (`documents/`) |
 | `quelle-ia.html` | Quelle IA pour quoi ? Un besoin, un outil, les règles, les sources (`donnees/quelle-ia.js` ; partagé avec la séance) |
