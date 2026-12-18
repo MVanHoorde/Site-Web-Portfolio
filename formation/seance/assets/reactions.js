@@ -6,7 +6,8 @@
  *    étapes. Six émojis (un toucher : c'est parti), et un mot (140
  *    caractères), qu'on peut marquer « C'est une question ». En bas à gauche,
  *    💛 « J'ai beaucoup apprécié ce moment » (Loïc, 17/12) : un toucher le
- *    pose pour l'étape en cours, un deuxième le retire.
+ *    pose pour l'étape en cours, un deuxième le retire. Son « – » le réduit
+ *    en un cœur rond dans la barre, à côté de « Réagir » (18/12).
  *  PROJECTION : un fil en filigrane, en bas à gauche, jamais cliquable :
  *    les émojis montent et s'effacent, les mots passent quelques secondes.
  *    Le bouton 💬 de l'en-tête et la touche E l'allument ou l'éteignent.
@@ -240,26 +241,44 @@
     document.addEventListener('pointerdown', function (ev) { if (!t.hidden && !t.contains(ev.target) && !b.contains(ev.target)) ouvrir(false); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !t.hidden) { ouvrir(false); b.focus(); } });
 
-    /* ---- 💛 « J'ai beaucoup apprécié ce moment », en bas à gauche ---- */
+    /* ---- 💛 « J'ai beaucoup apprécié ce moment » : en bas à gauche ; le
+       « – » le réduit en un cœur rond dans la barre du haut, à côté de
+       « Réagir » (Loïc, 18/12). La tablette retient ce choix. ---- */
     var SANS = { accueil: 1, avis: 1 };          // rien à aimer encore, ou l'avis s'en charge
-    var c = document.createElement('button');
-    c.type = 'button'; c.className = 's-aime';
-    c.innerHTML = '<span class="s-aime-ic" aria-hidden="true">' + AIME + '</span><span class="s-aime-t"></span>';
+    var REDUIT = 'formation.seance.aime-reduit', NOM_AIME = 'J’ai beaucoup apprécié ce moment';
+    var c = document.createElement('div');
+    c.className = 's-aime';
+    c.innerHTML = '<button type="button" class="s-aime-b"><span class="s-aime-ic" aria-hidden="true">' + AIME + '</span><span class="s-aime-t"></span></button>' +
+      '<button type="button" class="s-aime-reduire" aria-label="Réduire : le cœur va en haut à droite" title="Réduire">–</button>';
     document.body.appendChild(c);
+    var cb = c.firstChild;
+    var mini = document.createElement('button');
+    mini.type = 'button'; mini.className = 's-aime-mini'; mini.title = NOM_AIME; mini.hidden = true;
+    mini.innerHTML = '<span class="s-aime-ic" aria-hidden="true">' + AIME + '</span>';
+    barre.insertBefore(mini, b);
+    function reduit() { if (c.dataset.reduit) return true; try { return localStorage.getItem(REDUIT) === '1'; } catch (e) { return false; } }
     function majAime() {
       var e = S.etapeCourante(), oui = !!(e && S.maReponse(ETAPE, 'a-' + e.id));
-      c.hidden = !e || !!SANS[e.type] || commun().reagir === false;
-      c.setAttribute('aria-pressed', String(oui));
-      var txt = oui ? 'Moment aimé ✓' : 'J’ai beaucoup apprécié ce moment', z = c.lastChild;
+      var cache = !e || !!SANS[e.type] || commun().reagir === false, r = reduit();
+      c.hidden = cache || r; mini.hidden = cache || !r;
+      c.classList.toggle('s-aime-oui', oui);
+      [cb, mini].forEach(function (x) { x.setAttribute('aria-pressed', String(oui)); x.setAttribute('aria-label', NOM_AIME); });
+      var txt = oui ? 'Moment aimé ✓' : NOM_AIME, z = cb.lastChild;
       if (z.textContent !== txt) z.textContent = txt;
-      c.setAttribute('aria-label', 'J’ai beaucoup apprécié ce moment');
     }
-    c.addEventListener('click', function () {
+    function aimer(x) {
       var e = S.etapeCourante(); if (!e) return;
       var cle = 'a-' + e.id, oui = !S.maReponse(ETAPE, cle);
       S.repondre(ETAPE, cle, oui ? { t: 'a', s: e.id } : null);
       majAime();
-      if (oui) { c.classList.remove('s-aime-bat'); void c.offsetWidth; c.classList.add('s-aime-bat'); }
+      if (oui) { x.classList.remove('s-aime-bat'); void x.offsetWidth; x.classList.add('s-aime-bat'); }
+    }
+    cb.addEventListener('click', function () { aimer(c); });
+    mini.addEventListener('click', function () { aimer(mini); });
+    c.lastChild.addEventListener('click', function () {
+      c.dataset.reduit = '1';                    // pour cette page, même si le stockage est refusé
+      try { localStorage.setItem(REDUIT, '1'); } catch (e) { /* refusé */ }
+      majAime(); mini.focus();
     });
     if (global.FormationFlottant) global.FormationFlottant(c, { textes: true, reduire: function (oui) { c.classList.toggle('s-aime-court', oui); }, inactif: function () { return c.hidden; } });
 

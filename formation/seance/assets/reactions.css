@@ -33,25 +33,37 @@ html.s-idees-ouvert .s-reac-tiroir { display: none; }
   body.s-participer .s-barre .s-marque { display: none; }
 }
 
-/* 💛 « J'ai beaucoup apprécié ce moment », en bas à gauche */
+/* 💛 « J'ai beaucoup apprécié ce moment », en bas à gauche ; le « – » le réduit dans la barre */
 .s-aime {
   position: fixed; z-index: 59; --monte: 0px; --pousse: 0px;
   left: calc(max(16px, env(safe-area-inset-left)) + var(--pousse)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--monte));
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 52px; min-height: 0; padding: 0 18px 0 12px; box-sizing: border-box;
+  display: inline-flex; align-items: stretch; height: 52px; padding: 0; box-sizing: border-box;
   border: 3px solid var(--ch-jaune, #FFCE44); border-radius: 999px; background: #fff; color: var(--ch-marine, #2A3058);
-  font: 700 1.05rem 'Space Grotesk', 'Inter', sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(42, 48, 88, .22); cursor: pointer; touch-action: manipulation;
+  font: 700 1.05rem 'Space Grotesk', 'Inter', sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(42, 48, 88, .22);
 }
 .s-aime[hidden] { display: none; }
+.s-aime button { margin: 0; min-height: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.s-aime-b { display: inline-flex; align-items: center; gap: .5rem; padding: 0 10px 0 12px; border-radius: 999px 0 0 999px; }
+.s-aime-reduire { width: 44px; padding: 0 4px 0 0; border-left: 2px solid rgba(255, 206, 68, .6) !important; border-radius: 0 999px 999px 0; font-size: 1.4rem !important; line-height: 1; color: var(--ch-marine-doux, #565C7D) !important; }
 .s-aime-ic { font-size: 24px; line-height: 1; }
-.s-aime[aria-pressed="true"] { background: var(--ch-jaune, #FFCE44); }
-.s-aime.s-aime-court { width: 56px; height: 56px; padding: 0; border-radius: 50%; }
+.s-aime.s-aime-oui { background: var(--ch-jaune, #FFCE44); }
+.s-aime.s-aime-oui .s-aime-reduire { border-left-color: rgba(42, 48, 88, .2) !important; }
+.s-aime.s-aime-court { height: 56px; border-radius: 28px; }
 .s-aime.s-aime-court .s-aime-t { display: none; }
-.s-aime:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 3px; }
+.s-aime.s-aime-court .s-aime-b { width: 50px; padding: 0; justify-content: center; }
+.s-aime.s-aime-court .s-aime-reduire { width: 38px; }
+.s-aime button:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 3px; }
+/* réduit : un cœur rond dans la barre du haut, à côté de « Réagir » */
+.s-aime-mini { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .55); background: transparent; cursor: pointer; touch-action: manipulation; }
+.s-aime-mini[hidden] { display: none; }
+.s-aime-mini .s-aime-ic { font-size: 22px; }
+.s-aime-mini[aria-pressed="true"] { background: var(--ch-jaune, #FFCE44); border-color: var(--ch-jaune, #FFCE44); }
+.s-aime-mini:focus-visible { outline: 3px solid var(--ch-vert, #038C75); outline-offset: 2px; }
 html:not(.s-reduit) .s-aime-bat .s-aime-ic { animation: s-aime-bat .7s ease; }
 @keyframes s-aime-bat { 30% { transform: scale(1.6) translateY(-4px); } 60% { transform: scale(.9); } }
 html.s-idees-ouvert .s-aime { visibility: hidden; }
 body:has(.acc-lecteur:not([hidden])) .s-aime { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px + var(--monte)); }
-@media print { .s-aime { display: none; } }
+@media print { .s-aime, .s-aime-mini { display: none; } }
 
 /* « Autre remarque », au bas d'une étape (La suite, Votre avis) */
 .s-reac-remarque { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .7rem; align-items: end; width: 100%; box-sizing: border-box; color: var(--ch-marine, #2A3058); }
