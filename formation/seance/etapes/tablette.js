@@ -7089,7 +7089,8 @@ try {
  *    caractères), qu'on peut marquer « C'est une question ». En bas à gauche,
  *    💛 « J'ai beaucoup apprécié ce moment » (Loïc, 17/12) : un toucher le
  *    pose pour l'étape en cours, un deuxième le retire. Son « – » le réduit
- *    en un cœur rond dans la barre, à côté de « Réagir » (18/12).
+ *    en un cœur rond dans la barre, à côté de « Réagir » (18/12) ; sur un
+ *    téléphone, il y est d'office.
  *  PROJECTION : un fil en filigrane, en bas à gauche, jamais cliquable :
  *    les émojis montent et s'effacent, les mots passent quelques secondes.
  *    Le bouton 💬 de l'en-tête et la touche E l'allument ou l'éteignent.
@@ -7338,10 +7339,13 @@ try {
     mini.type = 'button'; mini.className = 's-aime-mini'; mini.title = NOM_AIME; mini.hidden = true;
     mini.innerHTML = '<span class="s-aime-ic" aria-hidden="true">' + AIME + '</span>';
     barre.insertBefore(mini, b);
-    function reduit() { if (c.dataset.reduit) return true; try { return localStorage.getItem(REDUIT) === '1'; } catch (e) { return false; } }
+    // sur un téléphone, le cœur est toujours dans la barre : un bouton flottant n'y tient pas en place
+    var etroit = global.matchMedia ? global.matchMedia('(max-width: 600px)') : { matches: false };
+    function reduit() { if (c.dataset.reduit || etroit.matches) return true; try { return localStorage.getItem(REDUIT) === '1'; } catch (e) { return false; } }
     function majAime() {
       var e = S.etapeCourante(), oui = !!(e && S.maReponse(ETAPE, 'a-' + e.id));
-      var cache = !e || !!SANS[e.type] || commun().reagir === false, r = reduit();
+      // pendant le quiz, le cœur va dans la barre : il ne cache jamais une réponse de Diapason
+      var cache = !e || !!SANS[e.type] || commun().reagir === false, r = reduit() || e.type === 'diapason';
       c.hidden = cache || r; mini.hidden = cache || !r;
       c.classList.toggle('s-aime-oui', oui);
       [cb, mini].forEach(function (x) { x.setAttribute('aria-pressed', String(oui)); x.setAttribute('aria-label', NOM_AIME); });
@@ -7365,6 +7369,7 @@ try {
     if (global.FormationFlottant) global.FormationFlottant(c, { textes: true, reduire: function (oui) { c.classList.toggle('s-aime-court', oui); }, inactif: function () { return c.hidden; } });
 
     function maj() { var non = commun().reagir === false; b.hidden = non; if (non && !t.hidden) ouvrir(false); majAime(); }
+    if (etroit.addEventListener) etroit.addEventListener('change', maj); else if (etroit.addListener) etroit.addListener(maj);
     maj(); S.surChangement(maj); S.surEtape(maj); S.surRemiseAZero(maj);
   }
 
@@ -8284,7 +8289,8 @@ try {
  *  mêmes que seance/assets/seance-supabase.js.
  *
  *  window.FormationFlottant(bouton, opts) : sert aux deux boutons de la
- *  tablette en séance, 💡 (seance/assets/idees.js) et 💛 (reactions.js).
+ *  tablette en séance, 💡 (seance/assets/idees.js) et 💛 (reactions.js) ;
+ *  ils restent dans leur coin et se réduisent au lieu de bouger.
  * ============================================================ */
 (function (global) {
   'use strict';
@@ -8319,19 +8325,16 @@ try {
     }
   };
 
-  /* ---------- un bouton flottant qui ne gêne jamais ----------
-     Page arrêtée, il monte au-dessus d'un bouton ou d'un libellé utile qu'il
-     couvrirait, si une place est libre, ou se pousse le long du bas ; sinon
-     il rétrécit (reduire) et recommence ; à défaut il reste en bas, et la
-     page défile.
-     Sa feuille de style ajoute var(--monte) à son « bottom » et
-     var(--pousse) à son « left » ou « right ».
-     opts : reduire(oui) ; entier() le libellé est-il permis ? ; entierMax la
-     hauteur jusqu'où il monte entier ; textes : éviter aussi les textes, tant
-     qu'une place reste ; inactif() ne rien faire. */
+  /* ---------- un bouton flottant qui ne bouge pas ----------
+     Loïc, 18/12 : les boutons ne se baladent plus. Chacun reste dans son
+     coin ; s'il couvre un bouton ou un champ, il se réduit (reduire(true)),
+     sans changer de place, et reprend sa taille quand la voie est libre. La
+     page garde en bas de quoi faire défiler son contenu au-dessus de lui
+     (seance/assets/seance.css, .s-zone).
+     opts : reduire(oui) ; entier() le libellé est-il permis ? ; inactif()
+     ne rien faire. (textes, entierMax : ignorés, gardés pour l'appel.) */
   var UTILE = 'a[href],button,input,select,textarea,summary,label,[role=button],.f-pont,' +
     '.s-dia-mise,.s-mots-tab-compte';   // des textes à lire : la mise, le compteur de mots
-  var TEXTES = 'main p,main h1,main h2,main h3,main li,main legend,main blockquote,.s-dia-ce';
   function couvre(fab, quoi) {
     var r = fab.getBoundingClientRect(), nx = Math.max(2, Math.ceil(r.width / 14)), ny = 4, i, j, k, l;
     for (i = 0; i <= nx; i++) for (j = 0; j <= ny; j++) {
@@ -8345,35 +8348,17 @@ try {
     return false;
   }
   global.FormationFlottant = function (fab, opts) {
-    var o = opts || {}, entierMax = o.entierMax == null ? 240 : o.entierMax, attente = null;
-    function poser(monte, pousse) {
-      fab.style.setProperty('--monte', monte + 'px');
-      fab.style.setProperty('--pousse', pousse + 'px');
-    }
-    function monter(quoi, de, a) {
-      for (var m = de; m <= a; m += 15) {
-        poser(m, 0); if (!couvre(fab, quoi)) return true;
-        if (!m) { poser(-8, 0); if (!couvre(fab, quoi)) return true; }   // tout au bord
-      }
-      return false;
-    }
-    function pousser(quoi) {
-      for (var x = 0; x <= global.innerWidth * 0.45; x += 15) { poser(0, x); if (!couvre(fab, quoi)) return true; }
-      return false;
-    }
+    var o = opts || {}, attente = null;
+    fab.style.setProperty('--monte', '0px');
+    fab.style.setProperty('--pousse', '0px');
     function ajuster() {
       if (document.hidden || fab.hidden || (o.inactif && o.inactif())) return;
-      var entier = !o.entier || o.entier(), haut = Math.min(600, global.innerHeight * 0.55);
-      var ok = (o.textes ? [UTILE + ',' + TEXTES, UTILE] : [UTILE]).some(function (quoi) {
-        if (entier) { o.reduire(false); if (monter(quoi, 0, entierMax)) return true; }
-        o.reduire(true);
-        return monter(quoi, 0, 240) || (o.textes && pousser(quoi)) || monter(quoi, 255, haut);
-      });
-      if (!ok) poser(0, 0);
+      if (o.entier && !o.entier()) { o.reduire(true); return; }
+      o.reduire(false);                       // mesuré à sa taille entière, dans la même image
+      if (couvre(fab, UTILE)) o.reduire(true);
     }
     function bientot() { if (!attente) attente = setTimeout(function () { attente = null; ajuster(); }, 250); }
     ['scroll', 'resize', 'load'].forEach(function (t) { global.addEventListener(t, bientot, { passive: true }); });
-    fab.addEventListener('animationend', bientot);
     if (global.MutationObserver) {
       var ob = new MutationObserver(bientot);
       ob.observe(document.querySelector('main') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
@@ -9920,8 +9905,9 @@ try {
  *
  *  ÉQUIPES (Loïc, 15/12) : Gauche, Droite, Devant, Milieu, Fond, et les
  *  Furtifs (ceux qui n'ont pas dit leur place). On compare des MOYENNES
- *  par personne ; sous SEUIL personnes, une équipe n'affiche rien (on ne
- *  désigne jamais quelqu'un).
+ *  par personne. SEUIL et SEUIL_ZONE valent 1 (Loïc, 18/12) : une équipe
+ *  ou une case s'affiche dès sa première personne, les petits groupes
+ *  aussi. Les relever masquerait à nouveau ce qui est sous le seuil.
  *
  *  API
  *    equipes                        [{id, nom, couleur, encre}]
@@ -9943,7 +9929,7 @@ try {
   'use strict';
   var S = global.Seance;
   if (!S) return;
-  var SEUIL = 5, SEUIL_ZONE = 3;
+  var SEUIL = 1, SEUIL_ZONE = 1;      // Loïc, 18/12 : les petits groupes se voient aussi
   var ETAPE = 'meteo';
   var EQUIPES = [
     { id: 'gauche',  nom: 'Gauche',  couleur: '#4FC3A8', encre: '#10203A' },
@@ -12754,9 +12740,9 @@ try {
  *
  *  Moyenne d'une équipe = points ÷ questions vues × questions jouées : pour
  *  qui est là depuis le début, c'est la moyenne par personne ; un retardataire
- *  ne pèse que pour ce qu'il a joué. Sous 5 joueurs, une équipe n'affiche rien.
+ *  ne pèse que pour ce qu'il a joué. Une équipe s'affiche dès son premier joueur.
  *
- *  Touches de la projection : 1 quiz et amphi · 2 quiz seul · 3 amphi seul.
+ *  Touches de la projection : 1 quiz et classement · 2 quiz seul · 3 classement seul.
  *  Contenu : contenus/ouverture.js (SEANCE_OUVERTURE.diapason).
  * ============================================================ */
 (function () {
@@ -12765,7 +12751,7 @@ try {
   if (!S || typeof S.enregistrer !== 'function') return;
 
   var FORMES = ['▲', '◆', '●', '■', '★', '⬟'], LETTRES = 'ABCDEF';
-  var VUES = { moitie: 'Quiz et amphi', quiz: 'Quiz seul', amphi: 'Amphi seul' };
+  var VUES = { moitie: 'Quiz et classement', quiz: 'Quiz seul', amphi: 'Classement seul' };
   var RYTHME_SIMU = 4500;        // simulation sans partie : une question toutes les 4,5 s
 
   function C() { return (window.SEANCE_OUVERTURE && window.SEANCE_OUVERTURE.diapason) || {}; }
@@ -16049,6 +16035,9 @@ try {
  *    coeurs     les fiches les plus aimées (♥ de la balade) ;
  *    equipes    la préférée de chaque équipe, dans l'amphi ;
  *    inspire    ce qui a inspiré (cases du formulaire d'idées) ;
+ *    non        les fiches qui ont reçu des 👎 dans la balade, À LA DEMANDE
+ *               de Loïc (bouton du conducteur, touche du téléphone) : jamais
+ *               dans la suite des → ; de là, → mène aux questions ;
  *    questions  « Vos questions ».
  *  Une vue sans données est sautée ; « Vos questions » reste toujours.
  *  Par-dessus, si Loïc l'a décidé : une idée reçue, sans nom ni équipe
@@ -16077,8 +16066,11 @@ try {
   var S = window.Seance, esc = S.esc;
   var SEUIL = 5, MAX = 220;
   var VUES = ['coeurs', 'equipes', 'inspire', 'questions'];
+  var BOUTONS = ['coeurs', 'equipes', 'inspire', 'non', 'questions'];   // 'non' : à la demande
   var TEXTES = {
-    noms: { coeurs: 'Les plus aimées', equipes: 'Par équipe', inspire: 'Ce qui a inspiré', questions: 'Vos questions' },
+    noms: { coeurs: 'Les plus aimées', equipes: 'Par équipe', inspire: 'Ce qui a inspiré', non: '👎 Ce qui parle moins', questions: 'Vos questions' },
+    non: 'Ce qui vous parle moins',
+    nonPied: 'Pourquoi ? Dites-le : c’est utile aussi.',
     coeurs: 'Ce que vous avez aimé',
     equipes: 'À chaque équipe sa préférée',
     inspire: 'Ce qui vous a inspiré',
@@ -16156,6 +16148,23 @@ try {
     });
   }
 
+  /* ---------- les 👎 de la balade (réponses 'f-21' : { n: -1 }), par fiche ---------- */
+  function numero(id) {
+    var A = window.FORMATION_ALIAS || {}, d = String(id);
+    if (!window.FORMATION_DONNEES) return d;
+    for (var i = 0; i < 5 && !fiche(d); i++) { var n = A[d] || A[String(+d)]; if (!n) return ''; d = ('0' + n).slice(-2); }
+    return fiche(d) ? d : '';
+  }
+  function lesNon(ctx) {
+    var t = (ctx.toutes && ctx.toutes(idBalade())) || {}, c = {};
+    Object.keys(t).forEach(function (cle) {
+      var m = /^f-(\d{1,2})$/.exec(cle), id = m && numero(m[1]); if (!id) return;
+      (t[cle] || []).forEach(function (r) { if (r && r.v && r.v.n === -1) c[id] = (c[id] || 0) + 1; });
+    });
+    return Object.keys(c).map(function (id) { return { id: id, n: c[id] }; })
+      .sort(function (a, b) { return b.n - a.n || (a.id < b.id ? -1 : 1); }).slice(0, 6);
+  }
+
   /* ---------- ce qui a inspiré (des totaux) ---------- */
   function compter(listes) {
     var c = {};
@@ -16184,13 +16193,19 @@ try {
   }
   function vue(ctx) {
     var l = vuesPossibles(ctx), v = ctx.etat.vue;
+    if (v === 'non' && lesNon(ctx).length) return v;
     if (l.indexOf(v) >= 0) return v;
     for (var i = Math.max(0, VUES.indexOf(v)); i < VUES.length; i++) if (l.indexOf(VUES[i]) >= 0) return VUES[i];
     return 'questions';
   }
   function bouger(ctx, sens) {
     if (ctx.etat.idee) { ctx.poser({ idee: null }); return true; }
-    var l = vuesPossibles(ctx), i = l.indexOf(vue(ctx)) + sens;
+    var l = vuesPossibles(ctx), v = vue(ctx), i;
+    if (v === 'non') {                  // montrée à la demande : → les questions, ← la vue d'avant
+      ctx.poser({ vue: sens > 0 ? 'questions' : l[Math.max(0, l.indexOf('questions') - 1)] });
+      return true;
+    }
+    i = l.indexOf(v) + sens;
     if (i < 0 || i >= l.length) return false;
     ctx.poser({ vue: l[i] });
     return true;
@@ -16225,6 +16240,13 @@ try {
         '<i><u style="width:' + (100 * x.n / max).toFixed(1) + '%"></u></i><b>' + x.n + '</b></li>';
     }).join('') + '</ul>';
   }
+  function htmlNon(l) {
+    var max = l.length ? l[0].n : 1;
+    return '<h2 class="s-ret-titre"><span aria-hidden="true">👎</span> ' + esc(TEXTES.non) + '</h2><ul class="s-ret-barres">' + l.map(function (x, i) {
+      return '<li style="--j:' + i + '"><span class="s-ret-ic" aria-hidden="true">' + esc(icone(fiche(x.id))) + '</span><span class="s-ret-l">' + esc(titre(x.id)) + '</span>' +
+        '<i><u style="width:' + (100 * x.n / max).toFixed(1) + '%"></u></i><b>' + x.n + '</b></li>';
+    }).join('') + '</ul><p class="s-ret-pied">' + esc(TEXTES.nonPied) + '</p>';
+  }
   function htmlQuestions() {
     var R = window.SeanceReactions, n = R ? R.enAttente().length : 0;
     return '<div class="s-ret-q"><span class="s-ret-bulle" aria-hidden="true">💬</span><h2>' + esc(TEXTES.questions) + '</h2><ul>' +
@@ -16247,6 +16269,7 @@ try {
       else if (v === 'coeurs') h = htmlCoeurs(lesCoeurs(ctx));
       else if (v === 'equipes') { eq = parEquipe(lesCoeurs(ctx)); h = htmlEquipes(eq); }
       else if (v === 'inspire') h = htmlInspire(inspire(ctx));
+      else if (v === 'non') h = htmlNon(lesNon(ctx));
       else h = htmlQuestions();
       if (h === der) return;
       der = h;
@@ -16334,9 +16357,11 @@ try {
     function q(s) { return el.querySelector(s); }
     function dire(t) { var e = q('[data-etat]'); if (e) e.textContent = t; }
     function maj() {
-      var l = vuesPossibles(ctx), v = vue(ctx), co = lesCoeurs(ctx), a = !!ctx.etat.idee;
-      q('[data-vues]').innerHTML = VUES.map(function (x) {
-        return '<button type="button" data-vue="' + x + '" aria-pressed="' + (!a && x === v) + '"' + (l.indexOf(x) < 0 ? ' disabled title="Pas encore de données"' : '') + '>' + esc(TEXTES.noms[x]) + '</button>';
+      var l = vuesPossibles(ctx), v = vue(ctx), co = lesCoeurs(ctx), a = !!ctx.etat.idee, nn = lesNon(ctx);
+      if (nn.length) l = l.concat('non');
+      q('[data-vues]').innerHTML = BOUTONS.map(function (x) {
+        return '<button type="button" data-vue="' + x + '" aria-pressed="' + (!a && x === v) + '"' + (l.indexOf(x) < 0 ? ' disabled title="Pas encore de données"' : '') + '>' + esc(TEXTES.noms[x]) +
+          (x === 'non' && nn.length ? ' <small>' + nn.reduce(function (s, y) { return s + y.n; }, 0) + '</small>' : '') + '</button>';
       }).join('');
       q('[data-resume]').innerHTML = '<b>' + co.total + '</b> ♥ sur <b>' + co.n + '</b> tablette' + (co.n > 1 ? 's' : '') +
         (a ? ' · <b>une idée est à l’écran</b>' : '');

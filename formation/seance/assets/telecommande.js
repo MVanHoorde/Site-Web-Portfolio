@@ -87,7 +87,7 @@
         info: (pas === 'jeu' && phase === 'question' ? 'Chrono en cours' : pas === 'jeu' && phase === 'correction' ? 'Correction' : '') + (x && pas === 'jeu' ? ' · quiz de secours' : ''),
         alerte: mot ? mot : x ? '' : secours ? texte(secours.querySelector('p')) + '. Regarde la tablette.' : window.SeanceBase && window.SeanceBase.transport && /[?&]base=1\b/.test(location.search) && dia.ecran === 'connexion' ? 'Tablette déconnectée : ouvre le tableau de bord dessus.' : '',
         suite: /^étape suivante/i.test(suite) ? null : suite.charAt(0).toUpperCase() + suite.slice(1),
-        touches: [t('Quiz et amphi', '[data-vue="moitie"]'), t('Quiz seul', '[data-vue="quiz"]'), t('Amphi seul', '[data-vue="amphi"]')]
+        touches: [t('Quiz et classement', '[data-vue="moitie"]'), t('Quiz seul', '[data-vue="quiz"]'), t('🏆 Classement seul', '[data-vue="amphi"]')]
           .concat(pas === 'jeu' ? t('🏁 La finale', '[data-pas="finale"]') : null, '-',
             bouee ? t(texte(bouee), bouee, { large: true, muet: true, d: 'sans Diapason' }) : null,
             t('↩ Revenir à Diapason', '[data-direct="stop"]', { large: true, muet: true }),
@@ -126,7 +126,8 @@
       touches.push({ titre: q.length ? 'Questions reçues : touche, elle s’affiche en grand' : 'Aucune question reçue pour l’instant' });
       q.slice(0, 8).forEach(function (x) { touches.push(t('❓ ' + texte(x.querySelector('.s-reac-txt')), x.querySelector('[data-q="grand"]'), { ligne: true, prive: true })); });
       return { ecran: e.idee ? 'Une idée de la salle' : ici, info: /question/i.test(ici) ? 'L’écran invite à parler, et compte les questions écrites.' : '',
-        suite: e.idee ? 'Retirer l’idée' : dansLOrdre(l), touches: touches };
+        // 👎 : seulement à la demande, jamais « la suite » d'une autre vue
+        suite: e.idee ? 'Retirer l’idée' : dansLOrdre(l.filter(function (b) { return b.getAttribute('data-vue') !== 'non' || presse(b); })), touches: touches };
     },
 
     suite: function () {

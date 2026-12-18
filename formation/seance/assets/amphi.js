@@ -8,8 +8,9 @@
  *
  *  ÉQUIPES (Loïc, 15/12) : Gauche, Droite, Devant, Milieu, Fond, et les
  *  Furtifs (ceux qui n'ont pas dit leur place). On compare des MOYENNES
- *  par personne ; sous SEUIL personnes, une équipe n'affiche rien (on ne
- *  désigne jamais quelqu'un).
+ *  par personne. SEUIL et SEUIL_ZONE valent 1 (Loïc, 18/12) : une équipe
+ *  ou une case s'affiche dès sa première personne, les petits groupes
+ *  aussi. Les relever masquerait à nouveau ce qui est sous le seuil.
  *
  *  API
  *    equipes                        [{id, nom, couleur, encre}]
@@ -31,7 +32,7 @@
   'use strict';
   var S = global.Seance;
   if (!S) return;
-  var SEUIL = 5, SEUIL_ZONE = 3;
+  var SEUIL = 1, SEUIL_ZONE = 1;      // Loïc, 18/12 : les petits groupes se voient aussi
   var ETAPE = 'meteo';
   var EQUIPES = [
     { id: 'gauche',  nom: 'Gauche',  couleur: '#4FC3A8', encre: '#10203A' },

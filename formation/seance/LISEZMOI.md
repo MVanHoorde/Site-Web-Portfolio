@@ -109,7 +109,7 @@ reconnecter le matin même, sinon elle tombe en pleine séance.
 | `index.html` | Loïc (ordinateur) | le conducteur : déroulé minuté, notes, ← →, pilotage de l'étape, idées reçues (nominatives, repliées), QR des tablettes, compteur, simulation, remise à zéro, répétition, « Montrer ma page » |
 | `projeter.html` | le vidéoprojecteur | une scène 16:9 par étape ; en-tête (logo, titre, compteur, minuteur), petit QR en coin à partir de la météo ; la vue conducteur (touche V) |
 | `telecommande.html` | le téléphone de Loïc | « Suivant », les grosses touches de l'étape, les questions |
-| `participer.html` | les iPad | suit l'étape en cours ; « Regardez l'écran 👀 » quand l'étape n'a rien sur tablette ; les boutons 💡 « Mon idée » et 💛 « J'ai beaucoup apprécié ce moment » |
+| `participer.html` | les iPad | suit l'étape en cours ; « Regardez l'écran 👀 » quand l'étape n'a rien sur tablette ; les boutons 💡 « Mon idée » (en bas à droite) et 💛 « J'ai beaucoup apprécié ce moment » (en bas à gauche ; son « – » le range dans la barre du haut, où il est d'office sur téléphone et pendant le quiz). Ils ne bougent jamais : s'ils couvrent un bouton, ils se réduisent en rond |
 
 - `?salle=XXXX` sur les trois pages : une salle séparée (défaut `DEMO`).
 - `?base=1` : le transport par la base ; il passe dans l'adresse et le QR des tablettes, la projection et la répétition.
@@ -151,7 +151,7 @@ la même chose depuis le conducteur.
 | mots | 6 | chacun touche les mots qu'il ne connaît pas : l'écran compte en direct, puis les cartes se rangent des plus méconnues aux mieux connues ; Loïc ouvre celles qu'il veut, d'un clic, et les ferme de même (16 cartes, 12 articles de presse) |
 | balade | 14 | trois questions (métier, jusqu’à quatre besoins, IA) : la tablette propose « À voir en premier », avec les besoins auxquels chaque fiche répond, et le hub se colore ; les ♥ remontent à l'écran, puis par équipe ; à la demande : qui est là, une fiche en grand, « Quelle IA pour quoi ? » ; le bouton « Mon idée » reste jusqu'à la fin |
 | atelier | 8 | un document, juste une idée, ou regarder sans rien envoyer ; dollars et tokens en direct : voir « L'atelier » |
-| retours | 4 | « On en parle » : ce que la salle a aimé, la préférée de chaque équipe, ce qui a inspiré, les questions en attente. Une idée reçue peut être montrée, sans nom, relue et raccourcie dans le conducteur : rien par défaut |
+| retours | 4 | « On en parle » : ce que la salle a aimé, la préférée de chaque équipe, ce qui a inspiré, les questions en attente. À la demande seulement (bouton du conducteur, touche du téléphone, dès le premier 👎) : « Ce qui vous parle moins », les fiches qui ont reçu des 👎 dans la balade, pour lancer la discussion. Une idée reçue peut être montrée, sans nom, relue et raccourcie dans le conducteur : rien par défaut |
 | suite | 2 | trois questions en direct, la tablette suit l’écran (sauf pendant qu’on écrit) : pour quoi ; quand, combien de temps, à combien ; que trouver sur la page qui reste (`../ensemble.html`, provisoire). « Autre remarque » à chaque fois |
 | stats | 2 | temps, touches, sorties, silences et réactions dans le plan de l'amphi, en somme ou en moyenne, la morale « On peut garder le contrôle », puis l'objectif du jour ; sur la tablette, « Vos chiffres » |
 | avis | bonus | si le temps le permet : la note, le rythme, le plus utile, et maintenant, une remarque ; → montre le résumé. Les remarques ne s’affichent jamais à l’écran |
@@ -350,7 +350,7 @@ tout : ouvrir la partie (mise libre cochée), poser, corriger, finir.
 - **Diapason pas connecté** : « Suivant » reste sur l'invitation ; le conducteur
   propose la connexion, le quiz direct, ou « Passer sans jouer ».
 - **Score d'équipe** : la moyenne par personne, corrigée pour qu'un retardataire
-  ne pénalise pas son équipe ; rien sous 5 joueurs.
+  ne pénalise pas son équipe ; une équipe s'affiche dès son premier joueur.
 - **Plan B, le quiz direct** : le fichier reste dans le navigateur du conducteur ;
   douze des quatorze questions (ni association, ni remise en ordre).
 
@@ -448,6 +448,8 @@ lit en entier sur l'ordinateur.
   1920 × 1080, avec 200 participants simulés (15/12 au soir).
 - Les tablettes à 1180 × 820 et 820 × 1180, chaque étape faite à la main ; les
   trois tailles de texte ; le bouton 💡 ne recouvre aucun bouton.
+- Téléphones 390 × 844 et 360 × 740, les douze étapes (18/12) : rien ne dépasse
+  de l'écran, les mots tiennent dans leurs cases (deux tuiles par ligne).
 - L'atelier en entier (photo réduite, PDF, texte, refus, arrêt, jeu isolé du
   réseau), puis la vraie page contre la vraie fonction avec un faux Claude.
 - La conduite, la vue V, une page ouverte en retard, une tablette rechargée,

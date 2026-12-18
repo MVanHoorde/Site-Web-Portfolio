@@ -6,6 +6,9 @@
  *    coeurs     les fiches les plus aimées (♥ de la balade) ;
  *    equipes    la préférée de chaque équipe, dans l'amphi ;
  *    inspire    ce qui a inspiré (cases du formulaire d'idées) ;
+ *    non        les fiches qui ont reçu des 👎 dans la balade, À LA DEMANDE
+ *               de Loïc (bouton du conducteur, touche du téléphone) : jamais
+ *               dans la suite des → ; de là, → mène aux questions ;
  *    questions  « Vos questions ».
  *  Une vue sans données est sautée ; « Vos questions » reste toujours.
  *  Par-dessus, si Loïc l'a décidé : une idée reçue, sans nom ni équipe
@@ -34,8 +37,11 @@
   var S = window.Seance, esc = S.esc;
   var SEUIL = 5, MAX = 220;
   var VUES = ['coeurs', 'equipes', 'inspire', 'questions'];
+  var BOUTONS = ['coeurs', 'equipes', 'inspire', 'non', 'questions'];   // 'non' : à la demande
   var TEXTES = {
-    noms: { coeurs: 'Les plus aimées', equipes: 'Par équipe', inspire: 'Ce qui a inspiré', questions: 'Vos questions' },
+    noms: { coeurs: 'Les plus aimées', equipes: 'Par équipe', inspire: 'Ce qui a inspiré', non: '👎 Ce qui parle moins', questions: 'Vos questions' },
+    non: 'Ce qui vous parle moins',
+    nonPied: 'Pourquoi ? Dites-le : c’est utile aussi.',
     coeurs: 'Ce que vous avez aimé',
     equipes: 'À chaque équipe sa préférée',
     inspire: 'Ce qui vous a inspiré',
@@ -113,6 +119,23 @@
     });
   }
 
+  /* ---------- les 👎 de la balade (réponses 'f-21' : { n: -1 }), par fiche ---------- */
+  function numero(id) {
+    var A = window.FORMATION_ALIAS || {}, d = String(id);
+    if (!window.FORMATION_DONNEES) return d;
+    for (var i = 0; i < 5 && !fiche(d); i++) { var n = A[d] || A[String(+d)]; if (!n) return ''; d = ('0' + n).slice(-2); }
+    return fiche(d) ? d : '';
+  }
+  function lesNon(ctx) {
+    var t = (ctx.toutes && ctx.toutes(idBalade())) || {}, c = {};
+    Object.keys(t).forEach(function (cle) {
+      var m = /^f-(\d{1,2})$/.exec(cle), id = m && numero(m[1]); if (!id) return;
+      (t[cle] || []).forEach(function (r) { if (r && r.v && r.v.n === -1) c[id] = (c[id] || 0) + 1; });
+    });
+    return Object.keys(c).map(function (id) { return { id: id, n: c[id] }; })
+      .sort(function (a, b) { return b.n - a.n || (a.id < b.id ? -1 : 1); }).slice(0, 6);
+  }
+
   /* ---------- ce qui a inspiré (des totaux) ---------- */
   function compter(listes) {
     var c = {};
@@ -141,13 +164,19 @@
   }
   function vue(ctx) {
     var l = vuesPossibles(ctx), v = ctx.etat.vue;
+    if (v === 'non' && lesNon(ctx).length) return v;
     if (l.indexOf(v) >= 0) return v;
     for (var i = Math.max(0, VUES.indexOf(v)); i < VUES.length; i++) if (l.indexOf(VUES[i]) >= 0) return VUES[i];
     return 'questions';
   }
   function bouger(ctx, sens) {
     if (ctx.etat.idee) { ctx.poser({ idee: null }); return true; }
-    var l = vuesPossibles(ctx), i = l.indexOf(vue(ctx)) + sens;
+    var l = vuesPossibles(ctx), v = vue(ctx), i;
+    if (v === 'non') {                  // montrée à la demande : → les questions, ← la vue d'avant
+      ctx.poser({ vue: sens > 0 ? 'questions' : l[Math.max(0, l.indexOf('questions') - 1)] });
+      return true;
+    }
+    i = l.indexOf(v) + sens;
     if (i < 0 || i >= l.length) return false;
     ctx.poser({ vue: l[i] });
     return true;
@@ -182,6 +211,13 @@
         '<i><u style="width:' + (100 * x.n / max).toFixed(1) + '%"></u></i><b>' + x.n + '</b></li>';
     }).join('') + '</ul>';
   }
+  function htmlNon(l) {
+    var max = l.length ? l[0].n : 1;
+    return '<h2 class="s-ret-titre"><span aria-hidden="true">👎</span> ' + esc(TEXTES.non) + '</h2><ul class="s-ret-barres">' + l.map(function (x, i) {
+      return '<li style="--j:' + i + '"><span class="s-ret-ic" aria-hidden="true">' + esc(icone(fiche(x.id))) + '</span><span class="s-ret-l">' + esc(titre(x.id)) + '</span>' +
+        '<i><u style="width:' + (100 * x.n / max).toFixed(1) + '%"></u></i><b>' + x.n + '</b></li>';
+    }).join('') + '</ul><p class="s-ret-pied">' + esc(TEXTES.nonPied) + '</p>';
+  }
   function htmlQuestions() {
     var R = window.SeanceReactions, n = R ? R.enAttente().length : 0;
     return '<div class="s-ret-q"><span class="s-ret-bulle" aria-hidden="true">💬</span><h2>' + esc(TEXTES.questions) + '</h2><ul>' +
@@ -204,6 +240,7 @@
       else if (v === 'coeurs') h = htmlCoeurs(lesCoeurs(ctx));
       else if (v === 'equipes') { eq = parEquipe(lesCoeurs(ctx)); h = htmlEquipes(eq); }
       else if (v === 'inspire') h = htmlInspire(inspire(ctx));
+      else if (v === 'non') h = htmlNon(lesNon(ctx));
       else h = htmlQuestions();
       if (h === der) return;
       der = h;
@@ -291,9 +328,11 @@
     function q(s) { return el.querySelector(s); }
     function dire(t) { var e = q('[data-etat]'); if (e) e.textContent = t; }
     function maj() {
-      var l = vuesPossibles(ctx), v = vue(ctx), co = lesCoeurs(ctx), a = !!ctx.etat.idee;
-      q('[data-vues]').innerHTML = VUES.map(function (x) {
-        return '<button type="button" data-vue="' + x + '" aria-pressed="' + (!a && x === v) + '"' + (l.indexOf(x) < 0 ? ' disabled title="Pas encore de données"' : '') + '>' + esc(TEXTES.noms[x]) + '</button>';
+      var l = vuesPossibles(ctx), v = vue(ctx), co = lesCoeurs(ctx), a = !!ctx.etat.idee, nn = lesNon(ctx);
+      if (nn.length) l = l.concat('non');
+      q('[data-vues]').innerHTML = BOUTONS.map(function (x) {
+        return '<button type="button" data-vue="' + x + '" aria-pressed="' + (!a && x === v) + '"' + (l.indexOf(x) < 0 ? ' disabled title="Pas encore de données"' : '') + '>' + esc(TEXTES.noms[x]) +
+          (x === 'non' && nn.length ? ' <small>' + nn.reduce(function (s, y) { return s + y.n; }, 0) + '</small>' : '') + '</button>';
       }).join('');
       q('[data-resume]').innerHTML = '<b>' + co.total + '</b> ♥ sur <b>' + co.n + '</b> tablette' + (co.n > 1 ? 's' : '') +
         (a ? ' · <b>une idée est à l’écran</b>' : '');

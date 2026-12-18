@@ -7,7 +7,8 @@
  *    caractères), qu'on peut marquer « C'est une question ». En bas à gauche,
  *    💛 « J'ai beaucoup apprécié ce moment » (Loïc, 17/12) : un toucher le
  *    pose pour l'étape en cours, un deuxième le retire. Son « – » le réduit
- *    en un cœur rond dans la barre, à côté de « Réagir » (18/12).
+ *    en un cœur rond dans la barre, à côté de « Réagir » (18/12) ; sur un
+ *    téléphone, il y est d'office.
  *  PROJECTION : un fil en filigrane, en bas à gauche, jamais cliquable :
  *    les émojis montent et s'effacent, les mots passent quelques secondes.
  *    Le bouton 💬 de l'en-tête et la touche E l'allument ou l'éteignent.
@@ -256,10 +257,13 @@
     mini.type = 'button'; mini.className = 's-aime-mini'; mini.title = NOM_AIME; mini.hidden = true;
     mini.innerHTML = '<span class="s-aime-ic" aria-hidden="true">' + AIME + '</span>';
     barre.insertBefore(mini, b);
-    function reduit() { if (c.dataset.reduit) return true; try { return localStorage.getItem(REDUIT) === '1'; } catch (e) { return false; } }
+    // sur un téléphone, le cœur est toujours dans la barre : un bouton flottant n'y tient pas en place
+    var etroit = global.matchMedia ? global.matchMedia('(max-width: 600px)') : { matches: false };
+    function reduit() { if (c.dataset.reduit || etroit.matches) return true; try { return localStorage.getItem(REDUIT) === '1'; } catch (e) { return false; } }
     function majAime() {
       var e = S.etapeCourante(), oui = !!(e && S.maReponse(ETAPE, 'a-' + e.id));
-      var cache = !e || !!SANS[e.type] || commun().reagir === false, r = reduit();
+      // pendant le quiz, le cœur va dans la barre : il ne cache jamais une réponse de Diapason
+      var cache = !e || !!SANS[e.type] || commun().reagir === false, r = reduit() || e.type === 'diapason';
       c.hidden = cache || r; mini.hidden = cache || !r;
       c.classList.toggle('s-aime-oui', oui);
       [cb, mini].forEach(function (x) { x.setAttribute('aria-pressed', String(oui)); x.setAttribute('aria-label', NOM_AIME); });
@@ -283,6 +287,7 @@
     if (global.FormationFlottant) global.FormationFlottant(c, { textes: true, reduire: function (oui) { c.classList.toggle('s-aime-court', oui); }, inactif: function () { return c.hidden; } });
 
     function maj() { var non = commun().reagir === false; b.hidden = non; if (non && !t.hidden) ouvrir(false); majAime(); }
+    if (etroit.addEventListener) etroit.addEventListener('change', maj); else if (etroit.addListener) etroit.addListener(maj);
     maj(); S.surChangement(maj); S.surEtape(maj); S.surRemiseAZero(maj);
   }
 

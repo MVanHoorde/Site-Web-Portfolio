@@ -31,9 +31,9 @@
  *
  *  Moyenne d'une équipe = points ÷ questions vues × questions jouées : pour
  *  qui est là depuis le début, c'est la moyenne par personne ; un retardataire
- *  ne pèse que pour ce qu'il a joué. Sous 5 joueurs, une équipe n'affiche rien.
+ *  ne pèse que pour ce qu'il a joué. Une équipe s'affiche dès son premier joueur.
  *
- *  Touches de la projection : 1 quiz et amphi · 2 quiz seul · 3 amphi seul.
+ *  Touches de la projection : 1 quiz et classement · 2 quiz seul · 3 classement seul.
  *  Contenu : contenus/ouverture.js (SEANCE_OUVERTURE.diapason).
  * ============================================================ */
 (function () {
@@ -42,7 +42,7 @@
   if (!S || typeof S.enregistrer !== 'function') return;
 
   var FORMES = ['▲', '◆', '●', '■', '★', '⬟'], LETTRES = 'ABCDEF';
-  var VUES = { moitie: 'Quiz et amphi', quiz: 'Quiz seul', amphi: 'Amphi seul' };
+  var VUES = { moitie: 'Quiz et classement', quiz: 'Quiz seul', amphi: 'Classement seul' };
   var RYTHME_SIMU = 4500;        // simulation sans partie : une question toutes les 4,5 s
 
   function C() { return (window.SEANCE_OUVERTURE && window.SEANCE_OUVERTURE.diapason) || {}; }

@@ -11,7 +11,8 @@
  *  mêmes que seance/assets/seance-supabase.js.
  *
  *  window.FormationFlottant(bouton, opts) : sert aux deux boutons de la
- *  tablette en séance, 💡 (seance/assets/idees.js) et 💛 (reactions.js).
+ *  tablette en séance, 💡 (seance/assets/idees.js) et 💛 (reactions.js) ;
+ *  ils restent dans leur coin et se réduisent au lieu de bouger.
  * ============================================================ */
 (function (global) {
   'use strict';
@@ -46,19 +47,16 @@
     }
   };
 
-  /* ---------- un bouton flottant qui ne gêne jamais ----------
-     Page arrêtée, il monte au-dessus d'un bouton ou d'un libellé utile qu'il
-     couvrirait, si une place est libre, ou se pousse le long du bas ; sinon
-     il rétrécit (reduire) et recommence ; à défaut il reste en bas, et la
-     page défile.
-     Sa feuille de style ajoute var(--monte) à son « bottom » et
-     var(--pousse) à son « left » ou « right ».
-     opts : reduire(oui) ; entier() le libellé est-il permis ? ; entierMax la
-     hauteur jusqu'où il monte entier ; textes : éviter aussi les textes, tant
-     qu'une place reste ; inactif() ne rien faire. */
+  /* ---------- un bouton flottant qui ne bouge pas ----------
+     Loïc, 18/12 : les boutons ne se baladent plus. Chacun reste dans son
+     coin ; s'il couvre un bouton ou un champ, il se réduit (reduire(true)),
+     sans changer de place, et reprend sa taille quand la voie est libre. La
+     page garde en bas de quoi faire défiler son contenu au-dessus de lui
+     (seance/assets/seance.css, .s-zone).
+     opts : reduire(oui) ; entier() le libellé est-il permis ? ; inactif()
+     ne rien faire. (textes, entierMax : ignorés, gardés pour l'appel.) */
   var UTILE = 'a[href],button,input,select,textarea,summary,label,[role=button],.f-pont,' +
     '.s-dia-mise,.s-mots-tab-compte';   // des textes à lire : la mise, le compteur de mots
-  var TEXTES = 'main p,main h1,main h2,main h3,main li,main legend,main blockquote,.s-dia-ce';
   function couvre(fab, quoi) {
     var r = fab.getBoundingClientRect(), nx = Math.max(2, Math.ceil(r.width / 14)), ny = 4, i, j, k, l;
     for (i = 0; i <= nx; i++) for (j = 0; j <= ny; j++) {
@@ -72,35 +70,17 @@
     return false;
   }
   global.FormationFlottant = function (fab, opts) {
-    var o = opts || {}, entierMax = o.entierMax == null ? 240 : o.entierMax, attente = null;
-    function poser(monte, pousse) {
-      fab.style.setProperty('--monte', monte + 'px');
-      fab.style.setProperty('--pousse', pousse + 'px');
-    }
-    function monter(quoi, de, a) {
-      for (var m = de; m <= a; m += 15) {
-        poser(m, 0); if (!couvre(fab, quoi)) return true;
-        if (!m) { poser(-8, 0); if (!couvre(fab, quoi)) return true; }   // tout au bord
-      }
-      return false;
-    }
-    function pousser(quoi) {
-      for (var x = 0; x <= global.innerWidth * 0.45; x += 15) { poser(0, x); if (!couvre(fab, quoi)) return true; }
-      return false;
-    }
+    var o = opts || {}, attente = null;
+    fab.style.setProperty('--monte', '0px');
+    fab.style.setProperty('--pousse', '0px');
     function ajuster() {
       if (document.hidden || fab.hidden || (o.inactif && o.inactif())) return;
-      var entier = !o.entier || o.entier(), haut = Math.min(600, global.innerHeight * 0.55);
-      var ok = (o.textes ? [UTILE + ',' + TEXTES, UTILE] : [UTILE]).some(function (quoi) {
-        if (entier) { o.reduire(false); if (monter(quoi, 0, entierMax)) return true; }
-        o.reduire(true);
-        return monter(quoi, 0, 240) || (o.textes && pousser(quoi)) || monter(quoi, 255, haut);
-      });
-      if (!ok) poser(0, 0);
+      if (o.entier && !o.entier()) { o.reduire(true); return; }
+      o.reduire(false);                       // mesuré à sa taille entière, dans la même image
+      if (couvre(fab, UTILE)) o.reduire(true);
     }
     function bientot() { if (!attente) attente = setTimeout(function () { attente = null; ajuster(); }, 250); }
     ['scroll', 'resize', 'load'].forEach(function (t) { global.addEventListener(t, bientot, { passive: true }); });
-    fab.addEventListener('animationend', bientot);
     if (global.MutationObserver) {
       var ob = new MutationObserver(bientot);
       ob.observe(document.querySelector('main') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
