@@ -399,7 +399,7 @@ window.SEANCE_OUVERTURE = {
     {
       id: 'cartes', partie: 'reussites', idee: 'cartes', icone: '🃏', f: '29',
       titre: 'Réviser au bon moment',
-      phrase: 'La boîte de Leitner : oubliée, la carte revient demain. Sue, elle attend.',
+      phrase: 'Boîte de Leitner et neurosciences : on retient mieux en espaçant les révisions.',
       cartes: [
         { icone: '💬', matiere: 'Anglais', recto: 'to forget', verso: 'oublier' },
         { icone: '🏛️', matiere: 'Histoire', recto: 'Chute du mur de Berlin ?', verso: '9 novembre 1989' },
