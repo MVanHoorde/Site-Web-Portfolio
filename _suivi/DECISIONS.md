@@ -15,6 +15,16 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 27/12/2026 — SNT : le bilan rendu à l'élève dans une fenêtre
+
+| Date | Décision | Statut |
+|---|---|---|
+| 27/12/2026 | **La note de SNT sur 10 est rendue sur le compte de l'élève**, dans une fenêtre montrée jusqu'à sa réponse : 5 points de travail en ligne, 5 points de fiches OneDrive, ce qu'il reste à faire, un conseil. En base (`bilans_eleves`, 069) et pas dans le HTML : c'est propre à chaque élève. Ni nom, ni comparaison à la classe. | ✅ notes validées par Loïc ; dépôt une fois la 069 collée au SQL Editor |
+| 27/12/2026 | **L'élève vérifie son bilan et répond** (demande de Loïc) : « Je suis d'accord », ou « Je veux revenir sur un point », dont le message arrive dans l'onglet Signalements, commençant par « 📊 Bilan de SNT ». | ✅ |
+| 27/12/2026 | **La fiche de Représenter l'information S1 ne compte pas dans les 5 points OneDrive** (4 dépôts sur 44) ; la séance compte dans le travail en ligne. | ✅ |
+
+---
+
 ## 14/12/2026 — Formation « IA et pédagogie » : le hub est construit, l'audit revient à Loïc
 
 | Date | Décision | Statut |

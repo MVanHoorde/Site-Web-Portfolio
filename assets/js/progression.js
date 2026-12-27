@@ -784,6 +784,17 @@
     return rpc('bonus_signalement_vus', { p_ids: ids });
   }
 
+  /* Mes bilans (bdd/schema/069) : la note rendue par le professeur, son
+   * détail et ce qu'il reste à faire. La base ne rend que les miens, non lus. */
+  function mesBilans() {
+    return session().then(function (moi) {
+      if (!moi) return [];
+      return rpc('mes_bilans').then(function (l) { return l || []; });
+    });
+  }
+
+  function bilanVu(id) { return rpc('bilan_vu', { p_id: id }); }
+
   /* Mes copies, avec leur statut et la correction si elle est là.
    * codes : tableau de codes d'activité, ou rien pour tout prendre.
    *
@@ -1608,6 +1619,8 @@
     signaler      : signaler,
     mesBonus      : mesBonus,
     bonusVus      : bonusVus,
+    mesBilans     : mesBilans,
+    bilanVu       : bilanVu,
     deposerImage  : deposerImage,
     lireImage     : lireImage,
     supprimerImage: supprimerImage,

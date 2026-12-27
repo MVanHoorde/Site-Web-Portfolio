@@ -1581,6 +1581,7 @@
   else
     rehydraterReponses();
   annoncerBonus();   /* la réponse arrive du réseau : la modale existe alors */
+  annoncerBilan();
 
   /* ---------- « Ton professeur t'a répondu » (22/09/2026) ----------
      Demandé par Loïc en test réel : quand il valide ou renvoie une réponse
@@ -1770,6 +1771,82 @@
              + '. Merci : ton professeur l’a enregistré.</p>' : ''),
         [{label: n ? 'Super !' : 'J’ai lu', cls: 'dl'}]);
       BASE.bonusVus(l.map(function(x){ return x.id; })).catch(function(){});
+    }
+  }
+
+  /* ---------- « Ton bilan de SNT » (27/12/2026, bdd/schema/069) ----------
+     La note rendue par le professeur : ce qui la compose, ce qu'il reste à
+     faire. Pages de SNT seulement (le moteur sert aussi l'ES et la PC).
+     Marqué lu quand l'élève clique un bouton, pas à l'affichage : fermée
+     d'un clic à côté, la fenêtre revient à la page suivante. */
+  function annoncerBilan(){
+    if(!BASE || !BASE.mesBilans || !/2nde-snt-/.test(location.pathname)) return;
+    BASE.mesBilans().then(function(l){ if(l && l.length) montrer(l[0]); }).catch(function(){});
+
+    function montrer(b){
+      var k = document.body.classList;
+      if(k.contains('focus-on') || k.contains('qcm-on') || mb.classList.contains('show')
+         || document.querySelector('.hub-modale') || document.visibilityState !== 'visible'){
+        setTimeout(function(){ montrer(b); }, 3000); return;
+      }
+      var c = b.contenu || {};
+      function ligne(titre, detail, note){
+        return '<div class="ri"><span><strong>' + titre + '</strong><br><span style="color:var(--ink-soft)">'
+             + echapper(detail || '') + '</span></span><b style="white-space:nowrap;color:var(--ink)">' + echapper(note) + ' / 5</b></div>';
+      }
+      var faire = (c.a_faire || []).map(function(t){ return '<li>' + echapper(t) + '</li>'; }).join('');
+      var lu = function(){ BASE.bilanVu(b.id).catch(function(){}); };
+      var actions = [{label:'Je suis d’accord', cls:'dl', fn:lu},
+                     {label:'Je veux revenir sur un point', cls:'ghost', close:false, fn:function(){ revenir(b); }}];
+      var url = (c.lien && c.lien.page) || '';
+      if(/^2nde-snt-[a-z0-9-]+\.html(#s\d)?$/.test(url)) actions.push({label:c.lien.texte || 'Y aller', cls:'ghost', fn:function(){
+        var va = function(){ location.href = url; };
+        BASE.bilanVu(b.id).then(va, va);
+      }});
+      /* un bilan long dépasse un écran de téléphone : la fenêtre défile */
+      var boite = mb.querySelector('.modal'); boite.style.maxHeight = 'calc(100vh - 40px)'; boite.style.overflowY = 'auto';
+      openModal('📊', 'Ton bilan de SNT',
+        '<div style="font-family:\'Space Grotesk\';font-size:42px;font-weight:700;line-height:1;color:var(--ink);margin:4px 0 14px">'
+        + echapper(c.note) + '<small style="font-size:20px;color:var(--ink-soft)"> / 10</small></div>'
+        + '<div class="recap">' + ligne('Ton travail en ligne', c.detail_ligne, c.ligne)
+        + ligne('Tes fiches sur OneDrive', c.detail_fiches, c.onedrive) + '</div>'
+        + (faire ? '<div style="text-align:left;margin:0 0 14px;font-size:14px;line-height:1.5"><strong>Ce qu’il te reste à faire'
+             + (c.avant ? ' avant le ' + echapper(c.avant) : '') + '</strong><ul style="margin:4px 0 0;padding-left:20px">' + faire + '</ul></div>' : '')
+        + (c.conseil ? '<p>' + echapper(c.conseil) + '</p>' : '')
+        + '<p><strong>Vérifie que tout correspond à ton travail.</strong> Si tu n’es pas d’accord, ou si tu veux revenir sur un point, dis-le-moi.</p>',
+        actions);
+    }
+
+    /* « Je veux revenir sur un point » : le message part avec les
+       signalements (onglet Signalements du professeur), reconnaissable à son
+       premier mot. Le bilan n'est marqué lu qu'une fois le message parti. */
+    function revenir(b){
+      openModal('✋', 'Sur quoi veux-tu revenir ?',
+        '<label for="bilan-msg" style="display:block;text-align:left;margin-bottom:6px">Dis-moi ce qui ne correspond pas, ou ce que tu veux revoir avec moi.</label>'
+        + '<textarea id="bilan-msg" maxlength="900" rows="5" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--ink-soft);border-radius:8px" placeholder="Par exemple : j’ai déposé une fiche qui n’est pas comptée. Laquelle ?"></textarea>'
+        + '<p id="bilan-etat" aria-live="polite" style="min-height:1.4em"></p>',
+        [{label:'Envoyer à mon professeur', cls:'dl', close:false, fn:envoyer},
+         {label:'Retour à mon bilan', cls:'ghost', close:false, fn:function(){ mb.classList.remove('show'); montrer(b); }}]);
+      var ta = mb.querySelector('#bilan-msg'), etat = mb.querySelector('#bilan-etat'), enCours = false;
+      ta.focus();
+      function envoyer(){
+        var m = ta.value.trim();
+        if(enCours) return;
+        if(m.length < 3){ etat.textContent = 'Écris au moins quelques mots.'; ta.focus(); return; }
+        enCours = true; etat.textContent = 'Envoi…';
+        BASE.signaler({ cle: document.body.getAttribute('data-sequence') || '',
+          page: (location.pathname.split('/').pop() || '').replace(/\.html$/, ''),
+          etape: 'Bilan de SNT', message: '📊 Bilan de SNT : ' + m
+        }).then(function(){
+          BASE.bilanVu(b.id).catch(function(){});
+          openModal('✅', 'C’est envoyé', '<p>Ton professeur a reçu ton message. Il reviendra vers toi.</p>', [{label:'Fermer', cls:'dl'}]);
+        }).catch(function(err){
+          enCours = false;
+          etat.textContent = /PLAFOND/.test(String(err && err.message))
+            ? 'Tu as déjà envoyé beaucoup de messages aujourd’hui : parles-en directement à ton professeur.'
+            : 'L’envoi n’a pas marché. Réessaie, ou dis-le à ton professeur.';
+        });
+      }
     }
   }
 

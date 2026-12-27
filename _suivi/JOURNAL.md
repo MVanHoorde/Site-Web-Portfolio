@@ -12,6 +12,12 @@
 
 ---
 
+## 27/12/2026 — SNT : le bilan de l'élève en fenêtre
+
+Loïc veut rendre à chaque élève sa note de SNT et ce qui la compose. Écrit : `bdd/schema/069-bilans-eleves.sql` (table, `mes_bilans()`, `bilan_vu()`), `mesBilans`/`bilanVu` dans `progression.js`, `annoncerBilan()` dans `sequence-snt.js` (pages 2nde-snt seulement ; `?v=69` et `?v=37` sur ces quatre pages). Éprouvé sur un Postgres local (droits, un élève ne voit que le sien) et sur la vraie page avec une fausse session. Piège évité : avant le 03/10, l'en-tête des fiches comptait les étapes facultatives ; un relevé automatique les prenait pour des manques. Les notes et les noms vivent hors dépôt, sur le PC de Loïc. L'élève répond depuis la fenêtre (accord, ou message par `signaler()`). 🔴 **Ne pas lancer `supabase db push`** : l'historique distant s'arrête au 16/10, il rejouerait plus de trente migrations déjà collées à la main. La 069 se colle au SQL Editor. Ordre : base, site, puis dépôt des bilans.
+
+---
+
 ## 15/11/2026 — EMC : le bilan des deux jours, et la direction en observatrice
 
 Loïc demande un bilan de l'EMC sur tous les groupes. Les productions étaient intactes en base (comptes pas encore supprimés) : extraction anonymisée hors dépôt, sans lire ni l'aide, ni les notes du jeu de rôle, ni les portraits, ni les 86 témoignages. Une page autonome hors Git : nuage de mots (« répétition » en tête avant même le jeu), émotions, carte mentale commune reconstituée à partir des quatre groupes, grille mission × groupe, harcèlomètre (gravité du vote Instalike et des violences en EPS sous-estimée, « liker c'est participer » à moitié), enquête, restitution. Aucune table 3 n'a trouvé le déclencheur. Puis des exports par partie (copier pour le mail, PNG, PDF) et un brouillon de mail pour Mme Castel.
