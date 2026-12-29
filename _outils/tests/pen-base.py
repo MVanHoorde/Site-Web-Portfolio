@@ -22,6 +22,8 @@ SCHEMA = RACINE / 'bdd' / 'schema' / '057-pen-groupes.sql'
 ESSAIS = Path(__file__).with_name('pen-base.test.sql')
 SCHEMA_058 = RACINE / 'bdd' / 'schema' / '058-pen-referent-propositions.sql'
 ESSAIS_058 = Path(__file__).with_name('pen-058.test.sql')
+SCHEMA_071 = RACINE / 'bdd' / 'schema' / '071-pen-retours-fiche.sql'
+ESSAIS_071 = Path(__file__).with_name('pen-071.test.sql')
 
 DOUBLURES = r"""
 create role anon nologin;
@@ -106,7 +108,10 @@ def main():
                   ('essais', ['-f', str(ESSAIS)]),
                   ('058, premier passage', ['-f', str(SCHEMA_058)]),
                   ('058, rejoué', ['-f', str(SCHEMA_058)]),
-                  ('essais 058', ['-f', str(ESSAIS_058)])]
+                  ('essais 058', ['-f', str(ESSAIS_058)]),
+                  ('071, premier passage', ['-f', str(SCHEMA_071)]),
+                  ('071, rejoué', ['-f', str(SCHEMA_071)]),
+                  ('essais 071', ['-f', str(ESSAIS_071)])]
         for nom, args in etapes:
             r = psql(*args)
             sortie = (r.stdout + r.stderr).strip()

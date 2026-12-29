@@ -129,6 +129,12 @@ h3.mini{margin:0 0 8px;font-size:17px}
 .version{border-top:1px dotted var(--filet);padding:6px 0}
 .passer{margin-top:10px}
 .passer summary{cursor:pointer;color:var(--pc);font-weight:600;font-size:14px;margin-bottom:6px}
+/* retours du professeur, fiche de pré-projet */
+.retour-prof{border:1px solid var(--filet);border-left:6px solid var(--prune);border-radius:10px;background:#fff;padding:12px 14px;margin:10px 0}
+.retour-prof.valide{border-left-color:#3d7a4a;background:#f4faf5}
+.retour-prof.a_revoir{border-left-color:#a8621c;background:#fdf6ec}
+.retour-prof .sur{font-size:14px;color:var(--encre-douce);margin:6px 0 0}
+.retour-prof details summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:8px}
 /* « J'ai vu un bug » */
 #bug-ouvrir{position:fixed;left:14px;bottom:14px;z-index:40;background:#fff;border:1px solid var(--filet-fonce);border-radius:999px;padding:7px 14px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .bug-back{position:fixed;inset:0;background:rgba(43,33,24,.45);display:none;place-items:center;z-index:50;padding:16px}
@@ -217,13 +223,20 @@ h3.mini{margin:0 0 8px;font-size:17px}
 (function () {
   var DEMO = /[?&]demo\b/.test(location.search);
   if (DEMO) window.SNT_SANS_ACCUEIL = true;   // pas de bandeau de connexion en démonstration
-  var MAX = { titre: 80, problematique: 400, idee: 600 };
-  var FIN_GROUPES = 'ven. 08/01';
+  var MAX = { titre: 80, problematique: 400, idee: 600, hypotheses: 1500, plan: 3000, materiel: 1000 };
+  var FICHE = ['hypotheses', 'plan', 'materiel'];
+  var FIN_GROUPES = 'ven. 08/01', FIN_FICHE = 'lun. 01/02';
   var MATIERES = {
     pc:  { nom: 'Physique-chimie', prof: 'M. Van Hoorde', btn: 'btn-plein' },
     svt: { nom: 'SVT',             prof: 'Mme Johannes',  btn: 'btn-plein btn-svt' }
   };
-  var CHAMPS = { titre: 'Titre', problematique: 'Problématique', idee: 'Idée' };
+  var CHAMPS = { titre: 'Titre', problematique: 'Problématique', idee: 'Idée', hypotheses: 'Nos hypothèses', plan: 'Notre plan d’expérience', materiel: 'Le matériel' };
+  var AIDE_FICHE = {
+    hypotheses: 'Ce que vous pensez observer, et pourquoi.',
+    plan: 'Ce que vous mesurez, où (labo, maison, dehors), combien de mesures, combien de temps.',
+    materiel: 'Ce que vous avez déjà, ce que vous demanderez au labo.'
+  };
+  var RETOURS = { commentaire: ['💬 Commentaire', 'p-prune'], a_revoir: ['✏️ À revoir', 'p-alerte'], valide: ['✅ Validé', 'p-ok'] };
   var STATUTS = { nouvelle: ['en attente', 'p-neutre'], retenue: ['retenue', 'p-ok'], ecartee: ['écartée', 'p-alerte'] };
   var MESSAGES = {
     AUCUNE_SESSION: 'Connecte-toi d’abord avec ton compte d’enseignement scientifique.',
@@ -307,7 +320,7 @@ h3.mini{margin:0 0 8px;font-size:17px}
     function mien() { return moi && moi.groupe ? e.groupes.filter(function (g) { return g.id === moi.groupe; })[0] : null; }
     function ko(c) { return Promise.reject(new Error(c)); }
     function fixer(g) {
-      if (!g.membres.length) { g.titre = g.problematique = g.referent = null; g.propositions = []; g.versions = []; return; }
+      if (!g.membres.length) { g.titre = g.problematique = g.referent = null; g.propositions = []; g.versions = []; g.retours = []; g.fiche = {}; return; }
       if (!g.membres.some(function (m) { return m.referent; })) g.membres[0].referent = true;
       g.referent = g.membres.filter(function (m) { return m.referent; })[0].pseudo;
     }
@@ -332,6 +345,7 @@ h3.mini{margin:0 0 8px;font-size:17px}
       if (!moi) moi = e.moi = { choisi_le: maintenant };
       sortir();
       cible.membres.push({ pseudo: 'Toi', arrive_le: maintenant, moi: true, referent: false });
+      cible.retours = cible.retours || []; cible.fiche = cible.fiche || {};
       cible.propositions = cible.propositions || []; cible.versions = cible.versions || [];
       fixer(cible);
       moi.groupe = cible.id; moi.arrive_le = maintenant; moi.discipline = cible.discipline;
@@ -339,6 +353,9 @@ h3.mini{margin:0 0 8px;font-size:17px}
     } else if (action === 'titre' || action === 'problematique') {
       if (!g) return ko('PAS_DE_GROUPE'); if (!estRef) return ko('REFERENT_SEUL');
       if (!ecrire(g, action, a.p_texte)) return ko('TEXTE_TROP_LONG');
+    } else if (action === 'fiche') {
+      if (!g) return ko('PAS_DE_GROUPE'); if (!estRef) return ko('REFERENT_SEUL');
+      g.fiche = { hypotheses: a.p_hypotheses, plan: a.p_plan, materiel: a.p_materiel, maj_le: maintenant, maj_par: 'Toi' };
     } else if (action === 'proposer') {
       if (!g) return ko('PAS_DE_GROUPE');
       var tx = (a.p_texte || '').trim(); if (!tx) return ko('TEXTE_VIDE');
@@ -377,6 +394,8 @@ h3.mini{margin:0 0 8px;font-size:17px}
       { id: 4, champ: 'problematique', texte: 'De combien de degrés un t-shirt noir chauffe-t-il plus qu’un blanc en 30 minutes de soleil ?', le: '2026-12-07T19:02:00', statut: 'nouvelle', auteur: 'Krypton', moi: false },
       { id: 5, champ: 'idee', texte: 'Mettre un thermomètre de cuisine sous chaque t-shirt, relever toutes les 2 minutes.', le: '2026-12-07T19:05:00', statut: 'nouvelle', auteur: 'Krypton', moi: false },
       { id: 6, champ: 'titre', texte: 'Le noir chauffe-t-il ?', le: '2026-12-07T12:10:00', statut: 'ecartee', auteur: 'Krypton', moi: false }];
+    g.fiche = {};
+    g.retours = [{ id: 7, statut: 'a_revoir', texte: 'Bonne piste ! Précisez : combien de temps au soleil, et quelle différence de température cherchez-vous ?', problematique: g.problematique, le: '2027-01-23T10:00:00' }];
     etat.moi = { discipline: 'pc', choisi_le: '2026-12-07T08:05:00', groupe: g.id, arrive_le: '2026-12-07T08:05:00', referent: true };
   }
 
@@ -490,12 +509,44 @@ h3.mini{margin:0 0 8px;font-size:17px}
       + '<div class="compteur" data-compteur="' + champ + '">' + t.length + ' / ' + MAX[champ] + '</div>';
   }
 
+  /* les retours du professeur : le dernier en grand, les autres repliés
+     (absents tant que la base n'a pas le 071 : rien ne s'affiche) */
+  function unRetour(r, g) {
+    var s = RETOURS[r.statut] || RETOURS.commentaire;
+    return '<div class="prop-tete"><span class="puce ' + s[1] + '">' + s[0] + '</span> <span class="t">' + esc(g.enseignant) + ' · ' + esc(quand(r.le)) + '</span></div>'
+      + (r.texte ? '<div class="prop-texte">' + esc(r.texte) + '</div>' : '')
+      + (r.problematique && r.problematique !== g.problematique ? '<p class="sur">Sur la version : « ' + esc(r.problematique) + ' »</p>' : '');
+  }
+  function rendreRetours(g) {
+    var rs = g.retours || [];
+    if (!rs.length) return '';
+    return '<div class="retour-prof ' + rs[0].statut + '"><h3 class="mini">Le retour de votre professeur</h3>' + unRetour(rs[0], g)
+      + (rs.length > 1 ? '<details><summary>Retours précédents (' + (rs.length - 1) + ')</summary>'
+        + rs.slice(1).map(function (r) { return '<div class="version">' + unRetour(r, g) + '</div>'; }).join('') + '</details>' : '')
+      + '</div>';
+  }
+  function rendreFiche(g, referent) {
+    if (!g.fiche) return '';
+    var f = g.fiche;
+    var h = '<div class="carte-ref"><h3 class="mini">🧪 Le pré-projet</h3><p class="petit">À remplir pour le <b>' + FIN_FICHE + '</b>, une fois votre problématique revue.</p>';
+    if (referent) {
+      h += FICHE.map(function (c) { return champEdition(c, f[c], c === 'plan' ? 6 : 3) + '<p class="petit" style="margin:2px 0 6px">' + AIDE_FICHE[c] + '</p>'; }).join('')
+        + '<button class="btn btn-plein" id="b-fiche">Enregistrer le pré-projet</button> ';
+    } else {
+      h += '<div class="lecture">' + FICHE.map(function (c) {
+        return '<span class="lab">' + CHAMPS[c] + '</span><div class="prop-texte">' + (f[c] ? esc(f[c]) : '<i class="petit">pas encore écrit</i>') + '</div>';
+      }).join('') + '</div><p class="petit">Le référent l’écrit : propose-lui tes idées ci-dessous.</p>';
+    }
+    return h + (f.maj_le ? '<span class="petit">Dernière modification : ' + esc(f.maj_par || '—') + ', le ' + esc(quand(f.maj_le)) + '</span>' : '') + '</div>';
+  }
+
   function rendreMonGroupe(g, referent, ouverts) {
     var h = '<div class="mon-groupe ' + g.discipline + '">';
     h += '<div class="membres-ligne">' + g.membres.map(function (m) {
       return '<span class="membre' + (m.moi ? ' toi' : '') + '">' + (m.referent ? '⭐ ' : '') + esc(m.pseudo) + (m.moi ? ' (toi)' : '') + '</span>';
     }).join('') + '<span class="petit">· ' + esc(g.enseignant) + '</span></div>';
 
+    h += rendreRetours(g);
     if (referent) {
       h += '<div class="carte-ref"><p class="role">⭐ <b>Tu es le référent</b> : toi seul modifies le titre et la problématique. Lis les propositions des autres, retiens ou écarte-les.</p>'
         + champEdition('titre', g.titre, 1)
@@ -515,6 +566,8 @@ h3.mini{margin:0 0 8px;font-size:17px}
         + '<span class="lab">Problématique</span><div>' + (g.problematique ? '« ' + esc(g.problematique) + ' »' : '<i class="petit">pas encore de problématique</i>') + '</div></div>'
         + '</div>';
     }
+
+    h += rendreFiche(g, referent);
 
     /* proposer : tout le monde, toujours */
     var champProp = brouillons._champ || (referent ? 'idee' : 'problematique');
@@ -613,6 +666,11 @@ h3.mini{margin:0 0 8px;font-size:17px}
         .then(function (e) { etat = e; delete brouillons.titre; delete brouillons.problematique; rendre(); annoncer('Enregistré : le titre et la problématique s’affichent sur la carte du groupe.', 'ok'); })
         .catch(function (err) { annoncer(MESSAGES[err.message] || 'Le serveur n’a pas répondu. Réessaie.', 'erreur'); })
         .then(function () { occupe = false; });
+    });
+    var bf = $('#b-fiche');
+    if (bf) bf.addEventListener('click', function () {
+      agir('fiche', { p_hypotheses: $('#f-hypotheses').value, p_plan: $('#f-plan').value, p_materiel: $('#f-materiel').value },
+        'Pré-projet enregistré : ton groupe et ton professeur le voient.', FICHE);
     });
     var bp = $('#b-proposer');
     if (bp) bp.addEventListener('click', function () {

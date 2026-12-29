@@ -133,3 +133,16 @@ vont dans le stockage `depots` (quota fichiers), pas dans la base.
   la suite se fait avec elle (réglage « Mme Johannes suit ses groupes sur le site »).
   Mme Castel : le projet apparaît d'office dans son tableau de bord. Autres collègues
   d'ES : sur demande.
+
+## 6. Décisions du 29/12/2026
+
+- **Semaines interverties** : la classe entière du lundi tombe le 11/01, pas le 4/01.
+  Les autres lundis (1/02, 1/03, 15/03) sont **à revérifier**.
+- **Échéances** (elles remplacent celles du § 1) : matière et groupe le **ven. 8/01** ;
+  première problématique le **ven. 22/01** ; pré-projet (problématique revue, hypothèses,
+  plan d'expérience, matériel) le **lun. 1/02**, date à confirmer ; la suite est inchangée.
+- **Retours et fiche de pré-projet** : `bdd/schema/071`, onglet « Retours » de `prof/pen.html`
+  (`?demo` pour l'essayer), fiche sur la page élève. Tant que le 071 n'est pas appliqué,
+  la page élève n'affiche rien de plus.
+- **Présentation** refaite : icônes au trait, schéma des phases avec un exemple suivi, calendrier à jour.
+- Restent en maquette : suivi labo, journal de bord, dépôt des fichiers, grille.
