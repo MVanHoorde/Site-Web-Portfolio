@@ -12,7 +12,7 @@
 <script src="../assets/js/progression.js?v=37"></script>
 <script src="../assets/js/seances-snt.js?v=16"></script>
 <script src="../assets/js/verrou-snt.js?v=3"></script>
-<link rel="stylesheet" href="../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../assets/css/sequence-snt.css?v=58">
 
 <style>
   /* Démonstration des pastilles pour l'étape 1.1 (24/08/2026). Elles sont
@@ -24,6 +24,12 @@
     margin-right:6px;border:2px solid var(--france);background:var(--bg)}
   .pip-demo.wait{background:var(--wait-wash);border-color:var(--wait)}
   .pip-demo.attente{background:var(--hachure);border-color:var(--ok)}
+  /* les étiquettes des cadres de questions, telles qu'on les voit (29/12/2026) */
+  .cadre-demo{display:inline-block;background:var(--ink-soft);color:#fff;font:600 13px/1 "Inter",system-ui,sans-serif;padding:7px 13px;border-radius:99px;white-space:nowrap}
+  .cadre-demo.encours{background:var(--link)} .cadre-demo.fait{background:var(--ok)} .cadre-demo.reprendre{background:var(--err)}
+  .cadre-demo.attente{color:var(--ok);padding-left:32px;box-shadow:inset 0 0 0 1.5px var(--ok);background:var(--hachure) left/22px 100% no-repeat,#fff}
+  .cadre-demo.enplus{background:#fff;color:var(--ink-soft);box-shadow:inset 0 0 0 1.5px var(--ink-faint)}
+  @media (max-width:560px){.cadre-demo{white-space:normal;line-height:1.25;border-radius:14px}}
   .pip-demo.done{background:var(--ok);border-color:var(--ok)}
   .pip2-demo{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
     border-radius:50%;vertical-align:-3px;margin-right:6px;font-size:10px;color:#fff;
@@ -55,7 +61,7 @@
   @media print{.zone-annotee .annot,.zone-annotee .annot-txt{display:none}}
 </style>
 
-</head><body data-rappels="actif" data-sequence="snt-t0">
+</head><body data-rappels="actif" data-sequence="snt-t0" data-cadres>
 
 <header class="masthead">
   <div class="wrap">
@@ -99,11 +105,13 @@
 
 <div class="wrap">
   <div class="legend">
+    <span class="leg-cadre">Un <b>cadre avec une étiquette</b>, c'est une question à faire. Sa couleur te dit où tu en es :</span>
     <span class="dot"><span class="pip"></span>À faire</span>
     <span class="dot"><span class="pip doing"></span>En cours</span>
-    <span class="dot"><span class="pip wait"></span>En attente de correction</span>
     <span class="dot"><span class="pip rendu"></span>Rendu, pas encore relu</span>
-    <span class="dot"><span class="pip done"></span>Validé</span>
+    <span class="dot"><span class="pip done"></span>Fait</span>
+    <span class="dot"><span class="pip reprendre"></span>À reprendre</span>
+    <span class="dot"><span class="pip enplus"></span>En plus, si tu veux</span>
   </div>
 
   <!-- ===================== SÉANCE 1 ===================== -->
@@ -148,35 +156,48 @@
             </table>
 
             <figure class="ill" style="margin:12px 0">
-              <img src="../assets/img/snt/2nde-snt-t0-systemes-informatises/t0-ui-sommaire-seance.png" alt="Fil d'une séance : l'étape 1.1 validée, 1.2 rendue en attente, 1.3 en attente de correction, 1.4 ouverte, les suivantes à venir, et le bouton Étape suivante" loading="lazy">
+              <img src="../assets/img/snt/2nde-snt-t0-systemes-informatises/t0-ui-sommaire-seance.png" alt="Fil d'une séance : l'étape 1.1 validée, 1.2 rendue en attente de relecture, 1.3 en cours d'envoi, 1.4 ouverte, les suivantes à venir, et le bouton Étape suivante" loading="lazy">
               <figcaption><b>Le fil d'une séance, en cours de route.</b> Chaque étape faite se replie en une ligne qui dit où elle en est&nbsp;; celle où tu travailles reste ouverte, et le bouton <b>« Étape suivante ↓ »</b> fait apparaître la suivante. Clique sur une ligne repliée pour la rouvrir.</figcaption>
             </figure>
 
-            <p style="font-size:14.5px;margin:10px 0">Sur les étapes très fournies, le « à retenir » est caché au départ. À sa place, une ligne grise t'annonce combien de réponses il te reste à donner, et le bilan s'ouvre tout seul dès que l'exercice est fait. Tu en verras deux, un en séance 2 et un en séance 3.</p>
+            <p style="font-size:14.5px;margin:10px 0">Sur les étapes très fournies, le « à retenir » est caché au départ. À sa place, un bouton 🔒 t'annonce combien de réponses il te reste à donner&nbsp;: touche-le, il t'emmène à la prochaine. Le bilan s'ouvre tout seul dès que tout est fait. Tu en verras deux, un en séance 2 et un en séance 3.</p>
 
             <div class="block-label">Doc — les pastilles, et où on les trouve</div>
             <p style="font-size:14.5px;margin:4px 0 10px">Deux endroits te disent où tu en es : la pastille à gauche de chaque étape, et la barre de progression sur le côté. Elles ne se dessinent pas tout à fait pareil.</p>
             <table class="doc-table">
               <tr><th>Dans le fil du cours</th><th>Ce que ça veut dire</th></tr>
               <tr><td><span class="pip-demo"></span> vide, cerclée de la couleur de la séance</td><td>Étape à faire. Bleu en séance 1, vert en séance 2, violet en séance 3</td></tr>
-              <tr><td><span class="pip-demo wait"></span> jaune pleine</td><td>Réponse envoyée, en attente de correction</td></tr>
+              <tr><td><span class="pip-demo wait"></span> jaune pleine</td><td>Ta réponse est en train de partir. Attends qu'elle change avant de fermer la page</td></tr>
               <tr><td><span class="pip-demo attente"></span> hachurée de vert</td><td>Ton travail est rendu — personne ne l'a encore relu. <b>L'étape compte déjà</b> : tu peux avancer</td></tr>
-              <tr><td><span class="pip-demo done"></span> verte pleine</td><td>Validé par ton professeur</td></tr>
+              <tr><td><span class="pip-demo done"></span> verte pleine</td><td>Étape faite. Si tu y as rédigé une réponse, ton professeur l'a relue</td></tr>
             </table>
             <table class="doc-table" style="margin-top:10px">
               <tr><th>Dans la barre de progression</th><th>Ce que ça veut dire</th></tr>
-              <tr><td><span class="pip2-demo done">✓</span> verte avec une coche</td><td>Validé</td></tr>
+              <tr><td><span class="pip2-demo done">✓</span> verte avec une coche</td><td>Étape faite</td></tr>
               <tr><td><span class="pip2-demo attente">✓</span> hachurée de vert</td><td>Rendu, pas encore relu — déjà compté</td></tr>
-              <tr><td><span class="jauge-demo"></span> jauge verte, puis hachurée</td><td>En haut de page : le vert plein est ce qui a été relu, les hachures ce qui attend sa correction</td></tr>
-              <tr><td><span class="pip2-demo wait">…</span> jaune avec trois points</td><td>Envoyé, en attente</td></tr>
+              <tr><td><span class="jauge-demo"></span> jauge verte, puis hachurée</td><td>En haut de page : le vert plein est ce qui est fait, les hachures ce que ton professeur n'a pas encore relu</td></tr>
+              <tr><td><span class="pip2-demo wait">…</span> jaune avec trois points</td><td>Ta réponse est en train de partir</td></tr>
               <tr><td><span class="pip2-demo cur"></span> cerclée d'orange en pointillés</td><td>L'étape où tu es en ce moment</td></tr>
               <tr><td><span class="pip2-demo locked"></span> grise en pointillés, suivie de 🔒</td><td>Pas encore ouverte</td></tr>
             </table>
 
             <figure class="ill" style="max-width:330px;margin:12px auto">
-              <img src="../assets/img/snt/2nde-snt-t0-systemes-informatises/t0-ui-barre-progression.png" alt="Barre de progression : pourcentage en haut, étapes validée, rendue en attente, envoyée, en cours et verrouillées, séances suivantes repliées" loading="lazy">
-              <figcaption><b>La barre de gauche, avec les cinq états.</b> De haut en bas&nbsp;: validée, rendue mais pas encore relue, envoyée en attente, l'étape où tu es (surlignée), puis celles qui t'attendent. Le pourcentage en haut compte toutes les étapes <b>à valider</b> de la séquence&nbsp;; les « pour aller plus loin » et les « Et toi&nbsp;? » n'y entrent pas, ils sont hors 100&nbsp;%. Une étape envoyée et pas encore relue y compte déjà.</figcaption>
+              <img src="../assets/img/snt/2nde-snt-t0-systemes-informatises/t0-ui-barre-progression.png" alt="Barre de progression : pourcentage en haut, étapes validée, rendue en attente de relecture, en cours d'envoi, en cours et verrouillées, séances suivantes repliées" loading="lazy">
+              <figcaption><b>La barre de gauche, avec les cinq états.</b> De haut en bas&nbsp;: validée, rendue mais pas encore relue, en train de partir, l'étape où tu es (surlignée), puis celles qui t'attendent. Le pourcentage en haut compte toutes les étapes <b>à valider</b> de la séquence&nbsp;; les « pour aller plus loin » et les « Et toi&nbsp;? » n'y entrent pas, ils sont hors 100&nbsp;%. Une étape envoyée et pas encore relue y compte déjà.</figcaption>
             </figure>
+
+            <!-- 29/12/2026 : les cadres colorés, présentés ici d'abord (référentiel vivant) -->
+            <div class="block-label">Doc — l'étiquette de chaque question</div>
+            <p style="font-size:14.5px;margin:4px 0 10px">Chaque question est dans un cadre, et son étiquette te dit où tu en es. Avant de passer à la suite, cherche les étiquettes grises, bleues ou rouges&nbsp;: c'est là qu'il te reste du travail.</p>
+            <table class="doc-table">
+              <tr><th>Étiquette</th><th>Ce que ça veut dire</th></tr>
+              <tr><td><span class="cadre-demo">○ À faire</span></td><td>Tu n'y as pas encore touché</td></tr>
+              <tr><td><span class="cadre-demo encours">◐ En cours</span></td><td>Commencé, pas fini. Il manque une réponse&nbsp;; ou tu n'as pas touché <b>Vérifier</b> ou <b>Partager</b>&nbsp;; ou il reste du rouge dans une association ou un tri&nbsp;; ou l'envoi a raté</td></tr>
+              <tr><td><span class="cadre-demo attente">✓ Rendu, pas encore relu</span></td><td>C'est chez ton professeur, et c'est compté&nbsp;: tu peux avancer</td></tr>
+              <tr><td><span class="cadre-demo fait">✓ Fait</span></td><td>Terminé. Pas forcément tout juste&nbsp;: lis la correction</td></tr>
+              <tr><td><span class="cadre-demo reprendre">↺ À reprendre</span></td><td>Ton professeur t'a répondu et te demande de recommencer</td></tr>
+              <tr><td><span class="cadre-demo enplus">+ En plus, si tu veux</span></td><td>Facultatif&nbsp;: ça ne compte pas dans les 100&nbsp;%</td></tr>
+            </table>
 
             <!-- 03/10/2026 : nouveau fonctionnement, présenté ici d'abord (référentiel vivant) -->
             <div class="block-label">Doc — tu vois un bug&nbsp;?</div>
@@ -204,7 +225,7 @@
               <tr><td><b>QCM</b></td><td>le navigateur, <b>en direct</b></td><td>Vert ou rouge immédiatement, puis la bonne réponse et son explication</td></tr>
               <tr><td><b>Texte à trous</b></td><td>le navigateur, <b>en direct</b></td><td>Les cases passent en vert, en orange (« presque ») ou en rouge</td></tr>
               <tr><td><b>Association, tri</b></td><td>le navigateur, <b>en direct</b></td><td>Pareil : chaque ligne juste ou fausse, et tu peux recommencer</td></tr>
-              <tr><td><b>Réponse rédigée</b></td><td>envoyée, pré-corrigée, puis validée par le professeur</td><td>Pastille jaune en attente, puis verte, avec un retour écrit rien que pour toi</td></tr>
+              <tr><td><b>Réponse rédigée</b></td><td>envoyée, pré-corrigée, puis validée par le professeur</td><td>Pastille hachurée de vert, puis verte, avec un retour écrit rien que pour toi</td></tr>
               <tr><td><b>Réponse personnelle</b></td><td>jamais corrigée</td><td>Aucune bonne réponse : elle sert à lancer la discussion en classe</td></tr>
             </table>
             <p style="font-size:14.5px;margin:10px 0">Sur les réponses rédigées, le copier-coller est bloqué et la page se floute pendant que tu écris.</p>
@@ -222,8 +243,8 @@
               <ul>
                 <li>Ce cours se suit ici, à ton rythme : les étapes apparaissent une par une et la barre de gauche te dit toujours où tu en es.</li>
                 <li>Chaque bloc porte une <dfn>marque</dfn> (★★ à savoir · ★ à savoir faire · ○ support · ✦ bonus · — non évalué).</li>
-                <li>QCM, trous et associations sont corrigés en direct par le navigateur ; les réponses rédigées partent chez ton professeur (pastille jaune, puis verte) ; les réponses personnelles ne sont jamais corrigées.</li>
-                <li>Une étape passe au vert dès que tu as répondu, juste ou faux ; une réponse rédigée est ensuite validée par ton professeur.</li>
+                <li>QCM, trous et associations sont corrigés en direct par le navigateur ; les réponses rédigées partent chez ton professeur (pastille hachurée de vert, puis verte) ; les réponses personnelles ne sont jamais corrigées.</li>
+                <li>Un QCM ou un texte à trous compte dès que tu l'as vérifié, juste ou faux ; une association compte quand tout est juste ; une réponse rédigée compte dès l'envoi, puis ton professeur la valide.</li>
                 <li>Toutes les étapes <span class="badge gate" style="vertical-align:middle">à valider</span> au vert ouvrent la séance suivante, dans la limite de <b>deux séances d'avance</b> sur la classe.</li>
                 <li>En fin de séance, un rituel : ouvrir ta fiche et la déposer dans ton dossier SNT partagé sur OneDrive.</li>
               </ul>
@@ -245,7 +266,7 @@
   "c": "C'est le <b>mérite</b> qui ouvre la suite : toutes les étapes <b>à valider</b> au vert. Le cadenas du menu n'est pas un bouton, c'est un voyant."
  },
  {
-  "q": "Que signifie la pastille jaune pleine à gauche d'une étape ?",
+  "q": "Que signifie la pastille hachurée de vert à gauche d'une étape ?",
   "o": [
    "Tu as fait une erreur et tu dois recommencer l'exercice",
    "Ta réponse est partie et attend la relecture du professeur",
@@ -253,7 +274,7 @@
    "La séance sera bientôt verrouillée par ton professeur"
   ],
   "r": 1,
-  "c": "Jaune veut dire <b>envoyé, en attente</b>. Tu as fait ton travail — la suite ne dépend plus de toi."
+  "c": "Hachuré de vert veut dire <b>rendu, pas encore relu</b>. L'étape compte déjà : tu peux avancer."
  },
  {
   "q": "Une réponse rédigée : qui la corrige, et comment ?",
@@ -578,7 +599,7 @@
             </div>
 
             <div class="block-label">À toi — ta première réponse rédigée</div>
-            <p style="font-size:14.5px;margin:4px 0 10px">Ce type d'exercice ne se corrige pas tout seul. Quand tu cliques, la page se <b>floute</b> : tu ne peux plus relire le paragraphe du dessus, et le <b>copier-coller est bloqué</b>. Ce qui compte, ce sont <em>tes</em> mots. Ta réponse part ensuite chez ton professeur : pastille 🟡, puis 🟢 avec son retour.</p>
+            <p style="font-size:14.5px;margin:4px 0 10px">Ce type d'exercice ne se corrige pas tout seul. Quand tu cliques, la page se <b>floute</b> : tu ne peux plus relire le paragraphe du dessus, et le <b>copier-coller est bloqué</b>. Ce qui compte, ce sont <em>tes</em> mots. Ta réponse part ensuite chez ton professeur : pastille hachurée de vert, puis verte avec son retour.</p>
             <div class="field" data-focus
                  data-focus-titre="Ce qu'on peut faire sans connexion"
                  data-focus-question="Ta connexion est coupée pour toute la journée. Cite trois choses que ton ordinateur (ou ton téléphone) sait encore faire, et trois choses qui deviennent impossibles. Puis explique, en une phrase, ce qui sépare les deux listes."
@@ -590,7 +611,7 @@
               <div class="verdict"></div>
               <div class="reveal" data-reveal>
                 <div class="rl">🎓 Tu viens d'utiliser le troisième type d'exercice</div>
-                Ta réponse est <b>partie</b> : elle attend la relecture de ton professeur, et ta pastille est passée au jaune. Une fois <b>validée</b>, elle passera au vert, avec un retour écrit rien que pour toi.
+                Ce que tu rédiges part chez ton professeur. Tant qu'il ne l'a pas relu, la pastille de l'étape est <b>hachurée de vert</b>. Une fois ta réponse <b>validée</b>, elle passe au vert plein, avec un retour écrit rien que pour toi.
               </div>
             </div>
           </div>
@@ -1079,9 +1100,9 @@
             </div>
 
             <!-- « À RETENIR » MASQUÉ — mécanisme présenté en 1.1, mis en action ici.
-                 Le bouton reste inactif tant que l'exercice n'est pas fait. -->
+                 Tant que l'exercice n'est pas fait, le bouton emmène à la question oubliée. -->
             <div class="block-label">Le bilan de l'étape</div>
-            <p style="font-size:14.5px;margin:2px 0 8px">Voici le premier <b>« à retenir » masqué</b> de l'année, celui qu'on t'annonçait à l'étape 1.1. Tant que l'exercice ci-dessus n'est pas terminé, la ligne grise en dessous te dit ce qu'il reste à répondre ; le bilan s'ouvre tout seul ensuite.</p>
+            <p style="font-size:14.5px;margin:2px 0 8px">Voici le premier <b>« à retenir » masqué</b> de l'année, celui qu'on t'annonçait à l'étape 1.1. Il attend que tu aies tout choisi ci-dessus, puis touché <b>Vérifier</b>. En attendant, le bouton 🔒 te dit combien de réponses il manque&nbsp;: touche-le, il t'y emmène. Le bilan s'ouvre tout seul ensuite.</p>
             <div style="margin:2px 0 4px"><button class="btn" data-reveal-bilan>🎯 Afficher le « à retenir »</button></div>
             <div class="bilan-wrap" data-bilan-wrap hidden>
               <div class="block-label">À retenir<span class="niv" style="margin-left:8px">★★ <b>à savoir</b></span></div>
@@ -2432,7 +2453,7 @@
                  Elles servent, avec les photos « après » de 4.3, à juger le
                  remontage — 11/10/2026. -->
             <div class="block-label">La machine avant le démontage</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+            <div data-un-suffit style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
               <div class="field" data-depot data-depot-code="SYS-AV1">
                 <span class="field-type">Photo avant · 1</span>
                 <div class="depot-zone">
@@ -2787,7 +2808,7 @@
             <p style="font-size:13.5px;color:var(--ink-soft);margin:4px 0 10px">⚠️ On photographie du matériel, pas des gens. Cadre la machine, rien d'autre.</p>
 
             <div class="block-label">La machine après le remontage</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+            <div data-un-suffit style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
               <div class="field" data-depot data-depot-code="SYS-AP1">
                 <span class="field-type">Photo après · 1</span>
                 <div class="depot-zone">
@@ -3026,7 +3047,7 @@
 })();
 </script>
 <script src="../assets/js/carte-reseau.js?v=14"></script>
-<script src="../assets/js/sequence-snt.js?v=69"></script>
+<script src="../assets/js/sequence-snt.js?v=71"></script>
 <!-- Rappels d'entrée de séance : allumés le 15/11/2026 (data-rappels="actif" sur <body>), questions reprises des QCM validés de la page, images à auditer par Loïc -->
 <script src="../assets/js/rappels-rendu.js?v=2"></script>
 <script src="../assets/js/rappels/snt-t0.js?v=1"></script>

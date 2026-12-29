@@ -69,7 +69,8 @@
   .pip.doing{background:conic-gradient(var(--link) 50%,transparent 0);border-color:var(--link)}
   .pip.wait{background:var(--wait-wash);border-color:var(--wait)} .pip.done{background:var(--ok);border-color:var(--ok)}
   /* rendu, pas encore relu — le troisième état manquait à la légende (24/08/2026) */
-  .pip.rendu{background:var(--bg);border-color:var(--ok);border-style:dashed}
+  .pip.rendu{background:var(--hachure);border-color:var(--ok)}
+  .pip.reprendre{background:var(--err);border-color:var(--err)} .pip.enplus{border-style:dashed}
 
   /* SÉANCE */
   section.seance{padding:38px 0 8px;position:relative}
@@ -324,7 +325,7 @@
   .verdict{margin-top:10px;font-size:13.5px;padding:9px 12px;border-radius:9px;display:none}
   .verdict.show{display:block}
   .verdict.ok{background:var(--ok-wash);color:#0c5c42;border:1px solid var(--ok)}
-  .verdict.wait{background:var(--wait-wash);color:#7a5400;border:1px solid var(--wait)}
+  .verdict.wait,.verdict.presque{background:var(--wait-wash);color:#7a5400;border:1px solid var(--wait)}
   .verdict.no{background:var(--err-wash);color:#8f2a22;border:1px solid var(--err)}
   .verdict.amb{background:#fdecdf;color:#8a4b16;border:1px solid #e0975a}
   .verdict.diag{background:var(--link-wash);color:#22357f;border:1px solid #b9c4ef}
@@ -1815,3 +1816,40 @@ details.corrige-prof>.cp-x{padding:0 12px 12px}
 
 /* « ↺ Refaire » d'un exercice, posé juste après « Vérifier » (28/11/2026) */
 .refaire-exo{margin-left:8px}
+
+/* ============================================================
+   LE CADRE DIT OÙ ON EN EST (29/12/2026), pages avec <body data-cadres>
+   Mêmes couleurs que .pip et que le menu : gris, bleu, vert hachuré, vert. Le mot
+   est toujours écrit : la couleur seule ne suffit jamais. L'état est posé
+   par cadresMaj() dans sequence-snt.js.
+   ============================================================ */
+.legend .leg-cadre{flex:1 1 100%;color:var(--ink)}
+body[data-cadres] [data-etat]{--et:var(--ink-soft);--et-trait:var(--ink-faint);--et-fond:var(--surface-2);
+  position:relative;border:2px solid var(--et-trait);border-radius:14px;margin-top:30px}
+body[data-cadres] [data-etat]::before{content:attr(data-etat-mot);position:absolute;z-index:1;top:-14px;left:14px;
+  background:var(--et);color:#fff;font:600 13px/1 "Inter",system-ui,sans-serif;padding:7px 13px;border-radius:99px;white-space:nowrap}
+body[data-cadres] [data-etat="encours"]{--et:var(--link);--et-trait:var(--link);--et-fond:var(--link-wash)}
+body[data-cadres] [data-etat="attente"]{--et:var(--ok);--et-trait:var(--ok);--et-fond:var(--ok-wash);border-style:dashed}
+body[data-cadres] [data-etat="attente"]::before{color:var(--ok);padding-left:32px;box-shadow:inset 0 0 0 1.5px var(--ok);
+  background:var(--hachure) left/22px 100% no-repeat,#fff}
+body[data-cadres] [data-etat="fait"]{--et:var(--ok);--et-trait:var(--ok);--et-fond:var(--ok-wash)}
+body[data-cadres] [data-etat="reprendre"]{--et:var(--err);--et-trait:var(--err);--et-fond:var(--err-wash)}
+body[data-cadres] [data-etat="enplus"]{border-style:dashed}
+body[data-cadres] [data-etat="enplus"]::before{background:#fff;color:var(--ink-soft);box-shadow:inset 0 0 0 1.5px var(--ink-faint)}
+body[data-cadres] .field[data-etat],body[data-cadres] .perso[data-etat],body[data-cadres] .qcmbox[data-etat],
+body[data-cadres] .elements[data-etat],body[data-cadres] .rappel-porte[data-etat]{padding:22px 14px 14px;background:#fff}
+body[data-cadres] .qcmbox[data-etat] .qcm-lanceur{margin:0}
+@media (max-width:560px){body[data-cadres] .qcmbox[data-etat] .qcm-lanceur{flex-wrap:wrap}}
+/* l'étiquette dépasse du cadre par le haut : elle ne passe pas sous la barre */
+body[data-cadres] [data-etat]{scroll-margin-top:calc(var(--barre-h) + 28px)}
+/* une définition à écrire : sa gouttière était un ::before, pris par l'étiquette */
+body[data-cadres] .glosmot[data-etat]{overflow:visible;padding:22px 16px 14px 0;
+  background:linear-gradient(90deg,var(--glo-wash) 46px,#fff 46px)}
+body[data-cadres] .glosmot[data-etat]::before{margin:0;grid-area:auto}
+body[data-cadres] .glosmot[data-etat]::after{top:24px}
+@media (max-width:560px){body[data-cadres] .glosmot[data-etat]{background:linear-gradient(90deg,var(--glo-wash) 36px,#fff 36px)}}
+body[data-cadres] [data-etat][tabindex="-1"]:focus{outline:none}
+@keyframes cadre-montre{0%,100%{box-shadow:0 0 0 0 rgba(36,69,199,0)}30%{box-shadow:0 0 0 7px rgba(36,69,199,.28)}}
+body[data-cadres] [data-montre]{animation:cadre-montre 1.1s 2}
+@media (prefers-reduced-motion:reduce){body[data-cadres] [data-montre]{animation:none;box-shadow:0 0 0 5px rgba(36,69,199,.28)}}
+@media print{body[data-cadres] [data-etat]::before{display:none}}

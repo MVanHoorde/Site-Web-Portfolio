@@ -12,9 +12,9 @@
 <script src="../assets/js/progression.js?v=37"></script>
 <script src="../assets/js/seances-snt.js?v=16"></script>
 <script src="../assets/js/verrou-snt.js?v=3"></script>
-<link rel="stylesheet" href="../assets/css/sequence-snt.css?v=56">
+<link rel="stylesheet" href="../assets/css/sequence-snt.css?v=58">
 
-</head><body data-rappels="actif" data-sequence="snt-t1">
+</head><body data-rappels="actif" data-sequence="snt-t1" data-cadres>
 
 <header class="masthead">
   <div class="wrap">
@@ -58,10 +58,13 @@
 </nav>
 <div class="wrap">
   <div class="legend">
+    <span class="leg-cadre">Un <b>cadre avec une étiquette</b>, c'est une question à faire. Sa couleur te dit où tu en es :</span>
     <span class="dot"><span class="pip"></span>À faire</span>
     <span class="dot"><span class="pip doing"></span>En cours</span>
-    <span class="dot"><span class="pip wait"></span>En attente de correction</span>
-    <span class="dot"><span class="pip done"></span>Validé — tu peux aider un camarade</span>
+    <span class="dot"><span class="pip rendu"></span>Rendu, pas encore relu</span>
+    <span class="dot"><span class="pip done"></span>Fait</span>
+    <span class="dot"><span class="pip reprendre"></span>À reprendre</span>
+    <span class="dot"><span class="pip enplus"></span>En plus, si tu veux</span>
   </div>
 
 
@@ -733,7 +736,7 @@
             <a href="https://www.canal-u.tv/chaines/cemu/cours-de-culture-numerique-2014-2015/02a-histoire-de-l-internet-cn14-15" target="_blank" rel="noopener">Canal-U — Histoire de l'Internet (cours)</a>
           </div>
 
-          <div class="field free" data-focus style="margin-top:12px;background:#fff"
+          <div class="field free" data-focus style="background:#fff"
                data-focus-titre="Le datagramme de Louis Pouzin"
                data-focus-question="Explique avec tes mots ce qu'est le <b>datagramme</b>, et pourquoi on peut dire que TCP/IP « doit beaucoup » à Louis Pouzin."
                data-focus-max="1000" data-focus-min="20" data-focus-code="NET-R1">
@@ -2939,9 +2942,11 @@
                   else{s.classList.add('bad');}
                 });
                 if(ok===all.length){
-                  verdict('ok','✅ Schéma complet et juste — étape validée.');
-                  var step=root.closest('[data-step]'); if(step){step.classList.remove('is-wait');step.classList.add('is-done');}
-                  document.dispatchEvent(new Event('etape-validee'));
+                  verdict('ok','✅ Schéma complet et juste.');
+                  root.querySelector('[data-echeck]').dispatchEvent(new CustomEvent('exo-fini',{bubbles:true}));
+                  /* l'annonce part de l'étape : la garde de fin d'étape la voit, et dit ce qui manque */
+                  var step=root.closest('[data-step]');
+                  if(step){step.classList.remove('is-wait');step.classList.add('is-done');step.dispatchEvent(new CustomEvent('etape-validee',{bubbles:true}));}
                 } else {
                   verdict('no','Presque : les cases en rouge sont à revoir ('+ok+' / '+all.length+').');
                 }
@@ -4512,7 +4517,7 @@
 ]
 </script>
 <script src="../assets/js/carte-reseau.js?v=14"></script>
-<script src="../assets/js/sequence-snt.js?v=69"></script>
+<script src="../assets/js/sequence-snt.js?v=71"></script>
 <!-- Rappels d'entrée de séance : allumés le 15/11/2026 (data-rappels="actif" sur <body>), questions reprises des QCM validés de la page, images à auditer par Loïc -->
 <script src="../assets/js/rappels-rendu.js?v=2"></script>
 <script src="../assets/js/rappels/snt-t1.js?v=1"></script>

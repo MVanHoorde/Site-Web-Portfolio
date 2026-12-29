@@ -153,6 +153,38 @@ foi sur celui gardé en mémoire.
   doit avoir **au moins un geste** qui la valide (terminale c2, bilan : un
   tableau sans case à remplir ne se validait jamais — un bouton `.lu` suffit).
 
+- 🔴 **Chaque question dit où elle en est** (29/12/2026, décision de Loïc pour
+  **toute la SNT** : « les élèves passaient à côté des questions »). La page porte
+  `<body data-sequence="…" data-cadres>` ; le moteur encadre alors chaque question
+  et y pose une étiquette : ○ À faire · ◐ En cours · ✓ Rendu, pas encore relu
+  (vert **hachuré**, comme dans le menu) · ✓ Fait · ↺ À reprendre · + En plus.
+  Rien à écrire à la main : `cadresMaj()` reconnaît réponse rédigée, QCM, activité,
+  réponse personnelle, dépôt, fiches d'élément, relevé, rappel de mémoire, et le
+  `.field` qui porte des trous, des menus, un tri, des étiquettes ou le schéma à
+  reconstituer. À respecter en écrivant une page :
+  - la **légende** commence par la ligne `.leg-cadre` et reprend les **mêmes six
+    mots** que les étiquettes (`pip`, `doing`, `rendu`, `done`, `reprendre`, `enplus`) ;
+  - un exercice vit dans un `.field` à lui, **jamais** dans celui d'un autre ;
+  - plusieurs dépôts dont un seul est demandé : `data-un-suffit` sur leur grille ;
+  - un nouveau type d'exercice annonce sa fin par
+    `el.dispatchEvent(new CustomEvent('exo-fini',{bubbles:true}))`, **avant**
+    `etape-validee`, et s'ajoute à `CADRE_EXO` et `CADRE_TRACE` (`sequence-snt.js`) ;
+  - pas de cadre sur ce qui n'est pas une question : nuancier, potence, vidéo, notes ;
+  - l'étiquette ne dit que ce qui est **prouvé** : « Rendu » quand la base a reçu la
+    réponse (`data-envoi="ok"`), « En cours » si l'envoi, le partage ou la photo a
+    échoué, et « En cours » tant que « Vérifier » n'est pas touché. Pour cela, le
+    clic laisse une trace à côté de la saisie (`…/menus-N-ok`, `…/etiq-N-ok`,
+    `…/cloze-N-ok`) : `1` vérifié et juste, `0` vérifié et faux, `m` modifié depuis ;
+  - une activité de bonus placée **hors d'une étape** se range sous
+    `bonus/act-<identifiant>` : son identifiant doit être unique dans la page ;
+  - un script qui change l'état d'une question sans passer par le moteur envoie
+    `document.dispatchEvent(new CustomEvent('cadre-maj'))` : l'étiquette et la phrase
+    « il te reste… » se recalculent ;
+  - « À faire » ne veut pas dire « bloquant » : un dépôt, un relevé, un rappel de
+    mémoire, un tri ou le schéma n'empêchent **pas** l'étape de se valider.
+  Posé sur t0, t1 et m1 ; t2 le prend avec sa nouvelle version. Les pages t3 à t7, encore sur l'ancien moteur, le
+  prennent **à leur reconstruction**.
+
 ### Éléments transverses
 
 - **Verrouillage progressif** : une séance se débloque quand la précédente est

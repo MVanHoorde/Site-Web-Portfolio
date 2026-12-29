@@ -254,7 +254,11 @@
     var neuf = false;
     if(v && v.etapes && typeof v.etapes === 'object')
       Object.keys(v.etapes).forEach(function(k){
-        if(!(k in ETAT.etapes) && !oublie(k)){ ETAT.etapes[k] = v.etapes[k]; neuf = true; }
+        if(!(k in ETAT.etapes) && !oublie(k)){ ETAT.etapes[k] = v.etapes[k]; neuf = true; return; }
+        /* une réponse revenue avant l'état a validé l'étape sans son score :
+           celui de la base reste (29/12/2026) */
+        var ici = ETAT.etapes[k], la = v.etapes[k];
+        if(ici && ici.fait && !ici.score && la && la.score){ ici.score = la.score; ici.juste = la.juste; }
       });
     if(v && v.champs && typeof v.champs === 'object')
       Object.keys(v.champs).forEach(function(k){
@@ -263,12 +267,28 @@
     if(v && v.vu_le && !ETAT.vu_le) ETAT.vu_le = v.vu_le;
     return neuf;
   }
+  /* les étapes déjà faites en base AVANT cette visite : seul moyen de
+     distinguer un travail ancien de ce que l'élève vient de valider */
+  var FAITES = null;
   function premiereLecture(v){
+    if(!FAITES){
+      FAITES = {};
+      var e = (v && v.etapes) || {};
+      Object.keys(e).forEach(function(k){ if(e[k] && e[k].fait) FAITES[k] = true; });
+    }
     var neuf = fusionner(v);
     var avant = charge;
     charge = 'ok';
     /* la page a été dessinée sans la base : on lui dit de se remettre à jour */
     if(avant === 'echec' && neuf) document.dispatchEvent(new CustomEvent('etat-recharge'));
+    if(avant === 'echec') document.dispatchEvent(new CustomEvent('etat-lu'));
+  }
+  /* Pendant une reprise, la page rejoue des validations : elle ne réécrit
+     pas une étape déjà faite. Rouvrir une page remplaçait le score d'une
+     étape par celui du dernier exercice recorrigé, ou par rien. */
+  var reprise = 0;
+  function enReprise(f){
+    return function(){ reprise++; try{ return f.apply(this, arguments); } finally{ reprise--; } };
   }
 
   function ecrireMaintenant(){
@@ -366,6 +386,10 @@
     });
   }
 
+  /* Score obtenu pendant la visite dans une étape que la garde a refusée :
+     si la base, revenue après une panne, dit l'étape déjà faite, c'est ce
+     score-là, le plus récent, qui compte (29/12/2026). */
+  var ATTENTE = {};
   function noter(step, juste, score){
     if(!SEQ || !step) return;
     var k = cle(step); if(!k) return;
@@ -375,6 +399,15 @@
                   juste:(juste === true ? true : (juste === false ? false : null)),
                   score:(score || null) };
     var avant = ETAT.etapes[k];
+    var attend = ATTENTE[k]; ATTENTE[k] = null;
+    if(avant && avant.fait){
+      if(reprise){
+        if(!attend) return;
+        val.score = attend.score; val.juste = attend.juste;
+      }
+      /* renvoyer une réponse ne doit pas effacer le score d'un autre exercice */
+      if(!val.score && avant.score){ val.score = avant.score; val.juste = avant.juste; }
+    }
     if(avant && avant.fait === val.fait && avant.juste === val.juste
              && avant.score === val.score) return;              /* rien de neuf */
     ETAT.etapes[k] = val;
@@ -396,6 +429,7 @@
   function oublier(step){
     if(!SEQ || !step) return;
     var k = cle(step); if(!k) return;
+    ATTENTE[k] = null;
     var change = false;
     /* retenu jusqu'à la prochaine écriture : sinon la fusion avec la base
        ressusciterait ce que l'élève vient d'effacer */
@@ -459,6 +493,7 @@
        · QCM (sauf data-facultatif)      → data-fait (posé à la fin)
        · menus à « Vérifier »            → chaque menu sur sa bonne réponse
        · étiquettes à poser              → chaque étiquette .juste
+       · activité de snt-activites.js    → data-fait (posé quand elle est finie)
      Tout autre composant garde son ancien comportement : un type oublié
      ici ne peut donc bloquer personne. Rien de ce qui vit dans un « pour
      aller plus loin » ne compte. Et une étape déjà enregistrée comme faite
@@ -466,7 +501,7 @@
   var HORS = 'details, .bonus-wrap, .bonus, .plus-loin';
   function restant(step){
     /* n : le nombre d'exercices jugés, finis ou non */
-    var r = { redac:0, trous:0, qcm:0, menus:0, etiq:0, n:0 };
+    var r = { redac:0, trous:0, qcm:0, menus:0, etiq:0, activ:0, n:0 };
     function compte(el){ return el.closest('[data-step]') === step && !el.closest(HORS); }
     Array.prototype.forEach.call(step.querySelectorAll('[data-focus]'), function(f){
       if(!compte(f)) return; r.n++;
@@ -484,12 +519,18 @@
     Array.prototype.forEach.call(step.querySelectorAll('[data-check-diagram]'), function(btn){
       var f = btn.closest('.field'); if(!f || !compte(btn)) return;
       var sels = f.querySelectorAll('select[data-correct]'); if(!sels.length) return; r.n++;
-      if(Array.prototype.some.call(sels, function(s){ return s.value !== s.dataset.correct; })) r.menus++;
+      if(Array.prototype.some.call(sels, function(s){ return s.value !== s.dataset.correct; })
+         || (document.body.hasAttribute('data-cadres') && f.dataset.menusJustes !== '1')) r.menus++;
     });
     Array.prototype.forEach.call(step.querySelectorAll('[data-etiquettes]'), function(j){
       if(!compte(j)) return;
       var n = j.querySelectorAll('[data-zone]').length; if(!n) return; r.n++;
       if(j.querySelectorAll('[data-etiq].juste').length < n) r.etiq++;
+    });
+    /* Activités déclaratives (assets/js/snt-activites.js, 28/12/2026). */
+    Array.prototype.forEach.call(step.querySelectorAll('[data-activite]'), function(a){
+      if(!compte(a) || a.hasAttribute('data-facultatif')) return; r.n++;
+      if(a.dataset.fait !== '1') r.activ++;
     });
     return r;
   }
@@ -499,11 +540,14 @@
     m(r.redac, 'réponse à rédiger', 'réponses à rédiger');
     m(r.trous, 'texte à trous à vérifier', 'textes à trous à vérifier');
     m(r.qcm,   'QCM à faire', 'QCM à faire');
-    m(r.menus, 'tableau de menus à compléter juste', 'tableaux de menus à compléter juste');
+    if(document.body.hasAttribute('data-cadres'))
+      m(r.menus, 'tableau de menus à compléter juste, puis à vérifier', 'tableaux de menus à compléter juste, puis à vérifier');
+    else m(r.menus, 'tableau de menus à compléter juste', 'tableaux de menus à compléter juste');
     m(r.etiq,  'jeu d’étiquettes à placer juste', 'jeux d’étiquettes à placer juste');
+    m(r.activ, 'activité à finir', 'activités à finir');
     return p.join(', ');
   }
-  function total(r){ return r.redac + r.trous + r.qcm + r.menus + r.etiq; }
+  function total(r){ return r.redac + r.trous + r.qcm + r.menus + r.etiq + r.activ; }
   function majReste(step, r){
     var z = step.querySelector(':scope > .etape-reste');
     var n = total(r);
@@ -527,6 +571,7 @@
     var r = restant(st);
     majReste(st, r);
     if(!total(r)) return;
+    if(!reprise && cle(st) && scoreDe(st)) ATTENTE[cle(st)] = { score:scoreDe(st), juste:justeDe(st) };
     e.stopImmediatePropagation();
     /* toggle et non remove : rien n'est écrit si la classe est absente
        (le MutationObserver des .steps se réveille à chaque écriture) */
@@ -555,6 +600,18 @@
   ['etat-restaure','reponses-rehydratees'].forEach(function(ev){
     document.addEventListener(ev, function(){ setTimeout(reevaluer, 0); });
   });
+  /* La phrase « il te reste » n'était calculée qu'à la validation : elle
+     réclamait encore des réponses déjà rendues (29/12/2026). Là où elle est
+     affichée, elle suit maintenant le travail. */
+  function recompter(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-step] > .etape-reste'), function(z){
+      var st = z.parentNode;
+      if(!st.classList.contains('is-done')) majReste(st, restant(st));
+    });
+  }
+  ['cadre-maj','activite-maj','etat-restaure','reponses-rehydratees'].forEach(function(ev){
+    document.addEventListener(ev, function(){ setTimeout(recompter, 0); });
+  });
 
   global.EtatSNT = {
     actif      : function(){ return !!SEQ; },
@@ -570,6 +627,11 @@
     etapes     : function(){ return ETAT.etapes; },
     champs     : function(){ return ETAT.champs; },
     vuLe       : function(){ return ETAT.vu_le; },
+    /* la base a-t-elle vraiment répondu ? (la promesse charge, elle, se
+       résout aussi quand la lecture a raté) */
+    lu         : function(){ return charge === 'ok'; },
+    faiteEnBase: function(k){ return !!(FAITES && FAITES[k]); },
+    enReprise  : enReprise,
     /* Vrai si le dernier passage remonte à plus de N heures. Sert au
        hub : sous le seuil on replace en silence, au-dessus on
        présentera la carte de reprise (seuil retenu : 2 h). */
@@ -767,15 +829,50 @@
     EtatSNT.noterChamps(k, Array.prototype.map.call(field.querySelectorAll('select'),
       function(s){ return s.value; }));
   }
+  /* 29/12/2026, pages à cadres : le clic sur « Vérifier » laisse sa trace
+     (…/menus-N-ok). '1' : tout juste ; '0' : vérifié, mais faux ; 'm' :
+     retouché depuis ; '' : refait. Sans elle, des menus justes jamais
+     vérifiés revenaient « Fait » : la page donnait la réponse. */
+  var CADRES=document.body.hasAttribute('data-cadres');
+  function menusTrace(field,v){
+    if(!CADRES || field.dataset.sansCompter) return;
+    var k=menusCle(field); if(k) EtatSNT.noterChamps(k+'-ok',[v]);
+  }
+  function menuRetouche(field,s){
+    if(!CADRES) return;
+    if(field.dataset.menusVus!=='1'){
+      /* trace vide = touché avec ce moteur, jamais vérifié. Sans aucune trace,
+         ce sont des menus d'avant les cadres : restaurer() les compte. */
+      menusTrace(field,'');
+      return;
+    }
+    s.classList.toggle('ok',false); s.classList.toggle('no',false);
+    delete field.dataset.menusJustes;
+    /* « les menus en rouge sont à revoir » ne vaut que s'il en reste un rouge */
+    if(!field.querySelector('select.no')){
+      var v=field.querySelector('.verdict'); if(v && v.textContent){ v.className='verdict'; v.textContent=''; }
+    }
+    menusTrace(field, field.dataset.menusVerifies==='1' ? 'm' : '');
+    cadreSigne();
+  }
   document.querySelectorAll('[data-check-diagram]').forEach(function(btn){
     var champ=btn.closest('.field'); if(!champ) return;
     champ.querySelectorAll('select').forEach(function(s){
-      s.addEventListener('change',function(){ menusNoter(champ); });
+      s.addEventListener('change',function(){ menusNoter(champ); menuRetouche(champ,s); });
     });
     btn.addEventListener('click',function(){
       var field=btn.closest('.field');menusNoter(field);var sels=Array.from(field.querySelectorAll('select'));var all=true;
       sels.forEach(function(s){var ok=s.value===s.dataset.correct;s.classList.toggle('ok',ok);s.classList.toggle('no',!ok);if(!ok)all=false;});
-      if(all){verdict(field,'ok','✅ Tout est juste — étape validée.');markDone(btn);}
+      if(all) field.dataset.menusJustes='1'; else delete field.dataset.menusJustes;
+      /* menusVus : « Vérifier » touché ; menusVerifies : touché avec tous les
+         menus choisis. Le « à retenir » attend le second. */
+      field.dataset.menusVus='1';
+      if(sels.every(function(s){ return s.value; })) field.dataset.menusVerifies='1';
+      menusTrace(field,all?'1':'0');
+      if(all){verdict(field,'ok','✅ Tout est juste — étape validée.');markDone(btn);
+        /* la garde de fin d'étape a pu refuser : ne pas dire le contraire */
+        var st=stepOf(btn);
+        if(CADRES && !(st && st.classList.contains('is-done'))) verdict(field,'ok','✅ Tout est juste.');}
       else{verdict(field,'no','Pas tout à fait : les menus en rouge sont à revoir.');}
     });
     /* ↺ Refaire cet exercice (28/11/2026) : même geste que pour les textes à
@@ -791,7 +888,8 @@
         s.classList.toggle('ok',false); s.classList.toggle('no',false);
       });
       var v=champ.querySelector('.verdict'); if(v && v.textContent){ v.className='verdict'; v.textContent=''; }
-      menusNoter(champ);
+      delete champ.dataset.menusJustes; delete champ.dataset.menusVerifies; delete champ.dataset.menusVus;
+      menusNoter(champ); menusTrace(champ,''); cadreSigne();
       refaire.hidden=true;
       var s0=champ.querySelector('select'); if(s0) s0.focus();
     });
@@ -1236,6 +1334,8 @@
       if(n) s.innerHTML=texteReste(n); else s.remove();
     });
   }
+  /* les cadres colorés vivent dans un autre bloc de ce fichier : on lui fait signe */
+  function cadreSigne(){ document.dispatchEvent(new CustomEvent('cadre-maj')); }
   function echapper(t){return String(t).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
 
   var memoireReponses = {};   /* en mémoire JS uniquement — jamais en localStorage */
@@ -1296,15 +1396,20 @@
     /* L'étape n'est faite qu'à la DERNIÈRE question rédigée (voir
        questionsRestantes) ; le message le dit tant qu'il en reste. */
     var reste = questionsRestantes(champ);
-    function finir(){ showReveal(champ); majReste(champ); if(!reste) markDone(champ); }
+    function finir(){ showReveal(champ); majReste(champ); if(!reste) markDone(champ); cadreSigne(); }
+    /* data-envoi : 'cours', 'ok' ou 'echec'. Le cadre coloré ne dit « Rendu »
+       que sur 'ok' (29/12/2026) : un envoi raté passait pour rendu. */
+    delete champ.dataset.envoi;
     if(BASE && code){
+      champ.dataset.envoi = 'cours';
       /* On quitte l'état « à refaire » dès le nouvel envoi : sans cela
          le bouton resterait visible et l'élève pourrait renvoyer en
          boucle la même copie. */
       champ.classList.remove('a-refaire');
-      verdict(champ,'wait', PERSO ? '⏳ Envoi en cours…' : '⏳ Réponse envoyée. Relecture en cours — ton professeur la verra.');
+      verdict(champ,'wait', PERSO || CADRES ? '⏳ Envoi en cours…' : '⏳ Réponse envoyée. Relecture en cours — ton professeur la verra.');
       var s=stepOf(champ); if(s && !reste && !PERSO)s.classList.add('is-wait');
       BASE.envoyerReponse(code, texte).then(function(){
+        champ.dataset.envoi = 'ok';
         verdict(champ,'ok', PERSO
           ? '✅ Réponse enregistrée.'+(reste ? resteAFaire(reste) : ' Tu peux passer à la suite.')
           : reste
@@ -1314,7 +1419,13 @@
         /* rendu, mais pas encore relu : pastille hachurée (voir CSS) */
         var se=stepOf(champ); if(se && !reste && !PERSO) se.classList.add('attente-corr');
       }).catch(function(e){
-        verdict(champ,'ok', (document.body.getAttribute('data-fiche')==='non'
+        /* l'invité n'a rien raté : sa réponse vaut pour la séance */
+        if(/PAS_INSCRIT|PAS_DE_SESSION/.test(String(e && e.message || e))) delete champ.dataset.envoi;
+        else champ.dataset.envoi = 'echec';
+        if(CADRES && champ.dataset.envoi==='echec')
+          verdict(champ,'presque','⚠️ Ta réponse n’est <b>pas encore partie</b> (connexion ?). Elle est toujours là : touche « Modifier ma réponse », puis « Valider » pour la renvoyer.'
+            +(reste?resteAFaire(reste):''));
+        else verdict(champ,'ok', (document.body.getAttribute('data-fiche')==='non'
           ? '✅ Réponse gardée pour cette séance. (Enregistrement indisponible : garde la page ouverte.)'
           : '✅ Réponse gardée pour cette séance. (Enregistrement indisponible : pense à télécharger ta fiche.)')
           +(reste?resteAFaire(reste):''));
@@ -1425,7 +1536,7 @@
     if(!codes.length) return;
     BASE.mesReponses(codes).then(function(lignes){
       mesCopies = lignes || [];
-      mesCopies.forEach(appliquerCopie);
+      mesCopies.forEach(window.EtatSNT && EtatSNT.enReprise ? EtatSNT.enReprise(appliquerCopie) : appliquerCopie);
       afficherHistorique(codes, mesCopies);
       /* la garde de fin d'étape réexamine les étapes que ces réponses complètent */
       document.dispatchEvent(new CustomEvent('reponses-rehydratees'));
@@ -1530,6 +1641,7 @@
     var echo = champ.querySelector('[data-focus-echo]');
     if(echo){ echo.textContent = texte; echo.style.display = 'block'; }
     var action = champ.querySelector('.gaction'); if(action) action.style.display = 'none';
+    champ.dataset.envoi = 'ok';          /* elle vient de la base : elle est bien partie */
     champ.classList.add('rempli');
     var mot = champ.dataset.glossaire || (champ.closest('[data-glossaire]') || {dataset:{}}).dataset.glossaire;
     if(mot) glossaire[mot] = texte;
@@ -1544,7 +1656,13 @@
       verdict(champ, classeVerdict(verd), rendreRetour(r));
       majReste(champ);
       if(!questionsRestantes(champ)) markDone(champ);
-      var sc=stepOf(champ); if(sc) sc.classList.remove('attente-corr');
+      /* hachurée tant qu'une autre réponse de l'étape attend sa relecture */
+      var sc=stepOf(champ);
+      if(sc) sc.classList.toggle('attente-corr', !PERSO && sc.classList.contains('is-done') &&
+        Array.prototype.some.call(sc.querySelectorAll('[data-focus][data-focus-code].rempli'), function(f){
+          return f!==champ && !f.classList.contains('corrige') && !f.classList.contains('a-refaire')
+              && f.dataset.envoi==='ok' && !f.closest('details, .bonus-wrap, .bonus, .plus-loin');
+        }));
     } else if(r.statut === 'signale'){
       /* À refaire. La classe 'a-refaire' rouvre le bouton d'envoi :
          sans elle, la règle CSS '.rempli .gaction{display:none}'
@@ -1976,7 +2094,8 @@
       BASE.partager(code, texte).then(function(){
         ta.readOnly=true;
         note.textContent='✅ Merci — ta réponse nourrit la discussion de classe.';
-        persoValide(box); marquerPartage(box);
+        delete box.dataset.envoi;
+        persoValide(box); marquerPartage(box); cadreSigne();
       }).catch(function(e){
         /* Deux échecs très différents, et les confondre serait une
            faute d'accueil. L'invité SANS COMPTE n'a rien raté : le
@@ -1991,6 +2110,7 @@
             : '✅ Gardé pour cette séance — pense à télécharger ta fiche en fin d\'heure.';
         }else{
           btn.disabled=false;
+          box.dataset.envoi='echec';
           note.textContent = document.body.getAttribute('data-fiche')==='non' ? '⚠️ Enregistrement indisponible. Ton texte est toujours là : réessaie.'
             : '⚠️ Enregistrement indisponible. Ton texte est toujours là : réessaie, ou télécharge ta fiche en fin d\'heure.';
         }
@@ -2330,13 +2450,16 @@
     var c = el.cloneNode(true);
     var o = el.querySelectorAll('select'), k = c.querySelectorAll('select');
     for(var i=0; i<o.length && i<k.length; i++) k[i].value = o[i].value;
+    /* même chose pour un <textarea> : son clone repart du texte d'origine */
+    o = el.querySelectorAll('textarea'); k = c.querySelectorAll('textarea');
+    for(i=0; i<o.length && i<k.length; i++) k[i].value = o[i].value;
     return c;
   }
 
   /* les tableaux de repères et la frise corrigée, recopiés tels quels */
   function collectReperes(sec){
     var out=[];
-    sec.querySelectorAll('table.doc-table').forEach(function(t){
+    sec.querySelectorAll('table.doc-table,table.ac-releve').forEach(function(t){
       /* la correction d'un tri, un tableau de bonus : pas sur la fiche.
          🔴 .reveal et non [data-reveal] : le moteur pose data-reveal="1" sur la
          SECTION elle-même, et ce filtre écartait tous les tableaux (13/09/2026) */
@@ -2593,7 +2716,7 @@
   /* Un tableau ou un schéma que l'élève a complété : on fige ses saisies en
      texte. Sans ça, la fiche embarquerait des champs de formulaire vides. */
   function ficheFiger(noeud){
-    Array.prototype.slice.call(noeud.querySelectorAll('input')).forEach(function(i){
+    Array.prototype.slice.call(noeud.querySelectorAll('input,textarea')).forEach(function(i){
       var sp = document.createElement('span');
       sp.className = 'saisi';
       sp.textContent = (i.value || '').trim() || '…';
@@ -2804,9 +2927,9 @@
     var st = null, html = '';
     sec.querySelectorAll('[data-step][data-cle]').forEach(function(s){ if(s.getAttribute('data-cle') === cle) st = s; });
     if(!st) return '';
-    st.querySelectorAll('table.doc-table').forEach(function(t){
+    st.querySelectorAll('table.doc-table,table.ac-releve').forEach(function(t){
       if(t.closest('.tri-suite,.reveal,.bonus-wrap')) return;
-      if(!t.querySelector('input,select')) return;
+      if(!t.querySelector('input,select,textarea')) return;
       places.tables.push(t);
       var c = clonerAvecSaisie(t);
       c.querySelectorAll('.plustard').forEach(function(b){ b.remove(); });
@@ -4491,7 +4614,7 @@ function majLignes(){
 
     var txt;
     if(p.classList.contains('masque'))       txt='à venir';
-    else if(p.classList.contains('is-wait')) txt='en attente de correction';
+    else if(p.classList.contains('is-wait')) txt='envoi en cours';
     else if(att)                             txt='rendu · en attente';
     else if(p.classList.contains('is-done')) txt='validée';
     else txt='';
@@ -4919,7 +5042,9 @@ function initQcm(){
        valide rien et ne doit pas s'annoncer obligatoire, même posé sur une
        étape à valider. Ajouté pour l'audit ES du 12/09/2026, B2. */
     var sansEnjeu=box.hasAttribute('data-facultatif');
-    var obligatoire=!sansEnjeu && !!(etapeDuQcm && etapeDuQcm.hasAttribute('data-gate'));
+    /* 29/12/2026 : un QCM dans un « pour aller plus loin » n'est pas obligatoire
+       non plus, même quand l'étape qui le porte est à valider (m1, 1.1) */
+    var obligatoire=!sansEnjeu && !!(etapeDuQcm && etapeDuQcm.hasAttribute('data-gate')) && !box.closest('details,.bonus-wrap,.bonus,.plus-loin');
     lanceur.innerHTML='<span class="ql">✍️ QCM · '+data.length+(data.length>1?' questions':' question')+'</span>'+
                       '<span class="qcm-consigne" style="font-size:13.5px;color:'+(obligatoire?'#8a4c0c':'var(--ink-soft)')+'">'+
                       (sansEnjeu?"Sans enjeu&nbsp;: tu te testes, ça ne compte pas dans ta progression."
@@ -4972,6 +5097,7 @@ function qcmLireEnCours(box,champs){
 var qcmReduit=null;
 function jouerQcm(data,box,recap,lanceur,reprise){
   if(qcmReduit) qcmReduit();
+  box.dataset.encours='1';                 /* le cadre passe au bleu */
   var i=0, resultats=[];
   var bouton=lanceur.querySelector('button'), libelle=bouton.textContent;
   if(reprise){
@@ -5036,8 +5162,17 @@ function jouerQcm(data,box,recap,lanceur,reprise){
       c.textContent='Coche tout ce qui convient ('+q.r.length+' réponses), puis valide.';
       zone.appendChild(c);
     }
-    q.o.forEach(function(txt,k){
+    /* data-melange (28/12/2026) : les options sortent dans un ordre tiré au
+       hasard à chaque affichage. Deux voisins n'ont plus « la réponse B » en
+       commun. Les réponses restent notées par leur rang d'origine (data-k). */
+    var ordre=q.o.map(function(_,k){ return k; });
+    if(box.hasAttribute('data-melange')) for(var x=ordre.length-1;x>0;x--){
+      var y=Math.floor(Math.random()*(x+1)), z=ordre[x]; ordre[x]=ordre[y]; ordre[y]=z;
+    }
+    ordre.forEach(function(k){
+      var txt=q.o[k];
       var b=document.createElement('button');
+      b.dataset.k=k;
       b.type='button'; b.className='qopt'+(multi?' qmulti':'');
       /* Le libellé d'une option peut porter du balisage — <code> pour
          une adresse IP, <sup> pour « 1er ». La question (q.q) passait
@@ -5069,7 +5204,7 @@ function jouerQcm(data,box,recap,lanceur,reprise){
       v.textContent='Valider ma réponse';
       v.addEventListener('click',function(){
         var choisis=[];
-        $$('.qopt',pan).forEach(function(b,n){ if(b.classList.contains('coche')) choisis.push(n); });
+        $$('.qopt',pan).forEach(function(b){ if(b.classList.contains('coche')) choisis.push(+b.dataset.k); });
         repondre(choisis);
       });
       pan.appendChild(v);
@@ -5107,7 +5242,8 @@ function jouerQcm(data,box,recap,lanceur,reprise){
     qcmEnCours(box, resultats.map(function(r){ return r.choix; }));
     var estBonne = function(n){ return multi ? q.r.indexOf(n)>=0 : n===q.r; };
     var aChoisi  = function(n){ return multi ? k.indexOf(n)>=0 : n===k; };
-    $$('.qopt',pan).forEach(function(b,n){
+    $$('.qopt',pan).forEach(function(b){
+      var n=+b.dataset.k;
       b.disabled=true;
       b.classList.remove('coche');
       if(estBonne(n)) b.classList.add('bon');
@@ -5138,6 +5274,7 @@ function jouerQcm(data,box,recap,lanceur,reprise){
   function abandonner(){
     /* sortie sans validation : rien n'est enregistré, l'étape reste à faire */
     qcmEnCours(box, null);
+    delete box.dataset.encours;
     fondQcm.classList.remove('on');
     document.body.classList.remove('qcm-on');
     pan.innerHTML='';
@@ -5150,7 +5287,9 @@ function jouerQcm(data,box,recap,lanceur,reprise){
     var n=resultats.filter(function(r){return r.bon;}).length;
     var h='<div class="rh">Récapitulatif — '+n+' / '+data.length+' bonnes réponses</div>';
     data.forEach(function(q,k){
-      h+='<div class="rl">'+q.q+'<br><b>'+q.o[q.r]+'</b>'+(q.c?'<span class="comp">'+q.c+'</span>':'')+'</div>';
+      /* q.r peut être un tableau (« coche tout ce qui convient ») : le
+         récapitulatif affichait « undefined » (corrigé le 28/12/2026) */
+      h+='<div class="rl">'+q.q+'<br><b>'+[].concat(q.r).map(function(n){ return q.o[n]; }).join(' + ')+'</b>'+(q.c?'<span class="comp">'+q.c+'</span>':'')+'</div>';
     });
     recap.innerHTML=h; recap.style.display='block';
     lanceur.querySelector('button').textContent='Refaire le QCM';
@@ -5187,6 +5326,7 @@ function jouerQcm(data,box,recap,lanceur,reprise){
       etape.dataset.qcmScore=n+'/'+data.length;
       etape.dispatchEvent(new CustomEvent('etape-validee',{bubbles:true}));
     }
+    document.dispatchEvent(new CustomEvent('cadre-maj'));
     majBarre();
   }
   /* repris alors que toutes les questions avaient leur réponse : il ne
@@ -5210,8 +5350,22 @@ function clozeChamps(bloc){
 function clozeLire(bloc){
   return clozeChamps(bloc).map(function(e){ return e.value; });
 }
+/* Seulement dans les champs où l'élève n'a rien écrit PENDANT CETTE VISITE :
+   la base peut répondre après lui, et ses mots gagnent. Une valeur remise par
+   le navigateur (bouton Précédent) n'émet aucun événement : elle cède la place
+   à la base. Rend vrai s'il avait déjà tapé autre chose que ce qui revient. */
+['input','change'].forEach(function(ev){
+  document.addEventListener(ev,function(e){ if(e.target && e.target.closest && e.target.closest('.cloze')) e.target._tape=true; },true);
+});
 function clozeEcrire(bloc,valeurs){
-  clozeChamps(bloc).forEach(function(e,i){ if(i<valeurs.length) e.value=valeurs[i]; });
+  var tape=false;
+  clozeChamps(bloc).forEach(function(e,i){
+    if(i>=valeurs.length) return;
+    var vierge=e.tagName==='SELECT' ? (e.selectedIndex<=0 || !e.value) : (!e.value || e.value===e.defaultValue);
+    if(vierge || !e._tape) e.value=valeurs[i];
+    else if(e.value!==valeurs[i]) tape=true;
+  });
+  return tape;
 }
 function clozeCle(bloc){
   if(!window.EtatSNT || !EtatSNT.actif()) return null;
@@ -5223,6 +5377,13 @@ function clozeCle(bloc){
   if(bloc.dataset.cle) return k+'/'+bloc.dataset.cle;
   var freres=step.querySelectorAll('.cloze');
   return k+'/cloze-'+Array.prototype.indexOf.call(freres,bloc);
+}
+
+/* La trace d'un bloc de trous n'existe que s'il a été retouché : elle dit
+   alors s'il a été revérifié depuis. */
+function clozeTrace(bloc,v){
+  var k=cadresActifs() ? clozeCle(bloc) : null;
+  if(k && EtatSNT.champs()[k+'-ok']) EtatSNT.noterChamps(k+'-ok',[v]);
 }
 
 /* ---------- 4 bis. Étape validée à la première manipulation ----------
@@ -5351,16 +5512,36 @@ function initCloze(){
       $$('.num-trou',bloc).forEach(function(nb){ nb.hidden=true; });
       pied.innerHTML='';
       msg.innerHTML='';
-      delete bloc.dataset.essaisFaits; delete bloc.dataset.correctionForcee; delete bloc.dataset.verifie;
+      delete bloc.dataset.essaisFaits; delete bloc.dataset.correctionForcee; delete bloc.dataset.verifie; delete bloc.dataset.retouche;
       $$('[data-reveal-juste]',conteneur).forEach(function(r){ r.classList.toggle('show',false); });
       var bc=conteneur.querySelector('[data-voir-correction]'); if(bc) bc.hidden=true;
       var v=conteneur.querySelector('.verdict'); if(v && v.textContent){ v.className='verdict'; v.textContent=''; }
       var k=clozeCle(bloc); if(k && window.EtatSNT) EtatSNT.noterChamps(k, clozeLire(bloc));
+      clozeTrace(bloc,'');
       refaire.hidden=true;
       var premier=clozeChamps(bloc)[0]; if(premier) premier.focus();
     });
     btn.addEventListener('click',function(){ refaire.hidden=false; });
+    /* Pages à cadres : retouché après « Vérifier », le bloc attend qu'on y
+       retouche. Sinon il suffisait de remplir n'importe quoi dans les cases
+       rouges pour lire « Fait » et ouvrir le « à retenir ». Ce qui est tapé
+       est gardé en base (trace …-ok à 'm') : au retour, rien n'est recorrigé
+       sans l'élève. data-verifie, que lit la garde, ne bouge pas. */
+    if(cadresActifs()) ['input','change'].forEach(function(ev){
+      bloc.addEventListener(ev,function(e){
+        if(bloc.dataset.verifie!=='1' || clozeChamps(bloc).indexOf(e.target)<0) return;
+        bloc.dataset.retouche='1';
+        ['juste','presque','revoir'].forEach(function(t){ e.target.classList.toggle(t,false); });
+        if(ev!=='change') return;
+        var kr=clozeCle(bloc); if(!kr) return;
+        EtatSNT.noterChamps(kr, clozeLire(bloc)); 
+        /* avec le dernier score vérifié, que rien d'autre ne garderait */
+        var st=bloc.closest('[data-step]'), sc=st && st.dataset.clozeScore;
+        EtatSNT.noterChamps(kr+'-ok', sc ? ['m',sc] : ['m']);
+      });
+    });
     btn.addEventListener('click',function(){
+      delete bloc.dataset.retouche; clozeTrace(bloc,'1');
       /* Instantané AVANT correction : le moteur réécrit la valeur des
          réponses « presque » avec la bonne orthographe. Capturer après
          ferait perdre à l'élève, au retour, le message qui lui signale
@@ -5838,6 +6019,12 @@ var DEPOT_MSG={
   relue : '✅ Ta photo enregistrée. Tu peux la remplacer en en déposant une autre.'
 };
 
+/* n'annonce « étape validée » que si elle l'est */
+function depotMot(zone, issue){
+  var st=zone.closest('[data-step]'), m=DEPOT_MSG[issue];
+  return st && st.classList.contains('is-done') ? m : m.replace(' — étape validée.','.').replace('✅ Étape validée. ','');
+}
+
 function initDepot(){
   $$('[data-depot]').forEach(function(zone){
     var input=$('input[type=file]',zone), apercu=$('[data-depot-apercu]',zone);
@@ -5847,6 +6034,7 @@ function initDepot(){
       apercu.innerHTML='';
       var img=document.createElement('img'); img.src=url; img.alt='Ta photo déposée';
       apercu.appendChild(img);
+      cadresBientot();
       /* 10/12/2026 : dire qu'on peut la changer, pas seulement « choisir » */
       var lab=$('.depot-btn',zone), tx=lab && lab.firstChild;
       if(tx && tx.nodeType===3 && /Choisir ma photo/.test(tx.nodeValue)) tx.nodeValue=tx.nodeValue.replace(/📷 Choisir ma photo/,'🔄 Changer ma photo');
@@ -5859,11 +6047,14 @@ function initDepot(){
          Plafond 1600 px : le stockage refuse au-delà de 600 Ko (bdd/schema/025). */
       var cote=Math.min(1600, parseInt(zone.getAttribute('data-depot-cote'),10)||DEPOT_COTE);
       elemRedimensionne(f,cote,function(url){
+        zone.dataset.envoi='cours';
         montrer(url);
         depotValide(zone);
         depotVerdict(zone,'ok',DEPOT_MSG.envoi);
         depotEnvoyer(code,url,function(issue){
-          depotVerdict(zone, issue==='ok'||issue==='local' ? 'ok' : 'presque', DEPOT_MSG[issue]);
+          zone.dataset.envoi=issue;
+          depotVerdict(zone, issue==='ok'||issue==='local' ? 'ok' : 'presque', depotMot(zone,issue));
+          cadresBientot();
         });
         input.value='';          /* redéposer le même fichier relance l'envoi */
       });
@@ -5981,6 +6172,20 @@ function initEtiquettes(){
       EtatSNT.noterChamps(k, $$('[data-zone]',jeu).map(function(z){
         var e=$('[data-etiq]',place(z)); return e ? e.getAttribute('data-etiq') : '';
       }));
+      if(!cadresActifs()) return;
+      if(jeu.dataset.vu==='1'){
+        /* retouché : « ✅ Tout est à sa place » ne vaut plus */
+        etiqTrace(jeu.dataset.verifie==='1' ? 'm' : '');
+        if(verdictBoite && verdictBoite.textContent){ verdictBoite.className='verdict'; verdictBoite.textContent=''; }
+        document.dispatchEvent(new CustomEvent('cadre-maj'));
+      }
+      else if(EtatSNT.lu && !EtatSNT.lu()) etiqTrace('');
+    }
+    /* même trace que pour les menus (menusTrace) : '1' juste, '0' vérifié
+       mais faux, 'm' retouché depuis */
+    function etiqTrace(v){
+      if(!cadresActifs() || jeu.dataset.sansCompter) return;
+      var k=etiqCle(); if(k) EtatSNT.noterChamps(k+'-ok',[v]);
     }
     function rendre(etiq){
       if(!etiq) return;
@@ -6019,7 +6224,7 @@ function initEtiquettes(){
     /* La reprise (restaurer()) remet chaque étiquette à sa place, sans
        passer par les gestes : rien n'est réécrit en base pendant ce temps. */
     jeu._etiqCle=etiqCle;
-    jeu._etiqRemettre=function(vals){
+    jeu._etiqRemettre=function(vals,trace){
       $$('[data-zone]',jeu).forEach(function(z,i){
         var nom=vals[i]; if(!nom) return;
         var e=$$('[data-etiq]',bac).filter(function(x){ return x.getAttribute('data-etiq')===nom; })[0];
@@ -6028,10 +6233,17 @@ function initEtiquettes(){
         place(z).appendChild(e);
       });
       majZones();
+      /* vérifié avant de partir : les couleurs reviennent. Sans cela, le cadre
+         « Fait » repassait « En cours » au rechargement, et la fin d'étape
+         redemandait le jeu. Jamais vérifié : pas de couleur, ce serait donner
+         la réponse. */
+      var pleines=$$('[data-zone]',jeu).every(function(z){ return $('[data-etiq]',place(z)); });
+      if(trace==='1' || trace==='0' || trace==='m') jeu.dataset.vu='1';
+      if(trace==='m' || (jeu.dataset.vu==='1' && pleines)) jeu.dataset.verifie='1';
+      if(trace==='1' || trace==='0') colorer();
     };
 
-    var bouton=$('[data-etiq-verifier]',jeu);
-    if(bouton) bouton.addEventListener('click',function(){
+    function colorer(){
       var zones=$$('[data-zone]',jeu), justes=0, posees=0;
       zones.forEach(function(z){
         var e=$('[data-etiq]',place(z)); if(!e) return;
@@ -6044,6 +6256,16 @@ function initEtiquettes(){
         }
         if(ok) justes++;
       });
+      return { zones:zones, justes:justes, posees:posees };
+    }
+    var bouton=$('[data-etiq-verifier]',jeu);
+    if(bouton) bouton.addEventListener('click',function(){
+      var c=colorer(), zones=c.zones, justes=c.justes, posees=c.posees;
+      if(posees){
+        jeu.dataset.vu='1'; if(posees===zones.length) jeu.dataset.verifie='1';
+        etiqTrace(justes===zones.length?'1':'0');
+      }
+      cadresBientot();
       if(verdictBoite){
         verdictBoite.className='verdict show '+(justes===zones.length?'ok':(justes?'presque':'no'));
         verdictBoite.innerHTML = justes===zones.length
@@ -6131,7 +6353,15 @@ function initElements(){
         return !!$('img',f) && t && t.value.trim().length>1;
       }).length;
     }
+    /* pour le cadre coloré : une photo qui n'est pas partie n'est pas faite */
+    grille._assez=function(){
+      return fiches.filter(function(f){
+        var t=$('[data-elem-titre]',f);
+        return !!$('img',f) && t && t.value.trim().length>1 && !envoiRate(f);
+      }).length>=mini;
+    };
     function majEtat(){
+      cadresBientot();
       var n=remplies();
       if(compteur){
         compteur.textContent = n===0
@@ -6157,10 +6387,12 @@ function initElements(){
           if(!/^image\//.test(fi.type)){ f.classList.add('erreur'); return; }
           f.classList.remove('erreur');
           elemRedimensionne(fi,DEPOT_COTE,function(url){
+            f.dataset.envoi='cours';
             poserPhoto(url);
             majEtat();
             etatPhoto('⏳ enregistrement…','var(--ink-soft)');
             depotEnvoyer(code,url,function(issue){
+              f.dataset.envoi=issue; cadresBientot();
               if(issue==='ok') etatPhoto('✓ photo enregistrée','var(--ok)');
               else if(issue==='invite') etatPhoto('⚠ pas enregistrée : connecte-toi, puis redépose-la','var(--err)');
               else if(issue==='echec') etatPhoto('⚠ pas enregistrée : redépose-la dans un instant','var(--err)');
@@ -6193,6 +6425,7 @@ function initElements(){
         var img=zone?$('img',zone):null; if(img) img.remove();
         var vide=zone?$('.elem-vide',zone):null; if(vide) vide.hidden=false;
         f.classList.remove('avec-photo');
+        delete f.dataset.envoi;
         etatPhoto('','');
         if(titre) titre.value='';
         if(desc) desc.value='';
@@ -6305,13 +6538,18 @@ function bqRempli(el,step){
        qui apparaît immédiatement après un QCM passé dans la séance en
        cours. N'en lire qu'une laissait le bilan fermé juste après un QCM
        tout juste terminé. */
-    if(el.querySelector('.qcm-fait')) return true;
-    if(step && step.dataset && step.dataset.qcmScore) return true;
+    if(el.dataset.fait==='1' || el.querySelector('.qcm-fait')) return true;
+    /* le score de l'étape ne parle pour ce QCM que s'il est le seul : avec
+       deux QCM, finir le premier faisait croire le second fait (28/12/2026) */
+    if(step && step.dataset && step.dataset.qcmScore && step.querySelectorAll('.qcmbox').length===1) return true;
     var rec=el.querySelector('.qcm-recap');
     return !!(rec && rec.textContent.trim());
   }
+  if(el.matches('[data-activite]')) return el.dataset.fait==='1' || el.hasAttribute('data-facultatif');
   if(el.matches('[data-tri]'))
-    return !!(step && step.dataset && step.dataset.triScore);
+    return el.dataset.fait==='1' || !!(step && step.dataset && step.dataset.triScore);
+  /* un rappel de mémoire compte dès qu'il est comparé : « même incomplet » */
+  if(el.matches('[data-rappel]') && el.dataset.fait==='1') return true;
   if(el.matches('.label-selects,.cloze')){
     var ch=el.querySelectorAll('select,input');
     if(!ch.length) return true;
@@ -6325,29 +6563,195 @@ function bqRempli(el,step){
        comportement. */
     var champ=el.closest('.field')||el.parentElement;
     var bouton=champ?champ.querySelector('[data-check-cloze]'):null;
-    if(bouton) return el.dataset.verifie==='1';
+    if(bouton) return el.dataset.verifie==='1' && el.dataset.retouche!=='1';
+    /* même règle pour les menus à « Vérifier », sur les pages à cadres */
+    if(cadresActifs() && el.matches('.label-selects') && champ && champ.querySelector('[data-check-diagram]'))
+      return champ.dataset.menusVerifies==='1';
     return true;
   }
-  if(el.matches('textarea')) return !!el.value.trim();
+  if(el.matches('[data-etiquettes]'))
+    return el.dataset.verifie==='1' && $$('[data-etiq].posee',el).length>=$$('[data-zone]',el).length;
+  if(el.matches('textarea')){
+    var boite=cadresActifs() ? el.closest('.perso') : null;
+    if(boite && $('[data-share]',boite)) return boite.dataset.partage==='1';
+    return !!el.value.trim();
+  }
   return true;
 }
-/* Combien de blocs de réponse restent vides dans cette étape. On ne
-   regarde ni le bloc bilan lui-même (il contiendrait sa propre
+/* Les blocs de réponse encore vides de cette étape, dans l'ordre de la
+   page. On ne regarde ni le bloc bilan lui-même (il contiendrait sa propre
    réponse) ni les « pour aller plus loin » (hors 100 %). */
-function bqReste(step,saufDans){
-  var sel='[data-focus],.qcmbox,.label-selects,.cloze,[data-tri],.perso textarea';
-  var n=0;
-  $$(sel,step).forEach(function(el){
-    if(saufDans && saufDans.contains(el)) return;
-    if(el.closest('.bonus-wrap')) return;
-    if(el.closest('[data-bilan-wrap]')) return;
+function bqManquants(step,saufDans){
+  var sel='[data-focus],.qcmbox,.label-selects,.cloze,[data-tri],[data-activite],.perso textarea'+
+    (cadresActifs() ? ',[data-etiquettes]' : '');
+  return $$(sel,step).filter(function(el){
+    if(el.matches('[data-etiquettes]') && el.closest(CADRE_HORS)) return false;
+    if(saufDans && saufDans.contains(el)) return false;
+    if(el.closest('.bonus-wrap')) return false;
+    if(el.closest('[data-bilan-wrap]')) return false;
     /* un .field qui enveloppe un .label-selects ne compte qu'une fois */
-    if(el.matches('[data-focus]') && el.querySelector('.label-selects,.cloze')) return;
-    if(!bqRempli(el,step)) n++;
+    if(el.matches('[data-focus]') && el.querySelector('.label-selects,.cloze')) return false;
+    return !bqRempli(el,step) && !cadreActe(el,step);
   });
-  return n;
+}
+function bqReste(step,saufDans){ return bqManquants(step,saufDans).length; }
+/* ---------- LE CADRE DIT OÙ ON EN EST (29/12/2026) ----------
+   Demande de Loïc : « les élèves passaient à côté des questions ». Chaque
+   question porte une étiquette et un cadre, aux couleurs du menu et de la
+   légende : gris à faire, bleu en cours, vert hachuré rendu mais pas encore
+   relu (le même dessin partout, décision du 03/10/2026), vert plein fait. Un seul juge pour dire qu'une question est faite : bqRempli(),
+   le même que pour le « à retenir ». Sans quoi un cadre vert et un « à
+   retenir » fermé finiraient par se contredire.
+   Actif seulement sur les pages dont <body> porte data-cadres.
+   On écrit des attributs, jamais une classe : le MutationObserver des
+   .steps, qui rappelle bqMaj, ne regarde que les classes.
+
+   Le même jour, Loïc : « prends la décision pour l'ensemble du projet de
+   SNT ». Les pages d'avant ont des exercices qui n'ont pas de bloc à eux :
+   trous, menus, tris, étiquettes, schéma à reconstituer. Leur cadre est le
+   .field qui les porte, et il est fait quand TOUS ses exercices le sont. */
+var CADRE_SEL='[data-focus],.qcmbox,[data-activite],.perso,[data-depot]';
+var CADRE_EXO='.cloze:not([data-rappel]),.label-selects,[data-tri],[data-etiquettes],[data-echeck]';
+/* tris et schéma : la garde de fin d'étape ne les juge pas, et rien d'eux ne
+   s'enregistrait. Ils annoncent leur fin (exo-fini), on en garde une trace. */
+var CADRE_TRACE='[data-tri],[data-echeck]';
+var CADRE_HORS='details,.bonus-wrap,.bonus,.plus-loin';   /* = HORS de la garde */
+var CADRE_MOT={ afaire:'○ À faire', encours:'◐ En cours', attente:'✓ Rendu, pas encore relu',
+  fait:'✓ Fait', reprendre:'↺ À reprendre', enplus:'+ En plus, si tu veux' };
+function cadresActifs(){ return document.body.hasAttribute('data-cadres'); }
+var cadreChamps=null;
+function cadresListe(){
+  /* .bonus-wrap : les bonus de fin de séance vivent hors de toute étape (t2) */
+  if(!cadreChamps) cadreChamps=$$('[data-step] .field,.bonus-wrap .field').filter(function(f){
+    return f.querySelector(CADRE_EXO) && !f.matches(CADRE_SEL) && !f.closest(CADRE_SEL) && !f.querySelector(CADRE_SEL);
+  }).concat($$('[data-step] [data-elements],[data-step] .rappel-porte'));
+  return $$(CADRE_SEL).concat(cadreChamps);
+}
+/* Les trous et les menus d'avant l'enregistrement des saisies (06/10/2026)
+   reviennent vides alors que l'élève les avait faits. restaurer() marque
+   data-acte ceux d'une étape faite dont il ne reste AUCUNE trace, et eux
+   seuls : un exercice refait à moitié, ou jamais vérifié, dit la vérité.
+   La marque tombe dès que l'élève y retouche (initBilan). */
+function cadreActe(el,step){
+  return el.dataset.acte==='1' && cadresActifs() && !!step && step.classList.contains('is-done');
+}
+/* une photo déposée qui n'est pas arrivée en base */
+function envoiRate(el){ return /^(cours|echec|invite)$/.test(el.dataset.envoi||''); }
+/* vrai quand la base a été lue ET que les traces des tris sont remises */
+var tracesRelues=false;
+function exoFini(b,step){
+  if(b.matches(CADRE_TRACE)) return b.dataset.fait==='1';
+  if(cadreActe(b,step)) return true;
+  if(b.matches('[data-etiquettes]')){
+    var n=$$('[data-zone]',b).length;
+    return n>0 && $$('[data-etiq].juste',b).length>=n;
+  }
+  /* des menus tous justes mais pas vérifiés restent « en cours » : un cadre
+     qui verdit tout seul donnerait la réponse */
+  var champ=b.closest('.field');
+  if(b.matches('.label-selects') && champ && $('[data-check-diagram]',champ))
+    return champ.dataset.menusJustes==='1' && $$('select[data-correct]',champ).every(function(s){ return s.value===s.dataset.correct; });
+  if(b.matches('[data-releve]')) return !!$('.releve-fige',b);
+  return bqRempli(b,step);
+}
+function exoEntame(b){
+  if(b.matches('[data-tri]')){
+    var ordre=$$('li',b).map(function(li){ return li.dataset.rang; }).join();
+    if(b._depart===undefined) b._depart=ordre;
+    return b._depart!==ordre || !!$('.bon,.mauvais',b);
+  }
+  if(b.matches('[data-etiquettes]')) return !!$('.etiq.posee',b);
+  if(b.matches('[data-echeck]')) return !!$('.eslot.filled',b.closest('.field'));
+  return $$('input,select',b).some(function(x){
+    return x.tagName==='SELECT' ? x.selectedIndex>0 : !!x.value.trim() && x.value!==x.defaultValue;
+  });
+}
+function cadreCle(b,step){
+  var k=step && window.EtatSNT && EtatSNT.actif() && EtatSNT.cle(step); if(!k) return null;
+  var type=b.matches('[data-tri]') ? 'tri' : 'schema';
+  return k+'/'+type+'-'+$$(type==='tri'?'[data-tri]':'[data-echeck]',step).indexOf(b);
+}
+function cadreEtat(el,step){
+  var connecte=!!(window.EtatSNT && EtatSNT.actif());
+  if(el.matches('[data-focus]')){
+    if(el.classList.contains('a-refaire')) return 'reprendre';
+    if(el.classList.contains('corrige')) return 'fait';
+    if(bqRempli(el,step)){
+      if(el.dataset.envoi==='cours' || el.dataset.envoi==='echec') return 'encours';
+      return el.dataset.envoi==='ok' && document.body.getAttribute('data-reponses')!=='personnelles' ? 'attente' : 'fait';
+    }
+    return el.classList.contains('brouillon') ? 'encours' : 'afaire';
+  }
+  if(el.matches('.perso')){
+    var ta=$('textarea',el);
+    if(el.dataset.partage==='1') return el.dataset.envoi==='echec' ? 'encours' : 'fait';
+    if(!ta || !ta.value.trim()) return 'afaire';
+    /* tant que « Partager » n'est pas touché, le texte n'est enregistré
+       nulle part : le dire fait serait le faire perdre */
+    return $('[data-share]',el) || document.activeElement===ta ? 'encours' : 'fait';
+  }
+  if(el.matches('[data-depot]')) return !$('[data-depot-apercu] img',el) ? 'afaire' : envoiRate(el) ? 'encours' : 'fait';
+  if(el.matches('.qcmbox')){
+    if(bqRempli(el,step)) return 'fait';
+    return el.dataset.encours==='1' || (connecte && qcmLireEnCours(el,EtatSNT.champs())) ? 'encours' : 'afaire';
+  }
+  /* une activité : bqRempli tient une activité facultative pour faite */
+  if(el.matches('[data-activite]')) return el.dataset.fait==='1' ? 'fait' : el.dataset.encours==='1' ? 'encours' : 'afaire';
+  if(el.matches('.rappel-porte')) return el._rappel && el._rappel.dataset.fait==='1' ? 'fait' : 'afaire';
+  if(el.matches('[data-elements]')){
+    if(el._assez && el._assez()) return 'fait';
+    return $('[data-elem] img',el) || $$('[data-elem-titre],[data-elem-desc]',el).some(function(i){ return i.value.trim(); }) ? 'encours' : 'afaire';
+  }
+  /* un champ d'exercice : tous ses blocs, pas seulement le premier */
+  var blocs=$$(CADRE_EXO,el), finis=blocs.filter(function(b){ return exoFini(b,step); }).length;
+  if(finis===blocs.length) return 'fait';
+  return finis || blocs.some(exoEntame) ? 'encours' : 'afaire';
+}
+/* Trois places pour une seule photo demandée (t0 4.2 et 4.3) : une seule est
+   « à faire », et plus aucune dès qu'il y a une photo. */
+function cadreSuffit(el){
+  var g=el.closest('[data-un-suffit]');
+  return !!g && (!!$('[data-depot-apercu] img',g) || $('[data-depot]',g)!==el);
+}
+function cadresMaj(){
+  if(!cadresActifs()) return;
+  cadresListe().forEach(function(el){
+    var step=el.closest('[data-step]'); if(!step && !el.closest('.bonus-wrap')) return;
+    var et=cadreEtat(el,step);
+    /* une étape sans data-gate est hors 100 % : ses questions sont en plus.
+       Un bonus de fin de séance n'a même pas d'étape. */
+    if(et==='afaire' && (el.hasAttribute('data-facultatif') || !step || !step.hasAttribute('data-gate') || el.closest(CADRE_HORS) || cadreSuffit(el))) et='enplus';
+    if(el.getAttribute('data-etat')===et) return;
+    el.setAttribute('data-etat',et);
+    el.setAttribute('data-etat-mot',CADRE_MOT[et]);
+  });
+}
+/* Pour ce qui arrive hors de tout événement écouté : une photo qui revient
+   de la base, une fiche qui se remplit. */
+var cadresMinuteur=null;
+function cadresBientot(){
+  if(!cadresActifs() || cadresMinuteur) return;
+  cadresMinuteur=setTimeout(function(){ cadresMinuteur=null; cadresMaj(); },150);
+}
+function montrerQuestion(el){
+  var champ=el.closest('.field');
+  /* le rappel de mémoire est caché : c'est sa porte qu'on montre */
+  var cadre=champ && champ._porte || el.closest('[data-etat]') || el;
+  var calme=window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* un cadre plus haut que l'écran se montre par son début : au milieu, son
+     étiquette et son énoncé restaient au-dessus. 'instant' et non 'auto' :
+     la page défile en douceur par défaut (CSS). */
+  var marge=parseFloat(getComputedStyle(cadre).scrollMarginTop)||120;
+  var haut=cadre.getBoundingClientRect().height>window.innerHeight-marge;
+  cadre.scrollIntoView({behavior:calme?'instant':'smooth',block:haut?'start':'center'});
+  /* au clavier, la suite repart de la question montrée, pas du bouton */
+  if(!cadre.hasAttribute('tabindex')) cadre.setAttribute('tabindex','-1');
+  cadre.focus({preventScroll:true});
+  cadre.setAttribute('data-montre','1');
+  setTimeout(function(){ cadre.removeAttribute('data-montre'); },2400);
 }
 function bqMaj(){
+  cadresMaj();
   /* 1. le « à retenir » / bilan de fin d'étape */
   $$('[data-bilan-wrap]').forEach(function(wrap){
     var step=wrap.closest('[data-step]'); if(!step) return;
@@ -6362,8 +6766,13 @@ function bqMaj(){
       wrap.hidden=true;
       if(btn){
         btn.style.display='';
-        btn.disabled=true;
-        btn.textContent=(reste===1)
+        /* avec les cadres, le bouton verrouillé sert encore : il emmène
+           à la première question oubliée */
+        btn.disabled=!cadresActifs();
+        btn.textContent=cadresActifs()
+          ? (reste===1 ? '🔒 « À retenir » : il manque une réponse. Montre-la-moi'
+                       : '🔒 « À retenir » : il manque '+reste+' réponses. Montre-moi la prochaine')
+          : (reste===1)
           ? '\uD83D\uDD12 Encore une r\u00e9ponse et le \u00ab \u00e0 retenir \u00bb s\u2019affiche'
           : '\uD83D\uDD12 Le \u00ab \u00e0 retenir \u00bb s\u2019affichera : '+reste+' r\u00e9ponses \u00e0 compl\u00e9ter';
       }
@@ -6436,14 +6845,56 @@ function initBilan(){
          faut pouvoir montrer le corrigé au tableau sans tout remplir. */
       var card=btn.closest('.card-body')||document;
       var wrap=$('[data-bilan-wrap]',card);
+      if(cadresActifs() && !document.body.classList.contains('teacher')){
+        var vide=bqManquants(btn.closest('[data-step]'),wrap)[0];
+        if(vide){ montrerQuestion(vide); return; }
+      }
       if(wrap){ wrap.hidden=false; wrap.dataset.ouvert='1'; }
       btn.style.display='none';
     });
   });
   bqMaj();
-  ['input','change','etape-validee','partage-fait'].forEach(function(ev){
+  ['input','change','etape-validee','partage-fait','activite-maj'].forEach(function(ev){
     document.addEventListener(ev,bqMaj);
   });
+  if(cadresActifs()){
+    /* ce qui change l'état d'une question sans passer par les événements
+       ci-dessus : lancer un QCM, envoyer une réponse, quitter un champ */
+    ['click','focusout','activite-touchee','etat-restaure','reponses-rehydratees','seance-recommencee','cadre-maj'].forEach(function(ev){
+      document.addEventListener(ev,cadresBientot);
+    });
+    /* on retouche un exercice réputé fait (cadreActe) : il se juge désormais
+       comme les autres */
+    ['input','change','click'].forEach(function(ev){
+      document.addEventListener(ev,function(e){
+        var t=e.target; if(!t || !t.closest) return;
+        if(ev==='click' && !(t=t.closest('button'))) return;
+        var b=t.closest('[data-acte]') ||
+              (t.matches('.refaire-exo,[data-check-cloze],[data-check-diagram]') ? t.closest('.field') : null);
+        if(!b) return;
+        [b].concat($$('[data-acte]',b)).forEach(function(x){ delete x.dataset.acte; });
+        cadresBientot();
+      });
+    });
+    document.addEventListener('exo-fini',function(e){
+      var b=e.target; b.dataset.fait='1';
+      var k=cadreCle(b,b.closest('[data-step]'));
+      if(k) EtatSNT.noterChamps(k,[(e.detail && e.detail.score)||'1']);
+      cadresBientot();
+    });
+    /* étape validée alors qu'un tri n'est pas fait : on le note, sinon rien
+       ne le distinguerait plus tard d'un tri fait avant les cadres.
+       🔴 Jamais avant d'avoir relu la base : au chargement, la reprise
+       revalide les étapes, et le « pas fait » écrasait un tri réussi. */
+    document.addEventListener('etape-validee',function(e){
+      if(!tracesRelues) return;
+      var st=e.target; if(!st.matches || !st.matches('[data-step]')) return;
+      $$(CADRE_TRACE,st).forEach(function(b){
+        var k=b.dataset.fait==='1' ? null : cadreCle(b,st);
+        if(k && !EtatSNT.champs()[k]) EtatSNT.noterChamps(k,['-']);
+      });
+    });
+  }
 }
 
 /* ---------- Reprise (lot 1B) ----------
@@ -6472,9 +6923,25 @@ function cocheQcm(box,score){
   if(bouton) lanceur.insertBefore(fait,bouton); else lanceur.appendChild(fait);
 }
 
+/* Un tri sans trace, dans une étape déjà faite en base avant cette visite :
+   c'est un travail d'avant les cadres, il est fait. Dans une étape validée
+   aujourd'hui, pendant que la base tardait : il ne l'est pas, et on le note. */
+function relireTraces(){
+  if(!cadresActifs() || !window.EtatSNT || !EtatSNT.actif() || !EtatSNT.lu || !EtatSNT.lu()) return;
+  var champs=EtatSNT.champs(), etapes=EtatSNT.etapes();
+  $$(CADRE_TRACE).forEach(function(b){
+    var step=b.closest('.step'), k=cadreCle(b,step); if(!k || b.dataset.fait==='1') return;
+    var tr=champs[k], ks=EtatSNT.cle(step), hors=!!b.closest(CADRE_HORS);
+    if(tr ? tr[0]!=='-' : (EtatSNT.faiteEnBase(ks) && !hors)) b.dataset.fait='1';
+    else if(!tr && !hors && etapes[ks] && etapes[ks].fait) EtatSNT.noterChamps(k,['-']);
+  });
+  tracesRelues=true;
+  cadresBientot();
+}
+
 function restaurer(){
   if(!window.EtatSNT || !EtatSNT.actif() || !EtatSNT.charge) return;
-  EtatSNT.charge.then(function(){
+  EtatSNT.charge.then(EtatSNT.enReprise(function(){
     var etapes=EtatSNT.etapes(), champs=EtatSNT.champs(), courant=null, quelqueChose=false;
 
     /* 1. les étapes faites : marquées, révélées, plus la suivante.
@@ -6495,13 +6962,23 @@ function restaurer(){
     /* 2. les textes à trous : on remet la saisie, le moteur recorrige */
     $$('.cloze').forEach(function(bloc){
       var k=clozeCle(bloc); if(!k || !champs[k]) return;
-      clozeEcrire(bloc,champs[k]);
+      var tape=clozeEcrire(bloc,champs[k]);
       /* un relevé d'adresses n'a pas de bouton « Vérifier » : ce sont ses
          valeurs qui disent qu'il était validé, on remet donc l'état figé. */
       if(bloc._figerReleve){ bloc._figerReleve(); quelqueChose=true; }
+      if(bloc.hasAttribute('data-rappel')) bloc.dataset.fait='1';
       var conteneur=bloc.closest('.field')||bloc.parentElement;
       var bouton=conteneur?conteneur.querySelector('[data-check-cloze]'):null;
-      if(bouton){
+      /* « ↺ Refaire » puis départ : tous les trous reviennent vides. Les
+         recorriger remettait le score de l'étape à 0 en base (29/12/2026). */
+      var retouche=cadresActifs() && champs[k+'-ok'] && champs[k+'-ok'][0]==='m';
+      if(bouton && retouche){
+        bloc.dataset.verifie='1'; bloc.dataset.retouche='1'; quelqueChose=true;
+        var sc=champs[k+'-ok'][1], st=bloc.closest('[data-step]');
+        if(sc && st && !st.dataset.clozeScore) st.dataset.clozeScore=sc;
+      }
+      /* il a déjà recommencé à écrire : c'est à lui de vérifier */
+      else if(bouton && !tape && champs[k].some(function(v){ return String(v||'').trim(); })){
         /* recliquer sert à recorriger l'état restauré : ce n'est pas un essai
            de l'élève, et cela ne doit pas lui ouvrir la correction (23/08) */
         bloc.dataset.sansCompter='1';
@@ -6521,20 +6998,51 @@ function restaurer(){
       if(!field || !step) return;
       var ks=EtatSNT.cle(step); if(!ks) return;
       var blocs=$$('[data-check-diagram]',step).map(function(b){ return b.closest('.field'); });
-      var v=champs[ks+'/menus-'+blocs.indexOf(field)]; if(!v) return;
+      var km=ks+'/menus-'+blocs.indexOf(field), v=champs[km]; if(!v) return;
       $$('select',field).forEach(function(s,i){ if(i<v.length && v[i]) s.value=v[i]; });
       quelqueChose=true;
-      if(etapes[ks] && etapes[ks].fait) btn.click();
+      /* la trace du dernier « Vérifier » (menusTrace), pages à cadres */
+      var tr=cadresActifs() && champs[km+'-ok'] ? champs[km+'-ok'][0] : null;
+      if(tr==='m'){ field.dataset.menusVus='1'; field.dataset.menusVerifies='1'; }
+      var faite=!!(etapes[ks] && etapes[ks].fait) && v.some(function(x){ return x; });
+      /* menus justes laissés dans une étape inachevée avant les cadres : ils
+         comptaient, ils comptent encore */
+      var anciens=cadresActifs() && tr===null && $$('select[data-correct]',field).every(function(s){ return s.value===s.dataset.correct; });
+      if(tr==='1' || tr==='0' || (faite && tr===null) || anciens){
+        field.dataset.sansCompter='1'; btn.click(); delete field.dataset.sansCompter;
+      }
     });
     $$('[data-etiquettes]').forEach(function(jeu){
       if(!jeu._etiqCle) return;
       var k=jeu._etiqCle(); if(!k || !champs[k]) return;
-      jeu._etiqRemettre(champs[k]);
+      var tr=cadresActifs() && champs[k+'-ok'] ? champs[k+'-ok'][0] : null;
+      jeu._etiqRemettre(champs[k],tr);
       quelqueChose=true;
       var step=jeu.closest('.step'), ks=step?EtatSNT.cle(step):null;
       var b=$('[data-etiq-verifier]',jeu);
-      if(b && ks && etapes[ks] && etapes[ks].fait) b.click();
+      if(b && ks && etapes[ks] && etapes[ks].fait && tr!=='m'){
+        jeu.dataset.sansCompter='1'; b.click(); delete jeu.dataset.sansCompter;
+      }
     });
+
+    /* dans une étape faite, un exercice sans aucune trace date d'avant leur
+       enregistrement : il est réputé fait (cadreActe) */
+    if(cadresActifs()) $$('.cloze,.label-selects,[data-etiquettes]').forEach(function(b){
+      var step=b.closest('.step'), ks=step && EtatSNT.cle(step), k=null;
+      if(!ks || !EtatSNT.faiteEnBase(ks) || b.matches('[data-releve],[data-rappel]') || b.closest(CADRE_HORS)) return;
+      if(b.matches('.cloze')) k=clozeCle(b);
+      else if(b._etiqCle) k=b._etiqCle();
+      else{
+        var i=$$('[data-check-diagram]',step).map(function(x){ return x.closest('.field'); }).indexOf(b.closest('.field'));
+        if(i>=0) k=ks+'/menus-'+i;
+      }
+      if(!k || !champs[k]) b.dataset.acte='1';
+    });
+
+    /* 2 ter. les tris et le schéma à reconstituer (29/12/2026) : seule leur
+          trace revient, pas l'ordre des lignes. Sans trace, l'étape faite
+          vaut pour eux : c'est un travail d'avant les cadres. */
+    relireTraces();
 
     /* 3. les QCM déjà passés. Depuis le 11/10/2026, chaque QCM fini garde sa
           trace (…/qcm-N), même dans une étape pas encore validée : la garde
@@ -6544,7 +7052,7 @@ function restaurer(){
       var k=EtatSNT.cle(step); if(!k) return;
       var trace=champs[k+'/qcm-'+$$('.qcmbox',step).indexOf(box)];
       if(trace){ box.dataset.fait='1'; cocheQcm(box,trace[0]); quelqueChose=true; }
-      else if(etapes[k] && etapes[k].fait && !box.hasAttribute('data-facultatif')){
+      else if(etapes[k] && etapes[k].fait && !box.hasAttribute('data-facultatif') && !(cadresActifs() && box.closest(CADRE_HORS))){
         box.dataset.fait='1';
         cocheQcm(box,etapes[k].score);
       }
@@ -6590,7 +7098,7 @@ function restaurer(){
        de l'étape hors champ vers le haut, ce qui était précisément
        le défaut signalé. */
     defilerVers(courant, false);
-  });
+  }));
 }
 
 /* ---------- 12. Relevé d'adresses, puis rappel de mémoire (22/08/2026) ----------
@@ -6659,6 +7167,7 @@ function initReleve(){
       porte.innerHTML='<button type="button" class="btn" data-ouvrir-rappel>🧠 Faire le rappel de mémoire</button>'+
         '<p class="doc-note" data-porte-note>Il masque la page pendant que tu réponds. Valide d\'abord ton relevé ci-dessus&nbsp;: c\'est à lui que tes souvenirs seront comparés.</p>';
       carteRappel.parentNode.insertBefore(porte,carteRappel);
+      carteRappel._porte=porte; porte._rappel=blocRappel;   /* pour le cadre coloré */
       boutonPorte=porte.querySelector('[data-ouvrir-rappel]');
       boutonPorte.addEventListener('click',function(){ ouvrirRappel(); });
     }
@@ -6748,6 +7257,7 @@ function initReleve(){
       var msg=scene.querySelector('[data-rappel-msg]');
       var rappels=$$('[data-rappel-champ]',carteRappel);
       if(cleRappel && window.EtatSNT) EtatSNT.noterChamps(cleRappel, clozeLire(blocRappel));
+      blocRappel.dataset.fait='1'; bqMaj();
 
       if(!fige){
         /* cas tranché d'avance : sans relevé, il n'y a rien à comparer. On
@@ -6818,6 +7328,7 @@ function demarrer(){
   /* La base n'a répondu qu'après coup (lecture ratée au chargement, puis
      réussie) : on remet son contenu à l'écran. La fusion ne rapporte que ce
      qui manquait ici — rien de ce que l'élève a fait entre-temps ne bouge. */
+  document.addEventListener('etat-lu', relireTraces);
   document.addEventListener('etat-recharge', function(){
     window.SNT_RESTAURATION=true;
     try{ restaurer(); } finally { setTimeout(function(){ window.SNT_RESTAURATION=false; }, 1500); }
@@ -6923,6 +7434,10 @@ document.querySelectorAll('[data-tri-check]').forEach(function(btn){
       etape.dataset.triEssais = essais;
       etape.dataset.triScore = bon+'/'+n;
       if(bon===n || essais>=6){
+        /* « Continue. » sous un cadre vert : on dit plutôt qu'il a le choix */
+        if(v && bon<n && document.body.hasAttribute('data-cadres'))
+          v.textContent=v.textContent.replace(/Continue\.$/,'Tu as bien cherché : tu peux passer à la suite, ou réessayer.');
+        liste.dispatchEvent(new CustomEvent('exo-fini',{bubbles:true,detail:{score:bon+'/'+n}}));
         etape.classList.add('is-done');
         etape.dispatchEvent(new CustomEvent('etape-validee',{bubbles:true}));
         revelerDates(liste);
@@ -6974,6 +7489,7 @@ document.querySelectorAll('[data-tri-correction]').forEach(function(btn){
         var bon=0; items.forEach(function(li,i){ if(parseInt(li.dataset.rang,10)===attendu[i]) bon++; });
         etape.dataset.triScore=bon+'/'+(items.length||0);
       }
+      if(liste) liste.dispatchEvent(new CustomEvent('exo-fini',{bubbles:true,detail:{score:etape.dataset.triScore}}));
       etape.classList.add('is-done');
       etape.dispatchEvent(new CustomEvent('etape-validee',{bubbles:true}));
     }
