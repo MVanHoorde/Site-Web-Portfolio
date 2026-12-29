@@ -360,10 +360,9 @@ tout : ouvrir la partie (mise libre cochée), poser, corriger, finir.
 imprimer en A4). Loïc la nourrit par `../donnees/vie.js` : dates, comptes
 rendus, découvertes, projets, échanges.
 
-Son formulaire « À vous » écrit dans la **salle `HUB`**, créée par 063, sans
-heure de fermeture. Loïc lit les demandes dans
-`index.html?base=1&salle=HUB`, panneau « Idées des collègues », connecté au
-tableau de bord. Rien ne s'affiche sur la page sans lui. 600 demandes au
+Son dépôt « À vous » écrit dans la **salle `HUB`**, créée par 063, sans
+heure de fermeture. Loïc lit les messages dans `../depots.html`, connecté au
+tableau de bord (bouton en haut de `lancer.html`). Rien ne s'affiche sur la page sans lui. 600 demandes au
 plus : « Remettre à zéro » dans cette salle refait la place sans les effacer ;
 `seance_piloter('HUB', 'fermer')` retire le formulaire. Sans 063, la page
 invite à écrire par EcoleDirecte.

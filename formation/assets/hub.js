@@ -195,7 +195,7 @@
       else if (etat.fav) titre = 'Ce qui vous a parlé';
       else if (etat.cdc) { titre = 'Mes coups de cœur'; ic = '★'; }
       else if (profil && !filtreActif()) {
-        titre = 'Votre balade'; phrase = profil.qui.libelle + ' · ' + profil.besoin.libelle;
+        titre = 'Pour vous'; phrase = profil.qui.libelle + ' · ' + profil.besoin.libelle;
         fermer = '<button type="button" class="h-puce" data-fermer-profil>Fermer <span aria-hidden="true">✕</span></button>';
       }
       else titre = 'Les réalisations retenues';

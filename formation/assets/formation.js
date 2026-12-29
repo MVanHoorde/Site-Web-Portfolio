@@ -23,6 +23,12 @@
  *  (donnees/fiches.js) rattache un ancien numéro (favori, lien) à la
  *  fiche qui l'a repris.
  *
+ *  Fin de la visite : window.FORMATION_OUVERTURE (donnees/ouverture.js).
+ *  Passé cette date, <html class="f-ferme">, et la bibliothèque comme les
+ *  fiches laissent la place à un mot qui mène au dépôt. Un élément
+ *  [data-f-jusquau] reçoit « Ouvert jusqu'au … » ; [data-f-visite] se cache
+ *  quand c'est fini, [data-f-apres] se montre alors.
+ *
  *  Mode audit (pour Loïc) : ?audit=1 l'allume, ?audit=0 l'éteint ; il
  *  reste allumé sur l'appareil. Il montre le statut de chaque fiche et une
  *  zone de remarques exportable. Sur l'ordinateur de Loïc (127.0.0.1 ou
@@ -34,6 +40,7 @@
   var D = global.FORMATION_DONNEES || { portes: [], poles: [], fiches: [], cadre: {} };
   var R = global.FORMATION_RELECTURE || null;   // ?relecture=1 : quelques exemples, le reste en travaux (donnees/exemples.js)
   if (R) R.trier(D);
+  var O = global.FORMATION_OUVERTURE || {};      // la dernière journée ouverte (donnees/ouverture.js)
   var LS = (function () { try { return global.localStorage; } catch (e) { return null; } })();
   function lireLS(cle, defaut) {
     try { var v = LS && LS.getItem('formation.' + cle); return v == null ? defaut : JSON.parse(v); } catch (e) { return defaut; }
@@ -47,6 +54,13 @@
   var audit = !!lireLS('audit', false);
   var local = audit && /^(127\.0\.0\.1|localhost)$/.test(global.location.hostname);
   if (audit) document.documentElement.classList.add('f-audit');
+
+  /* ---------- jusqu'à quand ---------- */
+  var fin = /^\d{4}-\d{2}-\d{2}$/.test(O.jusquau || '') ? new Date(O.jusquau + 'T23:59:59') : null;
+  if (fin && isNaN(fin)) fin = null;
+  var jusquau = fin ? fin.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ') : '';
+  var ferme = !!fin && Date.now() > fin.getTime() && !audit && !enSeance();
+  if (ferme) document.documentElement.classList.add('f-ferme');
 
   /* ---------- accès aux données ---------- */
   var parId = {};
@@ -166,8 +180,9 @@
   }
 
   /* ---------- en-tête et pied ---------- */
-  /* le logo mène lui aussi aux outils : c'est la page où l'on revient */
+  /* le logo mène à l'accueil : c'est la page envoyée aux collègues */
   var PAGES = [
+    { id: 'accueil', url: 'index.html', nom: 'Accueil' },
     { id: 'decouvrir', url: 'decouvrir.html', nom: 'Les outils' },
     { id: 'quelle-ia', url: 'quelle-ia.html', nom: 'Quelle IA\u00a0?' },
     { id: 'textes', url: 'textes.html', nom: 'Les textes' },
@@ -188,7 +203,7 @@
     /* le logo de la charte, version courte « couleurs sur fond foncé » ;
        le nom de l'établissement n'est jamais écrit en texte */
     hote.innerHTML = '<' + balise + ' class="f-barre">' +
-      '<a class="f-marque" href="decouvrir.html" title="Les outils">' +
+      '<a class="f-marque" href="index.html" title="Accueil">' +
       '<img class="f-logo" src="assets/img/logo-court-couleurs-blanc.png" alt="logo de l’établissement" width="900" height="283">' +
       '<span class="f-marque-texte"><span class="f-marque-ia">IA</span><span class="f-marque-suite">&nbsp;&amp; pédagogie</span></span></a>' +
       '<nav class="f-nav" aria-label="Parties du site">' +
@@ -211,7 +226,8 @@
   }
   function pied() {
     var hote = document.getElementById('f-pied'); if (!hote) return;
-    var c = D.cadre || {};
+    var c = D.cadre || {}, vie = global.FORMATION_VIE || {};
+    var maj = vie.maj ? vie.maj.split('-').reverse().join('/') : c.maj;   // la page qui montre vie.js porte sa date
     var balise = hote.tagName === 'FOOTER' ? 'div' : 'footer';
     hote.innerHTML = '<' + balise + ' class="f-pied">' +
       '<img class="f-pied-logo" src="assets/img/logo-couleurs.png" alt="logo de l’établissement" width="900" height="326" loading="lazy">' +
@@ -220,27 +236,42 @@
       '<div class="f-ia-deux"><div><h3><span aria-hidden="true">🤖</span> Ce que je lui confie</h3><p>Écrire le code, mettre en page, chercher des sources, proposer des formulations, traquer les bugs.</p></div>' +
       '<div><h3><span aria-hidden="true">✍️</span> Ce que je fais toujours</h3><p>L’idée de départ, les choix pédagogiques, la relecture de chaque page. Les noms des élèves restent chez moi.</p></div></div></section>' +
       '<p class="f-tresmuet">Les démos tournent sur des données fictives. Aucun nom d’élève. ' +
-      'Rien de ce que vous faites ici ne quitte votre tablette, sauf les messages que vous m’envoyez' + (enSeance()
-        ? ' et, pendant la séance, vos ♥ (à l’écran), vos 👎 et vos mots sur les fiches (pour moi seul). Jamais votre nom.' : '.') + (c.maj ? ' Mise à jour : ' + esc(c.maj) + '.' : '') + '</p>' +
+      'Rien de ce que vous faites ici ne quitte votre ' + (enSeance() ? 'tablette' : 'appareil') + ', sauf les messages que vous m’envoyez' + (enSeance()
+        ? ' et, pendant la séance, vos ♥ (à l’écran), vos 👎 et vos mots sur les fiches (pour moi seul). Jamais votre nom.' : '.') + (maj ? ' Mise à jour\u00a0: ' + esc(maj) + '.' : '') + '</p>' +
       '</' + balise + '>';
+  }
+
+  /* « Ouvert jusqu'au … », et la porte une fois la date passée */
+  function visite() {
+    function tous(s, f) { Array.prototype.forEach.call(document.querySelectorAll(s), f); }
+    tous('[data-f-jusquau]', function (e) { e.hidden = !fin || ferme; e.textContent = 'Ouvert jusqu’au ' + jusquau; });
+    if (ferme) tous('[data-f-visite]', function (e) { e.hidden = true; });   // ne montre rien de ce que la page a caché
+    tous('[data-f-apres]', function (e) { e.hidden = !ferme; });
+    var page = document.body.getAttribute('data-page'), m = document.querySelector('main');
+    if (!ferme || !m || (page !== 'decouvrir' && page !== 'fiche')) return;
+    m.hidden = true;                      // la page garde ses éléments : ses scripts les cherchent
+    m.insertAdjacentHTML('beforebegin', '<main class="f-contenu f-finie"><h1 class="f-titre">La visite est finie</h1>' +
+      '<p class="f-chapo">Les fiches étaient ouvertes jusqu’au ' + esc(jusquau) + '. L’une d’elles vous manque\u00a0? Dites-le-moi, je vous la rouvre.</p>' +
+      '<p><a class="f-bouton" href="ensemble.html?pour=besoin#demande">M’écrire</a></p></main>');
   }
 
   var ici = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
   function charger(nom) {
     if (!ici || document.querySelector('script[src*="' + nom + '"]')) return;
-    var s = document.createElement('script'); s.src = ici + nom; document.body.appendChild(s);
+    var s = document.createElement('script'); s.async = false; s.src = ici + nom; document.body.appendChild(s);   // dans l'ordre demandé
   }
   function monter() {
-    entete(); pied(); notesDePage();
+    entete(); pied(); notesDePage(); visite();
     if (R && document.getElementById('f-entete')) document.getElementById('f-entete').insertAdjacentHTML('afterend', '<p class="f-travaux" role="note"><span aria-hidden="true">🚧</span> ' + esc(R.message) + '</p>');
     if (enSeance()) charger('seance-pont.js');
+    else if (!audit) { charger('envoi.js'); charger('coin.js'); }     // « Une remarque ? », partout
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monter); else monter();
 
   global.Formation = {
     donnees: D, audit: audit, fiche: fiche, numero: numero, porte: porte, pole: pole, maison: maison, fichesDe: fichesDe,
     favoris: favoris, remarques: remarques, esc: esc, typo: typo, manquants: manquants, poserAudit: poserAudit, notes: null, NOMS_VUES: NOMS_VUES, VERDICTS: VERDICTS,
-    lireLS: lireLS, ecrireLS: ecrireLS,
+    lireLS: lireLS, ecrireLS: ecrireLS, ferme: ferme, jusquau: jusquau,
     urlFiche: function (id) { return 'fiche.html?f=' + encodeURIComponent(id); },
     urlDemo: function (f, vue) { return 'demos/' + f.dossier + '/' + (f.demo && f.demo.entree || 'index.html') + (vue ? '?vue=' + encodeURIComponent(vue) : ''); }
   };

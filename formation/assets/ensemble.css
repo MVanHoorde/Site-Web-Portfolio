@@ -12,14 +12,24 @@
 .e-dates li { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.2rem; border-radius: 16px; background: #fff; border-left: 6px solid var(--ch-vert); box-shadow: var(--ombre); }
 .e-dates i { display: block; font-style: normal; color: var(--ch-vert-fort); font-weight: 700; }
 .e-dates b { display: block; font-size: 1.2rem; }
-.e-dates span:not(.e-icone) { color: var(--ink-soft); }
+.e-dates div { flex: 1; min-width: 0; }
+.e-dates div span { color: var(--ink-soft); }
+.e-viens { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.2rem; border-radius: 999px; background: var(--ch-vert-fort); color: #fff; font-weight: 700; text-decoration: none; }
 .e-sortes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .6rem; margin-top: .8rem; }
-.e-sortes li { display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; align-items: center; align-content: center; padding: .7rem .9rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.e-sous { margin: 0 0 .8rem; color: var(--ink-soft); font-size: 1.05rem; }
+.e-dates + .e-sous, .e-vide + .e-sous { margin-top: 1.1rem; }
+.e-sortes li { display: flex; margin: 0; }
+.e-sortes a { display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; align-items: center; align-content: center; width: 100%; padding: .7rem .9rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.e-sortes a:hover { border-color: var(--ch-vert); }
 .e-sortes span { grid-row: span 2; font-size: 1.7rem; }
 .e-sortes i, .e-cartes i { font-style: normal; color: var(--ink-soft); font-size: .95rem; }
 .e-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
 .e-cartes li { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem; border-radius: 16px; background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--ch-jaune); }
 .e-cartes b { font-size: 1.12rem; }
+.e-projets h3 { margin: 0; font-size: 1.2rem; }
+.e-projets p { flex: none; }
+.e-projets p b { font-size: inherit; }
+.e-projets img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
 .e-cartes p { margin: 0; line-height: 1.45; flex: 1; }
 .e-lien { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .e-compte { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: .6rem; padding: 0 1.1rem; }
@@ -41,6 +51,28 @@
 .e-choix input:checked + span::after { content: '✓'; color: var(--ch-vert-fort); }
 .e-choix input:focus-visible + span { outline: 3px solid var(--ch-vert); outline-offset: 2px; }
 .e-champ { display: block; }
+/* les quatre entrées du dépôt */
+.e-quatre { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.e-quatre label { position: relative; display: flex; margin: 0; }
+.e-quatre input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.e-quatre label > span { display: flex; flex-direction: column; gap: .25rem; width: 100%; padding: .9rem 1rem; border-radius: 14px; border: 2px solid #c8cce0; background: #fff; }
+.e-quatre b { font-size: 1.1rem; }
+.e-quatre i { font-style: normal; font-weight: 400; font-size: .95rem; line-height: 1.35; color: var(--ink-soft); }
+.e-quatre input:checked + span { border-color: var(--ch-vert-fort); background: var(--ch-vert-pale); }
+.e-quatre input:checked + span b::after { content: ' ✓'; color: var(--ch-vert-fort); }
+.e-quatre input:focus-visible + span { outline: 3px solid var(--ch-vert); outline-offset: 2px; }
+.e-suite, .e-rdv { display: grid; gap: 1rem; }
+.e-retenir { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0; font-weight: 500; cursor: pointer; }
+.e-retenir input { width: 22px; height: 22px; margin: 0; accent-color: var(--ch-vert-fort); }
+@media (max-width: 1000px) { .e-quatre { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .e-bloc { scroll-margin-top: 128px; } }     /* la barre du haut fait deux lignes */
+@media (max-width: 480px) {
+  .e-quatre { grid-template-columns: 1fr; }
+  .e-quatre label > span { display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; align-items: center; }
+  .e-quatre .e-icone { grid-row: span 2; }
+  .e-dates li { flex-wrap: wrap; }
+  .e-dates .e-viens { width: 100%; justify-content: center; }
+}
 .e-champ input, .e-champ textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; min-height: 48px; padding: .6rem .8rem; border: 2px solid #8d94b3; border-radius: 12px; font: inherit; font-weight: 400; font-size: 1.05rem; color: inherit; background: #fff; }
 .e-qui { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
 .e-mention { margin: 0; font-size: .95rem; color: var(--ink-soft); line-height: 1.45; }
@@ -48,7 +80,17 @@
 .e-envoi:disabled { background: #9aa0bb; }
 .e-statut { margin: 0; font-weight: 600; }
 .e-statut:empty { display: none; }
-.e-merci { padding: 1rem 1.2rem; border-radius: 14px; background: var(--ch-vert-pale); }
+.e-faute { color: var(--ch-rouge-fort); }
+.e-champ [aria-invalid="true"] { border-color: var(--ch-rouge-fort); }
+.e-merci { display: grid; gap: .9rem; padding: 1.1rem 1.2rem; border-radius: 14px; background: var(--ch-vert-pale); }
+.e-merci p { margin: 0; font-size: 1.1rem; }
+.e-merci p:focus { outline: none; }
+
+/* ---------- ce que vous m'avez dit le 18 décembre ---------- */
+.e-retour { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: .8rem; }
+.e-retour li { display: flex; gap: 1rem; margin: 0; padding: 1rem 1.2rem; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.e-retour h3 { margin: 0 0 .2rem; font-size: 1.15rem; }
+.e-retour p { margin: 0; line-height: 1.45; }
 
 /* ---------- le questionnaire ---------- */
 .v-page { max-width: 980px; }
@@ -68,6 +110,3 @@
 .v-tuiles b { display: block; font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.8rem; line-height: 1.1; }
 .v-source { font-size: .92rem; color: var(--ink-soft); }
 @media (max-width: 700px) { .v-duo { grid-template-columns: 1fr; } }
-
-/* tant que la page n'est pas revue après la séance (Loïc, 16/12) */
-.e-provisoire { display: inline-block; margin: 0 0 1rem; padding: .5rem 1rem; border-radius: 999px; background: var(--ch-jaune-pale, #FFF5D6); font-weight: 600; }

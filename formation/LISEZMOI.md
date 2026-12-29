@@ -12,13 +12,14 @@ comment une démo et sa fiche sont faites.
 
 | Page | Rôle |
 |---|---|
-| `index.html` | Accueil : le fil rouge, les six chemins, quelques chiffres |
+| `index.html` | **L'accueil, la page envoyée par mail** : trois questions qui proposent cinq fiches, les plus aimées du 18/12, les dix thèmes, le dépôt, les rendez-vous, les projets (`assets/accueil.js`) |
 | `decouvrir.html` | Le hub : dix thèmes (« Manipuler pour comprendre »…), filtre par pôle, recherche, favoris ♥ |
 | `carnet.html` | Le carnet de notes vocales de Loïc, une note par fiche ; ouvert depuis `seance/lancer.html`, où mène le bouton « Séance IA » du tableau de bord (gestionnaire seul) |
 | `fiche.html?f=NN` | Une fiche : le contexte, les liens en gros, les étapes ou les images, la démo, quatre cartes courtes, puis la chronologie de l'année |
 | `textes.html` | Le cadre du ministère, l’IA Act, le RGPD : l’essentiel et les originaux (`documents/`) |
 | `quelle-ia.html` | Quelle IA pour quoi ? Un besoin, un outil, les règles, les sources (`donnees/quelle-ia.js` ; partagé avec la séance) |
-| `ensemble.html` | On continue ensemble : la page des QR codes. Contenu : `donnees/vie.js` ; le formulaire « À vous » écrit dans la salle `HUB` (063) |
+| `ensemble.html` | On continue ensemble : la page des QR codes. Le dépôt (besoin, envie, rendez-vous, commentaire : `donnees/depot.js`) écrit dans la salle `HUB` (063) ; les rendez-vous, les projets et « Ce que vous m'avez dit » viennent de `donnees/vie.js` |
+| `depots.html` | Les messages reçus, pour Loïc seul (session du tableau de bord) : trier, marquer « fait », exporter, copier sans les noms, effacer. Ouverte depuis `seance/lancer.html` |
 | `questionnaire.html` | Ce que vous m'avez dit : les totaux du questionnaire de novembre, et ce que Loïc en a fait |
 | `affiche.html` | L'affiche A4 et quatre petites à découper, avec le QR vers `ensemble.html` (hors navigation) |
 | `coulisses.html` | Comment c'est fait : les chiffres de l'année, les échecs, la méthode, le RGPD |
@@ -32,12 +33,26 @@ numéro mène à la fiche qui l'a repris (`?f=13` ouvre la 06) : `anciens` dans
 `textes.json`, `window.FORMATION_ALIAS` une fois assemblé, lu par
 `assets/volets.js`.
 
-**Faire vivre le hub après un rendez-vous** : ajouter une entrée en tête de la bonne
-liste de `donnees/vie.js` (son en-tête donne la forme de chacune), relire,
-publier. Une date passée quitte la page d'elle-même ; une liste vide affiche
-une phrase. 🔴 Aucun nom d'élève ni de collègue : le dépôt est public. Une
+**Faire vivre le hub** : ajouter une entrée en tête de la bonne liste de
+`donnees/vie.js` (son en-tête donne la forme de chacune), relire, publier. Une
+date passée quitte la page d'elle-même ; son bouton « Je viens » ouvre le dépôt
+déjà rempli. Un travail mené avec un collègue va dans `projets` : le besoin, ce
+qu'on a construit, ce que ça donne, avec son accord et sans son nom.
+
+**Jusqu'à quand** : `donnees/ouverture.js`, une ligne (`jusquau`). Le lendemain,
+les fiches et la bibliothèque laissent la place à un mot qui mène au dépôt ; le
+dépôt, les rendez-vous et les projets restent. C'est une porte, pas un verrou :
+le dépôt Git est public et une démo ouverte par son adresse répond toujours. Le
+mode audit et une tablette en séance passent outre.
+
+🔴 Aucun nom d'élève ni de collègue : le dépôt est public. Une
 demande reçue ne s'y recopie qu'avec l'accord de son auteur. Lire les
-demandes : `seance/LISEZMOI.md`, « Après la séance ».
+demandes : `depots.html`. La copie pour Claude n'y prend que les messages du
+nouveau dépôt, sans les noms : leur formulaire l'annonce. Les idées de la séance
+et les mots sur les fiches promettaient « seul à lire » : ils n'y entrent jamais.
+
+**« Une remarque ? »** (`assets/coin.js`) : le bouton 💬 en bas à droite de toutes
+les pages, et dans la barre de la visionneuse. Même circuit, même lecture.
 
 **Rien ne quitte la tablette**, sauf les messages que l'on envoie soi-même :
 « À vous » (`ensemble.html`) et « Votre mot » (✍️) sur une fiche

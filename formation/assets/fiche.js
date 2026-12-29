@@ -58,9 +58,12 @@
   var ETOILE = '<span aria-hidden="true">⭐</span>';
 
   /* ---------- le haut : retour, titre, phrase ---------- */
+  /* la page d'où l'on vient : l'accueil propose lui aussi des fiches */
+  var DE = (document.referrer || '').split(/[?#]/)[0];
+  var ACCUEIL = DE === new URL('index.html', location.href).href || DE === new URL('./', location.href).href;
   function retour() {
     var de = /^\d{2}$/.test(q.get('de') || '') && q.get('de') !== f.id ? F.fiche(q.get('de')) : null;
-    return '<div class="fi-barre"><a class="fi-barre-retour" href="decouvrir.html"><span aria-hidden="true">←</span> Tous les outils</a>' +
+    return '<div class="fi-barre"><a class="fi-barre-retour" href="' + (ACCUEIL ? 'index.html' : 'decouvrir.html') + '"><span aria-hidden="true">←</span> ' + (ACCUEIL ? 'Retour à l’accueil' : 'Tous les outils') + '</a>' +
       (de ? '<a class="fi-barre-de" href="' + esc(F.urlFiche(de.id)) + '"><span aria-hidden="true">↩</span> ' + txt(de.court) + '</a>' : '') +
       window.FormationAvis.html(f.id, f.titre) + '</div>';
   }
@@ -233,7 +236,7 @@
   $$('.fi-barre-retour, .fi-nav-hub').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || history.length < 2) return;
-      if (document.referrer && document.referrer.split(/[?#]/)[0] === new URL('decouvrir.html', location.href).href) { e.preventDefault(); history.back(); }
+      if (ACCUEIL || DE === new URL('decouvrir.html', location.href).href) { e.preventDefault(); history.back(); }
     });
   });
 
@@ -247,6 +250,7 @@
       couche.innerHTML = '<div class="fi-visio-barre">' +
           '<button type="button" class="fi-visio-retour" data-fermer><span aria-hidden="true">←</span> Revenir à la fiche</button>' +
           '<p class="fi-visio-quoi"><b id="fi-visio-titre"></b><span class="fi-visio-geste"></span></p>' +
+          (window.FormationEnvoi && document.querySelector('.f-coin') ? '<button type="button" class="fi-visio-fermer" data-coin aria-label="Une remarque\u00a0? Un bug, une idée"><span aria-hidden="true">💬</span></button>' : '') +
           '<button type="button" class="fi-visio-fermer" data-fermer><span aria-hidden="true">✕</span> Fermer</button></div>' +
         '<div class="fi-visio-corps"></div>' +
         '<button type="button" class="fi-visio-pas fi-visio-avant" aria-label="Image précédente">‹</button>' +
