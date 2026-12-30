@@ -63,24 +63,29 @@ body[data-cadres] .act[data-etat] .ac-genre{color:var(--ink)}
 .ac-pq2{font-size:14px;margin:7px 0}
 
 /* étiquettes, colonnes */
-.ac-reserve{display:flex;flex-wrap:wrap;gap:9px;padding:12px;border:1.5px dashed #b9c4e0;border-radius:12px;background:var(--surface-2);margin-bottom:12px}
+/* « Couleurs franches » (choix de Loïc, 30/12/2026) : une couleur pleine par colonne.
+   Ni vert ni rouge dans le décor : ils disent juste et à revoir. */
+.ac-reserve{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-radius:16px;background:#eef1f8;margin-bottom:12px}
 .ac-reserve[hidden]{display:none}
-.ac-etiq{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid #9fb0dc;background:#fff;font-size:14.5px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left;line-height:1.35}
-.ac-etiq.pris{background:var(--link);border-color:var(--link);color:#fff;transform:translateY(-2px);box-shadow:0 5px 14px rgba(36,69,199,.28)}
-.ac-etiq.juste{border-color:var(--ok);background:var(--ok-wash);color:#0c5c42;cursor:default}
-.ac-cols{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ac-etiq{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid #161f33;background:#fff;box-shadow:0 3px 0 #161f33;font-size:14.5px;font-weight:600;color:#161f33;cursor:pointer;text-align:left;line-height:1.35}
+.ac-etiq.pris{background:#161f33;color:#fff;transform:translateY(-2px);box-shadow:0 6px 14px rgba(22,31,51,.35)}
+.ac-cols{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ac-cols.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ac-cols.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ac-col{border:1.5px solid #c5cfe6;border-radius:12px;background:var(--surface-2);min-height:130px;display:flex;flex-direction:column}
-.ac-col-t{width:100%;border:0;background:#e4e9f8;border-radius:10px 10px 0 0;padding:10px;min-height:48px;cursor:pointer;color:var(--ink);font-size:15px;line-height:1.3}
-.ac-col-t span{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:400;margin-top:2px}
-.ac-col-c{flex:1;padding:9px;display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.ac-col{--k:#2445c7;--kf:#e6ecff;border-radius:16px;background:var(--kf);min-height:130px;display:flex;flex-direction:column;overflow:hidden}
+.ac-col:nth-child(2){--k:#b4500f;--kf:#fff0e0}.ac-col:nth-child(3){--k:#6a3fa0;--kf:#f3eafb}.ac-col:nth-child(4){--k:#0b6f86;--kf:#e0f4f8}
+.ac-col-t{width:100%;border:0;background:var(--k);padding:12px 10px;min-height:48px;cursor:pointer;color:#fff;font-size:16.5px;line-height:1.3}
+.ac-col-t span{display:block;font-size:13px;color:#fff;font-weight:400;margin-top:2px}
+.act .ac-col-t:focus-visible{outline-color:#fff;outline-offset:-5px}
+.ac-col-c{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.ac-col .ac-etiq{border:0;border-left:6px solid var(--k);box-shadow:none}
+.ac-etiq.juste,.ac-col .ac-etiq.juste{border:1.5px solid var(--ok);background:var(--ok-wash);color:#0c5c42;cursor:default}
 /* une étiquette est choisie : chaque colonne devient, tout entière, une cible */
-.ac-vise .ac-col{border:2.5px dashed var(--link);background:var(--link-wash);cursor:pointer;box-shadow:0 0 0 4px rgba(36,69,199,.1);transition:background .15s,box-shadow .15s}
-.ac-vise .ac-col-t{background:#cfd9fb}
+.ac-vise .ac-col{cursor:pointer;box-shadow:0 0 0 4px var(--k);transition:box-shadow .15s}
 .ac-vise .ac-col .ac-etiq{opacity:.55;pointer-events:none}
-.ac-vise .ac-col-c::after{content:"＋ Pose-la ici";margin-top:auto;padding:10px;border-radius:9px;background:#fff;border:1.5px dashed var(--link);color:var(--link);font-size:14px;font-weight:600;text-align:center}
-.ac-vise .ac-col:hover,.ac-vise .ac-col:focus-within{background:#d9e2ff;box-shadow:0 0 0 4px rgba(36,69,199,.28)}
+.ac-vise .ac-col-c::after{content:"＋ Pose-la ici";margin-top:auto;padding:10px;border-radius:9px;background:#fff;border:1.5px dashed var(--k);color:var(--k);font-size:14px;font-weight:600;text-align:center}
+.ac-vise .ac-col:hover,.ac-vise .ac-col:focus-within{box-shadow:0 0 0 7px var(--k)}
+.ac-vise .ac-col:hover .ac-col-c::after,.ac-vise .ac-col:focus-within .ac-col-c::after{background:var(--k);color:#fff}
 .ac-cartes{flex-direction:column}
 
 /* remettre dans l'ordre : un fil à gauche, la réserve à droite.
@@ -449,7 +454,8 @@ button.or-c:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 @media (max-width:480px){
   .ac-relie{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)} .ac-lien{padding:7px;gap:6px;font-size:13.5px} .ac-lien > i:first-child{width:21px;height:21px;font-size:12px}
   .ac-pied{gap:2px} .ac-pied button{font-size:12.5px;padding:8px 6px}
-  .ac-col-t{font-size:13.5px;overflow-wrap:anywhere}
+  .ac-col-t{font-size:14px;padding:10px 6px;hyphens:auto;overflow-wrap:break-word}
+  .ac-col-c{padding:7px}.ac-col .ac-etiq{padding:8px 7px;border-left-width:5px;font-size:13.5px;hyphens:auto;overflow-wrap:anywhere;min-width:0}
   .qcm-lanceur{flex-wrap:wrap} .qcm-lanceur button{margin-left:0}
   .card .doc-table td:first-child{white-space:normal;width:auto;min-width:84px} .card .doc-table td code{white-space:normal;overflow-wrap:anywhere}
 }
