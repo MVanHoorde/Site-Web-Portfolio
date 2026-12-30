@@ -50,7 +50,7 @@
 - [x] Les séances 1, 2 et 3 (audit du 30/12).
 - [x] Les visuels de 1.1 et 1.2, et le passage sur Google en 1.5 : validés le 30/12.
 - [x] Les 29 phrases de cours modifiées dans Systèmes, Internet et Codage, et les QCM et titres d'ES et de PC : validés par Loïc le 30/12.
-- [ ] Les corrections des séances 4 à 9 : page de présentation, puis la page elle-même.
+- [x] Les corrections des séances 4 à 9 (30/12).
 - [ ] Les 288 définitions du glossaire, surtout celles de Codage (Qubit, MOSFET, ASCII).
 - [x] Le code couleur : étendu à toute la SNT le 29/12 (décision de Loïc). À voir sur les pages Systèmes, Internet et Codage.
 - [ ] Les quiz de fin de séance, les trois petits quiz de révision et le grand quiz (74 questions).
@@ -87,16 +87,14 @@
   Les rendre obligatoires, ou les laisser ainsi ?
 - [x] Étiquettes en ligne sur Systèmes, Internet et Codage depuis le 29/12 au soir (d9ebfb7), sans le nouveau Web.
 
-## À faire à la mise en ligne, dans cet ordre
+## Reste à faire après la mise en ligne
 
-1. Commit et push des seuls fichiers de ce chantier (d'autres sont ouverts dans le dépôt). Le moteur et la feuille
-   de style sont partagés : les cadres de Systèmes, Internet et Codage partent en ligne avec le Web, ou avant lui.
-2. Réimporter `kh-snt-web-requetes-http` et `kh-snt-web-langages-moteur` depuis
-   `_quiz/snt-web/anciens-liens-accordes/` : leurs liens « à revoir » visent des étapes disparues.
-3. Dans `_quiz/snt-web/quiz_s5_s8.py`, remplacer « trois blogs » par un autre exemple.
-   Quiz relus : passer `partage` et `catalogue` à vrai dans `_quiz/snt-web/`, puis réimporter.
-4. Nouveautés (`espaces: ['snt']`, numéro au-dessus du dernier en ligne) ; une annonce des étiquettes seules est proposée à Loïc ; guide SNT et son PDF.
-5. Rappels `assets/js/rappels/snt-t2.js`, en tout dernier.
+- [x] Commit et push (5af720c), Nouveautés 23, guide SNT et son PDF.
+- [x] Quatre quiz réimportés le 30/12 : `kh-snt-web-requetes-http` et `kh-snt-web-langages-moteur` (liens « à revoir »),
+  `snt-web-s56` (« trois sites »), `snt-codage-s2` (un SMS pèse une centaine d'octets).
+- [ ] Les six quiz `snt-web-*` et `snt-python-print` restent privés. Une fois relus : `partage` et `catalogue` à vrai dans
+  `_quiz/snt-web/`, puis réimporter.
+- [ ] Rappels `assets/js/rappels/snt-t2.js`, en tout dernier.
 
 ## À savoir
 
