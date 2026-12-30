@@ -68,7 +68,7 @@
     expl: "<i lang=\"en\">Byte</i>. Attention à ne pas le confondre avec <i lang=\"en\">bit</i> : un byte vaut huit bits. C'est pour ça qu'un débit « 100 Mb/s » et un fichier « 100 Mo » ne parlent pas de la même chose." },
   { id: "rep-q2-04", etape: "rep-s1-octet-255", forme: "=", type: "qcm",
     q: "Dans une adresse comme <code>192.168.1.226</code>, pourquoi aucun des quatre nombres ne dépasse 255 ?",
-    choix: ["Parce que c'est une convention choisie par les fabricants de box","Parce que chacun tient dans un octet, donc va de 0 à 255","Parce qu'au-delà les points de séparation deviendraient ambigus","Parce que les valeurs plus grandes sont réservées à IPv6"], r: 1,
+    choix: ["Parce que c'est une convention choisie par les fabricants de box","Parce que chacun tient dans un octet, donc va de 0 à 255","Parce qu'au-delà les points de séparation deviendraient ambigus","Parce que les valeurs plus grandes sont réservées aux serveurs"], r: 1,
     expl: "Chacun des quatre nombres tient sur un octet : 8 bits, 256 valeurs, de 0 à 255. C'est exactement ce que tu retrouveras dans le thème <b>Internet</b>." },
 
   /* ---------- 2.1 De l'octet au téraoctet (rep-s2-prefixes) ---------- */
@@ -106,8 +106,8 @@
     expl: "Quelques Go : environ mille fois une photo. Un film, c'est des milliers d'images qui défilent — plus le son." },
   { id: "rep-q4-09", etape: "rep-s2-prefixes", forme: "=", type: "qcm",
     q: "Un SMS de 160 caractères pèse de l'ordre de…",
-    choix: ["quelques Mo","quelques centaines d'octets","quelques Go","quelques centaines de Mo"], r: 1,
-    expl: "160 caractères ≈ 160 octets, donc quelques centaines d'octets. Un texte, c'est minuscule à côté d'une image." },
+    choix: ["une centaine de Mo","une centaine d'octets","une centaine de Go","une centaine de ko"], r: 1,
+    expl: "Un caractère de SMS tient sur 7 bits : 160 × 7 ÷ 8 = 140 octets, une centaine d'octets. Un texte, c'est minuscule à côté d'une image." },
   { id: "rep-q4-10", etape: "rep-s2-prefixes", forme: "=", type: "qcm",
     q: "« 100 Mb/s » sur une offre internet, « 100 Mo » pour un fichier : est-ce la même chose ?",
     choix: ["Oui, o et b sont deux façons d'écrire la même unité","Non : b désigne le bit, o l'octet — un octet vaut huit bits","Oui, mais l'un se dit en anglais et l'autre en français","Non : le premier est un poids, le second une durée"], r: 1,
@@ -124,7 +124,7 @@
     expl: "Le fabricant compte en puissances de 10, le système en puissances de 2. Même nombre d'octets, deux façons de le nommer — et le système affiche « Go » là où il calcule des Gio." },
   { id: "rep-q3-03", etape: "rep-s2-1000-1024", forme: "=", type: "qcm",
     q: "Que désigne exactement 1 Gio ?",
-    choix: ["Un milliard d'octets tout rond, comme le gigaoctet du commerce","Un gigaoctet arrondi à la valeur commerciale la plus proche du disque","Un gigaoctet de mémoire vive, par opposition à celui du disque dur","2³⁰ octets, soit 1&nbsp;073&nbsp;741&nbsp;824 — le « giga » des machines"], r: 3,
+    choix: ["Un milliard d'octets tout rond, comme le gigaoctet du commerce","Un gigaoctet arrondi à la valeur commerciale la plus proche du disque","Un gigaoctet de mémoire vive, par opposition à celui du disque dur","Un paquet de 2³⁰ octets, c'est-à-dire le « giga » des machines"], r: 3,
     expl: "Gio, le gibioctet : 2³⁰ octets. Ces noms (kio, Mio, Gio, Tio) ont été normalisés justement pour lever l'ambiguïté — l'usage courant, lui, continue d'écrire « Go » dans les deux cas." },
 
   /* ---------- 2.4 Bilan — tout le module en douze questions (rep-s2-atelier-grandeurs) ---------- */
@@ -167,7 +167,7 @@
   { id: "rep-a2-10", etape: "rep-s2-atelier-grandeurs", forme: "=", type: "qcm",
     q: "Combien vaut 2¹⁰, et pourquoi est-ce important ?",
     choix: ["1000 : c'est ce qui rend les deux séries d'unités identiques","1024 : tout près de 1000, et c'est ce « tout près » qui crée l'écart","1042 : un nombre choisi par les fabricants de disques durs","1200 : l'écart de 20 % avec mille explique les tailles affichées"], r: 1,
-    expl: "2¹⁰ = 1024. L'écart avec 1000 n'est que de 2,4 % au premier étage, mais il se cumule : près de 10 % au téraoctet. D'où le disque « 1 To » affiché 931 Go." },
+    expl: "2¹⁰ = 1024. L'écart avec 1000 n'est que de 2,4 % au premier étage, mais il se cumule : environ 7 % au gigaoctet, près de 10 % au téraoctet. L'ordinateur compte en Gio mais écrit « Go » : le disque « 1 To » s'affiche à 931 Go." },
   { id: "rep-a2-11", etape: "rep-s2-atelier-grandeurs", forme: "=", type: "qcm",
     q: "Un dossier de 300 photos de vacances pèse de l'ordre de…",
     choix: ["1 Go","1 Mo","1 To","1 ko"], r: 0,

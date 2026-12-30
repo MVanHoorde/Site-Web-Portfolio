@@ -650,6 +650,12 @@ La barre « tu es ici » suit la **séance à l'écran** : elle montre sa premi�
 `carte-reseau.js` est chargé (t0, t1), ailleurs la **liste des séances** avec leur
 état ; dans les deux cas suivent les **autres thèmes ouverts**.
 
+**La barre courte.** À l'écran, l'en-tête de la page (`header.masthead`) ne
+s'affiche plus d'emblée : le moteur en fait le panneau du bouton « Tous les
+thèmes » de la barre (`initBarreCourte`). Le HTML ne change pas, et la pastille
+`on` reste obligatoire : c'est elle qui donne le nom du thème. Le numéro vient de
+`data-page` (`-t2-` donne « 2 ») : ne pas l'écrire dans la pastille.
+
 **Passerelles entre thèmes** (11/10/2026), toutes construites par le moteur :
 fil d'Ariane en tête (Accueil › matière › thème), **pastilles de thème
 cliquables**, carte « Thème suivant » après la dernière séance. Chaque pastille
@@ -944,3 +950,41 @@ critère. **`progression.js` ne rapatrie plus que les trois champs utiles**
 C'est de l'hygiène, **pas un verrou** : le durcissement côté base est proposé,
 non exécuté, dans `bdd/schema/015-correction-eleve.sql`. La fiche, elle, n'en
 affiche plus rien.
+
+## 18. Règles de l'audit du 30/12/2026 (Loïc, thème « Le Web »)
+
+Valables pour tous les thèmes de SNT. Celles sur les titres et les QCM valent aussi pour l'ES et les outils de PC.
+
+- **Titres d'étape, de cahier et de bonus : aucun verbe conjugué.** Un nom ou un infinitif. Un titre recopié
+  sur une fiche imprimée ou un guide ne se change qu'avec elle.
+- **Rien n'est demandé avant d'être expliqué**, y compris dans un indice, un leurre ou une correction. Un sigle
+  à retenir est développé dans le « à retenir ».
+- **Un mot employé avant son étape porte une bulle** (`.plustard.def.mot`) : une définition courte, un exemple
+  tiré de la tablette, l'étape où il sera étudié.
+- **Montrer, puis définir** : l'élève voit ou manipule un exemple avant de lire la définition.
+- **Aucune bonne réponse devinable** : leurres de même forme et de même longueur, vraisemblables ; l'ordre des
+  questions ne suit pas celui du cours. Contrôle : `node verifier.mjs --qcm`.
+- **Questions éclair en plein écran**, fond flouté, terme ou logo au centre.
+- **Résultats variés** (camembert, course de barres, curseur). Un camembert ne montre que les parts d'un même total.
+- **Jamais « blog »** en exemple : les élèves ne connaissent pas.
+- **Un même chiffre partout** dans une page : document, exercice, correction, « à retenir » et cahier.
+- Après des corrections, Loïc les lit dans une **page de présentation**, pas dans le site.
+
+### 18.1 Ajouts de l'audit des séances 4 à 9 (30/12/2026 au soir)
+
+- **Mode d'emploi** (`repere` de type gestes) : un geste par ligne, le verbe dans une étiquette (`<b class="ge">`), une
+  photo entre deux séries courtes, et ce qui efface tout (F5) à la fin.
+- **Chercher dans un document** : tout se touche, sans pointillés ; les indices sont noyés dans des passages normaux.
+- **« Remets dans l'ordre »** : aucune carte ne trahit sa place (« deux ans plus tard », « enfin »). Les cartes bien
+  enchaînées mais mal placées restent attachées, en jaune.
+- **Une recherche s'écrit dans une barre de recherche**, jamais comme du texte ordinaire.
+- **Un schéma n'est pas à apprendre** : il reste affiché pendant les questions qui portent dessus.
+- **Rappeler avant de réutiliser** : une notion vue deux séances plus tôt revient en quelques lignes (`.rappel-s`).
+- **Un exercice volontairement facile le dit** : l'encadré explique en quoi la réalité est plus difficile.
+- **Un partage avec la classe n'est jamais obligatoire** : bouton « Pas concerné ».
+- **Noms de sites, de journaux et d'organismes en italique.**
+- **Glossaire** : `assets/js/glossaire-snt.js`, une ligne par mot (`mot`, `def`, `v` autres écritures, `ou` thème et séance).
+  Tout nouveau thème y verse ses mots ; charger le fichier après `sequence-snt.js`. `<body data-mots>` rend les mots cliquables.
+- **Fin de thème** : une séance de révision facultative, avec un plan selon le temps qui reste, des cartes, des petits
+  quiz, la frise, puis un grand quiz dont l'élève choisit la taille.
+- **« Pour aller plus loin »** : au moins une vidéo ou un podcast par séance, avec sa durée.

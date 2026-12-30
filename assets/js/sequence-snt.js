@@ -501,36 +501,37 @@
   var HORS = 'details, .bonus-wrap, .bonus, .plus-loin';
   function restant(step){
     /* n : le nombre d'exercices jugés, finis ou non */
-    var r = { redac:0, trous:0, qcm:0, menus:0, etiq:0, activ:0, n:0 };
+    /* liste : les exercices qui manquent, pour les nommer (30/12/2026) */
+    var r = { redac:0, trous:0, qcm:0, menus:0, etiq:0, activ:0, n:0, liste:[] };
     function compte(el){ return el.closest('[data-step]') === step && !el.closest(HORS); }
     Array.prototype.forEach.call(step.querySelectorAll('[data-focus]'), function(f){
       if(!compte(f)) return; r.n++;
-      if(!f.classList.contains('rempli')) r.redac++;
+      if(!f.classList.contains('rempli')){ r.redac++; r.liste.push(f); }
     });
     Array.prototype.forEach.call(step.querySelectorAll('.cloze'), function(b){
       /* seul un bloc dont le bouton « Vérifier » est bien le sien compte */
       if(!compte(b) || !b._verifier || !b._verifier.isConnected) return; r.n++;
-      if(b.dataset.verifie !== '1') r.trous++;
+      if(b.dataset.verifie !== '1'){ r.trous++; r.liste.push(b); }
     });
     Array.prototype.forEach.call(step.querySelectorAll('.qcmbox'), function(q){
       if(!compte(q) || q.hasAttribute('data-facultatif')) return; r.n++;
-      if(q.dataset.fait !== '1') r.qcm++;
+      if(q.dataset.fait !== '1'){ r.qcm++; r.liste.push(q); }
     });
     Array.prototype.forEach.call(step.querySelectorAll('[data-check-diagram]'), function(btn){
       var f = btn.closest('.field'); if(!f || !compte(btn)) return;
       var sels = f.querySelectorAll('select[data-correct]'); if(!sels.length) return; r.n++;
       if(Array.prototype.some.call(sels, function(s){ return s.value !== s.dataset.correct; })
-         || (document.body.hasAttribute('data-cadres') && f.dataset.menusJustes !== '1')) r.menus++;
+         || (document.body.hasAttribute('data-cadres') && f.dataset.menusJustes !== '1')){ r.menus++; r.liste.push(f); }
     });
     Array.prototype.forEach.call(step.querySelectorAll('[data-etiquettes]'), function(j){
       if(!compte(j)) return;
       var n = j.querySelectorAll('[data-zone]').length; if(!n) return; r.n++;
-      if(j.querySelectorAll('[data-etiq].juste').length < n) r.etiq++;
+      if(j.querySelectorAll('[data-etiq].juste').length < n){ r.etiq++; r.liste.push(j); }
     });
     /* Activités déclaratives (assets/js/snt-activites.js, 28/12/2026). */
     Array.prototype.forEach.call(step.querySelectorAll('[data-activite]'), function(a){
       if(!compte(a) || a.hasAttribute('data-facultatif')) return; r.n++;
-      if(a.dataset.fait !== '1') r.activ++;
+      if(a.dataset.fait !== '1'){ r.activ++; r.liste.push(a); }
     });
     return r;
   }
@@ -558,7 +559,25 @@
       step.appendChild(z);
     }
     var t = 'Pour finir cette étape, il te reste : ' + phraseReste(r) + '.';
-    if(z.textContent !== t) z.textContent = t;
+    /* Quand il en reste peu, on les nomme, et chaque nom y emmène (demande de
+       Loïc, 30/12/2026). Réservé aux pages dont les cadres portent un état. */
+    var noms = document.body.hasAttribute('data-cadres') && r.liste.length <= 5 ? r.liste.map(nomExo) : [];
+    if(z.dataset.dit === t + noms.join('|')) return;
+    z.dataset.dit = t + noms.join('|');
+    z.textContent = t;
+    noms.forEach(function(nom, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = '→ ' + nom;
+      b.addEventListener('click', function(){ document.dispatchEvent(new CustomEvent('montre-question', { detail:r.liste[i] })); });
+      z.appendChild(b);
+    });
+  }
+  function nomExo(e){
+    var g = e.querySelector('.ac-genre'), t = g ? g.textContent : e.getAttribute('data-focus-titre');
+    if(!t && e.matches('.qcmbox')) t = 'Le QCM';
+    if(!t && e.matches('.cloze')) t = 'Le texte à trous';
+    if(!t && e.matches('[data-etiquettes]')) t = 'Les étiquettes';
+    return t || 'La question à finir';
   }
   function dejaFaite(step){
     var k = cle(step);
@@ -741,7 +760,10 @@
       var plafonne = !!(window.VerrouSNT && sec.id && !window.VerrouSNT.ouverte(sec.id));
       /* toggle(…, false) plutôt que remove() : sans jeton à retirer il
          n'écrit rien, et n'éveille donc pas le MutationObserver des .steps. */
+      /* data-facultative (30/12/2026, bilan du Web) : une séance de révision, ouverte
+         sans avoir fini les autres. Seul le plafond du professeur la retient. */
       if(toutOuvert)              sec.classList.toggle('locked', false);
+      else if(sec.hasAttribute('data-facultative')) sec.classList.toggle('locked', plafonne);
       else if(rang>0 || plafonne) sec.classList.toggle('locked', !precedentesOk || plafonne);
       /* data-non-bloquante (15/11/2026, SNT Internet S3) : une séance que le
          professeur ne fait pas forcément dans l'ordre. Elle s'ouvre comme les
@@ -2119,6 +2141,46 @@
     });
   });
 
+  /* ---------- « Pas concerné » (30/12/2026) ----------
+     Loïc : « le partage avec la classe doit rester pas obligatoire. Au moins
+     un bouton pas concerné ». Une question sur soi ou sur sa famille n'a pas
+     toujours de réponse : le bouton la passe, et le « à retenir » peut
+     s'ouvrir. Rien n'est envoyé ; on garde seulement la trace du passage.
+     Sauf dans une porte (la question EST l'ouverture de l'étape) et dans les
+     « pour aller plus loin », qui ne bloquent rien. Pages à cadres seulement. */
+  function clePasse(box){
+    var k=window.EtatSNT && EtatSNT.actif() && EtatSNT.cle(stepOf(box));
+    return k ? k+'/passe-'+box.dataset.persoCode : null;
+  }
+  function passer(box, oui, garde){
+    var ta=box.querySelector('textarea'), share=box.querySelector('[data-share]'), b=box.querySelector('[data-passe]'), k=clePasse(box);
+    if(oui && (box.dataset.partage==='1' || ta.readOnly)) return;
+    if(oui) box.dataset.passe='1'; else { delete box.dataset.passe; delete box.dataset.partage; }
+    ta.readOnly=oui; share.hidden=oui; ta.hidden=oui;
+    b.textContent=oui?'✏️ Finalement, je réponds':'Pas concerné';
+    box.querySelector('[data-share-note]').textContent=oui?'Question passée. Rien n’est envoyé.':'';
+    if(garde && k) EtatSNT.noterChamps(k,[oui?'1':'-']);
+    if(oui) marquerPartage(box); else { document.dispatchEvent(new CustomEvent('partage-fait')); ta.focus(); }
+  }
+  if(document.body.hasAttribute('data-cadres')) document.querySelectorAll('.perso[data-perso-code]').forEach(function(box){
+    var share=box.querySelector('[data-share]');
+    if(!share || box.closest('[data-porte],details,.bonus-wrap,.bonus,.plus-loin')) return;
+    var b=document.createElement('button'); b.type='button'; b.className='btn ghost passe'; b.setAttribute('data-passe',''); b.textContent='Pas concerné';
+    b.addEventListener('click',function(){ passer(box, box.dataset.passe!=='1', true); });
+    share.addEventListener('click',function(){ setTimeout(function(){ if(share.disabled) b.hidden=true; },0); });
+    share.insertAdjacentElement('afterend', b);
+  });
+  function relirePasse(){
+    if(!window.EtatSNT || !EtatSNT.actif()) return;
+    var champs=EtatSNT.champs();
+    document.querySelectorAll('.perso [data-passe]').forEach(function(b){
+      var box=b.closest('.perso'), tr=champs[clePasse(box)];
+      if(tr && tr[0]==='1' && box.dataset.passe!=='1') passer(box, true, false);
+    });
+  }
+  document.addEventListener('etat-restaure', relirePasse);
+  document.addEventListener('etat-recharge', relirePasse);
+
   /* Retour de l'élève : on lui rend ce qu'il avait partagé.
      Même canal que les copies (`mesReponses` ne filtre pas le
      statut), même règle qu'elles : un rechargement ne doit jamais
@@ -2139,8 +2201,9 @@
         var ta=box.querySelector('textarea');
         var note=box.querySelector('[data-share-note]');
         var btn=box.querySelector('[data-share]');
-        if(ta){ ta.value=r.texte||''; ta.readOnly=true; }
-        if(btn) btn.disabled=true;
+        var passe=box.querySelector('[data-passe]'); if(passe) passe.hidden=true;
+        if(ta){ ta.value=r.texte||''; ta.readOnly=true; ta.hidden=false; }
+        if(btn){ btn.disabled=true; btn.hidden=false; }
         if(note) note.textContent='✅ Partagé — ta réponse nourrit la discussion de classe.';
         persoValide(box); marquerPartage(box);
       });
@@ -2693,11 +2756,22 @@
     var parCode = {};
     mesCopies.forEach(function(x){ parCode[x.code_activite] = x; });
 
-    var envoyees = 0, corrigees = 0, manquent = [], attente = [];
+    /* L'état se lit sur la page, pas seulement dans les copies rapatriées au
+       chargement : une réponse envoyée dans l'heure comptait pour « 0 sur 1 »
+       (Loïc, 30/12/2026). */
+    var envoyees = 0, corrigees = 0, manquent = [], attente = [], suivi = [], perso = document.body.getAttribute('data-reponses') === 'personnelles';
     codes.forEach(function(c){
       var x = parCode[c];
-      var ecrit = !!(x && x.texte && x.texte.trim());
-      if(ecrit) envoyees++; else manquent.push(titres[c]);
+      var f = Array.prototype.filter.call(sec.querySelectorAll('[data-focus-code]'), function(e){ return e.dataset.focusCode === c && !e.closest('.bonus-wrap'); })[0];
+      var rate = f.dataset.envoi === 'cours' || f.dataset.envoi === 'echec';
+      var ecrit = !rate && (f.classList.contains('rempli') || !!(x && x.texte && x.texte.trim()));
+      if(ecrit || rate) suivi.push({ titre: titres[c], etat:
+          rate ? 'nonpartie'
+        : f.classList.contains('a-refaire') || (x && x.statut === 'signale' && f.dataset.envoi !== 'ok') ? 'reprendre'
+        : f.classList.contains('corrige') ? 'validee'
+        : f.dataset.envoi !== 'ok' && !(x && x.texte) ? 'ici'
+        : perso ? 'gardee' : 'attente' });
+      if(ecrit) envoyees++; else if(!rate) manquent.push(titres[c]);
       if(x && x.statut === 'corrige') corrigees++;
       else if(ecrit) attente.push(titres[c]);
     });
@@ -2709,7 +2783,8 @@
       questions: codes.length,
       corrigees: corrigees,
       manquent: manquent,
-      attente : attente
+      attente : attente,
+      suivi   : suivi
     };
   }
 
@@ -3145,7 +3220,8 @@
       '.f-fleche-v{stroke:var(--hist);stroke-width:2.4;fill:none}.f-fleche-v-p{fill:var(--hist)}',
       '@page{size:A4;margin:12mm 11mm}',
       '@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}',
-      '.barre,.aide{display:none}h2{page-break-after:avoid}.e{page-break-inside:avoid}}'
+      '.barre,.aide{display:none}h2{page-break-after:avoid}.e{page-break-inside:avoid}}',
+      '.suivi{border:1px solid var(--line);border-radius:8px;padding:6px 11px;margin:8px 0;font-size:12.5px;line-height:1.5}.suivi p{margin:4px 0 0;color:var(--ink-soft)}'
     ].join('');
   }
 
@@ -3166,12 +3242,17 @@
       return '<div class="bc' + cl + '"><div class="k">' + k + '</div>' +
              '<div class="v">' + fait + ' sur ' + total + '</div></div>';
     }
-    /* Deux compteurs depuis le 13/09/2026 : la fiche dit que le travail est
-       FAIT et ENVOYÉ, pas s'il a été corrigé — ça, c'est le tableau de bord. */
+    /* Deux compteurs, puis l'état de chaque réponse rédigée (30/12/2026) :
+       l'élève doit voir s'il dépose sa version finale, après correction. */
+    var ici = comp.suivi.some(function(x){ return x.etat === 'ici'; });
     h += '<div class="bilan">' +
          carte('Étapes parcourues', comp.etapesF, comp.etapesT) +
-         (comp.questions ? carte('Questions envoyées', comp.envoyees, comp.questions) : '') +
+         (comp.questions ? carte(ici ? 'Questions rédigées' : 'Questions envoyées', comp.envoyees, comp.questions) : '') +
          '</div>';
+    var MOT = { validee:'✅ validée par ton professeur', reprendre:'🔁 à corriger, puis à renvoyer', attente:'⏳ envoyée, pas encore relue par ton professeur',
+                gardee:'✅ enregistrée', nonpartie:'⚠️ pas encore partie : renvoie-la', ici:'⚠️ gardée sur cette page seulement : tu n’es pas connecté' };
+    if(comp.suivi.length) h += '<div class="suivi">' + comp.suivi.map(function(x){ return '<div><b>' + echapper(x.titre) + '</b> ' + MOT[x.etat] + '</div>'; }).join('') +
+      (comp.suivi.some(function(x){ return x.etat !== 'validee' && x.etat !== 'gardee'; }) ? '<p>Avant de déposer cette fiche, vérifie que c’est ta version finale, après correction. Si tu corriges une réponse, télécharge une nouvelle fiche.</p>' : '') + '</div>';
 
     var reste = [];
     if(comp.manquent.length){
@@ -3182,6 +3263,10 @@
         return '<b>' + echapper(t) + '</b>' + (nb[t] > 1 ? ' (' + nb[t] + ' questions)' : '');
       }).join(', '));
     }
+    [['reprendre', 'il reste à corriger&nbsp;: '], ['nonpartie', 'il reste à renvoyer&nbsp;: ']].forEach(function(k){
+      var l = comp.suivi.filter(function(x){ return x.etat === k[0]; }).map(function(x){ return '<b>' + echapper(x.titre) + '</b>'; });
+      if(l.length) reste.push(k[1] + l.join(', '));
+    });
     if(comp.etapesT && comp.etapesF < comp.etapesT)
       reste.push('<b>' + (comp.etapesT - comp.etapesF) + '</b> étape(s) pas encore validée(s)');
     h += reste.length
@@ -3615,7 +3700,7 @@
      séance de révision de la nucléosynthèse n'a pas de fiche, 03/10/2026) */
   function sansFiche(sec){ return SANS_FICHE || sec.getAttribute('data-fiche')==='non'; }
   document.querySelectorAll('.seance').forEach(function(sec){
-    if(!sec.querySelector('[data-gate]')) return;
+    if(!sec.querySelector('[data-gate]') && !sec.hasAttribute('data-facultative')) return;
     /* Plus de « Recommencer » de séance (28/11/2026, décision de Loïc) : il
        effaçait tout pour refaire un exercice, et laissait repiocher le sujet
        de la frise de l'IA. Chaque texte à trous et chaque jeu de menus a
@@ -4224,7 +4309,64 @@ function titreDeLaPage(){
   var c=h.cloneNode(true); $$('.tag',c).forEach(function(t){ t.remove(); });
   return propreTxt(c);
 }
+/* Le numéro du thème, lu dans le nom de sa page : t2 → « 2 » en SNT, t1-c3 →
+   « 1.3 » en enseignement scientifique. Introduction et outils n'en ont pas.
+   Posé dans le texte de la pastille : le fil, le sommaire et « Thème
+   suivant » le reprennent sans rien faire. */
+function numeroterThemes(){
+  $$('.themes .theme-chip[data-page]').forEach(function(p){
+    var m=/-t(\d+)(?:-c(\d+))?-/.exec(p.getAttribute('data-page'));
+    if(!m || m[1]==='0') return;
+    p.textContent=(m[2]?m[1]+'.'+m[2]:m[1])+' · '+propreTxt(p);
+  });
+}
+/* ---------- La barre courte (30/12/2026) ----------
+   L'en-tête prenait plus de la moitié d'un écran d'iPad avant le cours. Il
+   se range derrière le bouton « Tous les thèmes » de la barre, qui porte
+   désormais le nom du thème. Rien n'est supprimé : le bandeau devient le
+   panneau. Sans JS, ou à l'impression, il reste à sa place.
+   Une page sans pastille « on » (la frise de l'IA) garde son en-tête. */
+function initBarreCourte(){
+  var tete=$('header.masthead'), b4=document.getElementById('prog4'), on=$('.themes .theme-chip.on');
+  if(!tete || !b4 || !on) return;
+  var hub=hubDeLaPage(), nom=(nomDuHub()||'Thèmes').replace('Enseignement scientifique','Ens. scientifique');
+  var ret=$('.p4-retour',b4);
+  if(ret && hub){
+    $('.p4-lab',ret).textContent=nom;
+    ret.title='Revenir à la page '+nomDuHub(); ret.setAttribute('aria-label',ret.title);
+  }
+  var fil=$('.p4-fil',b4), t=document.createElement('b');
+  t.className='p4-theme'; t.textContent=propreTxt(on);
+  fil.insertBefore(t,fil.firstChild);
+
+  tete.id=tete.id||'tous-les-themes';
+  var bt=document.createElement('button');
+  bt.type='button'; bt.className='p4-themes';
+  bt.setAttribute('aria-expanded','false'); bt.setAttribute('aria-controls',tete.id);
+  /* les outils de physique-chimie n'ont pas de liens entre eux : le panneau
+     n'est alors qu'une présentation, et le bouton le dit */
+  bt.innerHTML=$('.themes .theme-chip[data-page]:not(.on)')
+    ? '<span class="p4-tl">Tous les </span>'+(/-es-/.test(location.pathname)?'chapitres':'thèmes')
+    : 'Présentation';
+  $('.p4-haut',b4).insertBefore(bt,$('.p4-menu',b4));
+  function ouvrir(o){
+    document.body.classList.toggle('themes-ouverts',o);
+    bt.setAttribute('aria-expanded',o?'true':'false');
+  }
+  bt.addEventListener('click',function(){ ouvrir(!document.body.classList.contains('themes-ouverts')); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && document.body.classList.contains('themes-ouverts')){ ouvrir(false); bt.focus(); }
+  });
+  document.addEventListener('click',function(e){
+    if(!tete.contains(e.target) && !bt.contains(e.target)) ouvrir(false);
+  });
+  /* la fiche à imprimer d'un outil sert à chaque séance : elle reste en vue */
+  var fiche=$('.vers-fiche',tete), anc=wrapContenu();
+  if(fiche && anc) anc.insertBefore(fiche,anc.firstChild);
+  document.body.classList.add('barre-courte');
+}
 function initThemes(){
+  numeroterThemes();
   THEMES=$$('.themes .theme-chip').map(function(p){
     return { el:p, titre:propreTxt(p), page:p.getAttribute('data-page')||'',
              ici:p.classList.contains('on'), ouvert:false };
@@ -5710,6 +5852,25 @@ function initGlossaire(){
   var ORIGINE = document.body.getAttribute('data-origine-glossaire') || 'cette séquence';
   var src=$('#dico-source');
   if(src){ try{ DICO=JSON.parse(src.textContent); }catch(e){ DICO=[]; } }
+  /* Le glossaire commun de la SNT (assets/js/glossaire-snt.js, 30/12/2026) :
+     tous les mots des quatre thèmes, rangés par partie du cours. Il passe
+     avant les définitions propres à la page, qui le complètent. */
+  var COMMUN=window.GLOSSAIRE_SNT||null;
+  if(COMMUN){
+    var locaux=DICO; DICO=COMMUN.mots.map(function(x){ return {mot:x.mot, def:x.def, ou:x.ou, v:x.v, origine:x.ou.map(function(o){ return COMMUN.themes[o[0]].n+', séance '+o[1]; }).join(' · ')}; });
+    locaux.forEach(function(e){ if(!trouve(e.mot)) DICO.push(e); });
+  }
+  /* un mot du dictionnaire, par son nom ou l'une de ses autres écritures */
+  function trouve(mot){
+    var n=normaliser(mot);
+    return DICO.filter(function(x){ return normaliser(x.mot)===n; })[0] ||
+           DICO.filter(function(x){ return (x.v||[]).some(function(v){ return normaliser(v)===n; }); })[0];
+  }
+  /* « Avec tes mots, sans recherche » : tant que l'élève n'a pas écrit sa
+     définition, le glossaire commun ne la lui souffle pas (30/12/2026). */
+  if(COMMUN) $$('[data-glossaire][data-regime="restitution"]').forEach(function(z){
+    var x=trouve(z.getAttribute('data-glossaire')); if(x) x.aEcrire=true;
+  });
 
   /* Règle de la séquence : tout bloc étiqueté « vocabulaire », « glossaire » ou
      « dictionnaire » verse automatiquement ses entrées dans le dictionnaire
@@ -5729,7 +5890,7 @@ function initGlossaire(){
         var mot=m.textContent.trim().replace(/\s+/g,' ');
         var def=d?d.textContent.trim().replace(/\s+/g,' '):'';
         if(!mot) return;
-        var ex=DICO.filter(function(x){ return normaliser(x.mot)===normaliser(mot); })[0];
+        var ex=trouve(mot);
         if(ex){ if(!ex.def) ex.def=def; }
         else DICO.push({mot:mot, def:def, origine:ORIGINE});
       });
@@ -5747,7 +5908,7 @@ function initGlossaire(){
         if(el.tagName==='DT'){ mot=el.textContent.trim().replace(/\s+/g,' '); return; }
         if(el.tagName!=='DD' || !mot) return;
         var def=el.textContent.trim().replace(/\s+/g,' ');
-        var ex=DICO.filter(function(x){ return normaliser(x.mot)===normaliser(mot); })[0];
+        var ex=trouve(mot);
         if(ex){ if(!ex.def) ex.def=def; }
         else DICO.push({mot:mot, def:def, origine:ORIGINE});
         mot=null;
@@ -5762,6 +5923,9 @@ function initGlossaire(){
   var b=document.createElement('button');
   b.id='glo-ouvrir'; b.type='button'; b.textContent='📖 Glossaire';
   document.body.appendChild(b);
+  /* le bandeau « pas connecté » (progression.js) le recouvrait en entier */
+  function hausse(){ var bd=$('.acc-bandeau'); b.style.bottom=bd ? (bd.offsetHeight+10)+'px' : ''; }
+  hausse(); new MutationObserver(hausse).observe(document.body,{childList:true}); window.addEventListener('resize',hausse);
   var fond=document.createElement('div');
   fond.className='glo-back';
   fond.innerHTML='<div class="glo-panel"><h3>Mon glossaire</h3>'+
@@ -5769,6 +5933,23 @@ function initGlossaire(){
     '<input class="rech" type="search" placeholder="Chercher un mot…" aria-label="Chercher un mot">'+
     '<div class="glo-liste"></div></div>';
   document.body.appendChild(fond);
+  var partie=null;
+  if(COMMUN){
+    fond.querySelector('h3').textContent='Le glossaire';
+    fond.querySelector('p.sub').textContent=DICO.length+' mots du cours. Choisis une partie, ou cherche un mot : la recherche fouille tout.';
+    partie=document.createElement('select'); partie.className='glo-partie'; partie.setAttribute('aria-label','Partie du cours');
+    partie.innerHTML='<option value="">Tout le cours de SNT</option>'+Object.keys(COMMUN.themes).map(function(k){
+      var th=COMMUN.themes[k];
+      return '<optgroup label="'+th.n+'"><option value="'+k+'">'+th.n+' : tout le thème</option>'+th.s.map(function(nom,i){
+        return COMMUN.mots.some(function(x){ return x.ou.some(function(o){ return o[0]===k && o[1]===i+1; }); }) ? '<option value="'+k+'-'+(i+1)+'">Séance '+(i+1)+' : '+nom+'</option>' : ''; }).join('')+'</optgroup>'; }).join('');
+    var ici=(document.body.getAttribute('data-sequence')||'').replace('snt-','');
+    if(COMMUN.themes[ici]) partie.value=ici;
+    fond.querySelector('.glo-panel').insertBefore(partie, fond.querySelector('.glo-liste'));
+    var fermer=document.createElement('button'); fermer.type='button'; fermer.className='glo-fermer'; fermer.textContent='✕ Fermer';
+    fermer.addEventListener('click',function(){ fond.classList.remove('on'); b.focus(); });
+    fond.querySelector('.glo-panel').insertBefore(fermer, fond.querySelector('h3'));
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && fond.classList.contains('on')){ fond.classList.remove('on'); b.focus(); } });
+  }
   /* Un mot du #dico-source qui déclare son « etape » (ES, audit A4) ne se
      dévoile qu'une fois cette étape validée, comme le glossaire du chapitre
      en bas de page : ouvert d'emblée, le glossaire donnait tout le cours
@@ -5785,28 +5966,39 @@ function initGlossaire(){
   function rendre(f){
     var q=normaliser(f||'');
     var faites=etapesFaites();
-    function cache(e){ return !!e.etape && !e.eleve && !faites[e.etape]; }
+    function cache(e){ return !e.eleve && (e.aEcrire || !!e.etape && !faites[e.etape]); }
+    var ou=partie ? partie.value : '';
     var liste=DICO.filter(function(e){
-      if(!q) return true;
+      if(!q) return !ou || (e.ou||[]).some(function(o){ return ou===o[0] || ou===o[0]+'-'+o[1]; });
+      if((e.v||[]).some(function(v){ return normaliser(v).indexOf(q)>=0; })) return true;
       return normaliser(e.mot).indexOf(q)>=0 || (!cache(e) && normaliser(e.def||'').indexOf(q)>=0);
     });
+    if(COMMUN){
+      liste.sort(function(a,b){ return a.mot.localeCompare(b.mot,'fr'); });
+      /* le mot tapé d'abord, avant ceux dont la définition le cite */
+      if(q) liste.sort(function(a,b){ function r(e){ var n=normaliser(e.mot); return n===q?0:n.indexOf(q)===0?1:n.indexOf(q)>0?2:3; } return r(a)-r(b); });
+    }
     var h=liste.map(function(e){
       if(cache(e))
         return '<div class="glo-entree vide"><div class="m">'+e.mot+'</div>'+
           '<div class="o">'+(e.origine||'cette séquence')+(e.hp?' · hors programme':'')+'</div>'+
-          '<div class="d">À découvrir — étape '+e.etape+'.</div></div>';
+          '<div class="d">'+(e.aEcrire ? 'À toi d’écrire cette définition dans le cours. Elle s’affichera ici ensuite.' : 'À découvrir — étape '+e.etape+'.')+'</div></div>';
       var perso=e.eleve||'';
       /* pointillé seulement si le mot n'a AUCUNE définition — ni celle de
          l'élève, ni celle de référence ; sinon l'entrée est pleine. */
       var etat = perso ? '' : (e.def ? ' ref' : ' vide');
       return '<div class="glo-entree'+etat+'"><div class="m">'+e.mot+'</div>'+
         '<div class="o">'+(e.origine||'cette séquence')+(e.hp?' · hors programme':'')+'</div>'+
-        '<div class="d">'+(perso||e.def||'À définir — tu le rencontreras plus loin.')+'</div></div>';
+        '<div class="d">'+(COMMUN && perso && e.def ? e.def+'<div class="tien"><b>Avec tes mots :</b> '+perso+'</div>' : perso||e.def||'À définir — tu le rencontreras plus loin.')+'</div></div>';
     }).join('');
     if(!h) h='<p style="font-size:13.5px;color:var(--ink-faint)">Aucun mot ne correspond. Essaie avec moins de lettres.</p>';
     $('.glo-liste',fond).innerHTML=h;
   }
   b.addEventListener('click',function(){ rendre(''); $('.rech',fond).value=''; fond.classList.add('on'); });
+  if(partie) partie.addEventListener('change',function(){ $('.rech',fond).value=''; rendre(''); });
+  /* un mot touché dans la page demande sa fiche complète */
+  window.glossaireAEcrire=function(m){ var x=trouve(m); return !!x && !!x.aEcrire && !x.eleve; };
+  document.addEventListener('glossaire-ouvre',function(e){ var m=(e.detail||{}).mot||''; $('.rech',fond).value=m; rendre(m); fond.classList.add('on'); });
   fond.addEventListener('click',function(e){ if(e.target===fond) fond.classList.remove('on'); });
   $('.rech',fond).addEventListener('input',function(e){ rendre(e.target.value); });
   /* le glossaire personnel doit être lisible par la fiche téléchargée,
@@ -5822,7 +6014,7 @@ function initGlossaire(){
   /* les définitions validées de l'élève alimentent le dico en direct */
   document.addEventListener('glossaire-valide',function(e){
     var d=e.detail||{};
-    var ex=DICO.filter(function(x){ return normaliser(x.mot)===normaliser(d.mot); })[0];
+    var ex=trouve(d.mot);
     if(ex) ex.eleve=d.texte; else DICO.push({mot:d.mot,eleve:d.texte,origine:'Internet'});
     publierGlossaire();
   });
@@ -6658,7 +6850,7 @@ function exoEntame(b){
   if(b.matches('[data-tri]')){
     var ordre=$$('li',b).map(function(li){ return li.dataset.rang; }).join();
     if(b._depart===undefined) b._depart=ordre;
-    return b._depart!==ordre || !!$('.bon,.mauvais',b);
+    return b._depart!==ordre || !!$('.bon,.liee,.mauvais',b);
   }
   if(b.matches('[data-etiquettes]')) return !!$('.etiq.posee',b);
   if(b.matches('[data-echeck]')) return !!$('.eslot.filled',b.closest('.field'));
@@ -6750,6 +6942,7 @@ function montrerQuestion(el){
   cadre.setAttribute('data-montre','1');
   setTimeout(function(){ cadre.removeAttribute('data-montre'); },2400);
 }
+document.addEventListener('montre-question',function(e){ if(e.detail && e.detail.isConnected) montrerQuestion(e.detail); });
 function bqMaj(){
   cadresMaj();
   /* 1. le « à retenir » / bilan de fin d'étape */
@@ -7302,6 +7495,7 @@ function demarrer(){
   initLignes();
   initHub();
   initThemes();          /* fil d'Ariane, pastilles de thème, thème suivant */
+  initBarreCourte();     /* le bandeau se range derrière « Tous les thèmes » */
   initEnseignant();
   initQcm();
   initCloze();
@@ -7343,37 +7537,121 @@ else demarrer();
 })();
 
 (function(){
-/* Un seul moteur pour tous les exercices de remise en ordre. */
+/* Un seul moteur pour tous les exercices de remise en ordre.
+   Après « Vérifier », façon Mastermind (Loïc, 30/12/2026), comme dans Le Web :
+     vert  (.bon, ✓)   : à sa place, la ligne ne bouge plus ;
+     jaune (.liee, 🔗) : lignes bien enchaînées mais mal placées, elles se déplacent d'un bloc ;
+     rouge (.mauvais)  : à replacer.
+   Une ligne verte garde son rang : les autres passent par-dessus. */
+function triLignes(liste){ return Array.prototype.slice.call(liste.querySelectorAll('li')); }
+function triGroupe(liste, li){
+  return li._bloc ? triLignes(liste).filter(function(x){ return x._bloc===li._bloc; }) : [li];
+}
+/* pose le groupe g au rang « debut » ; rend le nouvel ordre, ou null si c'est impossible */
+function triRange(liste, g, debut){
+  var items=triLignes(liste), n=items.length, place=new Array(n), blocs=[], seuls=[], vus=[];
+  if(debut<0 || debut+g.length>n) return null;
+  items.forEach(function(li,i){ if(li._fixe) place[i]=li; });
+  function libre(d,l){ for(var k=0;k<l;k++) if(d+k>=n || place[d+k]) return false; return true; }
+  if(!libre(debut,g.length)) return null;
+  g.forEach(function(li,k){ place[debut+k]=li; });
+  items.forEach(function(li,i){
+    if(li._fixe || g.indexOf(li)>=0) return;
+    if(!li._bloc){ seuls.push(li); return; }
+    if(vus.indexOf(li._bloc)<0){ vus.push(li._bloc); blocs.push({l:triGroupe(liste,li), d:i}); }
+  });
+  /* les autres blocs restent entiers, au plus près de leur place */
+  function pose(k){
+    if(k===blocs.length) return true;
+    var B=blocs[k], rangs=items.map(function(x,i){ return i; }).sort(function(x,y){ return Math.abs(x-B.d)-Math.abs(y-B.d); });
+    for(var r=0;r<rangs.length;r++){
+      if(!libre(rangs[r],B.l.length)) continue;
+      B.l.forEach(function(li,j){ place[rangs[r]+j]=li; });
+      if(pose(k+1)) return true;
+      B.l.forEach(function(li,j){ place[rangs[r]+j]=undefined; });
+    }
+    return false;
+  }
+  if(!pose(0)) return null;
+  for(var i=0;i<n;i++) if(!place[i]) place[i]=seuls.shift();
+  return place;
+}
+/* on déplace les autres lignes autour de celle qu'on tient : la bouger, elle,
+   ferait perdre le doigt (capture du pointeur) ou le focus du clavier */
+function triApplique(liste, ordre, tenue){
+  var k=ordre.indexOf(tenue);
+  ordre.forEach(function(li,i){ if(i<k) liste.insertBefore(li,tenue); });
+  ordre.forEach(function(li,i){ if(i>k) liste.appendChild(li); });
+}
+/* amène le groupe de « li » au rang i, depuis le haut ou depuis le bas */
+function triVers(liste, li, i){
+  var g=triGroupe(liste,li), d0=triLignes(liste).indexOf(g[0]), l=g.length, essais=[], k;
+  if(i>=d0 && i<d0+l) return false;
+  for(k=0;k<l;k++) essais.push(i>d0 ? i-l+1+k : i-k);
+  for(k=0;k<essais.length;k++){
+    var o=triRange(liste,g,essais[k]);
+    if(o){ triApplique(liste,o,li); return true; }
+  }
+  return false;
+}
+function triLibere(liste){
+  triLignes(liste).forEach(function(li){
+    li._fixe=false; li._bloc=0; li.classList.remove('bon','liee','mauvais');
+    var p=li.querySelector('.oh'); if(p) p.textContent='⠿';
+    li.removeAttribute('aria-disabled');
+  });
+}
+/* colorie, fige et attache ; rend les comptes */
+function triJuge(liste){
+  var items=triLignes(liste), r=items.map(function(li){ return parseInt(li.dataset.rang,10); });
+  var attendu=r.slice().sort(function(a,b){ return a-b; }), bon=0, liees=0, bloc=0, i, j;
+  triLibere(liste);
+  items.forEach(function(li,k){ if(r[k]===attendu[k]){ li._fixe=true; bon++; } });
+  for(i=0;i<items.length;i=j+1){
+    j=i; if(items[i]._fixe) continue;
+    while(j+1<items.length && !items[j+1]._fixe && attendu.indexOf(r[j+1])===attendu.indexOf(r[j])+1) j++;
+    if(j>i){ bloc++; liees+=j-i+1; for(var k=i;k<=j;k++) items[k]._bloc=bloc; }
+  }
+  items.forEach(function(li){
+    li.classList.add(li._fixe?'bon':li._bloc?'liee':'mauvais');
+    var p=li.querySelector('.oh'); if(p) p.textContent=li._fixe?'✓':li._bloc?'🔗':'⠿';
+    if(li._fixe) li.setAttribute('aria-disabled','true');
+  });
+  return {bon:bon, liees:liees, n:items.length};
+}
 document.querySelectorAll('[data-tri]').forEach(function(liste){
   var traine=null;
-  liste.querySelectorAll('li').forEach(function(li){
-    li.setAttribute('draggable','false');
+  function pose(){
+    if(!traine) return;
+    triGroupe(liste,traine).forEach(function(x){ x.classList.remove('en-cours'); });
+    traine=null;
+  }
+  triLignes(liste).forEach(function(li){
+    li.setAttribute('draggable','false'); li.setAttribute('role','option'); li.tabIndex=0;
     li.addEventListener('pointerdown', function(e){
-      traine=li; li.classList.add('en-cours'); li.setPointerCapture(e.pointerId);
+      if(li._fixe) return;
+      traine=li; triGroupe(liste,li).forEach(function(x){ x.classList.add('en-cours'); }); li.setPointerCapture(e.pointerId);
     });
     li.addEventListener('pointermove', function(e){
-      if(!traine) return;
+      if(traine!==li) return;
       /* défilement automatique près des bords : indispensable pour les longues
          listes au doigt, le pointeur restant capturé pendant tout le glisser */
       var marge=90;
       if(e.clientY < marge) window.scrollBy(0, -14);
       else if(e.clientY > window.innerHeight - marge) window.scrollBy(0, 14);
-      var apres=null, items=Array.prototype.slice.call(liste.querySelectorAll('li'));
-      for(var i=0;i<items.length;i++){
-        var r=items[i].getBoundingClientRect();
-        if(items[i]!==traine && e.clientY < r.top + r.height/2){ apres=items[i]; break; }
-      }
-      items.forEach(function(x){ x.classList.remove('survol'); });
-      if(apres) apres.classList.add('survol'); else items[items.length-1].classList.add('survol');
-      if(apres) liste.insertBefore(traine, apres); else liste.appendChild(traine);
+      var items=triLignes(liste), g=triGroupe(liste,li), d=items.indexOf(g[0]), f=d+g.length-1, i, r;
+      function milieu(x){ r=items[x].getBoundingClientRect(); return r.top+r.height/2; }
+      /* la ligne la plus lointaine dont le doigt a passé le milieu, puis en revenant vers soi */
+      for(i=0;i<d;i++) if(e.clientY<milieu(i) && triVers(liste,li,i)) return;
+      for(i=items.length-1;i>f;i--) if(e.clientY>milieu(i) && triVers(liste,li,i)) return;
     });
-    ['pointerup','pointercancel'].forEach(function(ev){
-      li.addEventListener(ev, function(){
-        if(!traine) return;
-        traine.classList.remove('en-cours');
-        liste.querySelectorAll('li').forEach(function(x){ x.classList.remove('survol'); });
-        traine=null;
-      });
+    li.addEventListener('pointerup',pose); li.addEventListener('pointercancel',pose);
+    /* au clavier : les flèches montent et descendent la ligne */
+    li.addEventListener('keydown', function(e){
+      var s=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0; if(!s) return;
+      e.preventDefault(); if(li._fixe) return;
+      var items=triLignes(liste), g=triGroupe(liste,li), i=s<0 ? items.indexOf(g[0])-1 : items.indexOf(g[g.length-1])+1;
+      for(;i>=0 && i<items.length;i+=s) if(triVers(liste,li,i)) return;
     });
   });
 });
@@ -7388,21 +7666,12 @@ document.querySelectorAll('[data-tri-check]').forEach(function(btn){
   btn.addEventListener('click', function(){
     var champ=btn.closest('.field'), liste=champ.querySelector('[data-tri]');
     if(!liste) return;
-    var items=Array.prototype.slice.call(liste.querySelectorAll('li'));
-    var attendu=items.map(function(li){ return parseInt(li.dataset.rang,10); }).sort(function(a,b){return a-b;});
-    var bon=0;
-    items.forEach(function(li,i){
-      li.classList.remove('bon','mauvais');
-      var juste=(parseInt(li.dataset.rang,10)===attendu[i]);
-      li.classList.add(juste?'bon':'mauvais');
-      if(juste) bon++;
-    });
-    var n=items.length, quoi=liste.dataset.triLibelle||'éléments';
+    var juge=triJuge(liste), bon=juge.bon, n=juge.n, quoi=liste.dataset.triLibelle||'éléments';
     var v=champ.querySelector('[data-tri-verdict]');
     if(v){
-      var mot = (bon<=1) ? quoi.replace(/s$/,'') : quoi;
-      v.textContent = bon===n ? 'Parfait — tous les '+quoi+' sont dans le bon ordre.'
-                              : bon+' '+mot+' sur '+n+' déjà à la bonne place. Continue.';
+      v.textContent = bon===n ? 'Parfait : tout est dans le bon ordre.' :
+        (bon ? '✓ En vert, à la bonne place : '+bon+' sur '+n+'. Ça ne bouge plus. ' : 'Rien n\'est encore à sa place. ')+
+        (juge.liees ? '🔗 En jaune : '+juge.liees+' '+quoi+' qui se suivent bien, mais au mauvais endroit. Chaque bloc se déplace d\'un coup. ' : '')+'Continue.';
       v.style.color = bon===n ? 'var(--ok)' : 'var(--ink-soft)';
     }
     /* Audit Loïc : la correction ne tombe plus au premier essai. On peut retenter
@@ -7458,13 +7727,14 @@ document.querySelectorAll('[data-tri-indice]').forEach(function(btn){
       if(parseInt(e.dataset.niveau,10)<=n) e.hidden=false;
     });
     var v=champ.querySelector('[data-tri-verdict]');
+    var dates=liste.querySelectorAll('.an-ind'), vues=0; dates.forEach(function(e){ if(!e.hidden) vues++; });
     if(n===1){
       btn.textContent='💡 Encore un indice';
-      if(v){ v.textContent='Quatre dates sont apparues : elles te donnent des points de repère. Réorganise autour d\'elles, puis revérifie.';
+      if(v){ v.textContent=vues+' dates sont apparues : elles te donnent des points de repère. Réorganise autour d\'elles, puis revérifie.';
              v.style.color='var(--ink-soft)'; }
     } else {
       btn.hidden=true;
-      if(v){ v.textContent='Neuf dates sur douze sont là. Les trois restantes se déduisent de ce qui les entoure.';
+      if(v){ v.textContent=vues===dates.length ? 'Toutes les dates sont là : range-les.' : vues+' dates sur '+dates.length+' sont là. Les autres se déduisent de ce qui les entoure.';
              v.style.color='var(--ink-soft)'; }
     }
   });

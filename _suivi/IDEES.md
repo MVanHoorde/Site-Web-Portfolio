@@ -70,6 +70,12 @@ Statuts : 💡 à trier · 👍 retenu · 🔄 en cours · ✅ fait · ❌ aband
 
 ## Modules transversaux SNT à créer
 
+- 💡 **Un résumé Python transversal** (Loïc, 30/12/2026) : un module à part, sur
+  le modèle de `m1`, utilisable dans plusieurs thèmes. *Pour plus tard ; la tâche
+  est dans To Do Vocal.*
+- 💡 **Refaire l'accueil SNT** (Loïc, 30/12/2026) : montrer l'ordre des thèmes et
+  où reprendre. Sans dates tant qu'il n'y a pas de progression ; trois maquettes
+  existent (artifact « Accueil SNT et en-têtes, maquettes »).
 - 💡 **Filius — un module transversal, plus tard** (posé le 23/08/2026, à la
   clôture de `t1`). *Statut : idée cadrée, pas de calendrier.*
   Filius ne sera **pas** une activité du thème 1. Il devient un **module

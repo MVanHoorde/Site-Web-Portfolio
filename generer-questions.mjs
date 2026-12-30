@@ -66,6 +66,74 @@ const THEMES = [
   ['est-t3-c5', 'term-es-t3-c5-frise-ia.html']
 ];
 
+/* QUESTIONS RETIRÉES DES PAGES, MAIS QUI ONT DES COPIES EN BASE (28/12/2026).
+   Le thème Web a été refait avant la reprise de janvier : une vingtaine
+   d'élèves avaient déjà répondu à ces cinq questions. Sans leur énoncé, le
+   professeur corrigerait ces copies à l'aveugle. À retirer en fin d'année,
+   avec les copies. */
+export const RETIREES = {
+  "WEB-R1a": {
+    "sequence": "snt-t2",
+    "titre": "(ancienne version) Avant de commencer",
+    "question": "Qu'est-ce qu'un moteur de recherche ? Qu'est-ce qu'un navigateur ? Donne un exemple de chacun.",
+    "min": null,
+    "max": null,
+    "seance": null,
+    "seance_num": null,
+    "etape": null,
+    "etape_titre": null,
+    "bonus": false
+  },
+  "WEB-R1b": {
+    "sequence": "snt-t2",
+    "titre": "(ancienne version) Navigateur et moteur de recherche",
+    "question": "Qu'est-ce qu'un moteur de recherche ? Qu'est-ce qu'un navigateur ? Donne un exemple de chacun, et explique en une phrase ce qui les différencie.",
+    "min": null,
+    "max": null,
+    "seance": null,
+    "seance_num": null,
+    "etape": null,
+    "etape_titre": null,
+    "bonus": false
+  },
+  "WEB-R2a": {
+    "sequence": "snt-t2",
+    "titre": "(ancienne version) Le rôle des balises",
+    "question": "Après CodeBetter : à quoi servent les balises ul et li ? Explique avec tes mots ce que tu as observé quand tu en as retiré une.",
+    "min": null,
+    "max": null,
+    "seance": null,
+    "seance_num": null,
+    "etape": null,
+    "etape_titre": null,
+    "bonus": false
+  },
+  "WEB-R4a": {
+    "sequence": "snt-t2",
+    "titre": "(ancienne version) Ton adresse IP et tes traces en ligne",
+    "question": "Avec tes mots : pourquoi un site a-t-il besoin de ton adresse IP pour fonctionner, et en quoi ça peut aussi poser un problème de vie privée ?",
+    "min": null,
+    "max": null,
+    "seance": null,
+    "seance_num": null,
+    "etape": null,
+    "etape_titre": null,
+    "bonus": false
+  },
+  "WEB-R4b": {
+    "sequence": "snt-t2",
+    "titre": "(ancienne version) Le chemin vers les cookies",
+    "question": "Décris le chemin que tu as trouvé dans chacun des deux navigateurs, étape par étape. Puis explique en quoi les deux procédures diffèrent.",
+    "min": null,
+    "max": null,
+    "seance": null,
+    "seance_num": null,
+    "etape": null,
+    "etape_titre": null,
+    "bonus": false
+  }
+};
+
 /* Même liste courte d'entités que generer-seances.mjs : mieux vaut
    six caractères lisibles qu'une dépendance. */
 const ENTITES = {
@@ -240,6 +308,8 @@ function principal() {
     }
     console.log(`  ${cle}  ${String(Object.keys(trouve).length).padStart(3)} question(s)  ${fichier}`);
   }
+
+  for (const [code, q] of Object.entries(RETIREES)) if (!donnees[code]) donnees[code] = q;
 
   if (manquants.length) console.error('\n⚠  pages introuvables : ' + manquants.join(', '));
   if (doublons.length)  console.error('\n⚠  codes en double : ' + [...new Set(doublons)].join(', '));

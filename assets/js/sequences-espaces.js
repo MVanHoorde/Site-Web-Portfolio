@@ -238,7 +238,7 @@ window.SEQUENCES_ESPACES = {
         {
           "id": "s1",
           "num": "S1",
-          "nom": "Qu'est-ce qu'un cristal ? La maille élémentaire"
+          "nom": "Le cristal et la maille élémentaire"
         },
         {
           "id": "s2",
@@ -383,6 +383,11 @@ window.SEQUENCES_ESPACES = {
           "id": "s1",
           "num": "S1",
           "nom": "Ton sujet"
+        },
+        {
+          "id": "s3",
+          "num": "S3",
+          "nom": "Ton équipe"
         },
         {
           "id": "s2",

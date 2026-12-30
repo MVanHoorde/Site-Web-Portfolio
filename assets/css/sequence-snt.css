@@ -515,6 +515,10 @@
   .plustard.def{background:none;border:0;border-bottom:1px dotted var(--france);border-radius:0;
     color:inherit;font-family:inherit;font-size:inherit;padding:0 1px;margin:0}
   .plustard.def:hover,.plustard.def:focus{background:var(--france);color:#fff}
+  /* un mot du cours employé avant l'étape qui l'explique (règle du 30/12/2026) */
+  .plustard.def.mot{border-bottom:2px dotted var(--link);font-size:inherit;font-weight:600;white-space:nowrap}
+  .plustard.def.mot:hover,.plustard.def.mot:focus{background:var(--link)}
+  .plustard.mot .bulle{font-size:14px;max-width:300px;white-space:normal;font-weight:400}
   /* dans l'étiquette de champ, le badge entier est le déclencheur : pas de
      seconde bordure, le pointillé du bas suffit à annoncer la bulle */
   .field-type .plustard.def{letter-spacing:inherit;text-transform:inherit;vertical-align:baseline}
@@ -1117,7 +1121,7 @@ figure.ill .src{display:block;font-family:"IBM Plex Mono",monospace;font-size:11
 
 /* ---------- 11. Glossaire permanent ---------- */
 #glo-ouvrir{position:fixed;right:14px;bottom:14px;z-index:41;background:var(--glo);color:#fff;border:0;
-     border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer;box-shadow:var(--shadow);font-family:inherit}
+     border-radius:999px;padding:10px 16px;min-height:44px;font-size:14px;cursor:pointer;box-shadow:var(--shadow);font-family:inherit}
 .glo-back{position:fixed;inset:0;z-index:130;background:rgba(22,31,51,.45);display:none;justify-content:flex-end}
 .glo-back.on{display:flex}
 .glo-panel{background:var(--surface);width:min(420px,100%);height:100%;overflow:auto;padding:18px 20px;border-left:1px solid var(--line)}
@@ -1130,6 +1134,18 @@ figure.ill .src{display:block;font-family:"IBM Plex Mono",monospace;font-size:11
 .glo-entree .d{font-size:13.5px;color:var(--ink-soft);margin-top:3px}
 .glo-entree .o{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em}
 .glo-entree.vide{opacity:.55;border-style:dashed}
+.glo-entree .tien{margin-top:7px;padding-left:9px;border-left:3px solid var(--glo)}.glo-entree .tien b{color:var(--glo);font-weight:600}
+.glo-partie{width:100%;min-height:46px;margin:0 0 12px;padding:8px 10px;border:1.5px solid var(--glo-line);border-radius:9px;background:var(--glo-wash);color:var(--ink);font:600 15px "Inter",system-ui,sans-serif}
+.glo-fermer{float:right;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink-soft);font:500 14px "Inter",system-ui,sans-serif;cursor:pointer}
+/* un mot du glossaire, touché dans le texte (30/12/2026) */
+.mg{cursor:pointer;text-decoration:underline;text-decoration-color:#c9a3d6;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:3px}
+.mg:hover,.mg.ouvert{background:var(--glo-wash)}.mg:focus-visible{outline:2px solid var(--glo);outline-offset:1px}
+.mg-fiche{position:absolute;z-index:60;width:min(330px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1.5px solid var(--glo-line);border-top:4px solid var(--glo);border-radius:12px;box-shadow:0 12px 34px rgba(22,31,51,.22);padding:12px 14px 8px;font:15px/1.5 "Inter",system-ui,sans-serif;color:var(--ink)}
+.mg-fiche b{display:block;font-size:16px}.mg-fiche small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:6px}
+.mg-fiche button{min-height:44px;border:0;background:none;color:var(--glo);font:600 14px "Inter",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;margin-right:16px}
+@media print{.mg{text-decoration:none}.mg-fiche{display:none}}
+.btn.passe{margin-left:8px}
+.perso [hidden]{display:none !important}
 .glo-entree.ref .d::before{content:"référence · ";font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em}
 body.focus-on #glo-ouvrir{display:none}
 
@@ -1201,6 +1217,11 @@ body.teacher .ens-actif{display:flex}
 .osi-drag li.survol,.tri-drag li.survol{border-color:var(--link);background:var(--link-wash)}
 .osi-drag li.bon,.tri-drag li.bon{border-color:var(--ok);background:var(--ok-wash)}
 .osi-drag li.mauvais,.tri-drag li.mauvais{border-color:var(--err);background:var(--err-wash)}
+/* façon Mastermind : le vert ne bouge plus (et laisse défiler la page), le jaune se déplace d'un bloc */
+.osi-drag li.bon,.tri-drag li.bon{cursor:default;touch-action:auto}
+.osi-drag li.bon .oh,.tri-drag li.bon .oh{color:var(--ok);font-weight:700}
+.osi-drag li.liee,.tri-drag li.liee{border-color:#d99b00;background:#fff6d6}
+.osi-drag li:focus-visible,.tri-drag li:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .tri-drag{max-width:640px}
 .tri-suite[hidden]{display:none}
 .tri-barre{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -1842,6 +1863,12 @@ body[data-cadres] .qcmbox[data-etat] .qcm-lanceur{margin:0}
 @media (max-width:560px){body[data-cadres] .qcmbox[data-etat] .qcm-lanceur{flex-wrap:wrap}}
 /* l'étiquette dépasse du cadre par le haut : elle ne passe pas sous la barre */
 body[data-cadres] [data-etat]{scroll-margin-top:calc(var(--barre-h) + 28px)}
+/* le « à retenir » et son bouton ne touchent plus le dernier cadre (30/12/2026) */
+body[data-cadres] [data-etat] + .bilan-wrap,body[data-cadres] [data-etat] + .btn{margin-top:24px}
+/* le bandeau « pas connecté » ne recouvre plus un QCM ouvert */
+body.qcm-on .acc-bandeau{display:none}
+.etape-reste button{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0 8px;padding:6px 14px;border-radius:99px;border:1.5px solid currentColor;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.etape-reste button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 /* une définition à écrire : sa gouttière était un ::before, pris par l'étiquette */
 body[data-cadres] .glosmot[data-etat]{overflow:visible;padding:22px 16px 14px 0;
   background:linear-gradient(90deg,var(--glo-wash) 46px,#fff 46px)}
@@ -1853,3 +1880,43 @@ body[data-cadres] [data-etat][tabindex="-1"]:focus{outline:none}
 body[data-cadres] [data-montre]{animation:cadre-montre 1.1s 2}
 @media (prefers-reduced-motion:reduce){body[data-cadres] [data-montre]{animation:none;box-shadow:0 0 0 5px rgba(36,69,199,.28)}}
 @media print{body[data-cadres] [data-etat]::before{display:none}}
+
+/* ============================================================
+   30/12/2026 — la barre courte
+   Le bandeau de titre devient le panneau du bouton « Tous les thèmes ».
+   Seulement à l'écran : l'impression garde l'en-tête d'origine.
+   ============================================================ */
+#prog4 .p4-theme{font-family:"Space Grotesk","Inter",system-ui,sans-serif;font-size:19px;line-height:1.15;color:var(--ink);
+  margin-right:4px;flex:0 0 auto;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prog4 .p4-themes{flex:none;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+  color:var(--ink);font:500 14px "IBM Plex Sans","Inter",system-ui,sans-serif;cursor:pointer}
+#prog4 .p4-themes:hover,#prog4 .p4-themes[aria-expanded="true"]{border-color:var(--link);background:var(--link-wash);color:var(--link)}
+#prog4 .p4-themes:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+body.barre-courte #prog4 .p4-seance{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.barre-courte #prog4 .p4-retour{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+body.barre-courte #prog4 .p4-menu{min-width:44px;height:44px}
+body.barre-courte #prog4 .p4-seg{padding-top:4px}
+body.teacher #prog4 .p4-themes::after{content:" · 🔓"}
+body.barre-courte .wrap > .vers-fiche{margin:18px 0 0}
+@media screen{
+  body.barre-courte header.masthead{display:none}
+  body.barre-courte.themes-ouverts header.masthead{display:block;position:fixed;z-index:38;top:var(--barre-h);left:0;right:0;
+    max-height:calc(100vh - var(--barre-h));overflow:auto;padding:26px 0 20px;box-shadow:0 18px 40px rgba(22,31,51,.18)}
+  body.barre-courte header.masthead h1.title{font-size:30px;line-height:1.1}
+  body.barre-courte header.masthead .lede{font-size:15.5px;margin:8px 0 16px}
+  body.barre-courte header.masthead .theme-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;font-size:14px;
+    font-family:"IBM Plex Sans","Inter",system-ui,sans-serif;color:var(--ink-soft)}
+  body.barre-courte header.masthead a.theme-chip{color:var(--link)}
+  body.barre-courte header.masthead .theme-chip.on{color:#fff}
+  body.barre-courte header.masthead .ens-zone{margin-top:14px}
+  body.focus-on header.masthead,body.qcm-on header.masthead{display:none !important}
+}
+@media (max-width:900px){#prog4 .p4-sommaire .p4-lab{display:none}}
+@media (max-width:720px){
+  #prog4 .p4-tl{display:none}
+  #prog4 .p4-themes{text-transform:capitalize;padding:0 10px}
+  #prog4 .p4-haut{flex-wrap:wrap;gap:4px 7px}
+  #prog4 .p4-fil{order:9;flex:1 0 100%}
+  #prog4 .p4-compte{margin-left:auto}
+  #prog4 .p4-theme{font-size:16px}
+}

@@ -23,6 +23,54 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 23,
+    date: '2026-12-30',
+    espaces: ['snt'],
+    titre: 'SNT : le thème « Le Web » est prêt',
+    points: [
+      {
+        titre: '🌐 Huit séances, et une révision',
+        texte: 'Le thème est entièrement refait : une séance du site par séance de cours, et une neuvième, facultative, pour réviser. L’élève lit, puis s’exerce : 100 petites activités, et une seule réponse rédigée par séance. Prévoyez des ordinateurs pour la séance 4, un pour deux.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>S4 · Truquer une page, vérifier une page</span><span class="nv-puce">ordinateurs</span></div>' +
+            '<div class="nv-ligne"><span>S7 · La mémoire de ton navigateur</span></div>' +
+            '<div class="nv-ligne"><span>S9 · Réviser avant l’évaluation</span><span class="nv-puce">facultative</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '🏷️ Chaque question dit où l’élève en est',
+        texte: 'Des élèves passaient à côté de certaines questions. Chacune a maintenant son étiquette, dans Systèmes informatisés, Internet, Codage de l’information et Le Web. S’il manque une réponse, le bouton 🔒 emmène l’élève à la question oubliée.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-choix"><span class="nv-bouton">○ À faire</span></div>' +
+            '<div class="nv-choix"><span class="nv-bouton" style="background:#2445c7;border-color:#2445c7;color:#fff">◐ En cours</span></div>' +
+            '<div class="nv-choix"><span class="nv-bouton" style="border:1.5px dashed #12805c;color:#12805c">✓ Rendu, pas encore relu</span></div>' +
+            '<div class="nv-choix"><span class="nv-bouton" style="background:#12805c;border-color:#12805c;color:#fff">✓ Fait</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '📖 Un glossaire, et des mots à toucher',
+        texte: 'Dans ces quatre thèmes, l’élève touche un mot souligné pour lire sa définition. Le bouton 📖 ouvre les 288 mots du cours, rangés par séance.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Ton navigateur envoie une <u>requête</u> au <u>serveur</u>.</span></div>' +
+            '<div class="nv-choix"><span class="nv-bouton">📖 Glossaire</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '🧩 « Remets dans l’ordre », comme au Mastermind',
+        texte: 'Après « Vérifier », le vert est à sa place et ne bouge plus. Le jaune se suit bien, mais au mauvais endroit : il se déplace d’un bloc.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne" style="background:#e1f1e9"><span>✓ Premier message sur ARPANET</span></div>' +
+            '<div class="nv-ligne" style="background:#fff6d6"><span>🔗 Lancement du Minitel</span></div>' +
+            '<div class="nv-ligne" style="background:#fff6d6"><span>🔗 ARPANET passe à TCP/IP</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 22,
     date: '2026-12-13',
     espaces: ['est'],

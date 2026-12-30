@@ -54,7 +54,7 @@
     etiquettes: ["nombre de nucléons A", "nombre de protons Z", "symbole de l'élément", "nombre de neutrons"],
     expl: "En haut, A compte les nucléons (protons + neutrons) ; en bas, Z compte les protons. Les neutrons ne s'écrivent pas : on les calcule, A − Z = 8." },
 
-  /* ---------- 1.2 Un noyau instable se désintègre ---------- */
+  /* ---------- 1.2 La désintégration d'un noyau instable ---------- */
   { id: 'rad-004', etape: 'es-t1c2-definition', forme: '≈', type: 'qcm',
     q: "Un physicien dit d'un noyau qu'il est « radioactif ». Qu'est-ce que cela signifie ?",
     choix: ["Qu'il est stable mais nocif au contact de l'air", "Qu'il a perdu ses électrons et va en reprendre", "Qu'il est instable et se transforme de lui-même", "Qu'il est plus lourd que la moyenne des noyaux", "Qu'il brille dans le noir, comme un cadran", "Qu'il a forcément été fabriqué par l'humain"], r: 2,
@@ -113,7 +113,7 @@
     min: 0, max: 250, pas: 2, unite: 'neutrons', r: 136, tol: 0,
     expl: "Le radon 222 a A = 222 nucléons et Z = 86 protons : 222 − 86 = 136 neutrons. 86, ce sont ses protons, et 222 tous ses nucléons ; le radium en avait 138 : la particule α en a emporté 2." },
 
-  /* ---------- 1.4 Quand un noyau va-t-il se désintégrer ? ---------- */
+  /* ---------- 1.4 Prévoir l'instant de la désintégration ? ---------- */
   { id: 'rad-012', etape: 'es-t1c2-activite-phet', forme: '≈', type: 'qcm', groupe: 'alea',
     q: "Dans la simulation PhET de désintégration alpha (onglet « Atome seul »), on relance six fois le même noyau de polonium 211 et on note à chaque fois le temps de désintégration. Que constate-t-on ?",
     choix: ["Six temps égaux, à quelques dixièmes près", "Des temps qui s'allongent à chaque relance", "Des temps qui raccourcissent à chaque relance", "Des temps très différents, impossibles à prévoir", "Des temps toujours égaux à sa demi-vie"], r: 3,
@@ -161,7 +161,7 @@
     q: "Pense à deux endroits où l'on trouve de la radioactivité naturelle, et à deux usages de la radioactivité artificielle. Puis révèle.",
     rep: "Naturelle : les roches de la croûte terrestre, l'air, les aliments, notre propre corps, les rayons cosmiques. Artificielle : imagerie médicale (scintigraphie, TEP), radiothérapie, stérilisation, contrôle des soudures." },
 
-  /* ---------- 2.2 Ce qui traverse, ce qui s'arrête ---------- */
+  /* ---------- 2.2 Traverser ou s'arrêter : le trajet des rayonnements ---------- */
   { id: 'rad-021', etape: 'es-t1c2-penetration', forme: '=', type: 'assoc',
     q: "Une source émet des rayonnements α, β et γ. On place devant elle, l'un après l'autre, ces trois écrans. Quel rayonnement chacun de ces écrans arrête-t-il ?",
     cases: [{ t: "une feuille de papier", r: "α" }, { t: "quelques mm d'aluminium", r: "β" }, { t: "du béton ou du plomb", r: "γ" }],
@@ -254,7 +254,7 @@
     choix: ["Oui : seule compte la dose totale", "Oui, si la dose reste sous 20 mSv", "Non : la durée d'exposition compte aussi", "Non : la dose étalée est la plus grave", "Non : seule la durée compte, pas la dose"], r: 2,
     expl: "Les effets dépendent de la dose reçue et de la durée de l'exposition : la même dose reçue d'un coup ou étalée sur des années n'a pas les mêmes effets." },
 
-  /* ---------- 3.1 Toute la classe lance les dés ---------- */
+  /* ---------- 3.1 Le lancer de dés de toute la classe ---------- */
   { id: 'rad-032', etape: 'es-t1c2-des', forme: '≈', type: 'qcm',
     q: "Dans l'activité des dés en classe, chaque dé figure un noyau radioactif, et un 1 signifie qu'il se désintègre. Quelle chance un noyau a-t-il de se désintégrer à un lancer ?",
     choix: ["une chance sur deux", "une chance sur trois", "une chance sur cinq", "une chance sur dix", "une chance sur six", "une chance sur vingt"], r: 4,
@@ -353,7 +353,7 @@
     etiquettes: ["{{frac:1:2}}", "{{frac:1:4}}", "{{frac:1:8}}", "{{frac:1:16}}", "{{frac:1:6}}", "{{frac:1:3}}"],
     expl: "À chaque demi-vie, on divise encore par deux : {{frac:1:2}}, puis {{frac:1:4}}, {{frac:1:8}}, {{frac:1:16}}. Jamais zéro." },
 
-  /* ---------- 3.5 La demi-vie dépend-elle du nombre de noyaux ? ---------- */
+  /* ---------- 3.5 Demi-vie et nombre de noyaux : quel lien ? ---------- */
   { id: 'rad-045', etape: 'es-t1c2-activite-demi-vie', forme: '≈', type: 'qcm', groupe: 'demi-vie-N0',
     q: "Dans l'animation « désintégration radioactive » d'ensciences.fr, λ est fixée à 0,5 s<sup>−1</sup>. On passe de N<sub>0</sub> = 1 000 à N<sub>0</sub> = 2 000 noyaux. Le temps de demi-vie…",
     choix: ["double, comme N<sub>0</sub>", "est divisé par deux", "augmente un peu", "reste le même", "diminue un peu"], r: 3,

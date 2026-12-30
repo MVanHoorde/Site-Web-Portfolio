@@ -65,13 +65,16 @@
     5: [[110,185],[250,100],[390,195],[520,105],[625,200]],
     6: [[105,95],[335,95],[565,95],[565,290],[335,290],[105,290]],
     7: [[105,95],[260,95],[415,95],[570,95],[490,290],[300,290],[110,290]],
-    8: [[105,95],[260,95],[415,95],[570,95],[570,290],[415,290],[260,290],[105,290]]
+    8: [[105,95],[260,95],[415,95],[570,95],[570,290],[415,290],[260,290],[105,290]],
+    /* 9 nœuds : trois rangées de trois en serpentin (Le Web, 28/12/2026).
+       Sur deux rangées, les voisins étaient à 125 px, moins qu'un nom. */
+    9: [[105,95],[335,95],[565,95],[565,285],[335,285],[105,285],[105,475],[335,475],[565,475]]
   };
   /* Hauteur de la boîte large, par nombre de nœuds. Les 20 px de plus
      qu'à l'origine logent la deuxième ligne d'un libellé long — voir
      lignesNom() : sans eux, le nom d'un nœud du rang bas passait sous
      le bord de la boîte. */
-  function hauteurLarge(n) { return (n >= 6) ? 420 : 320; }
+  function hauteurLarge(n) { return (n === 9) ? 605 : (n >= 6) ? 420 : 320; }
 
   /* ----------------------------------------------------------
    *  Couper un libellé long en deux lignes
@@ -192,7 +195,7 @@
     options = options || {};
     var n = noeuds.length;
     var pos = PLACES[n];
-    if (!pos) {                                   /* au-delà de 8 : rang régulier */
+    if (!pos) {                                   /* au-delà de 9 : rang régulier */
       pos = noeuds.map(function (_, i) {
         return [80 + i * (520 / Math.max(1, n - 1)), i % 2 ? 110 : 190];
       });

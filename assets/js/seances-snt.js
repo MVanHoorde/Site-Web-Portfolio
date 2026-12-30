@@ -14,7 +14,7 @@ window.SEANCES_SNT = {
     {
       "id": "s1",
       "num": "S1",
-      "nom": "Des machines partout — et un cours qui s'apprend en le faisant"
+      "nom": "Des machines partout, et le mode d'emploi du cours"
     },
     {
       "id": "s2",
@@ -36,7 +36,7 @@ window.SEANCES_SNT = {
     {
       "id": "s1",
       "num": "S1",
-      "nom": "C'est quoi Internet ?"
+      "nom": "Définir Internet"
     },
     {
       "id": "s2",
@@ -68,27 +68,47 @@ window.SEANCES_SNT = {
     {
       "id": "s1",
       "num": "S1",
-      "nom": "Le Web et son fonctionnement"
+      "nom": "Le Web et ses outils"
     },
     {
       "id": "s2",
       "num": "S2",
-      "nom": "Les langages du Web : HTML & CSS"
+      "nom": "L'adresse et la requête"
     },
     {
       "id": "s3",
       "num": "S3",
-      "nom": "Trouver l'information : moteurs de recherche & IA"
+      "nom": "Fabriquer une page"
     },
     {
       "id": "s4",
       "num": "S4",
-      "nom": "Sécurité & vie privée"
+      "nom": "Truquer une page, vérifier une page"
     },
     {
-      "id": "deb",
-      "num": "⏳",
-      "nom": "Activité débranchée — la frise du Web"
+      "id": "s5",
+      "num": "S5",
+      "nom": "Dans les coulisses d'un moteur"
+    },
+    {
+      "id": "s6",
+      "num": "S6",
+      "nom": "L'IA dans les moteurs"
+    },
+    {
+      "id": "s7",
+      "num": "S7",
+      "nom": "La mémoire de ton navigateur"
+    },
+    {
+      "id": "s8",
+      "num": "S8",
+      "nom": "Traces, pièges et mots de passe"
+    },
+    {
+      "id": "s9",
+      "num": "S9",
+      "nom": "Réviser avant l'évaluation"
     }
   ],
   "snt-t3": [

@@ -457,7 +457,7 @@ try {
    un énoncé périmé — plus sournois qu'un titre de séance en retard,
    mais toujours non bloquant : la file fonctionne sans lui. */
 try {
-  const { extraire } = await import("./generer-questions.mjs");
+  const { extraire, RETIREES } = await import("./generer-questions.mjs");
   const genere = readFileSync("assets/js/questions-snt.js", "utf8");
   const actuel = JSON.parse(genere.slice(genere.indexOf("{"), genere.lastIndexOf("}") + 1));
   let frais = 0, ecarts = 0;
@@ -469,7 +469,7 @@ try {
       if (!a || a.question !== q.question || a.titre !== q.titre) ecarts++;
     }
   }
-  const enTrop = Object.keys(actuel).length - frais;
+  const enTrop = Object.keys(actuel).filter((c) => !(c in RETIREES)).length - frais;
   if (ecarts || enTrop > 0) {
     notes.push(`assets/js/questions-snt.js en retard (${ecarts} écart(s)${enTrop > 0 ? ", " + enTrop + " question(s) disparue(s)" : ""}) — relancer : node generer-questions.mjs`);
   } else {

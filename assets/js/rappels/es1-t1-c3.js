@@ -31,7 +31,7 @@
      flash   l'élève pense à deux éléments, révèle, dit s'il les avait ; rep = la réponse attendue. */
 (window.RAPPELS = window.RAPPELS || {})['es1-t1-c3'] = [
 
-  /* ---------- 1.1 Un solide cristallin, c'est une répétition ---------- */
+  /* ---------- 1.1 Le solide cristallin : une répétition ---------- */
   { id: 'cri-001', etape: 'es-t1c3-definition', forme: '≈', type: 'qcm',
     q: "Un grain de sel, un cube de pyrite et un morceau de fer sont tous des solides cristallins. Qu'ont-ils en commun à l'échelle des atomes ?",
     choix: ["Leurs entités sont toutes des atomes d'un seul et même élément",
@@ -125,7 +125,7 @@
             "Seules les sphères des sommets du cube sont dessinées"],
     r: 1, expl: "En compact, les sphères ont leur taille réelle, se touchent, et on ne dessine que la part de chacune qui est dans le cube. En éclaté, elles sont réduites pour montrer leurs positions." },
 
-  /* ---------- 2.1 Chaque atome ne compte que pour une fraction ---------- */
+  /* ---------- 2.1 Compter des fractions d'atome ---------- */
   { id: 'cri-013', etape: 'es-t1c3-multiplicite', forme: '≈', type: 'assoc', groupe: 'cri-contrib',
     q: "Dans une maille cubique, un atome partagé avec les mailles voisines ne compte que pour une fraction. Donne la contribution de chaque position.",
     cases: [{ t: "Sur une arête", r: "{{frac:1:4}}", img: 'assets/img/es/1re-es-t1-c3/fig-contribution-arete.png', alt: "Une sphère logée le long d'une arête du cube, la part extérieure en transparence" },
