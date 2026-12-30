@@ -143,6 +143,8 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
 .tab-e .etroit{display:none}
 .eq-e{margin:.6em 0;overflow-x:auto;overflow-y:hidden}
 .eq-e .katex-display{margin:0}
+.clair p{margin:2px 0 8px}ul.fautes{columns:2;column-gap:28px;font-size:.93rem;padding-left:20px;margin:6px 0}ul.fautes li{break-inside:avoid;margin:2px 0}.modes:has(button:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+@media (max-width:520px){ul.fautes{columns:1}}
 @media (max-width:520px){.eq .katex,.eq-e .katex{font-size:.88em}.tab-e .large{display:none}.tab-e .etroit{display:block}.tab-e table{font-size:.78rem}.tab-e th,.tab-e td{padding:3px 4px}.modes button small{font-size:.7rem}.modes button b{font-size:.86rem}.feuille{padding:14px 12px}.exo{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}.corr{margin-left:0}}
 @media print{body{background:#fff}.modes{display:none}.carte{break-inside:auto}.carte h2,.lbl{break-after:avoid}tr,.eq,.err,.prio,.partie,.appr,.ecrit,.methode p,.qe,.fig,.leg li{break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -300,6 +302,19 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
     return h + "</div>";
   }
 
+  /* Bilan rédigé, malus de soin, mode d'emploi (devoir commun ES1, 30/12/2026) */
+  function blocClair(d) {
+    if (!d.clair) return "";
+    return '<div class="carte clair"><h2 class="titre-bilan">Ta copie en clair</h2>' + (d.bilan && d.bilan.parties || []).map(function (x) {
+      return '<div class="partie"><span>' + esc(x.nom) + '</span><div class="barre"><div style="background:var(--bleu);width:' + Math.round(100 * x.pts / x.bar) + '%"></div></div><b>' + fmt(x.pts) + " sur " + fmt(x.bar) + "</b></div>"; }).join("") +
+      '<div class="lbl">Ce qui est réussi</div><p>' + texte(d.clair.reussi) + '</p><div class="lbl">Où sont partis les points</div><p>' + texte(d.clair.perdu) + '</p><div class="lbl">La phrase à garder</div><p>' + texte(d.clair.garder) + "</p>" +
+      (d.aide ? '<p class="pied">' + texte(d.aide) + "</p>" : "") + "</div>";
+  }
+  function blocSoin(d) {
+    if (!d.soin) return "";
+    return '<div class="carte"><h2 class="titre-bilan">Le soin de la rédaction : −' + fmt(d.soin.retrait) + " point" + (d.soin.retrait >= 2 ? "s" : "") + '</h2><p>Voici les fautes relevées dans tes réponses, et ce qu’il fallait écrire :</p><ul class="fautes">' +
+      d.soin.fautes.map(function (f) { return "<li>" + esc(f[0]) + (f[1] ? " → <b>" + esc(f[1]) + "</b>" : "") + "</li>"; }).join("") + "</ul></div>";
+  }
   /* ---- Briques communes aux trois affichages ---- */
   function plein(x) { return x.pts != null && x.pts >= x.bar - 1e-9; }
   function perdu(q) { return q.pts == null ? 0 : Math.max(0, q.bar - q.pts); }
@@ -311,8 +326,9 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
       (c.conseil ? "<br>" + riche(c.conseil) : "") + '</td><td class="p ' + classe(c.pts, c.bar) + '">' + fmt(c.pts) + " sur " + fmt(c.bar) + "</td></tr>";
   }
   function ecrit(q) { return '<div class="lbl">Ce que tu as écrit</div><div class="ecrit">' + (q.lu && q.lu.trim() ? texte(q.lu) : "<i>Rien d’écrit pour cette question.</i>") + "</div>"; }
-  function attendu(q) { return '<div class="lbl">Ce qui était attendu</div><div class="attendu">' + riche(q.corrige) + "</div>"; }
+  function attendu(q, d) { return '<div class="lbl">' + (d && d.clair ? "La réponse complète" : "Ce qui était attendu") + '</div><div class="attendu">' + riche(q.corrige) + "</div>"; }
   function legende(d, court) {
+    if (d.legende) return '<div class="carte pied">' + texte(d.legende) + "</div>";
     if (!d.questions.some(function (q) { return q.crits.some(function (c) { return c.decide; }); })) return "";
     return '<div class="carte pied"><b>' + (court ? "Comment lire cette page." : "Ta correction, question par question.") + '</b> <span class="decide">👤 décidé par ton professeur</span> marque chaque point que j’ai tranché moi-même. ' +
       "Les autres ont été validés automatiquement : question vide, ou entièrement juste avec une lecture sûre. " +
@@ -322,8 +338,8 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
     if (!d.methode || !d.methode.length) return "";
     var corps = d.methode.map(function (m) { return (m.titre ? "<h3>" + esc(m.titre) + "</h3>" : "") + "<p>" + texte(m.texte) + "</p>"; }).join("") +
       '<p style="text-align:right"><b>' + esc(d.enseignant) + "</b></p>";
-    if (plie) return '<details class="carte plie methode"><summary>Comment ta copie a été corrigée, et ton droit de refuser</summary>' + corps + "</details>";
-    return '<div class="carte methode"><h2 class="titre-bilan">Comment ta copie a été corrigée</h2>' + corps + "</div>";
+    if (plie) return '<details class="carte plie methode"><summary>' + (d.clair ? "Comment j’ai corrigé ta copie" : "Comment ta copie a été corrigée, et ton droit de refuser") + '</summary>' + corps + "</details>";
+    return '<div class="carte methode"><h2 class="titre-bilan">' + (d.clair ? "Comment j’ai corrigé ta copie" : "Comment ta copie a été corrigée") + "</h2>" + corps + "</div>";
   }
 
   /* ---- 1. L'essentiel : seulement ce qui a coûté des points ---- */
@@ -349,7 +365,7 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
           return "<tr><td>" + riche(c.conseil || c.crit) + badge(c) +
             '</td><td class="p ' + classe(c.pts, c.bar) + '">' + fmt(c.pts) + " sur " + fmt(c.bar) + "</td></tr>";
         }).join("") + "</table>" +
-        '<details class="plie"><summary>Ta réponse et ce qui était attendu</summary>' + ecrit(q) + attendu(q) + "</details>" +
+        (d.clair ? ecrit(q) + attendu(q, d) : '<details class="plie"><summary>Ta réponse et ce qui était attendu</summary>' + ecrit(q) + attendu(q) + "</details>") +
         (d.enonce ? '<button type="button" class="lien" data-enonce="' + esc(q.q) + '">📄 Voir cette question sur l’énoncé</button>' : "") + "</div>";
     });
     return h;
@@ -367,7 +383,7 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
       }).join("") + "</div>";
     }
     h += "</div>";
-    if (d.bilan) h += blocBilan(d.bilan);
+    if (d.bilan && !d.clair) h += blocBilan(d.bilan);
     h += legende(d);
     if (d.copie && d.copie.length) {
       h += '<div class="carte"><div class="lbl" style="margin-top:0">Les photos de ta copie</div>' +
@@ -377,13 +393,13 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
     }
     d.questions.forEach(function (q) {
       h += '<div class="carte q"><h2><span>' + nomQ(q) + " — " + texte(q.titre) + "</span>" + scoreQ(q) + "</h2>" + ecrit(q) +
-        '<div class="lbl">Ma correction</div><table>' + q.crits.map(ligneCrit).join("") + "</table>" + attendu(q) + "</div>";
+        '<div class="lbl">Ma correction</div><table>' + q.crits.map(ligneCrit).join("") + "</table>" + attendu(q, d) + "</div>";
     });
     if (d.reflexes && d.reflexes.length) {
       h += '<div class="carte"><div class="lbl" style="margin-top:0">À retenir pour la prochaine fois</div><ul>' +
         d.reflexes.map(function (r) { return "<li><b>" + esc(r[0]) + "</b> " + esc(r[1]) + "</li>"; }).join("") + "</ul></div>";
     }
-    return h + methode(d, false);
+    return h + blocSoin(d) + methode(d, false);
   }
 
   /* ---- 3. Sur l'énoncé : le sujet recopié, annoté d'après la copie ----
@@ -521,15 +537,16 @@ mark.an.ok{background:#dff2e6}mark.an.ko{background:#ffe3c4}
     function bouton(m, ico, titre, sous) {
       return '<button type="button" data-mode="' + m + '" aria-pressed="false"><span class="ico" aria-hidden="true">' + ico + "</span><b>" + titre + "</b><small>" + sous + "</small></button>";
     }
+    h += blocClair(d);
     h += '<nav class="modes" aria-label="Choisis l’affichage de ta correction">' +
       bouton("essentiel", "🎯", "L’essentiel", n ? (n > 1 ? n + " questions" : "1 question") + " à reprendre" : "rien à reprendre") +
-      bouton("complet", "📋", "Toute la correction", d.questions.length + " questions et ton bilan") +
-      bouton("enonce", "📄", "Sur l’énoncé", "le sujet annoté") + "</nav>";
-    h += '<div data-vue="essentiel">' + vueEssentiel(d) + legende(d, true) + methode(d, true) + "</div>" +
+      bouton("complet", "📋", "Toute la correction", d.questions.length + (d.clair ? " questions, une à une" : " questions et ton bilan")) +
+      (d.enonce ? bouton("enonce", "📄", "Sur l’énoncé", "le sujet annoté") : "") + "</nav>";
+    h += '<div data-vue="essentiel">' + vueEssentiel(d) + blocSoin(d) + legende(d, true) + methode(d, !d.clair) + "</div>" +
       '<div data-vue="complet" hidden>' + vueComplete(d) + "</div>" +
-      '<div data-vue="enonce" hidden>' + vueEnonce(d) + methode(d, true) + "</div>";
+      (d.enonce ? '<div data-vue="enonce" hidden>' + vueEnonce(d) + methode(d, true) + "</div>" : "");
     h += '<div class="carte pied">' + (d.methode && d.methode.length ? "" : "<b>Comment ta copie a été corrigée.</b> " + esc(d.demarche) + " — " + esc(d.enseignant) + "<br>") +
-      "✍ : une phrase rédigée était attendue.<br>Cette correction reste en ligne jusqu’au " + esc(d.efface_le) +
+      (d.clair ? "" : "✍ : une phrase rédigée était attendue.<br>") + "Cette correction reste en ligne jusqu’au " + esc(d.efface_le) +
       ", puis elle est effacée. Seul ton QR code permet de l’ouvrir : ton nom n’est enregistré nulle part en ligne.</div>";
     zone.innerHTML = h;
     var nav = zone.querySelector(".modes"), figures = false;
