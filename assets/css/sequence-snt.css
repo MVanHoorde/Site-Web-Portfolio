@@ -1828,9 +1828,13 @@ details.corrige-prof>.cp-x{padding:0 12px 12px}
 .cp-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;font-size:.92em;line-height:1.12;text-align:center}
 .cp-frac>.cp-n{padding:0 .2em}
 .cp-frac>.cp-d{padding:0 .2em;border-top:1.4px solid currentColor}
-.cp-rac{white-space:nowrap;display:inline-flex;align-items:stretch}
-.cp-rac::before{content:"√";line-height:1;font-size:1.15em;margin-right:-.05em;align-self:flex-end}
-.cp-rac>.cp-r{border-top:1.3px solid currentColor;padding:.08em .12em 0;line-height:1.05;align-self:flex-end}
+/* Racine carrée : le crochet est un tracé étiré à la hauteur du contenu, la barre part de sa pointe (31/12/2026).
+   Ne jamais écrire « √ » suivi d'un trait : les deux ne se rejoignent pas. */
+/* « abbr[lang=zxx] » : la même racine là où le moteur n'accepte que des balises simples (options d'un QCM). */
+.cp-rac,abbr[lang=zxx]{position:relative;display:inline-block;white-space:nowrap;padding:.15em .1em 0 .63em;margin:0 .05em;line-height:1.05;text-decoration:none;border:0}
+.cp-rac::before,abbr[lang=zxx]::before{content:"";content:""/"racine carrée de ";position:absolute;left:0;top:0;width:.64em;height:100%;margin:0;padding:0;font-size:1em;background:currentColor;clip-path:polygon(0% 59.2%,25% 50%,48.4% 81.7%,85.9% 0%,100% 0%,100% 5.8%,94.5% 5.8%,53.1% 99.2%,43.8% 99.2%,18% 60.8%,4.7% 65.4%)}
+.cp-rac::after,abbr[lang=zxx]::after{content:"";position:absolute;left:.6em;right:0;top:0;height:max(1px,5.834%);background:currentColor}
+.cp-rac:has(.cp-frac){padding:.2em .12em .1em .86em}.cp-rac:has(.cp-frac)::before{width:.82em;clip-path:polygon(0% 66.7%,22% 62.3%,45.1% 86%,89% 0%,100% 0%,100% 2.3%,95.7% 2.3%,50% 99.7%,41.5% 99.7%,15.2% 67.7%,3.7% 70%)}.cp-rac:has(.cp-frac)::after{left:.78em;height:max(1px,2.334%)}
 
 /* Ancre d'étape (#etape-<clé>, liens « Revoir » de Diapason, 21/11/2026) */
 .step.ancre-visee, .seance.ancre-visee { outline: 3px solid var(--ok); outline-offset: 4px; border-radius: 12px; transition: outline-color .6s; }

@@ -202,6 +202,8 @@
      Une erreur remet la question en fin de file.
      s (facultatif) : la séance. Le tirage prend alors un peu dans chacune,
      et le bilan renvoie à la séance à relire.
+     bref (facultatif) : ce qui nomme la question dans le bilan, quand toutes ont
+     le même texte (deux images à comparer, par exemple).
      rappel (facultatif) : un schéma gardé au-dessus des questions, pour ne
      pas avoir à l'apprendre par cœur (30/12/2026).
      tailles (facultatif) : [10,20,40], l'élève choisit la longueur du quiz.
@@ -243,13 +245,18 @@
       porte.appendChild(bouton('ac-suite',E.i?'▶ Reprendre':'▶ Commencer',ouvre));
     }
     function ouvre(){
-      A.plein=pleinEcran(A.d.genre||NOMS.choix, d.consigne, function(){ A.plein=null; A.corps.appendChild(zone); accueil(); });
+      A.plein=pleinEcran(A.d.genre||NOMS.choix, d.consigne, function(){
+        A.plein=null; A.corps.appendChild(zone); accueil();
+        var r=porte.querySelector('.ac-suite'); if(r) r.focus({preventScroll:true});
+      });
       if(d.rappel) A.plein.corps.appendChild(el('div','ac-rappel',d.rappel));
       A.plein.corps.appendChild(zone); montre();
     }
     function montre(){
       zone.textContent='';
-      if(E.i>=E.q.length){ var P=A.plein; A.plein=null; A.corps.appendChild(zone); if(P) P.ferme(); return accueil(); }
+      if(E.i>=E.q.length){ var P=A.plein; A.plein=null; A.corps.appendChild(zone); if(P) P.ferme(); accueil();
+        if(P){ zone.tabIndex=-1; zone.style.outline='none'; zone.focus({preventScroll:true}); }   /* au clavier, on repart du bilan */
+        return; }
       points();
       var n=E.q[E.i], it=d.items[n], revenue=E.ko.indexOf(n)>=0 && E.i>=E.n;
       if(revenue) zone.appendChild(el('div','ac-retour','🔁 Elle revient : tu l’avais ratée.'));
@@ -276,8 +283,13 @@
         zone.appendChild(suiv);
         /* après une erreur, le temps de lire l'explication */
         if(!bon && !document.body.classList.contains('teacher')){
-          suiv.disabled=true; setTimeout(function(){ suiv.disabled=false; },1600);
+          suiv.disabled=true; setTimeout(function(){
+            suiv.disabled=false;
+            if(suiv.isConnected && document.activeElement===document.body) suiv.focus({preventScroll:true});
+          },1600);
         } else suiv.focus({preventScroll:true});
+        /* petit écran : le bouton de la suite ne reste pas sous le bord */
+        if(A.plein) suiv.scrollIntoView({block:'nearest',behavior:CALME?'auto':'smooth'});
       }
     }
     function bilan(){
@@ -287,7 +299,7 @@
       if(E.ko.length){
         h+='<div class="ac-revoir"><b>À revoir :</b><ul>'+E.ko.map(function(n){
           var it=d.items[n], ou=+it.s ? ' (<a href="#s'+it.s+'">séance '+it.s+'</a>)' : '';
-          return '<li>'+it.t+' <b>→ '+(it.o||d.options)[it.r]+'</b>'+ou+'</li>'; }).join('')+'</ul></div>';
+          return '<li>'+(it.bref||it.t)+' <b>→ '+(it.o||d.options)[it.r]+'</b>'+ou+'</li>'; }).join('')+'</ul></div>';
       }
       zone.appendChild(el('div','ac-bilan',h));
       if(d.tailles && !E.t){ E.t=1; E.h=(E.h||[]).concat(juste+'/'+E.n).slice(-5); }
@@ -297,7 +309,7 @@
     A.solution=function(){
       porte.hidden=true; zone.textContent='';
       zone.appendChild(el('div','ac-bilan','<ul>'+d.items.map(function(it){
-        return '<li>'+it.t+' <b>→ '+(it.o||d.options)[it.r]+'</b>'+(it.e?' <span class="ac-pq">'+it.e+'</span>':'')+'</li>'; }).join('')+'</ul>'));
+        return '<li>'+(it.bref||it.t)+' <b>→ '+(it.o||d.options)[it.r]+'</b>'+(it.e?' <span class="ac-pq">'+it.e+'</span>':'')+'</li>'; }).join('')+'</ul>'));
     };
     accueil();
   };
@@ -363,11 +375,15 @@
       } else gagne();
     }
     function gagne(){
-      var ex=E.l.filter(function(n){ return d.items[n].e; });
-      A.dit('ok','<b>Tout est à sa place.</b>'+(d.fin?' '+d.fin:'')+(ex.length?'<ul>'+ex.map(function(n){ return '<li><b>'+d.items[n].t+'</b> : '+d.items[n].e+'</li>'; }).join('')+'</ul>':''));
+      A.dit('ok','<b>Tout est à sa place.</b>'+explique());
       A.fini(E.s1);
     }
-    A.solution=function(){ E.l.forEach(function(n){ E.p[n]=d.items[n].k; E.v[n]=1; }); peint(); A.dit('ok','Correction affichée.'); };
+    /* dans l'ordre où le professeur les a écrites ; .ac-dp et .ac-ex laissent une page les mettre en colonnes */
+    function explique(){
+      var ex=E.l.filter(function(n){ return d.items[n].e; }).sort(function(a,b){ return a-b; });
+      return (d.fin?' '+d.fin:'')+(ex.length?'<ul>'+ex.map(function(n){ return '<li><b>'+d.items[n].t+'</b><span class="ac-dp"> : </span><span class="ac-ex">'+d.items[n].e+'</span></li>'; }).join('')+'</ul>':'');
+    }
+    A.solution=function(){ E.l.forEach(function(n){ E.p[n]=d.items[n].k; E.v[n]=1; }); peint(); A.dit('ok','<b>Correction affichée.</b>'+explique()); };
     peint();
     if(E.l.every(function(n){ return E.v[n]; })) gagne();
   };

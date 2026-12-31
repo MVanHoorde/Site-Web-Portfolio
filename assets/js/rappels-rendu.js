@@ -33,6 +33,8 @@
    le numérateur AU-DESSUS du dénominateur (règle de Loïc du 12/11/2026 :
    jamais « 1/8 » ni « m / V » avec une barre oblique dans une formule).
    La barre oblique ne reste que dans les unités (nSv/h, mSv/an).
+   Racine carrée : {{rac:2}} → crochet et barre dessinés, y compris dans une fraction
+   ({{frac:π{{rac:2}}:6}}) ; styles .cp-rac dans sequence-snt.css.
    Images (12/11/2026) : image:{src, alt, legende} sous l'énoncé ; dans
    une association, une case peut porter img:'chemin' (photo de la
    case). src = chemin depuis la racine du site (assets/img/…).
@@ -47,11 +49,12 @@
 
   /* le texte des banques est du HTML de confiance (écrit dans le dépôt) ;
      seule la notation des noyaux est développée ici */
+  function nu(t){ return t.replace(/<span class="cp-rac">/g, 'racine carrée de ').replace(/<[^>]*>/g, ''); }
   function fmt(s){
     return String(s == null ? '' : s).replace(/\{\{nuc:([^:}]*):([^:}]*):([^}]*)\}\}/g, function(_, a, z, x){
       return '<span class="nuc"><span class="nuc-az"><span>' + esc(a) + '</span><span>' + esc(z) + '</span></span>' + esc(x) + '</span>';
-    }).replace(/\{\{frac:([^:}]*):([^}]*)\}\}/g, function(_, n, d){
-      return '<span class="frac" role="math" aria-label="' + esc(n) + ' sur ' + esc(d) + '"><span class="frac-n">' + n + '</span><span class="frac-d">' + d + '</span></span>';
+    }).replace(/\{\{rac:([^:}]*)\}\}/g, '<span class="cp-rac"><span class="cp-r">$1</span></span>').replace(/\{\{frac:([^:}]*):([^}]*)\}\}/g, function(_, n, d){
+      return '<span class="frac" role="math" aria-label="' + esc(nu(n)) + ' sur ' + esc(nu(d)) + '"><span class="frac-n">' + n + '</span><span class="frac-d">' + d + '</span></span>';
     });
   }
   /* chemin d'une image : les pages et le tableau de bord sont tous à un niveau sous la racine */
@@ -68,6 +71,8 @@
     '.nuc-az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.72em;line-height:1;margin-right:.1em;font-variant-numeric:tabular-nums;font-weight:500}' +
     '.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;font-size:.92em;line-height:1.12;text-align:center}' +
     '.frac-n{padding:0 .2em}.frac-d{padding:0 .2em;border-top:1.4px solid currentColor}' +
+    /* une page de cours qui a sa propre fraction trace déjà un trait sous le numérateur : un seul suffit */
+    '.frac>span.frac-n{border-bottom:0;padding-bottom:0}' +
     '.rr-img{margin:0 0 12px;max-width:420px}.rr-img img{display:block;max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--line,#d3dae7)}' +
     '.rr-img figcaption{font-size:12.5px;color:var(--ink-soft,#4a566e);margin-top:4px}' +
     '.rr-case img{display:block;width:150px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line,#d3dae7)}' +
@@ -172,7 +177,7 @@
     }
     if(q.type === 'assoc'){
       var et = melanger(q.etiquettes || q.cases.map(function(c){ return c.r; }));
-      var riche = et.some(function(e){ return /\{\{frac|<|\{\{nuc/.test(e); });
+      var riche = et.some(function(e){ return /\{\{frac|<|\{\{nuc|\{\{rac/.test(e); });
       var h = '<div class="rr-schema" data-rr-et="' + esc(JSON.stringify(et)) + '">';
       q.cases.forEach(function(c, i){
         if(i) h += '<span class="rr-lien" aria-hidden="true">' + fmt((q.liens || [])[i - 1] || '') + '</span>';

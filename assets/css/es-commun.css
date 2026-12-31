@@ -115,6 +115,36 @@ body.tp-mode .fermees-note{display:none}
 /* ---------- Le bandeau de connexion ne passe pas sur la fenêtre d'écriture ---------- */
 body:has(> .focus-scene:not([hidden])) .acc-bandeau{display:none}
 
+/* ---------- Le document du QCM, à côté des questions (es-commun.js) ---------- */
+.qcm-back.avec-appui{gap:16px}
+.qcm-back.avec-appui .qcm-panel{flex:1 1 0;min-width:0;width:auto;max-width:640px}
+.qcm-appui{flex:1 1 0;min-width:0;max-width:620px;max-height:92vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;box-sizing:border-box}
+.qcm-appui > :first-child{margin-top:0}.qcm-appui > :last-child{margin-bottom:0}
+@media(max-width:980px){
+  .qcm-back.avec-appui{flex-direction:column;gap:10px;padding:10px}
+  /* la question prend ce qu'il lui faut, le document tout ce qui reste */
+  .qcm-back.avec-appui .qcm-panel{flex:0 0 auto;width:100%;max-height:52vh;padding:14px 16px;box-sizing:border-box}
+  .qcm-appui{flex:0 1 auto;min-height:0;width:100%;max-width:640px;max-height:none;padding:10px}
+}
+
+/* ---------- Petites finitions, 31/12/2026 ---------- */
+.bonus-wrap:not(.open) .bonus-body{visibility:hidden}                     /* un sujet replié ne se parcourt pas au clavier */
+.step .bonus-head.titre-repliable::after{content:none}                     /* une seule flèche, celle du sujet */
+.cloze .indice{position:relative}.cloze .indice::after{content:"";position:absolute;inset:-12px -8px}   /* le doigt vise plus large que le mot */
+.recache{margin:18px 0 6px}.recache[hidden]{display:none}
+.ac-etiq{hyphens:auto}
+.activite[data-cache] .act-corps{scroll-margin-top:140px}                  /* la consigne reste sous la barre du haut */
+@media(max-width:480px){.qcm-panel .qtop .qdots{flex-wrap:wrap;justify-content:flex-end;min-width:0}}   /* douze questions : la croix reste à l'écran */
+.act-depart .attends{flex:1 1 100%;font-weight:600;color:var(--err)}
+
+/* ---------- « En plus » : des sujets qui s'ajoutent, après la séance complète ---------- */
+.en-plus{display:flex;align-items:center;gap:15px;margin:34px 0 18px;padding:16px 20px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0b5f6b 0%,#0d7a74 55%,#2b7f4e 100%)}
+.ep-p{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:26px;font-weight:700}
+.ep-t{flex:1;min-width:0}.ep-t b{display:block;font:700 19px/1.3 "Space Grotesk","Inter",sans-serif}.ep-t small{display:block;font-size:14.5px;line-height:1.45;margin-top:2px;color:#e3f7f3}
+.ep-n{flex:none;font:700 14px "IBM Plex Mono",monospace;background:#fff;color:#0b5f6b;border-radius:99px;padding:8px 15px;white-space:nowrap}
+.en-plus.tout .ep-n{background:#ffe08a;color:#3d2c00}
+@media(max-width:560px){.en-plus{flex-wrap:wrap;padding:14px}.ep-t{flex:1 1 200px}}
+
 /* ---------- La figure de l'énoncé, dans la fenêtre d'écriture ---------- */
 .focus-scene.avec-figures{gap:16px}
 .focus-scene.avec-figures .focus-carte{flex:1 1 0;min-width:0}
@@ -198,3 +228,16 @@ body.tp-mode .tp .step{padding-left:0;margin-left:0}
 @keyframes tpb{from{transform:scaleY(1)}to{transform:scaleY(.8)}}
 @keyframes tpa{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
 @media print{.tp-fond,.tp-barre,.tp-porte{display:none!important}}
+
+/* ---------- racine carrée, fraction, relation : dessinées, donc identiques sur tous les appareils ----------
+   .rcn : le crochet est un SVG étiré à la hauteur du contenu, la barre part de sa pointe et couvre le contenu.
+   .rcn-h : même chose autour d'une fraction. Ne jamais écrire « √ » suivi d'un trait : les deux ne se rejoignent pas. */
+.rcn{position:relative;display:inline-block;white-space:nowrap;padding:.15em .1em 0 .63em;margin:0 .05em;line-height:1.05}
+.rcn>svg{position:absolute;left:0;top:0;width:.64em;height:100%;fill:currentColor}
+.rcn::before{content:"";position:absolute;left:.6em;right:0;top:0;height:5.834%;background:currentColor}
+.rcn-h{padding:.2em .12em .1em .86em}.rcn-h>svg{width:.82em}.rcn-h::before{left:.78em;height:2.334%}
+.fq{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.12}
+.fq>span:first-child{border-bottom:.065em solid currentColor;padding:0 .2em .08em}.fq>span+span{padding:.1em .2em 0}
+.fml{display:inline-flex;align-items:center;gap:.26em;white-space:nowrap;vertical-align:middle;line-height:1.1;font-family:Cambria,"STIX Two Text","STIX Two Math","Times New Roman",serif}
+.fml-b{display:flex;justify-content:center;font-size:1.25em}.fml sub{font-size:.68em;line-height:0;vertical-align:-.28em;margin-left:.04em}
+.rcn i,.fml i{font-family:Cambria,"STIX Two Text","STIX Two Math","Times New Roman",serif;font-style:italic}

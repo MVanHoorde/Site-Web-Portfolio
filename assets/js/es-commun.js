@@ -150,6 +150,161 @@ document.addEventListener('click',function(e){
   var nav=document.querySelector('nav.seances'); nav.parentNode.insertBefore(z,nav.nextSibling);
 })();
 
+/* ---------- Un QCM avec son document sous les yeux (31/12/2026, Loïc) ----------
+   <template data-qcm-appui="CODE"> placé juste après la .qcmbox : son contenu
+   s'affiche à côté des questions, et on peut s'en servir pendant qu'on répond. */
+(function(){
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('.qcm-lanceur button'); if(!b) return;
+    var box=b.closest('.qcmbox'), fond=document.querySelector('.qcm-back'), t=box.nextElementSibling, la=fond && fond.querySelector('.qcm-appui');
+    if(!fond || la && la._box===box) return;
+    if(la) la.remove();
+    var oui=!!(t && t.matches('template[data-qcm-appui]')); fond.classList.toggle('avec-appui',oui);
+    if(!oui) return;
+    var a=document.createElement('aside'); a.className='qcm-appui'; a._box=box; a.setAttribute('aria-label','Les documents de la question');
+    a.appendChild(t.content.cloneNode(true)); fond.insertBefore(a,fond.firstChild);
+    a.dispatchEvent(new CustomEvent('ateliers',{bubbles:true}));
+  },true);
+
+  /* Au clavier : le QCM s'ouvre sur sa question, Tab reste dans la fenêtre (document
+     compris), et la suite prend le focus une fois la réponse donnée. */
+  function fond(){ var f=document.querySelector('.qcm-back'); return f && f.classList.contains('on') ? f : null; }
+  var dernier=null;
+  function visibles(f){
+    return [].filter.call(f.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]'),function(e){ return !e.disabled && e.tabIndex>=0 && e.getClientRects().length; });
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest) return;
+    /* sans leur ancêtre : le moteur a déjà retiré de la page « Valider » ou « Terminer » */
+    var lance=e.target.closest('.qcm-lanceur button'), rep=e.target.closest('.qopt,.qmulti-ok'), fin=e.target.closest('.qact button,.qclose:not(.qreduire)');
+    if(lance) dernier=lance;
+    if(!lance && !rep && !fin) return;
+    setTimeout(function(){
+      var f=fond();
+      if(!f){ if(fin && dernier && dernier.isConnected) dernier.focus({preventScroll:true}); return; }
+      if(fin) return;
+      var c=lance ? f.querySelector('.qcm-panel h4') : f.querySelector('.qact button');
+      if(c && !(lance && f.contains(document.activeElement))) c.focus({preventScroll:true});
+      if(c && !lance && f.classList.contains('avec-appui')) c.scrollIntoView({block:'nearest'});
+    },0);
+  });
+  document.addEventListener('keydown',function(e){
+    var f=e.key==='Tab' && fond(); if(!f) return;
+    var l=visibles(f), a=document.activeElement; if(!l.length) return;
+    if(!f.contains(a)){ e.preventDefault(); (f.querySelector('.qcm-panel h4')||l[0]).focus(); }
+    else if(e.shiftKey && a===l[0]){ e.preventDefault(); l[l.length-1].focus(); }
+    else if(!e.shiftKey && a===l[l.length-1]){ e.preventDefault(); l[0].focus(); }
+  });
+})();
+
+/* ---------- Le cours caché ne garde pas une question oubliée ----------
+   « Montre-moi la prochaine » pouvait mener à un exercice resté derrière le voile. */
+(function(){
+  function rouvre(c){ if(c && c.classList.contains('cours-cache')){ c.classList.remove('cours-cache'); poseRecache(c); } }
+  /* une activité pas encore ouverte (« Je cache le cours et je commence ») n'a rien
+     à montrer : c'est son bouton de départ que l'on montre */
+  function fermee(q){ return q && q.closest ? q.closest('.activite[data-cache]:not(.ouverte)') : null; }
+  function montre(a){ setTimeout(function(){ document.dispatchEvent(new CustomEvent('montre-question',{detail:a})); },0); }
+  document.addEventListener('montre-question',function(e){
+    var q=e.detail; if(!q || !q.closest) return;
+    var a=fermee(q); if(a && a!==q){ e.stopImmediatePropagation(); montre(a); return; }
+    rouvre(q.closest('.cours-cache'));
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-reveal-bilan]'), s=b && b.closest('.step'); if(!s) return;
+    [].forEach.call(s.querySelectorAll('.cours-cache'),function(c){ if(c.querySelector('[data-etat]:not([data-etat="fait"])')) rouvre(c); });
+    if(document.body.classList.contains('teacher')) return;
+    var a=fermee(s.querySelector('[data-etat]:not([data-etat="fait"])'));
+    if(a){ e.stopImmediatePropagation(); e.preventDefault(); montre(a); }
+  },true);
+
+  /* Le cours rouvert pendant l'exercice se referme d'un geste, et ramène à l'exercice */
+  function poseRecache(c){
+    var r=c.querySelector('.recache');
+    if(!r){
+      r=document.createElement('div'); r.className='recache'; r.innerHTML='<button type="button" class="btn">🙈 Cacher le cours et revenir à l’exercice</button>'; c.appendChild(r);
+      r.firstChild.addEventListener('click',function(){
+        c.classList.add('cours-cache'); r.hidden=true;
+        var d=document.querySelector('[data-cache-depart="'+c.id+'"]'), a=d && d.closest('.activite'), z=a && (a.querySelector('.act-corps')||a);
+        if(z) z.scrollIntoView({block:'start'});
+      });
+    }
+    r.hidden=false;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-revoir-cours]'), c=b && document.getElementById(b.getAttribute('data-revoir-cours')); if(c) poseRecache(c);
+  });
+  /* data-apres="sélecteur" : l'activité attend que cette réponse soit trouvée, parce que
+     sa correction la donne (la relation de la corde, avant le grand tri) */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-cache-depart]'), a=b && b.closest('.activite[data-apres]'); if(!a || document.body.classList.contains('teacher')) return;
+    var st=a.closest('.step'), z=st && st.querySelector(a.getAttribute('data-apres')), d=a.querySelector('.act-depart'), m=d.querySelector('.attends');
+    if(!z || z.classList.contains('show')){ if(m) m.remove(); return; }
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(!m){ m=document.createElement('span'); m.className='attends'; m.setAttribute('role','status'); d.appendChild(m); }
+    m.textContent=a.getAttribute('data-apres-dit')||'';
+    var q=z.closest('.field'); if(q) montre(q);
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-cache-depart]'), c=b && document.getElementById(b.getAttribute('data-cache-depart')), r=c && c.querySelector('.recache');
+    if(r) r.hidden=true;
+  });
+})();
+
+/* ---------- Exercices à compléter : deux finitions (31/12/2026) ----------
+   1. « Vérifier » sans rien avoir écrit ne compte pas comme une réponse.
+   2. Les menus ont droit à leurs indices, comme les cases à remplir. */
+(function(){
+  function bloc(b){ var f=b.closest('.field')||b.parentElement; return f && f.querySelector('.cloze'); }
+  function libre(b){ return b.closest('[data-tp]') || document.body.classList.contains('teacher'); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-check-cloze]'); if(!b || !e.isTrusted || libre(b)) return;
+    var c=bloc(b), l=c && c.querySelectorAll('input[data-answer],select[data-answer]'); if(!l || !l.length) return;
+    var m=c.querySelector('.cloze-msg');
+    if([].some.call(l,function(x){ return x.value.trim()!==''; })) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(m) m.innerHTML='<span class="m-ko">Réponds d’abord, puis vérifie.</span>';
+    l[0].focus();
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('[data-check-cloze]'); if(!b || b.closest('[data-tp]')) return;
+    var c=bloc(b), pied=c && c.querySelector('.indices-pied'); if(!pied) return;
+    [].forEach.call(c.querySelectorAll('select[data-answer][data-indice1]'),function(s,i){
+      var faux=s.classList.contains('revoir'), n=s._num, k='menu-'+i, ligne=pied.querySelector('[data-trou="'+k+'"]');
+      if(!n){
+        if(!faux) return;
+        /* des cases portent déjà les chiffres : les menus prennent les lettres */
+        var nom=c.querySelector('input[data-indice1]')?String.fromCharCode(97+i):String(i+1);
+        n=s._num=document.createElement('sup'); n.className='num-trou'; n.textContent=nom; s.insertAdjacentElement('afterend',n);
+        var h=s._indice=document.createElement('button'); h.type='button'; h.className='indice'; h.textContent='indice'; h.dataset.niveau='0'; n.insertAdjacentElement('afterend',h);
+        h.addEventListener('click',function(){
+          var v=+h.dataset.niveau+1, t=s.dataset['indice'+v]; if(!t){ h.disabled=true; return; }
+          h.dataset.niveau=v;
+          var z=pied.querySelector('[data-trou="'+k+'"]');
+          if(!z){ z=document.createElement('div'); z.className='ind-item'; z.dataset.trou=k; z.innerHTML='<span class="ind-num"></span><span class="ind-txt"></span>'; z.firstChild.textContent=nom; pied.appendChild(z); }
+          z.lastChild.textContent=t; if(!s.dataset['indice'+(v+1)]) h.disabled=true;
+        });
+      }
+      n.hidden=s._indice.hidden=!faux; if(!faux && ligne) ligne.remove();
+    });
+  });
+})();
+
+/* ---------- [data-en-plus] : les sujets qui s'ajoutent à la séance ----------
+   Le compteur dit combien de ces étapes sont faites. Elles n'entrent pas dans les 100 %. */
+(function(){
+  var l=[].slice.call(document.querySelectorAll('[data-en-plus]')); if(!l.length) return;
+  function compte(){
+    l.forEach(function(z){
+      var n=0, f=0, s=z.nextElementSibling;
+      for(;s;s=s.nextElementSibling) if(s.classList.contains('step')){ n++; if(s.classList.contains('is-done')) f++; }
+      var c=z.querySelector('[data-ep-n]'), t=f+' sur '+n; if(c && c.textContent!==t) c.textContent=t; z.classList.toggle('tout',n>0 && f===n);
+    });
+  }
+  ['etape-validee','etat-recharge','seance-recommencee'].forEach(function(v){ document.addEventListener(v,function(){ setTimeout(compte,50); }); });
+  compte(); setTimeout(compte,1500); setTimeout(compte,4000);
+})();
+
 /* ---------- Glossaire du chapitre, data-glossaire-es="commun" ----------
    Les chapitres plus anciens portent ce même script dans leur page (attribut sans valeur).
    Source unique : #dico-source. Chaque entrée déclare l'étape qui la

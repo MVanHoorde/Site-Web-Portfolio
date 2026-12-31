@@ -270,12 +270,12 @@ window.SEQUENCES_ESPACES = {
         {
           "id": "s2",
           "num": "S2",
-          "nom": "TP tournant — trois façons de produire un son"
+          "nom": "Des notes et des décibels"
         },
         {
           "id": "s3",
           "num": "S3",
-          "nom": "Des notes et des décibels"
+          "nom": "TP tournant — trois façons de produire un son"
         },
         {
           "id": "s4",

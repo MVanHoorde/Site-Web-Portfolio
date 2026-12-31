@@ -13,7 +13,10 @@
 > fait pour ça ; ici ne restent que l'état courant et ce qui bloque.
 >
 > **ES 1re, Son et musique : ouvert aux élèves le 31/12/2026** (séance 1 ; TP noté le 22 janvier).
-> Restent : coller le SQL 072 avant le 22 janvier ; auditer la séance 3 avant le cours du 18 janvier (elle est fermée) ;
+> La séance 2, « Notes et décibels » (refaite le 31/12, passée avant le TP), est ouverte depuis le 31/12/2026. Restent : coller le SQL 072 avant le 22 janvier ;
+> relire la séance 4, « Réviser », fermée aux élèves, avant l'évaluation du 1er février ;
+> vérifier le schéma du montage de la corde sur les photos de Loïc. Cours les 11 et 18 janvier, évaluation courte
+> le 1er février, TP les 29 janvier et 5 février. Détail : `es1-verification.md`, §13.8 et §13.9.
 > vérifier le schéma du montage de la corde sur les photos de Loïc. Cours les 11 et 18 janvier, évaluation courte
 > le 1er février, TP les 29 janvier et 5 février. Détail : `es1-verification.md`, §13.8 et §13.9.
 >

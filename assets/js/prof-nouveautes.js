@@ -23,6 +23,31 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 25,
+    date: '2026-12-31',
+    espaces: ['es1'],
+    titre: 'ES 1re, « Son et musique » : la séance 2 est ouverte',
+    points: [
+      {
+        titre: '🎸 Une guitare à manipuler',
+        texte: 'L’élève déplace le doigt, tourne la clé, change de corde. Un carnet compare les valeurs, et il trouve lui-même la relation. Le cours passe avant le TP, qui devient la séance 3.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Longueur ÷ 2</span><span class="nv-puce">fréquence × 2</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '🔊 Les décibels, avec des objets connus',
+        texte: 'De la bibliothèque à la sirène : à chaque niveau, l’intensité, un exemple et la durée sans danger dans une journée.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>60 dB · une conversation</span><span class="nv-puce">toute la journée</span></div>' +
+            '<div class="nv-ligne"><span>92 dB</span><span class="nv-puce">30 minutes</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 24,
     date: '2026-12-31',
     espaces: ['es1'],
@@ -30,12 +55,12 @@ window.PROF_NOUVEAUTES = [
     points: [
       {
         titre: '🎸 La séance 1 est en ligne',
-        texte: 'Son pur, son composé, spectre, fondamentale et harmoniques : une heure de cours, avec des sons à écouter. Les séances 3 et 4 n’apparaissent pas encore : elles s’ouvriront après relecture.',
+        texte: 'Son pur, son composé, spectre, fondamentale et harmoniques : une heure de cours, avec des sons à écouter.',
         visuel:
           '<div class="nv-ecran">' +
             '<div class="nv-ligne"><span>S1 · Son pur, son composé</span><span class="nv-puce">ouverte</span></div>' +
-            '<div class="nv-ligne"><span>S2 · TP tournant noté</span><span class="nv-puce">le 22 janvier</span></div>' +
-            '<div class="nv-ligne"><span>S3 · Notes et décibels</span><span class="nv-puce">à venir</span></div>' +
+            '<div class="nv-ligne"><span>S2 · Notes et décibels</span><span class="nv-puce">ouverte</span></div>' +
+            '<div class="nv-ligne"><span>S3 · TP tournant noté</span><span class="nv-puce">le 22 janvier</span></div>' +
             '<div class="nv-ligne"><span>S4 · Réviser</span><span class="nv-puce">à venir</span></div>' +
           '</div>'
       },

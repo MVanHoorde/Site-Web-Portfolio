@@ -15,6 +15,19 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 31/12/2026 — Son et musique, second cours (ES 1re)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 31/12/2026 | **Racines carrées** : toujours dessinées, crochet et barre joints, dans tout le site | ✅ en vigueur |
+| 31/12/2026 | Vidéos : courbe de tendance dans le TP ; les deux compléments en révision, fin de séance 1 ; Tacoma et diapasons en 2.5 | ✅ en vigueur |
+| 31/12/2026 | **Le cours avant le TP** : « Des notes et des décibels » est la séance 2, le TP tournant la séance 3. | ✅ (Loïc) |
+| 31/12/2026 | **Le « à retenir » vient après la dernière question de l'étape**, question rédigée comprise. Valable dans tous les cours. | ✅ (Loïc) |
+| 31/12/2026 | **La relation de la corde est donnée**, une fois les proportionnalités trouvées sur l'animation. La racine n'est pas expliquée. | ✅ (Loïc) |
+| 31/12/2026 | **Un document utile à une question reste visible pendant la question** (tableau et échelle à côté du QCM). | ✅ (Loïc) |
+| 31/12/2026 | Bilan 2.4 et grand QCM à la maison : la séance dépasse une heure. | ⏳ proposé, à valider |
+| 31/12/2026 | Passer le « à retenir » en dernier dans 18 étapes des chapitres ouverts (nucléosynthèse, radioactivité, cristaux). | ⏳ proposé, à valider |
+
 ## 31/12/2026 — Le TP noté « Trois façons de produire un son » (ES 1re)
 
 | Date | Décision | Statut |

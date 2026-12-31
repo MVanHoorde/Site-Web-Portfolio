@@ -1046,3 +1046,45 @@ Remplace le §13.6 pour le TP. À relire : `retour-tp.html`, dans `_a-deposer/es
 - **À trancher par Loïc** : la figure 20 (poste 3) montre un fuseau entier avec son nœud au milieu, soit le dessin attendu
   à 440 Hz en B2. Laissée telle quelle ; sinon, ne dessiner qu'une moitié de fuseau.
 - **Reste à faire par Loïc** : coller `bdd/schema/072-tp-seance-es1.sql` avant le 22/01.
+
+### 13.10 Audit du second cours, « Des notes et des décibels » (31/12/2026)
+
+- **Ordre inversé** (Loïc) : le cours est la **séance 2**, le TP tournant la **séance 3**. Étapes, glossaire, corrigés, quiz et corrigé
+  de l'évaluation renumérotés.
+- **2.1** : une guitare remplace la corde (`AT.guitare`) : doigt de case en case, clé, six cordes aux vraies masses, carnet qui
+  compare à la corde de départ. L'élève devine « proportionnelle » ou « inversement proportionnelle » ; la relation s'affiche quand
+  tout est juste (`data-reveal-juste`). La racine n'est pas expliquée. Le tri dit, en face de chaque geste, la grandeur touchée.
+- **2.3** : molécules animées (`AT.air`), dessin de l'intensité, échelle refaite (`AT.decibels`) avec treize objets, un exemple de la
+  vie courante au-dessus et l'effet sur les oreilles au-dessous, durée comprise (INRS : 80 dB, 8 h ; temps divisé par 2 tous les 3 dB).
+  La fanfare est en questions éclair avec l'échelle ; le QCM garde le tableau et l'échelle à côté.
+- **2.4** : bilan de mémoire, question rédigée, grand QCM de douze questions, puis « à retenir » allégé.
+- **2.5 et 2.6** : « en plus de la séance », avec un compteur ; quatre schémas neufs.
+- **Règle générale de Loïc : le « à retenir » vient après la dernière question de l'étape.** Appliquée aussi en 1.3 et 1.4.
+  Un encadré reste au milieu de 1.3 (fondamentale et harmoniques) : les exercices suivants s'appuient dessus. Même défaut dans
+  18 étapes des chapitres ouverts (nucléosynthèse 6, radioactivité 8, cristaux 4 ; liste dans le document) : il doit dire s'il veut qu'on les corrige.
+- **Briques nouvelles** : `<template data-qcm-appui="CODE">` après une `.qcmbox` (document à côté du QCM), `[data-en-plus]`
+  (compteur des bonus), événement `ateliers` (met en marche un atelier posé après coup) ; `snt-activites.js` : la correction d'un tri
+  montre aussi les explications (touche le Web de SNT, en mode enseignant).
+- **Relecture indépendante, trois angles** (31/12, 45 défauts) : l'essentiel est corrigé. À connaître :
+  - le « à retenir » de 2.1 donnait la relation à deviner et les réponses du tri : il est verrouillé (`data-reveal-bilan`), comme en 2.4 ;
+  - la **fiche PDF ne rend pas les balises `<math>`** (html2canvas) et n'emporte pas les styles de la page : dans un « à retenir », une formule
+    est un SVG, et un petit dessin porte sa taille en ligne. Sans cela : formule absente, six pages au lieu de trois ;
+  - `es-commun.js` : « Vérifier » à vide ne compte plus (sauf TP et mode enseignant), indices des menus déroulants, focus et touche Tab des QCM,
+    bouton pour recacher le cours, et « Montre-moi la prochaine » mène au bouton de départ d'une activité pas encore ouverte ;
+  - `snt-activites.js` : `bref` nomme une question dans le bilan quand toutes ont le même texte ; « Suivante » reste à l'écran sur téléphone ;
+  - évaluation du 1er février (hors Git) : question 3 à 90 dB (A) et 100 dB (B), tableau jusqu'à 120 dB : les anciens calculs étaient faits dans le cours ; l'orgue remplace la trompette en B ;
+  - un élève garde son travail de séance 1 avec la nouvelle page (rejoué de bout en bout sur une fausse base).
+  - Laissé au moteur (`sequence-snt.js`, non touché) : dans « Séance terminée », la phrase sur les sujets facultatifs reste au singulier quand il y en a deux.
+- **Contre-relecture** (31/12, 20 défauts, traités) : `data-apres=".relation"` sur une activité cachée la fait attendre que la relation soit trouvée
+  (le grand tri donnait la réponse dans sa correction) ; « à retenir » de 2.3 verrouillé aussi ; document et question du QCM se partagent
+  l'écran sans se couper ; indices des questions 5, 7, 8, 9, 11, 12 et 14 de l'étape 2.6 réécrits.
+- **Deuxième retour de Loïc (31/12, soir), en local** : treize objets générés par lui avec ChatGPT (`t2c1-objets-sonores.webp`, une seule
+  image, découpée par `icones.py`) ; doigt de la guitare plus fin, limité au bord du manche ; L, T et μ en tracés centrés ; micro,
+  signal et amplitude dans l'animation de l'air et sur la figure 13 ; tableau centré. Vidéos : diapasons (`ohciUaOw1BE`, sans balle)
+  et Tacoma (`XggxeuFDaDU`, British Pathé) en 2.5 ; courbe de tendance (`CAjZjEyMAKo`) et oscilloscope (`jGmIFWf4pnI`) dans le TP, à
+  regarder chez soi ; `55uKzZ3U07s` et `P3QLmP1nxrA` « pour réviser » en 1.4. Deux anciens titres de vidéos étaient faux.
+- **Racines carrées redessinées partout** (`.rcn`/`relation()` ici ; `.cp-rac` et `abbr[lang=zxx]` dans `sequence-snt.css` ; `.rac` du CFA, de
+  l'outil 7 et de `1re-pc-cristaux.html` ; `{{rac:2}}` dans les rappels ; `prof/corriges.html`). Pages CFA imprimées : même nombre de pages.
+  ⏳ La fiche imprimée de l'outil 7 (`fiches/fiche-2nde-o7-…` et son PDF) garde les anciennes racines, et son verso déborde sur le pied de page.
+- **En ligne et ouvert aux élèves depuis le 31/12/2026** (accord de Loïc), avec les racines redessinées, le §5 du guide d'ES et l'édition 25
+  des nouveautés. La séance 4, « Réviser », reste fermée (`data-fermee`) : jamais relue par Loïc.

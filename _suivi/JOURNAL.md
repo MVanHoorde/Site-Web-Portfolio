@@ -12,6 +12,18 @@
 
 ---
 
+## 31/12/2026 — ES 1re, séance 2 du son : deuxième retour de Loïc, puis mise en ligne
+
+Objets de l'échelle générés par Loïc, doigt de la guitare, signal et amplitude, tableau, vidéos replacées. Racines carrées
+redessinées dans tout le site (feuilles communes `sequence-snt.css` et `cfa-commun.css`, outil 7, cristaux, rappels, corrigés).
+Publié et ouvert aux élèves le 31/12/2026, sur l'accord de Loïc. Détail : `es1-verification.md` §13.10.
+
+## 31/12/2026 — ES 1re : le second cours du son refait sur l'audit de Loïc
+
+Loïc audite « Des notes et des décibels » : le cours doit passer avant le TP, l'animation de la corde n'est pas propre, le curseur des décibels fait « cheap », les schémas des bonus sont à refaire, un « à retenir » arrive avant la dernière question. Refait en local, sans rien publier : guitare, relation à deviner, molécules d'air, échelle avec objets et santé, questions éclair et QCM avec leurs documents, grand QCM, quatre schémas neufs. Détail : `es1-verification.md` §13.10.
+
+---
+
 ## 31/12/2026 — ES 1re : le TP du son restructuré, noté et rendu en ligne
 
 Loïc audite le TP à la voix : chiffres entourés illisibles, parties à séparer, documents à distinguer du cours, figures à rendre réalistes, une seule séance au lieu de deux, une interface pour noter, des noms protégés de bout en bout. Réécrit : la séance 2 de `pages/1re-es-t2-c1-son-et-musique.html` (trois postes, parties A à D, 22 questions notées, dix questions sur les documents par poste). Créés : `assets/js/es-tp.js`, `assets/css/es-tp.css`, `assets/js/tp-son-bareme.js`, `prof/tp-son.html`, `assets/js/prof-tp-son.js`, `bdd/schema/072-tp-seance-es1.sql`. Quatre figures et l'animation de la corde de Melde redessinées. Pièges : une règle de la page détourait en blanc les textes de toutes les figures `svg.sch` ; une classe `seance` posée sur une simple carte était prise pour une séance par le moteur ; deux figures identiques dans deux postes doivent avoir des identifiants différents, sinon celle du poste visible perd ses dégradés quand l'autre est masquée.

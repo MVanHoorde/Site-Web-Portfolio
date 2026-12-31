@@ -85,6 +85,11 @@ reprend, on n'en invente pas une autre. Deux formes : `.card.activite` (+ badge
 `.badge.act`) quand l'étape entière est une activité, `.activite` quand elle n'en
 occupe qu'une partie.
 
+🔴 **Une racine carrée se dessine** (règle permanente de Loïc, 31/12/2026) : crochet et barre joints, à la hauteur du
+contenu. Jamais « √ » suivi d'un trait en `border-top`, jamais « √2 » nu dans une formule. Dans une page ES : `.rcn` ou
+`.rcn-h` (`es-commun.css`) ; dans un rappel : `{{rac:2}}` ; dans un corrigé : `<span class="rac">2</span>` ; dans une option de
+QCM : `<abbr lang="zxx">2</abbr>` ; dans la fiche PDF : un SVG, tailles écrites en ligne.
+
 🔴 **Une fraction s'écrit en vraie fraction** (règle permanente de Loïc, 12/11/2026) : numérateur
 au-dessus du dénominateur, jamais `1/8`, `N₀/2` ni `ρ = m / V` avec une barre oblique — dans le cours,
 les QCM, les corrections, les questions de rappel (`{{frac:num:den}}`, `assets/js/rappels-rendu.js`).
@@ -120,6 +125,11 @@ référence : `pages/1re-es-t1-c1-nucleosynthese.html`.
 - **Rappels de l'année d'avant** : en couleur, une couleur par fiche, beaucoup de questions, dans la fiche concernée.
 - **Mathématiques au-delà du programme** : repliées, « Pour aller plus loin », en fin d'étape, jamais au milieu.
 - **« Niveau d'intensité sonore »**, jamais « niveau sonore ».
+- 🔴 **Le « à retenir » vient après la dernière question de l'étape**, question rédigée comprise (Loïc, 31/12/2026).
+- **Une question qui demande un tableau ou un schéma le garde à l'écran** : `rappel` pour les questions éclair,
+  `<template data-qcm-appui="CODE">` juste après la `.qcmbox` pour un QCM, `data-focus-figures` pour une réponse rédigée.
+- **« Pour aller plus loin »** : après la séance complète, sous une barre `[data-en-plus]` qui compte les sujets faits.
+- **Correction d'un tri** : dire en face de chaque étiquette la grandeur touchée et le lien avec la relation du cours.
 - **Séance pas encore auditée** : `data-fermee` sur la section et sur son lien de menu ; le script de retrait se place avant le moteur.
 - **Glossaire de fin de chapitre** : `data-glossaire-es="commun"`, dans tous les chapitres.
 - **TP** : `section.tp[data-tp]`, ouverture datée par `data-ouvre-le="AAAA-MM-JJ"`. C'est une porte,
