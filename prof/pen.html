@@ -243,6 +243,33 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
 .journal td,.journal th{padding:5px 7px;border-bottom:1px solid var(--filet);text-align:left;vertical-align:top}
 .journal th{background:#ece7da;position:sticky;top:0}
 .tableau{max-height:70vh;overflow:auto;border:1px solid var(--filet);border-radius:8px}
+/* avancement des groupes et petites animations (coupées si l'appareil demande moins de mouvement) */
+.avance{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0 4px}
+.av{text-align:left;background:#fff;border:1px solid var(--filet);border-radius:10px;padding:8px 10px;transition:transform .18s,box-shadow .18s}
+.av:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(43,33,24,.13)}
+.av b{display:flex;justify-content:space-between;font-size:14px}
+.av small{display:block;color:var(--encre-douce);font-size:12px;margin-top:4px;line-height:1.25}
+.jauge{display:block;height:7px;border-radius:9px;background:#ece7da;overflow:hidden;margin-top:6px}
+.jauge i{display:block;height:100%;border-radius:9px;background:var(--pc);transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.svt .jauge i{background:var(--svt)} .av.fini .jauge i{background:var(--ok)}
+.g{transition:box-shadow .18s}.g:hover{box-shadow:0 4px 16px rgba(43,33,24,.1)}
+.entree .av,.entree .g{animation:monte .42s both;animation-delay:calc(var(--i,0)*45ms)}
+.entree .jauge i{animation:remplit .9s .35s cubic-bezier(.2,.8,.3,1) backwards}
+.g.repere{animation:repere 1.3s}
+.pg li.arrive{animation:arrive .8s cubic-bezier(.2,1.5,.4,1) both;font-weight:700}
+@keyframes monte{from{opacity:0;transform:translateY(12px)}}
+@keyframes remplit{from{width:0}}
+@keyframes repere{30%{box-shadow:0 0 0 5px var(--prune-pale),0 0 0 7px var(--prune)}}
+@keyframes arrive{from{opacity:0;transform:translateX(-14px) scale(.85)}40%{background:var(--ok-pale)}}
+.confetti{position:fixed;z-index:50;width:9px;height:6px;border-radius:2px;pointer-events:none;animation:confetti 1.1s cubic-bezier(.15,.7,.5,1) forwards}
+@keyframes confetti{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.bandeau-demo{background:var(--prune-pale);border:1px solid #cfc0de;color:var(--prune)}
+.esp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.esp button{border:2px solid var(--filet);border-bottom:0;border-radius:14px 14px 0 0;background:#e9e4d6;padding:10px 16px;text-align:left;color:var(--encre-douce);transition:background .2s}
+.esp button b{display:block;font:600 20px/1.2 'Spectral',Georgia,serif}.esp button:hover{background:#f1ede1}
+.esp [data-mat=pc][aria-selected=true]{background:var(--pc);border-color:var(--pc);color:#fff}.esp [data-mat=svt][aria-selected=true]{background:var(--svt);border-color:var(--svt);color:#fff}
+.esp-corps{border:2px solid var(--pc);border-radius:0 0 14px 14px;background:#e6f0f0;padding:4px 14px 14px;margin-bottom:14px}.esp-corps.svt{border-color:var(--svt);background:#edf3e7}
+.proj-mat{font-size:24px;margin-top:18px}
 @media (max-width:700px){.reglages{grid-template-columns:1fr 1fr}.grille{grid-template-columns:1fr}}
 </style>
 </head>
@@ -251,6 +278,7 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
   <header>
     <h1>🧪 Projet expérimental et numérique — 1<sup>re</sup></h1>
     <div class="classes" id="classes"></div>
+    <a href="projet-depots.html" target="_blank" rel="noopener">🚧 Dépôts et grille (brouillon)</a>
     <a href="index.html">← Tableau de bord</a>
   </header>
   <div id="annonce" aria-live="polite"></div>
@@ -300,6 +328,8 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
 
 <script src="../assets/js/vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../assets/js/prof-api.js?v=4"></script>
+<script src="../assets/js/lire-xlsx.js?v=1"></script>
+<script src="../assets/js/faire-xlsx.js?v=1"></script>
 <script>
 'use strict';
 (function(){
@@ -351,6 +381,39 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
       .catch(function(e){ $('#panneau-groupes').innerHTML = '<div class="message erreur">' + esc(e.message) + '</div>'; });
   }
 
+  /* ---------- où en est chaque groupe : cinq étapes ---------- */
+  var ETAPES = ['Groupe formé','Titre','Problématique','Pré-projet','Validé'];
+  function etapes(g){
+    var f = g.fiche || {}, d = (g.retours || []).filter(function(r){ return r.statut !== 'commentaire'; })[0];   /* un commentaire ajouté ensuite n'efface pas la validation */
+    return [g.membres.length > 1, !!g.titre, !!g.problematique, !!(f.hypotheses && f.plan && f.materiel), !!(d && d.statut === 'valide')];
+  }
+  /* les deux matières ne se mélangent jamais à l'écran : on est dans l'une ou dans l'autre */
+  var matiere = 'pc'; try { matiere = sessionStorage.getItem('pen.matiere') === 'svt' ? 'svt' : 'pc'; } catch(e){}
+  function aMoi(g){ return g.discipline === matiere; }
+  function deuxEspaces(){
+    return '<div class="esp" role="tablist" aria-label="Matière">' + [['pc','⚗️ Physique-chimie','M. Van Hoorde'],['svt','🌱 SVT','Mme Johannes']].map(function(m){
+      var gs = etat.groupes.filter(function(g){ return g.discipline === m[0]; }), n = gs.filter(attend).length;
+      return '<button role="tab" data-mat="' + m[0] + '" aria-selected="' + (m[0] === matiere) + '"><b>' + m[1] + '</b>' + m[2] + ' · ' + gs.length + ' groupes' + (n ? ' · ' + n + ' à traiter' : '') + '</button>'; }).join('') + '</div>';
+  }
+  function changerMatiere(m){ matiere = m; try { sessionStorage.setItem('pen.matiere', m); } catch(e){} }
+  document.addEventListener('click', function(ev){ var b = ev.target.closest('.esp [data-mat]'); if (b){ changerMatiere(b.dataset.mat); dire(''); dessiner(); } });
+  function avancement(){
+    return '<div class="avance">' + etat.groupes.filter(aMoi).map(function(g, i){
+      var e = etapes(g), n = e.filter(Boolean).length, reste = ['des membres','un titre','la problématique','le pré-projet','ta validation'][e.indexOf(false)];
+      return '<button class="av ' + g.discipline + (n === 5 ? ' fini' : '') + '" style="--i:' + i + '" data-voir="' + g.id + '" title="' + esc(ETAPES.map(function(t, k){ return (e[k] ? '✓ ' : '○ ') + t; }).join('\n')) + '">'
+        + '<b>' + esc(g.nom) + '<span class="t">' + n + '/5</span></b><span class="jauge"><i style="width:' + n * 20 + '%"></i></span><small>' + (n === 5 ? '✅ Prêt' : 'Manque : ' + reste) + '</small></button>';
+    }).join('') + '</div>';
+  }
+  function calme(){ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function confettis(x, y){
+    if (calme()) return;
+    var c = ['#2f6b70','#4f7a3a','#a8621c','#5f4b73','#e0b04c'];
+    for (var i = 0; i < 22; i++){ var s = document.createElement('span'), a = Math.random() * 6.28, d = 50 + Math.random() * 90;
+      s.className = 'confetti'; s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + c[i % 5] + ';--x:' + Math.cos(a) * d + 'px;--y:' + (Math.sin(a) * d + 60) + 'px;--r:' + Math.random() * 720 + 'deg';
+      document.body.appendChild(s); setTimeout(s.remove.bind(s), 1200); }
+  }
+  var entreeFaite = null;
+
   /* ---------- l'onglet Groupes ---------- */
   function dessiner(){
     if (onglet === 'projection') dessinerProjection();
@@ -376,8 +439,8 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
       + '<button class="btn" data-ajouter="pc">+ groupe PC</button><button class="btn" data-ajouter="svt">+ groupe SVT</button>'
       + '<button class="btn" id="b-export">⬇ Exporter (CSV)</button><button class="btn" id="b-recharger">↻</button></div>'
       + '<p class="aide">' + (ProfAPI.nomsCharges() ? 'Noms chargés depuis le tableau de bord.' : 'Pseudonymes affichés — charge ta table des noms au tableau de bord (Réglages) pour voir les noms.')
-      + ' Le référent (⭐) écrit le titre et la problématique ; tu peux tout modifier ici.</p>';
-    h += '<div class="grille">' + e.groupes.map(carte).join('') + '</div>';
+      + ' Le référent (⭐) écrit le titre et la problématique ; tu peux tout modifier ici.</p>' + fichierNoms();
+    h += deuxEspaces() + '<div class="esp-corps ' + matiere + '">' + avancement() + '<div class="grille">' + e.groupes.filter(aMoi).map(carte).join('') + '</div></div>';
     h += '<div class="sans"><h3>Élèves sans groupe (' + sansG.length + ')</h3>' + (sansG.length ? '<table><tr><th>Élève</th><th>Matière choisie</th><th>Placer</th></tr>'
       + sansG.map(function(x){
         return '<tr><td>' + esc(nom(x.pseudo)) + (ProfAPI.nomsCharges() ? ' <span class="t">' + esc(x.pseudo) + '</span>' : '') + '</td>'
@@ -386,6 +449,12 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
           + '<td>' + selectGroupe(x.eleve_id, null) + '</td></tr>';
       }).join('') + '</table>' : '<p class="aide">Tout le monde est placé.</p>') + '</div>';
     P.innerHTML = h;
+    P.classList.toggle('entree', entreeFaite !== classe); entreeFaite = classe;
+    P.querySelectorAll('.grille .g').forEach(function(x, i){ x.style.setProperty('--i', i); });
+    P.querySelectorAll('[data-voir]').forEach(function(b){ b.addEventListener('click', function(){
+      var x = P.querySelector('[data-groupe="' + b.dataset.voir + '"]'); P.classList.remove('entree');
+      x.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth', block: 'center' }); x.classList.remove('repere'); void x.offsetWidth; x.classList.add('repere');
+    }); });
     brancher();
   }
   function selectGroupe(eleve, actuel){
@@ -447,7 +516,7 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
     $('#b-recharger').addEventListener('click', charger);
     $('#b-export').addEventListener('click', exporterGroupes);
     document.querySelectorAll('[data-ajouter]').forEach(function(b){
-      b.addEventListener('click', function(){ appeler('pen_prof_ajouter_groupe', avec({ p_discipline: b.dataset.ajouter }), 'Groupe ajouté.'); });
+      b.addEventListener('click', function(){ changerMatiere(b.dataset.ajouter); appeler('pen_prof_ajouter_groupe', avec({ p_discipline: b.dataset.ajouter }), 'Groupe ajouté.'); });
     });
     document.querySelectorAll('[data-placer]').forEach(function(s){
       s.addEventListener('change', function(){ if (s.value) appeler('pen_placer', avec({ p_eleve: s.dataset.placer, p_groupe: s.value }), 'Élève placé.'); });
@@ -508,8 +577,8 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
   var brouillonsR = {}, filtreR = 'tous';
   /* un groupe attend une réponse s'il a écrit quelque chose depuis le dernier retour */
   function attend(g){
-    var f = g.fiche || {}, dernier = (g.retours || [])[0];
-    var ecrit = [g.problematique && g.maj_le, f.maj_le].filter(Boolean).map(function(t){ return +new Date(t); });
+    var f = g.fiche || {}, dernier = (g.retours || [])[0], vs = g.versions || [], v = vs.filter(function(x){ return x.par !== 'enseignant'; })[0];   /* ce que le groupe a écrit, pas ce que l'enseignant a mis en place */
+    var ecrit = [g.problematique && (vs.length ? v && v.le : g.maj_le), f.maj_le].filter(Boolean).map(function(t){ return +new Date(t); });
     return ecrit.length > 0 && (!dernier || Math.max.apply(null, ecrit) > +new Date(dernier.le));
   }
   function dessinerRetours(){
@@ -521,11 +590,11 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
     }
     var nb = etat.groupes.filter(attend).length;
     n.hidden = !nb; n.textContent = nb;
-    var liste = etat.groupes.filter(function(g){ return g.membres.length && (filtreR === 'tous' || (filtreR === 'attente' ? attend(g) : g.discipline === filtreR)); });
-    P.innerHTML = '<div class="r-filtres">' + [['tous','Tous'],['attente','À traiter (' + nb + ')'],['pc','Physique-chimie'],['svt','SVT']].map(function(f){
+    var liste = etat.groupes.filter(function(g){ return g.membres.length && (filtreR === 'tous' || (attend(g))) && aMoi(g); });
+    P.innerHTML = deuxEspaces() + '<div class="esp-corps ' + matiere + '"><div class="r-filtres" style="margin-top:10px">' + [['tous','Tous'],['attente','À traiter (' + etat.groupes.filter(aMoi).filter(attend).length + ')']].map(function(f){
         return '<button class="btn" data-filtre="' + f[0] + '" aria-pressed="' + (filtreR === f[0]) + '">' + f[1] + '</button>'; }).join('')
       + '<span class="aide">Le groupe voit ta réponse sur sa page dès que tu l’envoies.</span></div>'
-      + (liste.map(carteRetour).join('') || '<p class="aide">Aucun groupe ici.</p>');
+      + (liste.map(carteRetour).join('') || '<p class="aide">Aucun groupe ici.</p>') + '</div>';
     P.querySelectorAll('[data-filtre]').forEach(function(b){ b.addEventListener('click', function(){ filtreR = b.dataset.filtre; dessinerRetours(); }); });
     P.querySelectorAll('[data-rep]').forEach(function(t){ t.addEventListener('input', function(){ brouillonsR[t.dataset.rep] = t.value; }); });
     P.querySelectorAll('[data-phrase]').forEach(function(b){ b.addEventListener('click', function(){
@@ -536,8 +605,9 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
       var t = b.closest('.r').querySelector('textarea'), id = t.dataset.rep, texte = t.value.trim();
       if (!texte && b.dataset.avis !== 'valide'){ dire('Écris d’abord ta réponse.', 'erreur'); t.focus(); return; }
       if (occupe) return; occupe = true;
+      var pos = b.getBoundingClientRect();
       ProfAPI.appeler('pen_prof_retour', { p_classe: classe, p_groupe: id, p_statut: b.dataset.avis, p_texte: texte })
-        .then(function(e){ etat = e; delete brouillonsR[id]; dessiner(); dire('Retour envoyé au groupe.'); })
+        .then(function(e){ etat = e; delete brouillonsR[id]; dessiner(); dire('Retour envoyé au groupe.'); if (b.dataset.avis === 'valide') confettis(pos.left + pos.width / 2, pos.top); })
         .catch(function(e){ dire(/LECTURE_SEULE/.test(e.message) ? 'Compte en lecture seule : aucune modification possible.' : 'Refusé : ' + e.message, 'erreur'); })
         .then(function(){ occupe = false; });
     }); });
@@ -574,6 +644,47 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
     a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' }));
     a.download = fichier; document.body.appendChild(a); a.click(); a.remove();
   }
+  /* Le fichier Excel des noms, pour la collègue qui suit l'autre matière :
+     fabriqué ici, dans le navigateur, avec la table des noms chargée. Rien
+     n'est envoyé ; Loïc le dépose lui-même sur son OneDrive. */
+  var nomsOuvert = false;
+  function tousLesEleves(){
+    var l = [], vus = {};
+    etat.groupes.forEach(function(g){ g.membres.forEach(function(m){ vus[m.pseudo] = 1; l.push([m.pseudo, g.discipline, g.nom]); }); });
+    etat.eleves.forEach(function(x){ if (!vus[x.pseudo]) l.push([x.pseudo, x.discipline, 'sans groupe']); });
+    return l.map(function(x){ return { pseudo: x[0], nom: nom(x[0]) === x[0] ? '' : nom(x[0]), matiere: MAT[x[1]] || '', groupe: x[2] }; });
+  }
+  function fichierNoms(){
+    var l = tousLesEleves(), avec = l.filter(function(x){ return x.nom; }).length;
+    return '<details class="aide" id="noms-xlsx"' + (nomsOuvert ? ' open' : '') + '><summary>📄 Fichier des noms pour Mme Johannes</summary><p>' + (avec
+      ? '<b>Noms trouvés : ' + avec + ' sur ' + l.length + '.</b> ' + (avec < l.length ? 'Les autres lignes resteront sans nom. ' : '') + '<button class="btn btn-plein" id="b-noms-xlsx">⬇ Fabriquer le fichier Excel</button>'
+      : 'Choisis d’abord ta table des noms : <input type="file" id="f-noms" accept=".xlsx,.csv,.txt" aria-label="Table des noms">')
+      + '</p><p>Le fichier se crée sur cet ordinateur, rien n’est envoyé. À toi de le déposer sur ton OneDrive et de le partager avec elle.</p></details>';
+  }
+  $('#panneau-groupes').addEventListener('toggle', function(ev){ if (ev.target.id === 'noms-xlsx') nomsOuvert = ev.target.open; }, true);
+  $('#panneau-groupes').addEventListener('click', function(ev){
+    if (ev.target.id !== 'b-noms-xlsx') return;
+    var l = tousLesEleves().sort(function(a, b){ return (a.nom || '\uffff').localeCompare(b.nom || '\uffff', 'fr'); });
+    FaireXlsx.telecharger(FaireXlsx.classeur({ feuille: 'Noms', entete: 4, largeurs: [22, 34, 18, 14], lignes: [
+      ['Projet expérimental : noms des élèves, au ' + new Date().toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' })],
+      ['À choisir dans le tableau de bord du projet, tout en bas : « Afficher les noms des élèves ».'], [],
+      ['Identifiant', 'Nom', 'Matière', 'Groupe']].concat(l.map(function(x){ return [x.pseudo, x.nom, x.matiere, x.groupe]; })) }),
+      'correspondance-noms-projet-' + String(etat.classe).toLowerCase() + '.xlsx');
+    dire('Fichier créé dans tes téléchargements : ' + l.filter(function(x){ return x.nom; }).length + ' noms.');
+  });
+  $('#panneau-groupes').addEventListener('change', function(ev){
+    var f = ev.target.id === 'f-noms' && ev.target.files[0]; if (!f) return;
+    f.arrayBuffer().then(function(b){
+      if (LireXlsx.estXlsx(b)) return LireXlsx.enTexte(b);
+      if (LireXlsx.estXlsAncien(b)) throw new Error('ancien format .xls, enregistre-le en .xlsx.');
+      try { return new TextDecoder('utf-8', { fatal:true }).decode(b); } catch(e){ return new TextDecoder('windows-1252').decode(b); }
+    }).then(function(t){ var connus = {}; tousLesEleves().forEach(function(x){ connus[x.pseudo.toLowerCase()] = 1; });
+      if (!t.toLowerCase().split(/[;,\n\r"]/).some(function(c){ return connus.hasOwnProperty(c.trim()); })) return dire('Ce fichier ne contient aucun élève de cette classe. Rien n’a changé.', 'erreur');
+      /* en démonstration, la vraie session de cet appareil ne doit pas bouger */
+      var demo = /[?&]demo\b/.test(location.search), session = demo && localStorage.getItem('snt.prof');
+      ProfAPI.chargerNoms(t, f.name); if (session) localStorage.setItem('snt.prof', session); nomsOuvert = true; dessiner(); dire(''); })
+      .catch(function(e){ dire('Fichier illisible : ' + e.message, 'erreur'); });
+  });
   function exporterGroupes(){
     var l = [['Groupe','Matière','Enseignant','Titre','Problématique','Élève','Pseudo','Référent','Arrivé le']];
     etat.groupes.forEach(function(g){
@@ -603,22 +714,24 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
   $('#qr-proj').innerHTML = qr(URL_ELEVE, 4);
   $('#c-noms').addEventListener('change', dessinerProjection);
   $('#b-plein-proj').addEventListener('click', function(){ plein($('#panneau-projection')); });
+  var dejaLa = null;
   function dessinerProjection(){
     if (!etat) return;
+    var avant = dejaLa; dejaLa = {};
     var avecNoms = $('#c-noms').checked;
-    $('#proj-grille').innerHTML = etat.groupes.map(function(g){
-      var li = g.membres.map(function(m){ return '<li>' + (m.referent ? '⭐ ' : '') + esc(avecNoms ? nom(m.pseudo) : m.pseudo) + '</li>'; }).join('');
+    $('#proj-grille').innerHTML = ['pc','svt'].map(function(m){ return '<h3 class="proj-mat" style="grid-column:1/-1;color:var(--' + m + ')">' + MAT[m] + '</h3>' + etat.groupes.filter(function(g){ return g.discipline === m; }).map(function(g){
+      var li = g.membres.map(function(m){ dejaLa[m.eleve_id] = 1; return '<li' + (avant && !avant[m.eleve_id] ? ' class="arrive"' : '') + '>' + (m.referent ? '⭐ ' : '') + esc(avecNoms ? nom(m.pseudo) : m.pseudo) + '</li>'; }).join('');
       for (var i = g.membres.length; i < g.places; i++) li += '<li class="libre">· place libre</li>';
       return '<div class="pg ' + g.discipline + '"><h3><span>' + esc(g.nom) + '</span><span class="puce ' + (g.discipline === 'pc' ? 'p-pc' : 'p-svt') + '">' + g.membres.length + ' / ' + g.places + '</span></h3>'
         + (g.titre ? '<div class="titre">' + esc(g.titre) + '</div>' : '')
         + (g.problematique ? '<div class="pb">« ' + esc(g.problematique) + ' »</div>' : '')
         + '<ul>' + li + '</ul></div>';
-    }).join('');
+    }).join(''); }).join('');
   }
   setInterval(function(){
     if (onglet !== 'projection' || document.hidden || !classe) return;
     ProfAPI.appeler('pen_etat_prof', { p_classe: classe }).then(function(e){ etat = e; dessinerProjection(); }).catch(function(){});
-  }, 10000);
+  }, /[?&]demo\b/.test(location.search) ? 3500 : 10000);
   function plein(el){
     if (document.fullscreenElement) document.exitFullscreen();
     else if (el.requestFullscreen) el.requestFullscreen();
@@ -779,24 +892,91 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
     if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); aller(courante - 1); }
   });
 
-  /* ---------- démonstration (?demo) : groupes fictifs, rien ne part ---------- */
+  /* ---------- démonstration (?demo) : classe fictive, rien ne part ---------- */
   if (/[?&]demo\b/.test(location.search)) {
-    var md = function(p, r){ return { pseudo: p, eleve_id: p, referent: !!r, arrive_le: '2026-12-07T08:12:00' }; }, nd = 1;
-    var gd = function(n, no, d, t, pb, ms){ return { id: 'g' + n, numero: n, nom: no, discipline: d, enseignant: d === 'pc' ? 'M. Van Hoorde' : 'Mme Johannes', places: 4,
-      titre: t, problematique: pb, maj_le: pb ? '2027-01-20T18:00:00' : null, membres: ms, propositions: [], versions: [], retours: [], fiche: {} }; };
+    var nd = 1, arrivees = 0, journalD = [];
+    var md = function(p, r){ return { pseudo: p, eleve_id: p, referent: !!r, arrive_le: '2026-12-07T08:' + String(10 + (arrivees++ % 45)) + ':00' }; };
+    var gd = function(n, no, d, t, pb, ms, plus){
+      var g = { id: 'g' + n, numero: n, nom: no, discipline: d, enseignant: d === 'pc' ? 'M. Van Hoorde' : 'Mme Johannes', places: 4,
+        titre: t, problematique: pb, maj_le: pb ? '2027-01-20T18:00:00' : null, membres: ms, propositions: [], versions: [], retours: [], fiche: {} };
+      for (var k in plus || {}) g[k] = plus[k];
+      return g; };
+    var fiche = function(h, p, m){ return { hypotheses: h, plan: p, materiel: m, maj_le: '2027-01-28T18:00:00' }; };
+    var prop = function(champ, auteur, texte, statut){ return { id: nd++, champ: champ, auteur: auteur, texte: texte, statut: statut || 'nouvelle', le: '2027-01-21T17:40:00' }; };
+    var ret = function(statut, texte, pb, le){ return { id: nd++, statut: statut, texte: texte, problematique: pb, le: le || '2027-01-30T18:30:00' }; };
+    var vers = function(champ, texte, par, le){ return { id: nd++, champ: champ, texte: texte, par: par, le: le }; };
+    var PB = { balle: 'Une balle de tennis rebondit-elle moins haut quand elle est froide ?', son: 'Quel matériau isole le mieux du bruit, à épaisseur égale ?',
+      pont: 'La forme d’un pont en papier change-t-elle la masse qu’il supporte ?', lentille: 'La couleur de la lumière change-t-elle la vitesse de croissance des lentilles ?',
+      coeur: 'Combien de temps le cœur met-il à retrouver son rythme après un effort ?' };
     var ed = { classe: 'DEMO', ouverts: true, eleves: [], groupes: [
-      gd(1, 'PC 1', 'pc', 'La balle froide', 'Une balle de tennis rebondit-elle moins haut quand elle est froide ?', [md('Quartz', 1), md('Halite'), md('Pyrite')]),
-      gd(2, 'PC 2', 'pc', null, 'Le réchauffement climatique est-il dangereux ?', [md('Opale', 1), md('Jaspe')]),
-      gd(3, 'SVT 1', 'svt', null, null, [md('Mica', 1), md('Calcite')])] };
-    ed.groupes[0].fiche = { hypotheses: 'La balle froide rebondit moins haut, car l’air à l’intérieur est moins sous pression.', plan: 'Lâcher la balle de 1,50 m, dix fois à 5 °C et dix fois à 20 °C. Filmer au ralenti devant un mètre.', materiel: 'Balle, mètre, thermomètre, téléphone.', maj_le: '2027-01-28T18:00:00' };
+      gd(1, 'PC 1', 'pc', 'La balle froide', PB.balle, [md('Quartz', 1), md('Halite'), md('Pyrite')], {
+        fiche: fiche('La balle froide rebondit moins haut, car l’air à l’intérieur est moins sous pression.', 'Lâcher la balle de 1,50 m, dix fois à 5 °C et dix fois à 20 °C. Filmer au ralenti devant un mètre.', 'Balle, mètre, thermomètre, téléphone.'),
+        retours: [ret('valide', 'Très bon projet : une seule grandeur, des mesures répétées. Vous pouvez réserver le matériel.', PB.balle)],
+        versions: [vers('problematique', PB.balle, 'Quartz', '2027-01-20T18:00:00'), vers('problematique', 'Pourquoi une balle rebondit ?', 'Quartz', '2027-01-14T17:10:00')] }),
+      gd(2, 'PC 2', 'pc', null, 'Le réchauffement climatique est-il dangereux ?', [md('Opale', 1), md('Jaspe')], {
+        propositions: [prop('problematique', 'Jaspe', 'Un glaçon fond-il plus vite dans l’eau salée ou dans l’eau douce ?'), prop('titre', 'Jaspe', 'Glaçons et banquise')] }),
+      gd(3, 'PC 3', 'pc', 'Chut !', PB.son, [md('Agate', 1), md('Topaze'), md('Béryl'), md('Zircon')], {
+        fiche: fiche('La mousse isole mieux que le carton, car elle est pleine d’air.', 'Placer un téléphone qui émet un son dans une boîte. Mesurer le niveau sonore en changeant la paroi : carton, liège, mousse.', 'Boîte, sonomètre (téléphone), trois matériaux de 2 cm.'),
+        retours: [ret('a_revoir', 'Combien de mesures prévoyez-vous ? Une seule ne suffit pas : prévoyez de répéter.', PB.son, '2027-01-25T12:00:00')] }),
+      gd(4, 'PC 4', 'pc', 'Ponts de papier', PB.pont, [md('Azurite', 1), md('Galène'), md('Gypse')]),
+      gd(5, 'PC 5', 'pc', null, null, [md('Fluorine', 1)]),
+      gd(6, 'SVT 1', 'svt', 'Lentilles en couleurs', PB.lentille, [md('Mica', 1), md('Calcite'), md('Talc'), md('Rutile')], {
+        fiche: fiche('Les lentilles poussent moins vite sous une lumière verte.', 'Quatre pots, quatre filtres de couleur. Mesurer la hauteur des tiges tous les deux jours pendant deux semaines.', 'Graines, coton, filtres, règle.'),
+        retours: [ret('commentaire', 'Belle idée. Pensez à un pot témoin, sans filtre.', PB.lentille, '2027-01-29T09:15:00')] }),
+      gd(7, 'SVT 2', 'svt', 'Retour au calme', PB.coeur, [md('Dolomite', 1), md('Baryte')], {
+        propositions: [prop('idee', 'Baryte', 'On pourrait comparer les sportifs de la classe et les autres.')] }),
+      gd(8, 'SVT 3', 'svt', 'Le pain qui moisit', null, [md('Olivine', 1), md('Grenat'), md('Spinelle')]),
+      gd(9, 'SVT 4', 'svt', null, null, []) ] };
+    var libresD = [['Malachite','pc'],['Turquoise','svt'],['Améthyste','pc'],['Cinabre','svt'],['Magnétite','svt'],['Azurine', null]].map(function(x){
+      return { eleve_id: x[0], pseudo: x[0], discipline: x[1], choisi_le: x[1] ? '2026-12-07T08:20:00' : null }; });
+    var recenser = function(){
+      ed.eleves = libresD.map(function(x){ return { eleve_id: x.eleve_id, pseudo: x.pseudo, discipline: x.discipline, choisi_le: x.choisi_le, groupe: null }; });
+      ed.groupes.forEach(function(g){ g.membres.forEach(function(m){ ed.eleves.push({ eleve_id: m.eleve_id, pseudo: m.pseudo, discipline: g.discipline, choisi_le: m.arrive_le, groupe: g.id }); }); });
+      return ed; };
+    var noter = function(action, g, detail, pseudo, le){ journalD.push({ le: le || new Date().toISOString(), pseudo: pseudo || null, groupe: g ? g.nom : '', action: action, detail: detail || '' }); };
+    ed.groupes.forEach(function(g){ g.membres.forEach(function(m){ noter('arrivée', g, '', m.pseudo, m.arrive_le); }); if (g.problematique) noter('problématique', g, g.problematique, g.membres[0].pseudo, g.maj_le); });
+    journalD.sort(function(a, b){ return a.le < b.le ? -1 : 1; });
+    var placerD = function(id, g){
+      var m = null;
+      ed.groupes.forEach(function(x){ x.membres = x.membres.filter(function(y){ if (y.eleve_id === id) m = y; return y.eleve_id !== id; }); });
+      libresD = libresD.filter(function(y){ if (y.eleve_id === id) m = md(y.pseudo); return y.eleve_id !== id; });
+      if (!m) return;
+      if (g){ m.referent = !g.membres.length; m.arrive_le = new Date().toISOString(); g.membres.push(m); noter('arrivée', g, '', m.pseudo); }
+      else { libresD.push({ eleve_id: id, pseudo: m.pseudo, discipline: null, choisi_le: null }); noter('départ', null, '', m.pseudo); } };
+    var gestes = {
+      pen_regler: function(a){ ed.ouverts = a.p_ouverts; noter(a.p_ouverts ? 'groupes rouverts' : 'groupes fermés'); },
+      pen_placer: function(a, g){ placerD(a.p_eleve, g); },
+      pen_prof_referent: function(a, g){ g.membres.forEach(function(m){ m.referent = m.eleve_id === a.p_eleve; }); noter('référent', g, a.p_eleve); },
+      pen_prof_matiere: function(a){ libresD.forEach(function(x){ if (x.eleve_id === a.p_eleve){ x.discipline = a.p_discipline; x.choisi_le = a.p_discipline ? new Date().toISOString() : null; } }); },
+      pen_prof_ecrire: function(a, g){ var t = (a.p_texte || '').trim() || null; if (g[a.p_champ] === t) return;
+        g[a.p_champ] = t; g.versions.unshift(vers(a.p_champ, t, 'enseignant', new Date().toISOString())); noter(a.p_champ === 'titre' ? 'titre' : 'problématique', g, t); },
+      pen_prof_proposition: function(a){ ed.groupes.forEach(function(g){ g.propositions = g.propositions.filter(function(p){
+        if (p.id !== a.p_id) return true;
+        if (a.p_statut === 'supprimer') return false;
+        p.statut = a.p_statut; if (p.statut === 'retenue' && p.champ !== 'idee') gestes.pen_prof_ecrire({ p_champ: p.champ, p_texte: p.texte }, g);
+        return true; }); }); },
+      pen_prof_restaurer: function(a){ ed.groupes.forEach(function(g){ g.versions.slice().forEach(function(v){ if (v.id === a.p_version) gestes.pen_prof_ecrire({ p_champ: v.champ, p_texte: v.texte }, g); }); }); },
+      pen_prof_groupe: function(a, g){ g.nom = a.p_nom; g.discipline = a.p_discipline; g.enseignant = a.p_enseignant; g.places = a.p_places; },
+      pen_prof_ajouter_groupe: function(a){ var n = ed.groupes.length + 1; while (ed.groupes.some(function(g){ return g.id === 'g' + n; })) n++;
+        ed.groupes.push(gd(n, (a.p_discipline === 'pc' ? 'PC ' : 'SVT ') + (ed.groupes.filter(function(g){ return g.discipline === a.p_discipline; }).length + 1), a.p_discipline, null, null, [])); },
+      pen_prof_supprimer_groupe: function(a){ ed.groupes = ed.groupes.filter(function(g){ return g.id !== a.p_groupe; }); },
+      pen_prof_retour: function(a, g){ g.retours.unshift(ret(a.p_statut, a.p_texte || null, g.problematique, new Date(Math.max(Date.now(), +new Date('2027-01-31T08:00:00'))).toISOString())); noter('retour', g, AVIS[a.p_statut][0]); },
+      pen_prof_retour_supprimer: function(a){ ed.groupes.forEach(function(x){ x.retours = x.retours.filter(function(r){ return r.id !== a.p_id; }); }); }
+    };
     ProfAPI.appeler = function(f, a){
-      var g = a && ed.groupes.filter(function(x){ return x.id === a.p_groupe; })[0];
-      if (f === 'pen_mes_classes') return Promise.resolve([{ code: 'DEMO', libelle: 'Démonstration', nb_groupes: 3 }]);
-      if (f === 'pen_prof_retour') g.retours.unshift({ id: nd++, statut: a.p_statut, texte: a.p_texte || null, problematique: g.problematique, le: new Date(Date.now() + 4e9).toISOString() });
-      if (f === 'pen_prof_retour_supprimer') ed.groupes.forEach(function(x){ x.retours = x.retours.filter(function(r){ return r.id !== a.p_id; }); });
-      return Promise.resolve(f === 'pen_journal_prof' ? [] : ed);
+      if (f === 'pen_mes_classes') return Promise.resolve([{ code: 'DEMO', libelle: 'Démonstration', nb_groupes: 9 }]);
+      if (f === 'pen_journal_prof') return Promise.resolve(journalD.slice());
+      if (gestes[f]) gestes[f](a, ed.groupes.filter(function(x){ return x.id === a.p_groupe; })[0]);
+      /* à la projection, un élève sans groupe arrive à chaque actualisation */
+      else if (onglet === 'projection' && ed.ouverts){
+        var e = libresD.filter(function(x){ return x.discipline; })[0];
+        var place = e && ed.groupes.filter(function(g){ return g.discipline === e.discipline && g.membres.length < g.places; }).sort(function(x, y){ return x.membres.length - y.membres.length; })[0];
+        if (place) placerD(e.eleve_id, place);
+      }
+      return Promise.resolve(recenser());
     };
     ProfAPI.reprendre = function(){ return Promise.resolve(); };
+    $('.onglets').insertAdjacentHTML('beforebegin', '<div class="message bandeau-demo">🎭 <b>Démonstration</b> : élèves fictifs. Clique partout, rien n’est enregistré. Recharge la page pour repartir de zéro.</div>');
   }
 
   /* ---------- démarrage ---------- */
@@ -817,7 +997,7 @@ details.sous summary{cursor:pointer;font-weight:600;font-size:13.5px}
     $('#classes').addEventListener('click', function(ev){
       var b = ev.target.closest('[data-classe]'); if (!b) return;
       classe = b.dataset.classe; try { sessionStorage.setItem('pen.classe', classe); } catch(e){}
-      marquer(); dire(''); charger(); if (onglet === 'journal') chargerJournal();
+      marquer(); dire(''); dejaLa = null; charger(); if (onglet === 'journal') chargerJournal();
     });
     return charger();
   }).catch(function(e){

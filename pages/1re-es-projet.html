@@ -15,7 +15,7 @@
     arrière (bdd/schema/058). Par Progression.pen(). Les autres élèves sont
     vus par leur PSEUDO. Bouton « J'ai vu un bug » (cle es1-pen, 021).
   · ?demo : des groupes fictifs, rien n'est envoyé (pour montrer la page) ;
-    ?demo&referent : la vue d'un référent.
+    ?demo&referent : la vue d'un référent (PC) ; ?demo&referent&svt : en SVT.
   Les étapes suivantes (pré-projet, labo, journal, dépôts) viendront ici.
 -->
 <link rel="stylesheet" href="../assets/css/fonts.css">
@@ -380,23 +380,23 @@ h3.mini{margin:0 0 8px;font-size:17px}
   }
   /* en démo, un groupe de démonstration où l'on est référent d'office, pour tout voir */
   function demoReferent() {
-    var g = etat.groupes[3];
+    var svt = /[?&]svt\b/.test(location.search), g = etat.groupes[svt ? 6 : 3], ami = g.membres[0].pseudo;
     g.membres.forEach(function (m) { m.referent = false; });
     g.membres.unshift({ pseudo: 'Toi', arrive_le: '2026-12-07T08:05:00', moi: true, referent: true });
-    g.referent = 'Toi'; g.titre = 'T-shirts au soleil';
-    g.problematique = 'La couleur d’un t-shirt change-t-elle sa température au soleil ?';
+    g.referent = 'Toi'; g.titre = svt ? 'Retour au calme' : 'T-shirts au soleil';
+    g.problematique = svt ? 'Combien de temps le cœur met-il à retrouver son rythme après un effort ?' : 'La couleur d’un t-shirt change-t-elle sa température au soleil ?';
     g.maj_par = 'Toi'; g.maj_le = '2026-12-07T18:40:00';
     g.versions = [
       { id: 1, champ: 'problematique', texte: g.problematique, le: '2026-12-07T18:40:00', par: 'Toi' },
       { id: 2, champ: 'titre', texte: g.titre, le: '2026-12-07T18:35:00', par: 'Toi' },
-      { id: 3, champ: 'problematique', texte: 'Les t-shirts noirs chauffent-ils plus ?', le: '2026-12-07T08:20:00', par: 'Toi' }];
+      { id: 3, champ: 'problematique', texte: svt ? 'Le cœur bat-il plus vite après un effort ?' : 'Les t-shirts noirs chauffent-ils plus ?', le: '2026-12-07T08:20:00', par: 'Toi' }];
     g.propositions = [
-      { id: 4, champ: 'problematique', texte: 'De combien de degrés un t-shirt noir chauffe-t-il plus qu’un blanc en 30 minutes de soleil ?', le: '2026-12-07T19:02:00', statut: 'nouvelle', auteur: 'Krypton', moi: false },
-      { id: 5, champ: 'idee', texte: 'Mettre un thermomètre de cuisine sous chaque t-shirt, relever toutes les 2 minutes.', le: '2026-12-07T19:05:00', statut: 'nouvelle', auteur: 'Krypton', moi: false },
-      { id: 6, champ: 'titre', texte: 'Le noir chauffe-t-il ?', le: '2026-12-07T12:10:00', statut: 'ecartee', auteur: 'Krypton', moi: false }];
+      { id: 4, champ: 'problematique', texte: svt ? 'Le retour au calme est-il plus rapide chez les sportifs ?' : 'De combien de degrés un t-shirt noir chauffe-t-il plus qu’un blanc en 30 minutes de soleil ?', le: '2026-12-07T19:02:00', statut: 'nouvelle', auteur: ami, moi: false },
+      { id: 5, champ: 'idee', texte: svt ? 'Faire 30 flexions, puis prendre le pouls toutes les 30 secondes.' : 'Mettre un thermomètre de cuisine sous chaque t-shirt, relever toutes les 2 minutes.', le: '2026-12-07T19:05:00', statut: 'nouvelle', auteur: ami, moi: false },
+      { id: 6, champ: 'titre', texte: svt ? 'Le cœur et le sport' : 'Le noir chauffe-t-il ?', le: '2026-12-07T12:10:00', statut: 'ecartee', auteur: ami, moi: false }];
     g.fiche = {};
-    g.retours = [{ id: 7, statut: 'a_revoir', texte: 'Bonne piste ! Précisez : combien de temps au soleil, et quelle différence de température cherchez-vous ?', problematique: g.problematique, le: '2027-01-23T10:00:00' }];
-    etat.moi = { discipline: 'pc', choisi_le: '2026-12-07T08:05:00', groupe: g.id, arrive_le: '2026-12-07T08:05:00', referent: true };
+    g.retours = [{ id: 7, statut: 'a_revoir', texte: svt ? 'Bonne piste ! Précisez : quel effort, et combien de personnes mesurez-vous ?' : 'Bonne piste ! Précisez : combien de temps au soleil, et quelle différence de température cherchez-vous ?', problematique: g.problematique, le: '2027-01-23T10:00:00' }];
+    etat.moi = { discipline: g.discipline, choisi_le: '2026-12-07T08:05:00', groupe: g.id, arrive_le: '2026-12-07T08:05:00', referent: true };
   }
 
   /* ---------- la base ---------- */
@@ -755,7 +755,7 @@ h3.mini{margin:0 0 8px;font-size:17px}
   /* ---------- démarrage ---------- */
   if (DEMO) {
     $('#bandeau-demo').innerHTML = '<div class="demo">🧪 <b>Démonstration</b> — groupes fictifs, rien n’est enregistré. '
-      + (/referent/.test(location.search) ? 'Tu es ici <b>référent</b> du groupe PC 4.' : 'Clique pour essayer : choisir une matière, rejoindre, proposer.')
+      + (/referent/.test(location.search) ? 'Tu es ici <b>référent</b> du groupe ' + (/[?&]svt\b/.test(location.search) ? 'SVT 2' : 'PC 4') + '.' : 'Clique pour essayer : choisir une matière, rejoindre, proposer.')
       + '</div>';
     etat = etatDemo();
     etat.groupes.forEach(function (g) { g.propositions = []; g.versions = g.problematique ? [{ id: ++idDemo, champ: 'problematique', texte: g.problematique, le: g.maj_le, par: g.maj_par }] : []; });

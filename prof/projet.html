@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Projet expérimental — mes groupes</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<!-- ============================================================
+     prof/projet.html — le tableau de bord allégé du projet, une matière à la fois (31/12/2026)
+     Une seule chose : le projet expérimental et numérique de 1re.
+     Deux espaces séparés : les groupes de SVT et ceux de physique-chimie.
+     L'enseignant agit dans le sien et consulte l'autre. Par défaut le sien
+     est la SVT ; ?pc pour la physique-chimie.
+     Mêmes fonctions que prof/pen.html (057, 058, 071). Aucun nom en base :
+     la table des noms se charge ici, et part avec la session.
+     Les droits sont ceux de la base ; cette page ne fait que montrer moins.
+     ============================================================ -->
+<style>
+:root{--encre:#2b2118;--doux:#5a4c3a;--papier:#f3f1ea;--clair:#faf9f3;--filet:#d8cfba;--filet2:#cdc2a8;--sepia:#7a6d54;
+--svt:#4f7a3a;--svt-pale:#e8f0e1;--pc:#2f6b70;--pc-pale:#e3eeee;--ok:#3d7a4a;--ok-pale:#e2f0e4;--al:#8f2d2b;--al-pale:#f6e4e1;--or:#a8621c;--or-pale:#f7ead9;--prune:#5f4b73;--prune-pale:#ece6f2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.5 'Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:'Spectral',Georgia,serif;font-weight:600;line-height:1.2;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--prune);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}header h1{font-size:26px;flex:1;min-width:250px}
+.btn{border:1px solid var(--filet2);background:#fff;border-radius:9px;padding:7px 14px;text-decoration:none;color:var(--encre)}.btn:hover{border-color:var(--doux)}
+.plein{background:var(--svt);border-color:var(--svt);color:#fff}.revoir{background:var(--or);border-color:var(--or);color:#fff}.valider{background:var(--ok);border-color:var(--ok);color:#fff}
+.mini{padding:3px 10px;font-size:14px}.aide{color:var(--doux);font-size:14.5px;margin:4px 0}
+.msg{border-radius:9px;padding:9px 13px;margin:0 0 12px;background:var(--ok-pale);color:var(--ok)}.msg.err{background:var(--al-pale);color:var(--al)}
+.connexion{max-width:400px;margin:9vh auto;background:#fff;border:1px solid var(--filet);border-top:6px solid var(--svt);border-radius:14px;padding:24px}
+.connexion label{display:block;font-weight:600;font-size:14px;margin:12px 0 3px}.connexion input{width:100%;border:1px solid var(--filet2);border-radius:8px;padding:9px}.connexion .btn{width:100%;margin-top:16px}
+.dates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.date{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:9px 12px;font-size:14px}
+.date b{display:block}.date.fait{opacity:.55}.date.ici{background:var(--or-pale);border-color:var(--or)}
+.g{background:#fff;border:1px solid var(--filet);border-left:7px solid var(--svt);border-radius:12px;padding:15px 18px;margin:0 0 14px;animation:monte .42s both;animation-delay:calc(var(--i)*70ms);transition:box-shadow .18s}
+.g:hover{box-shadow:0 5px 18px rgba(43,33,24,.1)}.g.pc{border-left-color:var(--pc)}
+.tete{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tete h2{font-size:22px}.puce{border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;background:#ece7da;color:var(--doux)}
+.puce.ok{background:var(--ok-pale);color:var(--ok)}.puce.al{background:var(--al-pale);color:var(--al)}.puce.pr{background:var(--prune-pale);color:var(--prune)}
+.eleves{margin-left:auto;color:var(--doux);font-size:14.5px}
+.etapes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0;font-size:12.5px;color:var(--sepia)}.etapes span{border-top:6px solid #e6e0d0;border-radius:4px;padding-top:4px}
+.etapes .oui{border-color:var(--svt);color:var(--encre);font-weight:600}.pc .etapes .oui{border-color:var(--pc)}
+.espaces{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.espaces button{border:2px solid var(--filet);border-bottom:0;border-radius:14px 14px 0 0;background:#e9e4d6;padding:12px 16px;text-align:left;color:var(--doux);transition:background .2s}
+.espaces button b{display:block;font:600 20px/1.2 'Spectral',Georgia,serif}.espaces button:hover{background:#f1ede1}
+.espaces [data-mat=svt][aria-selected=true]{background:var(--svt);border-color:var(--svt);color:#fff}.espaces [data-mat=pc][aria-selected=true]{background:var(--pc);border-color:var(--pc);color:#fff}
+.espace{border:2px solid var(--svt);border-radius:0 0 14px 14px;background:#edf3e7;padding:16px;margin-bottom:16px}.espace.pc{border-color:var(--pc);background:#e6f0f0}
+.lecture{background:#fff;border:1px dashed var(--pc);border-radius:10px;padding:9px 13px;margin:0 0 14px}.espace.svt .lecture{border-color:var(--svt)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:20px}.reponse{align-self:start}.pb{font:500 18px/1.35 'Spectral',Georgia,serif;margin:2px 0 6px}.lab{display:block;font-weight:600;font-size:13px;color:var(--doux);margin-top:8px}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;min-height:88px;border:1px solid var(--filet2);border-radius:9px;padding:9px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.prop{background:var(--prune-pale);border-radius:9px;padding:9px 12px;margin:8px 0}.ret{border-left:3px solid var(--filet2);padding:2px 10px;margin:8px 0;font-size:14.5px}
+.bloc{background:#fff;border:1px solid var(--filet);border-radius:12px;padding:13px 18px;margin:0 0 14px}.bloc h3{font-size:18px;margin-bottom:4px}.ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--filet);padding:7px 0}.ligne b{flex:1;min-width:140px}
+select{border:1px solid var(--filet2);border-radius:8px;padding:5px;background:#fff}summary{cursor:pointer;font-weight:600;padding:4px 0}
+.travaux{border:2px dashed var(--or);background:var(--or-pale)}
+#annonce{position:fixed;left:0;right:0;bottom:18px;z-index:30;display:flex;justify-content:center;pointer-events:none}#annonce .msg{pointer-events:auto;margin:0 12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 28px rgba(43,33,24,.28);border:1px solid currentColor}.espace.envoi{opacity:.6;pointer-events:none}
+.confetti{position:fixed;z-index:9;width:9px;height:6px;border-radius:2px;pointer-events:none;animation:conf 1.1s cubic-bezier(.15,.7,.5,1) forwards}
+@keyframes monte{from{opacity:0;transform:translateY(12px)}}@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media (max-width:760px){.espaces button{padding:9px 10px;font-size:13px}.espaces button b{font-size:16px}.espace{padding:10px}.deux{grid-template-columns:1fr}.dates{grid-template-columns:1fr 1fr}.eleves{margin-left:0;width:100%}.etapes{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <form class="connexion" id="connexion" hidden>
+    <h1>🌱 Projet expérimental</h1><p class="aide">Suivi des groupes, première 2</p>
+    <label for="mail">Adresse</label><input id="mail" type="email" autocomplete="username" required>
+    <label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" required>
+    <button class="btn plein">Se connecter</button><p class="aide" id="erreur" role="alert"></p>
+  </form>
+  <div id="appli" hidden>
+    <header><h1>Projet expérimental, première 2</h1><button class="btn mini" id="btn-chat" hidden></button><button class="btn mini" id="actualiser">↻ Actualiser</button><a class="btn mini" id="btn-eleves" href="../pages/1re-es-projet.html?demo&amp;referent&amp;svt" target="_blank" rel="noopener">Page des élèves</a><button class="btn mini" id="quitter">Quitter</button></header>
+    <div id="annonce" aria-live="polite"></div>
+    <div class="dates" id="dates"></div>
+    <div class="espaces" role="tablist" aria-label="Matière"><button role="tab" data-mat="svt"></button><button role="tab" data-mat="pc"></button></div>
+    <div class="espace" id="espace" role="tabpanel"><div id="lecture"></div><div id="groupes"></div><div id="sans"></div></div>
+    <section class="bloc travaux" id="travaux"><h3>🚧 La suite, en travaux</h3><p style="margin:4px 0">Pour la prochaine période : les dépôts en cinq étapes, le dialogue avec les groupes et la grille d’évaluation. Les deux premières étapes reprendront ce que les groupes ont déjà écrit ici.</p><p style="margin:8px 0"><a class="btn plein" href="projet-depots.html?prof" target="_blank" rel="noopener">Essayer le brouillon</a></p><p class="aide">Élèves inventés, rien n’est enregistré. Quelque chose à changer, ici ou là-bas ? Un petit mail à Loïc.</p></section>
+    <details class="bloc" id="bloc-noms"><summary>Afficher les noms des élèves</summary><p class="aide" id="etat-noms"></p><input type="file" id="noms" accept=".xlsx,.csv,.txt" aria-label="Table des noms"></details>
+  </div>
+</main>
+<script src="../assets/js/prof-api.js?v=4"></script>
+<script src="../assets/js/lire-xlsx.js?v=1"></script>
+<script src="../assets/js/projet-guide.js?v=1"></script>
+<script>
+'use strict';
+(function(){
+  var $ = function(s){ return document.querySelector(s); }, classe = null, etat = null, occupe = false, brouillons = {}, guide = false;
+  var MIENNE = /[?&]pc\b/.test(location.search) ? 'pc' : 'svt', vue = MIENNE;
+  var MATIERES = { svt:['🌱 SVT','Mme Johannes','la SVT'], pc:['⚗️ Physique-chimie','Loïc','la physique-chimie'] };
+  var DATES = [['2027-01-08','Vendredi 8 janvier','Groupes formés'],['2027-01-22','Vendredi 22 janvier','Première problématique'],['2027-02-01','Lundi 1er février','Pré-projet complet'],['2027-02-28','Février','Validation avant les vacances']];
+  var ETAPES = ['Groupe','Titre','Problématique','Pré-projet','Validé'], CHAMPS = { titre:'Titre', problematique:'Problématique', idee:'Idée' };
+  var AVIS = { commentaire:['💬 commentaire','pr'], a_revoir:['✏️ à revoir','al'], valide:['✅ validé','ok'] };
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+  function nom(p){ return ProfAPI.nomDe(p); }
+  function jour(t){ return new Date(t).toLocaleDateString('fr-FR', { day:'numeric', month:'long' }); }
+  var minuterie, bouton = null;
+  /* geste = { t: libellé, f: fonction } : « Annuler », « Valider quand même »… */
+  function dire(t, err, geste){ clearTimeout(minuterie); bouton = geste || null; $('#annonce').innerHTML = t ? '<p class="msg' + (err ? ' err' : '') + '"><span>' + esc(t) + '</span>' + (geste ? '<button class="btn mini">' + geste.t + '</button>' : '') + '</p>' : ''; if (t && !(geste && geste.reste)) minuterie = setTimeout(function(){ dire(''); }, geste ? 15000 : 7000); }
+  var RESEAU = /fetch|network|load failed/i, doute = false;   /* doute : la dernière demande s'est perdue, on relit la base avant de renvoyer */
+  function vider(){ ['#groupes','#sans','#annonce'].forEach(function(s){ $(s).innerHTML = ''; }); }
+  function refus(e, encore){
+    var m = String(e.message);
+    if (/SESSION/.test(m)){ vider(); return ecran(false, 'La session a expiré : reconnecte-toi.'); }
+    if (RESEAU.test(m)) doute = true;
+    dire(/LECTURE_SEULE|lecture seule/.test(m) ? 'Compte en lecture seule : aucune modification possible.' : /GROUPE_COMPLET/.test(m) ? 'Ce groupe vient de se remplir. Choisis-en un autre.'
+      : /_INCONNUE?$|QUITTE_TON_GROUPE/.test(m) ? 'Cela vient de changer. Clique sur « Actualiser ».' : /TEXTE_TROP_LONG/.test(m) ? 'Le texte est trop long.' : RESEAU.test(m) ? 'Pas de réseau pour l’instant. Réessaie dans un moment.' : 'Ça n’a pas marché. Clique sur « Actualiser », puis réessaie.', true, RESEAU.test(m) && encore ? { t:'Réessayer', f:encore, reste:true } : null);
+  }
+  function ecran(dedans, erreur){ $('#connexion').hidden = dedans; $('#appli').hidden = !dedans; $('#erreur').textContent = erreur || ''; }
+
+  function attend(g){
+    var f = g.fiche || {}, d = (g.retours || [])[0], vs = g.versions || [], v = vs.filter(function(x){ return x.par !== 'enseignant'; })[0];   /* la plus récente d'abord */
+    var ecrit = [g.problematique && (vs.length ? v && v.le : g.maj_le), f.maj_le].filter(Boolean).map(function(t){ return +new Date(t); });
+    return ecrit.length > 0 && (!d || Math.max.apply(null, ecrit) > +new Date(d.le));
+  }
+  function etapes(g){
+    var f = g.fiche || {}, d = (g.retours || []).filter(function(r){ return r.statut !== 'commentaire'; })[0];
+    var e = [g.membres.length > 1, !!g.titre, !!g.problematique, !!(f.hypotheses && f.plan && f.materiel), !!(d && d.statut === 'valide')];
+    return '<div class="etapes">' + ETAPES.map(function(t, i){ return '<span class="' + (e[i] ? 'oui' : '') + '">' + (e[i] ? '✓ ' : '') + t + '</span>'; }).join('') + '</div>';
+  }
+  function carte(g, i, lecture){
+    var f = g.fiche || {}, rs = g.retours || [], props = (g.propositions || []).filter(function(p){ return p.statut === 'nouvelle'; });
+    function bloc(t, v){ return v ? '<span class="lab">' + t + '</span><div class="txt">' + esc(v) + '</div>' : ''; }
+    var travail = (g.titre ? '<b>' + esc(g.titre) + '</b>' : '') + (g.problematique ? '<p class="pb">« ' + esc(g.problematique) + ' »</p>' : '<p class="aide">Pas encore de problématique.</p>')
+      + bloc('Hypothèses', f.hypotheses) + bloc('Plan d’expérience', f.plan) + bloc('Matériel', f.materiel)
+      + props.map(function(p){ return '<div class="prop"><span class="lab" style="margin:0">💡 ' + CHAMPS[p.champ] + ' proposé' + (p.champ === 'titre' ? '' : 'e') + ' par ' + esc(nom(p.auteur)) + '</span><div class="txt">' + esc(p.texte) + '</div>'
+          + (lecture ? '' : '<div class="actions"><button class="btn mini" data-prop="' + p.id + '" data-statut="retenue">✓ ' + (p.champ === 'idee' ? 'Retenir' : 'Mettre en place') + '</button><button class="btn mini" data-prop="' + p.id + '" data-statut="ecartee">✕ Écarter</button></div>') + '</div>'; }).join('')
+      + rs.map(function(r){ return '<div class="ret"><span class="puce ' + AVIS[r.statut][1] + '">' + AVIS[r.statut][0] + '</span> <span class="aide">' + jour(r.le) + '</span>' + (r.texte ? '<div class="txt">' + esc(r.texte) + '</div>' : '') + '</div>'; }).join('');
+    var reponse = lecture ? '' : '<div class="reponse"><textarea data-rep="' + g.id + '" maxlength="1500" aria-label="Réponse au groupe ' + esc(g.nom) + '" placeholder="Ta réponse au groupe…">' + esc(brouillons[g.id] || '') + '</textarea>'
+      + '<div class="actions"><button class="btn" data-avis="commentaire">💬 Commenter</button><button class="btn revoir" data-avis="a_revoir">✏️ À revoir</button><button class="btn valider" data-avis="valide">✅ Valider</button></div><p class="aide">Le groupe voit la réponse sur sa page.</p></div>';
+    return '<section class="g ' + g.discipline + '" style="--i:' + i + '"><div class="tete"><h2>' + esc(g.nom) + '</h2><span class="puce">' + g.membres.length + ' / ' + g.places + '</span>'
+      + (attend(g) ? '<span class="puce al">à lire</span>' : '') + (props.length ? '<span class="puce pr">' + props.length + (props.length > 1 ? ' propositions' : ' proposition') + '</span>' : '')
+      + '<span class="eleves">' + (g.membres.map(function(m){ return (m.referent ? '⭐ ' : '') + esc(nom(m.pseudo)); }).join(' · ') || 'Aucun élève') + '</span></div>'
+      + etapes(g) + (lecture ? travail : '<div class="deux"><div>' + travail + '</div>' + reponse + '</div>') + '</section>';
+  }
+  function dessiner(){
+    var par = { svt:[], pc:[] }, lecture = vue !== MIENNE;
+    etat.groupes.forEach(function(g){ par[g.discipline].push(g); });
+    var ici = par[vue];
+    document.querySelectorAll('[data-mat]').forEach(function(b){ var m = b.dataset.mat, n = par[m].filter(attend).length;
+      b.setAttribute('aria-selected', String(m === vue));
+      b.innerHTML = '<b>' + MATIERES[m][0] + '</b>' + (m === MIENNE ? 'Mes groupes (' + par[m].length + ')' + (n ? ' · ' + n + ' à lire' : '') : 'Groupes de ' + MATIERES[m][1] + ', à consulter'); });
+    $('#espace').className = 'espace ' + vue + (occupe ? ' envoi' : '');
+    $('#lecture').innerHTML = lecture ? '<p class="lecture">👁 Tu consultes les groupes de <b>' + MATIERES[vue][1] + '</b>. Rien ne se modifie ici.</p>' : '';
+    var auj = new Date().toLocaleDateString('sv-SE'), suivante = DATES.filter(function(d){ return d[0] >= auj; })[0];
+    $('#dates').innerHTML = DATES.map(function(d){ return '<div class="date' + (d === suivante ? ' ici' : d[0] < auj ? ' fait' : '') + '"><b>' + d[1] + '</b>' + d[2] + '</div>'; }).join('');
+    $('#groupes').innerHTML = ici.map(function(g, i){ return carte(g, i, lecture); }).join('') || '<p class="aide">Aucun groupe pour l’instant.</p>';
+    var libres = lecture ? [] : etat.eleves.filter(function(x){ return !x.groupe && (!x.discipline || x.discipline === MIENNE); });
+    $('#sans').innerHTML = libres.length ? '<div class="bloc"><h3>Élèves sans groupe</h3><p class="aide">Ceux qui ont choisi ' + MATIERES[MIENNE][2] + ', et ceux qui n’ont encore rien choisi.</p>' + libres.map(function(x){
+      return '<div class="ligne"><b>' + esc(nom(x.pseudo)) + '</b><span class="aide">' + (x.discipline ? 'a choisi ' + MATIERES[MIENNE][2] : 'n’a rien choisi') + '</span><select data-placer="' + esc(x.eleve_id) + '" aria-label="Placer ' + esc(nom(x.pseudo)) + '"><option value="">Placer dans…</option>'
+        + ici.map(function(g){ var p = g.membres.length >= g.places; return '<option value="' + g.id + '"' + (p ? ' disabled' : '') + '>' + esc(g.nom) + (p ? ' (complet)' : ' (' + g.membres.length + '/' + g.places + ')') + '</option>'; }).join('') + '</select><button class="btn mini" data-poser>Placer</button></div>'; }).join('') + '</div>' : '';
+    $('#etat-noms').textContent = ProfAPI.nomsCharges() ? ProfAPI.nomsCharges() + ' noms chargés. Ils s’effacent de cet appareil quand tu cliques sur « Quitter » : garde le fichier.' : 'Les élèves apparaissent sous leur pseudonyme. Choisis le fichier Excel des noms. Rien n’est envoyé, et les noms s’effacent de cet appareil quand tu cliques sur « Quitter » : garde le fichier.';
+  }
+  /* Une réponse partie dont la confirmation s'est perdue (coupure de réseau). Dès que la base est relue,
+     on regarde si elle y est : elle ne partira pas deux fois. */
+  var perdus = {};
+  function arrive(id, avant, v, texte){ return ((groupe(id) || {}).retours || []).some(function(r){ return avant.indexOf(r.id) < 0 && r.statut === v && (r.texte || '') === texte; }); }
+  function garde(e){
+    if (!e || !e.groupes) return; etat = e;
+    Object.keys(perdus).forEach(function(id){ var x = perdus[id]; if (!arrive(id, x.avant, x.v, x.texte)) return;
+      delete perdus[id]; if ((brouillons[id] || '').trim() === x.texte){ delete brouillons[id]; ranger(); } });
+  }
+  /* appels : [[fonction, arguments], …] joués dans l'ordre, ou une fonction qui les rend une fois la base relue.
+     o.relire relit la base d'abord ; o.deja() dit si la demande avait en fait abouti ; o.stop() rend un message
+     si elle n'a plus lieu d'être ; o.apres() rend le geste « Annuler » ; o.perdu() est appelée si le réseau coupe. */
+  function agir(appels, fait, o){
+    if (occupe) return; occupe = true; o = o || {};
+    dire('Envoi…'); $('#espace').classList.add('envoi');
+    var actif = document.activeElement; if (actif && actif !== document.body) actif.blur();
+    var relu = o.relire || doute, suite = relu ? ProfAPI.appeler('pen_etat_prof', { p_classe: classe }).then(garde) : Promise.resolve();
+    suite.then(function(){
+      var p = Promise.resolve();
+      if (!(relu && o.deja && o.deja())){
+        var non = relu && o.stop && o.stop(); if (non){ doute = false; dessiner(); return dire(non, true); }
+        (typeof appels === 'function' ? appels() : appels).forEach(function(a){ p = p.then(function(){ a[1].p_classe = classe; return ProfAPI.appeler(a[0], a[1]); }).then(garde); });
+      }
+      return p.then(function(){ doute = false; var geste = o.apres ? o.apres() : null; dessiner(); dire(fait, false, geste); });
+    }).catch(function(e){
+      if (RESEAU.test(e.message) && o.perdu) o.perdu();
+      if (!/SESSION/.test(e.message)) dessiner();
+      refus(e, function(){ agir(appels, fait, o); });
+    }).then(function(){ occupe = false; $('#espace').classList.remove('envoi'); });
+  }
+  /* les réponses commencées survivent à un rechargement (l'iPad décharge les onglets) */
+  function ranger(){ try { sessionStorage.setItem('projet.brouillons', JSON.stringify(brouillons)); } catch(e){} }
+  try { brouillons = JSON.parse(sessionStorage.getItem('projet.brouillons')) || {}; } catch(e){}
+  function charger(){ return ProfAPI.appeler('pen_etat_prof', { p_classe: classe }).then(function(e){ garde(e); dessiner(); }); }
+  function entrer(){
+    return ProfAPI.appeler('pen_mes_classes').then(function(l){
+      var c = (l || []).filter(function(x){ return x.nb_groupes > 0; })[0];
+      if (!c){ ecran(false, 'Aucun projet n’est rattaché à ce compte.'); return; }
+      classe = c.code; return charger().then(function(){ ecran(true); try { accueillir(); } catch(e){ console.error(e); } });
+    });
+  }
+  /* l'accueil et la visite guidée : la page de Mme Johannes seulement */
+  function accueillir(){
+    if (MIENNE !== 'svt' || (ProfAPI.moi() || {}).libelle !== 'JOHANNES' || guide) return; guide = true;
+    GuideProjet.demarrer({ bouton: $('#btn-chat'), fete: fete, avant: function(){ if (vue !== MIENNE){ vue = MIENNE; dessiner(); } dire(''); $('#bloc-noms').open = true; } });
+  }
+  function fete(x, y){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (var i = 0; i < 22; i++){ var s = document.createElement('span'), a = Math.random() * 6.28, d = 50 + Math.random() * 90; s.className = 'confetti';
+      s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;background:' + ['#4f7a3a','#2f6b70','#a8621c','#5f4b73','#e0b04c'][i % 5] + ';--x:' + Math.cos(a) * d + 'px;--y:' + (Math.sin(a) * d + 60) + 'px;--r:' + Math.random() * 720 + 'deg';
+      (document.querySelector('#accueil[open]') || document.body).appendChild(s); setTimeout(s.remove.bind(s), 1200); }
+  }
+
+  $('#connexion').addEventListener('submit', function(ev){
+    ev.preventDefault(); $('#erreur').textContent = 'Connexion…';
+    ProfAPI.connexion($('#mail').value, $('#mdp').value).then(function(){ $('#mdp').value = ''; return entrer(); }).catch(function(e){
+      ecran(false, /PAS_ENSEIGNANT/.test(e.message) ? 'Ce compte n’est pas un compte enseignant.' : /invalid|credentials/i.test(e.message) ? 'Adresse ou mot de passe incorrect.' : 'Connexion impossible : ' + e.message); });
+  });
+  function eleve(id){ return etat.eleves.filter(function(x){ return x.eleve_id === id; })[0]; }
+  function groupe(id){ return etat.groupes.filter(function(g){ return g.id === id; })[0]; }
+  function nomGroupe(id){ return (groupe(id) || {}).nom || 'un groupe'; }
+  if (MIENNE === 'pc') $('#btn-eleves').href = $('#btn-eleves').href.replace('&svt', '');
+  $('#annonce').addEventListener('click', function(ev){ var g = bouton; if (ev.target.closest('button') && g){ dire(''); g.f(); } });
+  $('#quitter').addEventListener('click', function(){
+    if (Object.keys(brouillons).some(function(k){ return brouillons[k].trim(); })) return dire('Une réponse est commencée, pas envoyée.', true, { t:'Quitter quand même', f:quitter });
+    quitter(); });
+  function quitter(){ ProfAPI.deconnexion(); etat = null; brouillons = {}; perdus = {}; ranger(); vue = MIENNE; vider(); ecran(false); }
+  $('#actualiser').addEventListener('click', function(){ charger().then(function(){ dire('À jour.'); }).catch(refus); });
+  $('#noms').addEventListener('change', function(){
+    var f = this.files[0]; if (!f) return;
+    f.arrayBuffer().then(function(b){
+      if (LireXlsx.estXlsx(b)) return LireXlsx.enTexte(b);
+      if (LireXlsx.estXlsAncien(b)) throw new Error('ce fichier est à l’ancien format .xls, enregistre-le en .xlsx.');
+      try { return new TextDecoder('utf-8', { fatal:true }).decode(b); } catch(e){ return new TextDecoder('windows-1252').decode(b); }
+    }).then(function(t){ var connus = {}; etat.groupes.forEach(function(g){ g.membres.forEach(function(m){ connus[m.pseudo.toLowerCase()] = m.pseudo; }); }); etat.eleves.forEach(function(x){ connus[x.pseudo.toLowerCase()] = x.pseudo; });
+      if (!t.toLowerCase().split(/[;,\n\r"]/).some(function(c){ return connus.hasOwnProperty(c.trim()); })) return dire('Ce fichier ne contient aucun élève de cette classe. Rien n’a changé.', true);
+      ProfAPI.chargerNoms(t, f.name); var l = Object.keys(connus), n = l.filter(function(k){ return nom(connus[k]) !== connus[k]; }).length; dessiner(); dire('Noms trouvés : ' + n + ' sur ' + l.length + '.', !n);
+    }).catch(function(e){ dire('Fichier illisible : ' + e.message, true); });
+    this.value = '';
+  });
+  $('#appli').addEventListener('input', function(ev){ if (ev.target.dataset.rep){ brouillons[ev.target.dataset.rep] = ev.target.value; ranger(); } });
+  $('#appli').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-prop],[data-avis],[data-mat],[data-poser]'); if (!b) return;
+    if (b.dataset.mat){ vue = b.dataset.mat; dire(''); dessiner(); return; }
+    if ('poser' in b.dataset){ var s = b.parentNode.querySelector('select'); if (!s.value){ dire('Choisis d’abord un groupe dans la liste.', true); s.focus(); return; }
+      var qui = s.dataset.placer, la = s.value, libre = !eleve(qui).discipline;
+      return agir([['pen_placer', { p_eleve: qui, p_groupe: la }]], 'Élève placé.', { relire: true,
+        deja: function(){ return (eleve(qui) || {}).groupe === la; },
+        stop: function(){ var y = eleve(qui); return !y ? 'Cet élève n’est plus dans la classe.' : y.groupe ? 'Cet élève vient de rejoindre ' + nomGroupe(y.groupe) + '. Rien n’a changé.' : ''; },
+        apres: function(){ return { t:'Annuler', f:function(){
+          /* un élève qui n'avait rien choisi doit redevenir libre : deux appels, rejouables si le réseau coupe au milieu */
+          agir(function(){ return (eleve(qui).groupe ? [['pen_placer', { p_eleve: qui, p_groupe: null }]] : []).concat(libre ? [['pen_prof_matiere', { p_eleve: qui, p_discipline: null }]] : []); }, 'Élève retiré du groupe.', { relire: true,
+            stop: function(){ var y = eleve(qui); return y && (y.groupe === la || !y.groupe) ? '' : 'Cet élève a changé de groupe entre-temps. Rien n’a changé.'; } }); } }; } }); }
+    if (b.dataset.prop){
+      var pid = +b.dataset.prop, statut = b.dataset.statut, pris = statut === 'retenue', gid = etat.groupes.filter(function(x){ return (x.propositions || []).some(function(p){ return p.id === pid; }); })[0].id;
+      var prop = function(){ return groupe(gid).propositions.filter(function(p){ return p.id === pid; })[0]; }, uni = function(x){ return String(x || '').replace(/\s+/g, ' ').trim(); };
+      var champ = prop().champ, remplace = pris && champ !== 'idee', ancien = null;
+      return agir(function(){ if (ancien === null) ancien = groupe(gid)[champ] || ''; return [['pen_prof_proposition', { p_id: pid, p_statut: statut }]]; }, !pris ? 'Proposition écartée.' : remplace ? 'Proposition mise en place.' : 'Idée retenue.', { relire: true,
+        deja: function(){ return ancien !== null && (prop() || {}).statut === statut; },
+        stop: function(){ return (prop() || {}).statut === 'nouvelle' ? '' : 'Cette proposition vient d’être traitée. Rien n’a changé.'; },
+        apres: function(){ return { t:'Annuler', f:function(){
+          agir((remplace ? [['pen_prof_ecrire', { p_groupe: gid, p_champ: champ, p_texte: ancien }]] : []).concat([['pen_prof_proposition', { p_id: pid, p_statut: 'nouvelle' }]]), 'C’est annulé.', { relire: true,
+            stop: function(){ var p = prop(), ici = uni(groupe(gid)[champ]); return p && p.statut === statut && (!remplace || ici === uni(p.texte) || ici === uni(ancien)) ? '' : 'Le groupe a changé ce texte entre-temps. Rien n’a changé.'; } }); } }; } }); }
+    var t = b.closest('.g').querySelector('textarea'), id = t.dataset.rep, texte = t.value.trim(), v = b.dataset.avis, r = b.getBoundingClientRect();
+    if (!texte && v !== 'valide'){ dire('Écris d’abord ta réponse.', true); t.focus(); return; }
+    var g = etat.groupes.filter(function(x){ return x.id === id; })[0], avant = (g.retours || []).map(function(x){ return x.id; });
+    function envoyer(){
+      texte = (brouillons[id] || '').trim(); var ref = perdus[id] ? perdus[id].avant : avant, dit = texte;
+      agir([['pen_prof_retour', { p_groupe: id, p_statut: v, p_texte: dit }]], v === 'valide' ? 'Projet validé. Le groupe est prévenu sur sa page.' : 'Réponse envoyée au groupe.', {
+        perdu: function(){ perdus[id] = { avant: ref, v: v, texte: dit }; },
+        deja: function(){ return arrive(id, ref, v, dit); },
+        apres: function(){
+          delete perdus[id]; if ((brouillons[id] || '').trim() === dit){ delete brouillons[id]; ranger(); }
+          if (v === 'valide') fete(r.left + r.width / 2, r.top);
+          var neuf = (groupe(id).retours || []).filter(function(x){ return ref.indexOf(x.id) < 0 && x.statut === v && (x.texte || '') === dit; })[0];
+          return neuf && { t:'Annuler', f:function(){ agir([['pen_prof_retour_supprimer', { p_id: neuf.id }]], 'Réponse retirée.', {
+            deja: function(){ return !(groupe(id).retours || []).some(function(x){ return x.id === neuf.id; }); },
+            apres: function(){ if (dit){ brouillons[id] = brouillons[id] ? dit + '\n\n' + brouillons[id] : dit; ranger(); } } }); } }; } });
+    }
+    var f = g.fiche || {}, manque = !g.problematique ? 'de problématique' : !(f.hypotheses && f.plan && f.materiel) ? 'de pré-projet complet' : '';
+    if (v === 'valide' && manque) return dire('Ce groupe n’a pas encore ' + manque + '.', true, { t:'Valider quand même', f:envoyer });
+    envoyer();
+  });
+
+  ProfAPI.reprendre().then(entrer).catch(function(e){ ecran(false, /AUCUNE/.test(e.message) ? '' : RESEAU.test(e.message) ? 'Pas de réseau pour l’instant. Recharge la page dans un moment.' : 'La session a expiré : reconnecte-toi.'); });
+})();
+</script>
+</body>
+</html>

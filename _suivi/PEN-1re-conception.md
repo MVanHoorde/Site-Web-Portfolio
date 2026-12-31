@@ -1,9 +1,10 @@
 # Projet expérimental et numérique (PEN) — ES 1re, 2026-2027 — cadrage
 
-> Ouvert le 13/11/2026. **En ligne depuis le 07/12/2026 : l'étape 1 (groupes)** —
-> `pages/1re-es-projet.html` (`?demo` pour des groupes fictifs), base `bdd/schema/057`
-> (9 groupes de la 1re 2, ES1R02), banc `_outils/tests/pen-base.py`. Le reste (étapes 2 à 6,
-> onglet enseignant) n'existe que dans la **maquette** `pages/1re-es-projet-maquette.html`.
+> Ouvert le 13/11/2026. **En ligne : les groupes (07/12/2026), les retours et la fiche de
+> pré-projet (29/12/2026)** — `pages/1re-es-projet.html` (`?demo` pour des groupes fictifs),
+> `prof/pen.html`, base `bdd/schema/057` et `071`, banc `_outils/tests/pen-base.py`.
+> **Écrits, pas encore publiés (31/12/2026)** : la page de Mme Johannes et le brouillon des
+> dépôts, § 7. La maquette `pages/1re-es-projet-maquette.html` est dépassée par ce brouillon.
 > Oral : 10 min + 5 min de questions. Le critère « numérique » n'est pas mis en avant.
 > Source : BO n° 25 du 22/06/2023 (§5), présentation Canva de Loïc, grille 2025-2026
 > (M. Van Hoorde & Mme Johannes).
@@ -56,19 +57,10 @@ Tout se fait sur le site, avec le compte d'ES que l'élève a déjà. **Aucun no
 base** : les membres d'un groupe sont des identifiants ; les noms viennent de la table
 des noms chargée localement, comme ailleurs.
 
-### Côté élève — `pages/1re-es-projet.html`, une page par étape
+### Côté élève — `pages/1re-es-projet.html`
 
-| Étape | Échéance | Ce que l'élève fait | Horodaté |
-|---|---|---|---|
-| 1. Groupe | avant le 18/12 | choisit une place dans l'un des 9 groupes préconstruits (PC ou SVT), peut en changer tant que c'est ouvert | chaque arrivée, chaque départ |
-| 2. Pré-projet | 4/01 | fiche commune au groupe : problématique, hypothèses, expériences envisagées (pour chacune : où — labo / maison / extérieur / données en ligne —, nombre de mesures, durée), matériel | chaque envoi |
-| 3. Retour et version validée | février | lit le commentaire, corrige, renvoie jusqu'à « validé » | chaque envoi |
-| 4. Labo | une semaine avant chaque manip | rappels et trois cases à cocher ; la demande elle-même part par EcoleDirecte | chaque case |
-| 5. Journal de bord | à chaque séance | date + ce qui a été fait (sert le critère « respect du calendrier ») | chaque entrée |
-| 6. Données et oral | 9/04 | dépôt des fichiers (stockage `depots`, 025) et du support | dépôt |
-
-Le cahier de laboratoire reste celui du groupe (papier ou numérique) : l'appli ne le
-remplace pas, elle trace les jalons.
+Le groupe et le pré-projet s'écrivent déjà sur la page. La suite se dépose selon les
+**cinq étapes de la démarche scientifique** (demande de Loïc du 31/12/2026) : voir § 7.
 
 ### Côté enseignant — un onglet « Projet » dans le tableau de bord (espace es1)
 
@@ -78,8 +70,8 @@ remplace pas, elle trace les jalons.
   commentaire au groupe.
 - **Grille par groupe** (composante de groupe /53, individuelle /10 par élève, total
   /63 → /20), remplie sur tablette pendant l'oral ; export.
-- Mme Johannes : un compte enseignant rattaché à la classe (comme Mme Castel, 020) ;
-  elle voit les deux moitiés et note les groupes SVT.
+- Mme Johannes : un compte enseignant rattaché à la classe (créé le 31/12/2026) et sa
+  propre page, `prof/projet.html` ; elle agit sur les groupes de SVT, consulte les autres.
 
 ### Base (projet `ztyv…`) — une migration à écrire
 
@@ -145,4 +137,33 @@ vont dans le stockage `depots` (quota fichiers), pas dans la base.
   (`?demo` pour l'essayer), fiche sur la page élève. Tant que le 071 n'est pas appliqué,
   la page élève n'affiche rien de plus.
 - **Présentation** refaite : icônes au trait, schéma des phases avec un exemple suivi, calendrier à jour.
-- Restent en maquette : suivi labo, journal de bord, dépôt des fichiers, grille.
+
+## 7. Brouillon du 31/12/2026 — en local, à auditer par Loïc
+
+- **`prof/projet.html`**, la page de Mme Johannes : deux espaces bien séparés (SVT,
+  physique-chimie), l'autre matière en lecture seule. Accueil à la première connexion
+  (vœux, huit chats au choix), puis **visite guidée sur les vrais éléments de la page**
+  (`assets/js/projet-guide.js`). Annuler après une réponse ou un placement.
+- **Les noms** : Loïc fabrique un classeur Excel dans `prof/pen.html` (« Fichier des noms
+  pour Mme Johannes », `assets/js/faire-xlsx.js`), à partir de sa table, **dans son
+  navigateur**. Il le partage par OneDrive ; la collègue le choisit à chaque connexion.
+  Rien n'est envoyé au site. Claude ne lit jamais ce fichier.
+- **`prof/projet-depots.html`**, brouillon des dépôts, testable des deux côtés (`?prof`),
+  élèves inventés, **rien n'est enregistré** :
+  - cinq étapes (problématisation, hypothèses, expérimentation, interprétation,
+    conclusion), découpées en rubriques ; dans chacune, six façons de déposer : écrire,
+    dessiner, photo, fichier, tableau, lien ;
+  - dialogue : un commentaire attend une réponse, puis se règle à distance ou « en
+    direct » ; la validation passe toujours par le site ;
+  - rien ne se perd : versions, auteur et date gardés ; une étape modifiée après sa
+    validation est signalée ; retards calculés d'après les dates ;
+  - demandes au labo en trois cases, pour les séances des 12 et 19 mars ;
+  - « Notre cahier » : tout le travail dans l'ordre, prêt à imprimer.
+- **Dates proposées** : étape 1 ven. 22/01 · étape 2 lun. 1/02 · étapes 1 et 2 validées le
+  ven. 12/02 · étape 3 lun. 22/03 · étape 4 ven. 2/04 · étape 5 mer. 7/04 · oral ven. 9/04.
+- **Deux grilles à comparer** : celle de 2025-2026 (groupe 53, individuel 10, total 63) et
+  celle du § 5 (groupe 43, individuel 15, total 58). La page élève et la présentation
+  annoncent déjà un oral en partie individuel : garder la grille /63 oblige à les corriger.
+- **À trancher par Loïc** : dates · grille · cahier sur le site ou à part · ouverture des
+  dépôts (janvier ou 1er mars) · qui envoie une étape · message vocal · où vont les
+  photos et les fichiers. Ensuite seulement : la migration `073` et le stockage.
