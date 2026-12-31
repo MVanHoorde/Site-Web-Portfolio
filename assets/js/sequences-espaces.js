@@ -265,7 +265,7 @@ window.SEQUENCES_ESPACES = {
         {
           "id": "s1",
           "num": "S1",
-          "nom": "Le son, phénomène vibratoire"
+          "nom": "Son pur et son composé"
         },
         {
           "id": "s2",
@@ -275,12 +275,12 @@ window.SEQUENCES_ESPACES = {
         {
           "id": "s3",
           "num": "S3",
-          "nom": "La résonance — pourquoi un instrument sonne"
+          "nom": "Des notes et des décibels"
         },
         {
           "id": "s4",
           "num": "S4",
-          "nom": "Les mathématiques et la musique"
+          "nom": "Réviser"
         }
       ]
     },

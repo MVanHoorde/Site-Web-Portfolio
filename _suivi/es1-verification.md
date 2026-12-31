@@ -13,7 +13,7 @@
 
 ## 0bis. 🔴 Masqué aux élèves — à rétablir dès qu'on retravaille l'ES 1re
 
-**Ouverts aux élèves : la nucléosynthèse, la radioactivité et les cristaux** (radioactivité ouverte le 04/10/2026 ; cristaux ouverts le 13/11/2026, validés par Loïc après les deux audits du 12/11 — l'ancienne fiche `1re-pc-cristaux.html` n'est plus liée, ES-14).
+**Ouverts aux élèves : la nucléosynthèse, la radioactivité, les cristaux, et son et musique** (radioactivité ouverte le 04/10/2026 ; cristaux ouverts le 13/11/2026, validés par Loïc après les deux audits du 12/11 — l'ancienne fiche `1re-pc-cristaux.html` n'est plus liée, ES-14 ; son et musique ouvert le 31/12/2026, séance 1 seule, TP au 22/01, séances 3 et 4 fermées : §13.9).
 Rien n'est supprimé ; ce qui reste masqué porte le repère **`MASQUÉ-ES1`**
 (`grep -rn MASQUÉ-ES1 pages/`). Les **fiches de séance sont rétablies depuis le
 03/10/2026** (V1 à auditer) ; la séance 3 de la nucléosynthèse, de révision, n'en a
@@ -21,7 +21,7 @@ pas (`<section data-fiche="non">`).
 
 | Quoi | Où | Pour rétablir |
 |---|---|---|
-| Liens des 3 autres chapitres (son et musique, son à coder, forme de la Terre) | `pages/1re-enseignement-scientifique.html` | décommenter chaque lien, retirer la ligne « Séquence interactive 🚧 » posée à sa place, et mettre à jour le décompte de la porte d'accueil (`index.html`) |
+| Liens des 2 autres chapitres (son à coder, forme de la Terre) | `pages/1re-enseignement-scientifique.html` | décommenter chaque lien, retirer la ligne « Séquence interactive 🚧 » posée à sa place, et mettre à jour le décompte de la porte d'accueil (`index.html`) |
 
 Les pages restent **accessibles par leur URL** (dépôt public) : le masquage retire les
 chemins, pas les fichiers.
@@ -382,7 +382,7 @@ voir les cadres destinés à l'enseignant ; la page n'a plus aucun `.proposition
 
 | Où | Ce qu'il faut y voir | Nom de fichier attendu | Format |
 |---|---|---|---|
-| Étape 2.2 | Le **graphique L = f(√m)** de la corde de Melde, avec sa courbe de tendance (y = 2,3123x + 0,0247 · R² = 0,9973) | `t2c1-graphique-melde.png` | paysage, ≥ 800 px |
+| Étape 2.2 | Le **graphique L = f(√m)** de la corde de Melde, avec sa courbe de tendance | `t2c1-graphique-melde.png` | paysage, ≥ 800 px |
 
 **Cadres `.proposition`**
 
@@ -897,3 +897,152 @@ Audit complet par Claude dans `_suivi/t1c1-audit-claude-2026-09-13.md`. Seules l
   1024×768 et 768×1024, y compris 1.4 → bonus 1.5 — le défilement se pose toujours à
   108 px, sous la barre. À revoir avec l'appareil exact (Safari iPad ?).
 
+---
+
+## 13. Son et musique, Forme de la Terre — refonte ES1 du 30/12/2026
+
+> Écrit par Claude, **à auditer par Loïc**. Pages masquées, rien n'est en ligne.
+> Présentation des changements : `_a-deposer/es1-refonte-30-12/a-auditer.html` (hors Git),
+> avec l'ancienne version des deux pages dans `avant/`.
+> Les fiches C1 du §3 décrivent l'état d'avant : c'est ce paragraphe qui fait foi.
+
+### 13.1 Ce que Loïc a fixé
+
+Son et musique : 2 h de cours en classe entière. TP tournant : 2 séances de 1 h 30.
+Forme de la Terre : 3 h. On n'évalue que de l'évaluable (programme du BO n° 25 du 22/06/2023).
+
+### 13.2 Structure
+
+- **Son et musique** : S1 cours (1.1 à 1.4) · S2 TP noté, trois postes dans n'importe quel ordre ·
+  S3 cours (3.1 à 3.4, bonus résonance et quintes) · S4 révision sans fiche.
+  Rédigées : SON-1idee, 1g, 1f, 2c, 3f, 4a ; les douze SON-TP gardent leur code.
+- **Forme de la Terre** : S1 (1.1 à 1.4) · S2 (2.1 à 2.3, bonus 2.4 loi des sinus) ·
+  S3 (3.1 à 3.4, bonus 3.5) · S4 révision sans fiche.
+  Rédigées : TER-1idee, 1d, 1f, 2b, 3d, 4a. Codes disparus : TER-1b, 1c, 3b, 3c.
+- Simulations locales, sans bibliothèque : `assets/js/son-atelier.js` et `assets/js/globe-terre.js`
+  (côtes Natural Earth 110 m, domaine public).
+
+### 13.3 Erreurs des sources corrigées
+
+- Mètre : dix-millionième partie **du quart** du méridien.
+- Géoïde : une centaine de mètres d'écart **à l'ellipsoïde** ; aplatissement ≈ 21 km.
+- Tacoma : instabilité aéroélastique, et non simple résonance (page et source du quiz).
+- 3F : une octave **et** une quinte au-dessus de F.
+- Colonne d'air (TP noté) : deux lectures sont justes (Loïc, 30/12). Le détail est hors Git, dans
+  `_a-deposer/es1-son-tp/corriges-tp-son.md` : ce dépôt est public, aucune réponse du TP n'y figure.
+- Ératosthène : 1 stade = 160 m (coquille « 150 »).
+
+### 13.4 En attente de Loïc
+
+La liste est en tête de `a-auditer.html`. Principales : consignes du TP si une séance manque,
+« exercice » ou « activité », `data-cadres` hors de la SNT, dates 1792-1798, provenance des
+images de manuel, réimport du quiz Diapason, adresses des vidéos, définition du mètre (demandée en
+2.1, 2.3 et 4.4 alors qu'elle ne figure pas dans les savoirs du programme).
+`progression.js` est en `?v=37` sur ces deux pages et en `?v=34` sur les autres ES de première.
+
+Tranché le 30/12 : note de TP **par élève** ; TP du 18/12 non fait ; IA interdite et copier-coller bloqué
+dans tout le TP (script en fin de page : collage, dépôt de texte, copie des énoncés, bloc inséré d'un coup).
+
+### 13.5 Contrôles passés
+
+Trous (bonnes, mauvaises réponses et variantes), QCM et questions éclair jusqu'au bilan, bilans en fenêtre,
+simulations, import d'un classeur, fiches de séance (2 à 3 pages, 5 pour le TP), 390 et 820 px,
+console propre. Relecture contradictoire par trois agents le 30/12 : aucune valeur fausse dans le cours,
+leurs constats sont appliqués. **Pas essayés** : compte élève réel, iPad, vraie salle.
+
+### 13.6 Son et musique après l'audit de Loïc (30/12, soir)
+
+Ce paragraphe remplace le §13.2 pour la séance 1 et le TP. À relire : `modifications-son.html`,
+dans `_a-deposer/es1-refonte-30-12/` ; les scripts qui génèrent les pages sont dans `scripts/`, à côté.
+
+- **S1** : 1.1 signaux A et B, positionnement (18 questions), rappels facultatifs de seconde ·
+  1.2 le signal et le spectre en fréquence, l'atelier en tête · 1.3 son pur, son composé,
+  puis fondamentale et harmoniques · 1.4 trois applications séparées. Fiche refaite avec des graphiques.
+- **TP** : interface à part (mode TP), un fond par poste, questions inchangées. Fermé aux élèves
+  jusqu'au 11/01/2027 (repoussé au 22/01, §13.8) par `data-ouvre-le` ; ouvert à l'enseignant. L'énoncé reste lisible dans le code de la page.
+- **Commun aux pages d'ES** : `assets/css/es-commun.css` et `assets/js/es-commun.js` (textes à trous,
+  à retenir, applications, rappels, mode TP, glossaire de fin de chapitre).
+- **Quiz Diapason** : trois quiz (18, 24 et 31 questions), sources dans `_quiz/es1-son/`, **non importés**.
+  Mettre d'abord les figures `assets/img/quiz/es1-son/` en ligne.
+- **Contrôles** : tri (souris, clavier, reprise), questions éclair jusqu'au bilan, trous et QCM,
+  ouverture du TP à la date, anti-copie, fiches, 390, 820 et 1280 px, sept autres pages d'ES et le Web.
+- **Pas essayés** : compte élève réel, iPad, dictée vocale, rendu des quiz dans Diapason.
+
+### 13.7 Deuxième retour de Loïc (30/12, soir)
+
+À relire : `retour-son-2.html`, dans `_a-deposer/es1-refonte-30-12/`.
+
+- **Validé** : ouverture du TP le 11/01 (repoussée au 22/01, §13.8 ; pas de TP le 8), titre « Le grand tri », « de rang n », « à retenir »
+  de la séance 1, interface du TP, QCM relus.
+- **Fait** : bouton d'écoute à côté de son signal, avec témoin de lecture ; rappels de seconde en couleur, 37 questions
+  et un tri ; « amplitude » expliquée au survol ; encart mathématique replié en fin de 1.2 ; « niveau d'intensité sonore ».
+- **Séances 3 et 4 fermées** par `data-fermee` (sections et liens du menu) : un script placé avant le moteur les retire
+  de la page, avec leurs mots de glossaire. Relecture : mode enseignant, puis bouton du bandeau. Le texte reste dans
+  le code. Pour ouvrir : retirer `data-fermee` dans `son_s3.py`, `son_s4.py` et `son_build.py`, puis reconstruire.
+- **Programme** : tout le cours de la séance 3 figure au BO n° 25 du 22/06/2023, partie 4.1. La règle des 3 dB n'y est pas
+  écrite : c'est une application de l'échelle.
+- **Troisième retour (30/12)** : étapes 1.1 à 1.4 validées. Style « Couleurs franches » retenu et appliqué : textes à trous
+  dans toutes les pages d'ES (`es-commun.css?v=3`), tris partout (`snt-activites.css?v=4`), donc aussi dans le Web de SNT,
+  déjà en ligne avec l'ancien style : à publier.
+- **En attente de Loïc** : relecture du TP ; audit de la séance 3, qu'il fera passer à ses élèves : l'ouvrir avant le 18/01
+  (l'évaluation du 1er février garde ses 4,5 points dessus) ; audit de la Forme de la Terre.
+
+### 13.8 Le TP, restructuré sur l'audit de Loïc (31/12/2026)
+
+Remplace le §13.6 pour le TP. À relire : `retour-tp.html`, dans `_a-deposer/es1-refonte-30-12/` (hors Git).
+
+- **Organisation (Loïc)** : une seule séance d'1 h 30, le 29/01 ou le 5/02/2027. Deux postes par élève : le 2 (corde
+  vibrante) pour tous, le 1 ou le 3 au choix. Partie A de chaque poste à la maison. Ouverture aux élèves le **22/01/2027**.
+  Rendu en ligne avant de sortir, aucun retard ; sinon, évaluation de remplacement sur feuille un mercredi après-midi.
+  Pas de fiche pour cette séance (`data-fiche="non"`).
+- **Barème sur 20**, une seule source : `assets/js/tp-son-bareme.js` (page élève et page du professeur).
+  5 à la maison, 10 en classe, 5 pendant la séance (cinq critères à 0, 0,5 ou 1). Poste 2 : 8 points ; poste 1 ou 3 : 7.
+- **Codes des questions** : poste, lettre de la partie, numéro (`SON-TP2B3`). Les douze anciens codes ont disparu :
+  aucun élève n'avait répondu.
+- **Page élève** : `assets/js/es-tp.js` et `assets/css/es-tp.css` (fiche, dessin sur la tablette, symboles et fractions,
+  colonnes qui suivent le défilement, rendu). La barre et les onglets restent dans `es-commun.js`.
+- **Noms protégés de bout en bout** : nom, prénom et camarades chiffrés sur la tablette (AES-256, clé elle-même chiffrée
+  par la clé publique RSA de `outils/point-par-point/cle-publique.js`). Seul le fichier de clé du professeur les ouvre.
+- **Animation de la corde** : elle redonne les longueurs de la salle. Fermée jusqu'au jour de séance que l'élève a choisi.
+- **Base** : `bdd/schema/072-tp-seance-es1.sql`, à coller avant la mise en ligne. **Notation** : `prof/tp-son.html`.
+- **Corrigés hors dépôt** : `_a-deposer/es1-son-tp/corriges-tp-son.md` et un fichier à ouvrir dans la page de notation.
+- **À publier ensemble** : 072, clé publique, page, `es-tp`, `es-commun`, barème, `progression.js?v=38`, `prof/tp-son.html`.
+- **Après relecture (31/12, soir)**, 24 points corrigés. À ne pas défaire dans `es-tp.js` :
+  - ce qui n'est pas parti repart seul (réseau, retour sur l'onglet, « Rendre », reconnexion) ; ce qui a été déposé sur un
+    autre appareil arrive avant l'envoi ; une image non enregistrée retient l'envoi, avec « Rendre sans elle » ;
+  - le texte en cours de frappe est gardé dans l'onglet jusqu'à l'accord de la base ; le fond d'un dessin repris reste ;
+  - après l'envoi, un changement est signalé ; après la fermeture, réponses, dessins et dépôts sont bloqués ;
+  - **un seul jour par élève** : `tps_notes.jour` (posé par la page du professeur en notant), sinon le jour du premier
+    envoi. La base refuse un autre jour (`TP_AUTRE_JOUR`). Un absent est noté, et rend, à la seconde date.
+- **Animation** : un écart par masse (`REEL`) la cale sur les mesures de la salle.
+- **Bancs** : `_outils/tests/tps-base.py` et `tps-page.py`.
+- **Pas essayés** : compte élève réel, iPad et stylet, Excel sur iPad (courbe de tendance), durée de sélection dans Audacity,
+  dépôt depuis l'ordinateur de la paillasse avec le compte de l'élève.
+
+### 13.9 Audit du TP terminé, chapitre ouvert (31/12/2026, soir)
+
+- **Audit du TP terminé** par Loïc, après ses dernières corrections : un seul envoi, montage de la corde, oscilloscope.
+- 🔴 **Le schéma du montage de la corde (figure 18) et l'animation restent à vérifier par Loïc**, qui enverra des photos.
+  Dessinés d'après sa description : aiguille et bobine sur une potence, plaque de plexiglas à fente tenue par une pince et
+  une potence, poulie sur sa potence. La console, le bloc de laiton, la place exacte de la bobine et la pince sont supposés.
+  Dans le texte : « dispositif vibratoire », sans décrire le mécanisme. L va du début de la corde à la plaque.
+- **Poste 3** : le microphone est relié à un oscilloscope à écran vert, plus à un ordinateur. Le texte ne dit pas ce que
+  l'amplitude apprend : les élèves doivent le comprendre.
+- **Un TP ne se rend qu'une fois** : la base refuse un second envoi (`TP_DEJA_RENDU`) et la page fige les réponses. Depuis la
+  copie, le professeur peut « Permettre un nouvel envoi » (`tps_notes.renvoi_le`) : la permission sert une fois.
+- **Chapitre ouvert** : lien sur la page de première, porte d'accueil à 4 chapitres ouverts, guide d'ES, nouveauté n° 24.
+  La séance 1 est ouverte. Le TP s'ouvre le 22/01. Les séances 3 et 4 restent fermées (`data-fermee`) jusqu'à leur audit :
+  ouvrir la 3 avant le 18/01.
+- **Relecture finale du contenu** par des agents (TP, séance 3, séance 1 et accès) : nombres, barème, numéros des schémas et
+  calculs recontrôlés. Corrigé au passage : le tableau à recopier demande de convertir la masse de 100 g au lieu de la
+  donner, les dix questions n'annoncent plus une réponse de la partie A, les étiquettes « Question 1 / 5 » des QCM sont
+  redevenues lisibles, le clavier de la séance 3 tient au téléphone.
+- **Séance 1, après la relecture** : figures lisibles au téléphone (elles glissent), unités acceptées dans les textes à trous
+  (« 300 Hz »), avis « c'est définitif » amené sous les yeux et réécrit pour une première idée (`es-commun.js`), exemple de la
+  fiche PDF changé (il donnait les réponses de l'application 2), lien vers le chapitre 2.2 retiré du pied de page : il est
+  encore masqué. Le pied dit « La suite du chapitre s'ouvrira plus tard » : **à changer en ouvrant la séance 3**.
+- **À trancher par Loïc** : la page de première range ce chapitre au thème 4 (numéro du programme), la page dit « Thème 2 »
+  (sa numérotation). Rien n'est changé.
+- **À trancher par Loïc** : la figure 20 (poste 3) montre un fuseau entier avec son nœud au milieu, soit le dessin attendu
+  à 440 Hz en B2. Laissée telle quelle ; sinon, ne dessiner qu'une moitié de fuseau.
+- **Reste à faire par Loïc** : coller `bdd/schema/072-tp-seance-es1.sql` avant le 22/01.

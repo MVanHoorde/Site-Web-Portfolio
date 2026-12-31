@@ -15,6 +15,22 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 31/12/2026 — Le TP noté « Trois façons de produire un son » (ES 1re)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 31/12/2026 | **Une séance d'1 h 30 par élève** (29/01 ou 5/02/2027), deux postes : la corde vibrante pour tous, l'ordinateur ou la colonne d'air au choix. Une partie se fait à la maison. TP ouvert aux élèves le 22/01. | ✅ (Loïc) |
+| 31/12/2026 | **Le TP se rend à la fin de la séance.** Aucun retard : évaluation de remplacement sur feuille, un mercredi après-midi. La base ferme les envois à la fin du jour, ou plus tôt sur décision du professeur. | ✅ (Loïc) |
+| 31/12/2026 | **Plus aucun chiffre entouré** (① ② ③) dans les pages : illisibles. Un carré plein, ou le chiffre seul. | ✅ (Loïc) |
+| 31/12/2026 | **Les noms des élèves chiffrés sur la tablette**, avec la clé publique de « Point par point ». La page le dit aux élèves. | ✅ (Loïc) |
+| 31/12/2026 | **Un TP ne se rend qu'une fois.** Le second envoi est refusé par la base ; le professeur peut en permettre un depuis la copie. | ✅ (Loïc) ; permission proposée par Claude |
+| 31/12/2026 | **Son et musique ouvert aux élèves** : séance 1 tout de suite, TP le 22/01. Les séances 3 et 4 restent fermées jusqu'à leur audit. | ✅ (Loïc) |
+| 31/12/2026 | **Schéma du montage de la corde** refait d'après sa description : à vérifier sur ses photos. | ⏳ photos à venir |
+| 31/12/2026 | Les documents d'un TP s'appellent « le dossier documentaire », et non « le cours ». | ⏳ proposé, à valider |
+| 31/12/2026 | L'animation de la corde s'ouvre le jour de séance choisi par l'élève, et non pour tous le 29/01. | ⏳ proposé, à valider |
+
+---
+
 ## 27/12/2026 — SNT : le bilan rendu à l'élève dans une fenêtre
 
 | Date | Décision | Statut |
@@ -2693,3 +2709,18 @@ pré-correction par Claude ; écrans de rôle du jour J à retravailler.
 | 06/12/2026 | **Fiche papier + QR vers la correction complète.** Chaque élève reçoit une fiche A4 d'une page (note, compétences, grille, appréciation) ; le QR ouvre `outils/correction/` : ce qu'il a écrit, question par question, ses points, le commentaire de chaque critère et le corrigé. Pas de photo de copie en ligne : l'élève a sa copie papier. | ✅ |
 | 06/12/2026 | **Chiffrée sur le PC, clé dans le QR seulement** (après le `#`, jamais envoyée au serveur). La base (`056`, projet ztyv…) ne garde qu'un bloc illisible, sans nom ; elle ne le rend qu'à qui connaît son identifiant aléatoire. | ✅ |
 | 06/12/2026 | **Effacement au 31 août** de l'année scolaire, annoncé sur la fiche et sur la page ; purge à chaque lecture. Environ 8 Ko par élève (≈ 12 Mo par an au plus) : pas de risque de saturer. | ✅ |
+
+## ES 1re : Son et musique, Forme de la Terre (30/12/2026)
+
+| Date | Décision | Statut |
+|---|---|---|
+| 30/12/2026 | **ES 1re, volumes** (refonte ES1 du 30/12/2026) : Forme de la Terre, 3 h de cours ; Son et musique, 2 h en classe entière ; TP tournant, 2 séances de 1 h 30. On n'évalue que ce qui est au programme. | ✅ |
+| 30/12/2026 | **Structure des deux chapitres** : distance à l'horizon et décibels dans le cours ; loi des sinus, arc de parallèle, quintes et résonance en bonus ; séance de révision sans fiche. Proposition de Claude. | ⏳ audit |
+| 30/12/2026 | **Audit de Son et musique** : atelier au début de 1.2 ; le spectre d'abord, la fondamentale et les harmoniques ensuite ; toujours « spectre **en fréquence** » ; axe « amplitude » ; un repère tous les 100 Hz sur les graphes ; exercices nettement séparés ; positionnement long ; rappels de seconde facultatifs. | ✅ fait, ⏳ relecture |
+| 30/12/2026 | **TP tournant** : interface à part, un fond par poste, ouverture aux élèves le lundi 11 janvier, à l'enseignant tout de suite. | ✅ date confirmée : pas de TP le 8 |
+| 30/12/2026 | **Exercices « Range »** : nouvelle présentation (toute la colonne se touche), appliquée partout, pour tous les exercices de ce type. Titre « Le grand tri ». | ✅ |
+| 30/12/2026 | **Glossaire de fin de chapitre** : à respecter partout. **Textes à trous** : présentation modernisée dans tous les cours d'ES. | ✅ |
+| 30/12/2026 | **« De rang n »** plutôt que « n-ième harmonique », que les livres comptent de deux façons. Validé, à condition de le préciser aux élèves (encart en 1.3). | ✅ |
+| 30/12/2026 | **Son et musique, séances 3 et 4 fermées aux élèves** tant qu'il ne les a pas auditées. | ✅ |
+| 30/12/2026 | **« Niveau d'intensité sonore »**, jamais « niveau sonore ». | ✅ |
+| 30/12/2026 | **Style des textes à trous et des tris** : « Couleurs franches », pour les deux : une couleur pleine par colonne, cases violettes sur fond coloré. Ni vert ni rouge en décor. | ✅ |

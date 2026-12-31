@@ -106,6 +106,34 @@ Les trois composants (`.cle`, `.activite`, `.transi`) vivent dans le `<style>` d
 chaque page ES, pas dans le CSS partagé : le SNT ne les a pas encore adoptés. Patron de
 référence : `pages/1re-es-t1-c1-nucleosynthese.html`.
 
+## Règles de l'audit de Son et musique (30/12/2026)
+
+- **Exercice de tri** : le composant commun de `snt-activites.js`, partout. Toute la colonne se touche.
+  Titre « Le grand tri ». Style « Couleurs franches » (tris et textes à trous) ; vert et rouge réservés aux réponses.
+- **Graphes** : « spectre en fréquence », jamais « spectre » seul à la première mention ; axe vertical
+  « amplitude » ; un repère tous les 100 Hz.
+- **Harmoniques** : « de rang n », jamais « la troisième harmonique ».
+- **Une question qui porte sur une figure montre la figure** dans la fenêtre de réponse (`data-focus-figures`).
+- **Applications** : un cadre et un numéro par exercice (`appli`), jamais deux exercices enchaînés.
+- **À retenir** : une idée par ligne, avec une figure légendée, jamais un bloc de texte.
+- **Sons** : chaque bouton d'écoute à côté de son signal (`.piste`) ; ce qui joue se voit (`en-lecture`, `son-atelier.js`).
+- **Rappels de l'année d'avant** : en couleur, une couleur par fiche, beaucoup de questions, dans la fiche concernée.
+- **Mathématiques au-delà du programme** : repliées, « Pour aller plus loin », en fin d'étape, jamais au milieu.
+- **« Niveau d'intensité sonore »**, jamais « niveau sonore ».
+- **Séance pas encore auditée** : `data-fermee` sur la section et sur son lien de menu ; le script de retrait se place avant le moteur.
+- **Glossaire de fin de chapitre** : `data-glossaire-es="commun"`, dans tous les chapitres.
+- **TP** : `section.tp[data-tp]`, ouverture datée par `data-ouvre-le="AAAA-MM-JJ"`. C'est une porte,
+  pas un coffre : l'énoncé reste dans le code de la page.
+- **TP noté, modèle du son (31/12/2026)** : une feuille de route (à la maison, en classe, le rendu), ce qui est évalué, une fiche
+  de l'élève aux noms chiffrés. Dans chaque poste : un grand titre, un dossier documentaire (documents numérotés, dix questions),
+  puis des parties A, B, C titrées, avec leur lieu et leurs points. « Manipuler » à gauche (gestes expérimentaux, gestes
+  numériques), « Rendre compte » à droite : les deux colonnes suivent le défilement.
+- **Tout ce qui se manipule est à gauche**, jamais dans une question. Aucune aide repliée dans un TP noté.
+- **Aucun chiffre entouré** : le numéro d'un poste est un carré plein (`.np`), celui d'une question aussi (`.qn`).
+- **Barème** dans un seul fichier, lu par la page de l'élève et par celle du professeur ; aucune réponse attendue dans le dépôt.
+
+Ces composants vivent dans `assets/css/es-commun.css` et `assets/js/es-commun.js` ; le TP noté dans `es-tp.css` et `es-tp.js`.
+
 ## 🚧 Chantiers ouverts de la famille
 - cours-01-histoire (après S3, à partir de la frise réelle de la classe)
 - cours-02-ia (fonctionnement, biais, outils, vigilances)

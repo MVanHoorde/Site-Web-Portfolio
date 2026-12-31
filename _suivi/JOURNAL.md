@@ -12,6 +12,20 @@
 
 ---
 
+## 31/12/2026 — ES 1re : le TP du son restructuré, noté et rendu en ligne
+
+Loïc audite le TP à la voix : chiffres entourés illisibles, parties à séparer, documents à distinguer du cours, figures à rendre réalistes, une seule séance au lieu de deux, une interface pour noter, des noms protégés de bout en bout. Réécrit : la séance 2 de `pages/1re-es-t2-c1-son-et-musique.html` (trois postes, parties A à D, 22 questions notées, dix questions sur les documents par poste). Créés : `assets/js/es-tp.js`, `assets/css/es-tp.css`, `assets/js/tp-son-bareme.js`, `prof/tp-son.html`, `assets/js/prof-tp-son.js`, `bdd/schema/072-tp-seance-es1.sql`. Quatre figures et l'animation de la corde de Melde redessinées. Pièges : une règle de la page détourait en blanc les textes de toutes les figures `svg.sch` ; une classe `seance` posée sur une simple carte était prise pour une séance par le moteur ; deux figures identiques dans deux postes doivent avoir des identifiants différents, sinon celle du poste visible perd ses dégradés quand l'autre est masquée.
+
+**Le soir, fin de l'audit et publication.** Loïc valide le TP. Un seul envoi par élève (la base refuse le second, le professeur peut en permettre un autre) ; montage de la corde redessiné, schéma et animation (aiguille et bobine, plaque de plexiglas à fente, poulie, chacune sur sa potence), **à vérifier sur ses photos** ; poste 3 : un oscilloscope à écran vert remplace l'ordinateur. Chapitre ouvert aux élèves, séances 3 et 4 toujours fermées. Le dépôt a été préparé dans une copie de travail à part, pour ne publier que ce chantier : « Point par point », la Forme de la Terre et le chapitre T2-C2 de seconde restent en attente. Détail : `es1-verification.md`, §13.9.
+
+---
+
+## 30/12/2026 — Son et musique, Forme de la Terre : refonte ES1 du 30/12/2026
+
+Loïc demande de produire d'un coup les cours d'ES de première à venir, dans l'ordre de sa liste, en vérifiant le programme. Réécrits : `pages/1re-es-t2-c1-son-et-musique.html` et `pages/1re-es-t3-c1-forme-terre.html` ; ajoutés : `assets/js/son-atelier.js`, `assets/js/globe-terre.js`, la photo d'Apollo 17 ; régénérés : corrigés collectifs, `questions-snt.js`, `sequences-espaces.js`. L'évaluation courte du 1er février est hors dépôt, dans les téléchargements. Rien de commité ni démasqué. Détail et points à trancher : `es1-verification.md`, §13.
+
+---
+
 ## 27/12/2026 — SNT : le bilan de l'élève en fenêtre
 
 Loïc veut rendre à chaque élève sa note de SNT et ce qui la compose. Écrit : `bdd/schema/069-bilans-eleves.sql` (table, `mes_bilans()`, `bilan_vu()`), `mesBilans`/`bilanVu` dans `progression.js`, `annoncerBilan()` dans `sequence-snt.js` (pages 2nde-snt seulement ; `?v=69` et `?v=37` sur ces quatre pages). Éprouvé sur un Postgres local (droits, un élève ne voit que le sien) et sur la vraie page avec une fausse session. Piège évité : avant le 03/10, l'en-tête des fiches comptait les étapes facultatives ; un relevé automatique les prenait pour des manques. Les notes et les noms vivent hors dépôt, sur le PC de Loïc. L'élève répond depuis la fenêtre (accord, ou message par `signaler()`). 🔴 **Ne pas lancer `supabase db push`** : l'historique distant s'arrête au 16/10, il rejouerait plus de trente migrations déjà collées à la main. La 069 se colle au SQL Editor. Ordre : base, site, puis dépôt des bilans.
@@ -5226,3 +5240,13 @@ une réponse gardée sur toutes les copies d'une question. Éprouvé au navigate
 - **Frise de l'IA** : dépôt de notes manuscrites (3 photos, `data-depot-cote`, nouvel attribut du moteur), audit et export pour l'IA (consigne complétée, notes pleine largeur dans le PDF), grille « Assez développée ».
 - Résonance : ± expliqué dans l'exercice 6.1 du parcours Python.
 Non reproduits : figure 8 des cristaux, « cours épinglé » (pas de fonction d'épinglage sur le site), QCM non enregistré (rien de perdu en base). En base : 14 signalements sans bonus marqués traités ; les 12 retenus pour le +0,5 laissés ouverts pour le clic de Loïc. Idées Diapason des élèves rangées dans `IDEES.md` (refonte : comptes des cours, récompenses).
+
+## 30/12/2026 — ES 1re : Son et musique repris sur l'audit de Loïc
+
+Les 24 points de la dictée sont traités, en local, rien n'est en ligne. Séance 1 réordonnée, TP dans une
+interface à part, trois quiz Diapason écrits, exercice de tri refait pour tout le site.
+Notation : dans la fenêtre des questions, chaque indice (f₁, f₄) partait seul à la ligne ; corrigé dans l'outil commun.
+Détail et contrôles : `es1-verification.md`, §13.6.
+
+**Deuxième retour, même soir** : écoute animée, rappels en couleur (37 questions), séances 3 et 4 fermées, trois styles
+proposés pour les textes à trous et les tris. Détail : `es1-verification.md`, §13.7.

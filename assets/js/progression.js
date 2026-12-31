@@ -1595,6 +1595,17 @@
     return api('rpc/pen_' + action, { method: 'POST', body: args || {} });
   }
 
+  /* Un TP noté d'ES 1re, rendu à la fin de la séance (bdd/schema/072).
+     tpRendre fige une version ; tpMonRendu dit l'heure du serveur, les jours
+     de TP de la classe, le dernier envoi et la correction rendue. En cas de
+     refus, e.code porte le motif (TP_FERME…) et e.message la phrase à montrer. */
+  function tpRendre(tp, contenu, nom) {
+    return api('rpc/tps_rendre', { method: 'POST', body: { p_tp: tp, p_contenu: contenu, p_nom: nom } });
+  }
+  function tpMonRendu(tp) {
+    return api('rpc/tps_mon_rendu', { method: 'POST', body: { p_tp: tp } });
+  }
+
   /* ----------------------------------------------------------
    *  11. Surface publique
    * ---------------------------------------------------------- */
@@ -1633,6 +1644,8 @@
     lienVideo     : lienVideo,
     mesCorriges   : mesCorriges,
     friseIa       : friseIa,
+    tpRendre      : tpRendre,
+    tpMonRendu    : tpMonRendu,
     pen           : pen
   };
 

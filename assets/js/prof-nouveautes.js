@@ -23,6 +23,34 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 24,
+    date: '2026-12-31',
+    espaces: ['es1'],
+    titre: 'Enseignement scientifique 1re : « Son et musique » est ouvert',
+    points: [
+      {
+        titre: '🎸 La séance 1 est en ligne',
+        texte: 'Son pur, son composé, spectre, fondamentale et harmoniques : une heure de cours, avec des sons à écouter. Les séances 3 et 4 n’apparaissent pas encore : elles s’ouvriront après relecture.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>S1 · Son pur, son composé</span><span class="nv-puce">ouverte</span></div>' +
+            '<div class="nv-ligne"><span>S2 · TP tournant noté</span><span class="nv-puce">le 22 janvier</span></div>' +
+            '<div class="nv-ligne"><span>S3 · Notes et décibels</span><span class="nv-puce">à venir</span></div>' +
+            '<div class="nv-ligne"><span>S4 · Réviser</span><span class="nv-puce">à venir</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '🎚️ Un TP noté, rendu en ligne',
+        texte: 'Trois postes : deux sons à l’ordinateur, la corde vibrante, le tube et son haut-parleur. L’élève lit les documents chez lui, puis fait deux postes en classe. Les jours de TP sont réglés pour les classes de Loïc. Vos élèves pourront le lire, pas le rendre : écrivez-lui avec ✉️ si vous voulez le faire avec les vôtres.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-choix"><span class="nv-bouton">🏠 À la maison</span></div>' +
+            '<div class="nv-choix"><span class="nv-bouton">🏫 En classe</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 23,
     date: '2026-12-30',
     espaces: ['snt'],

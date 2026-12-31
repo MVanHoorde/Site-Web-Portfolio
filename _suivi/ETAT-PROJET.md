@@ -12,6 +12,11 @@
 > précisément censé éviter. La suite des passes vit dans `JOURNAL.md`, qui est
 > fait pour ça ; ici ne restent que l'état courant et ce qui bloque.
 >
+> **ES 1re, Son et musique : ouvert aux élèves le 31/12/2026** (séance 1 ; TP noté le 22 janvier).
+> Restent : coller le SQL 072 avant le 22 janvier ; auditer la séance 3 avant le cours du 18 janvier (elle est fermée) ;
+> vérifier le schéma du montage de la corde sur les photos de Loïc. Cours les 11 et 18 janvier, évaluation courte
+> le 1er février, TP les 29 janvier et 5 février. Détail : `es1-verification.md`, §13.8 et §13.9.
+>
 > **Dernière passe — Diapason en dossiers, ouvert aux élèves (21/11).**
 > `outils/quiz/` remplace Kahoot : écran projeté, élèves **sans compte**
 > (PIN, ou QR code fixe d'un quiz), huit types de questions, la base juge.
@@ -667,11 +672,11 @@ il part d'`index.html` et suit les liens de proche en proche, **commentaires HTM
 retirés**. Ce que ce parcours n'atteint pas n'existe pas pour un élève — ni pour une
 collègue.
 
-**Cinq contenus au 13/11/2026** (les cristaux sont ouverts) :
+**Quatre contenus au 31/12/2026** (son et musique est ouvert) :
 
 | Masqué | Depuis | Pour qui ça compte |
 |---|---|---|
-| `1re-es-t2-c1-son-et-musique` · `t2-c2-son-a-coder` · `t3-c1-forme-terre` (les cristaux sont ouverts depuis le 13/11) | 13/09 (`MASQUÉ-ES1`) | **CASTEL**, qui a deux classes d'ES et n'a donc qu'un chapitre à montrer |
+| `1re-es-t2-c2-son-a-coder` · `t3-c1-forme-terre` (cristaux ouverts le 13/11, son et musique le 31/12) | 13/09 (`MASQUÉ-ES1`) | **CASTEL**, qui a deux classes d'ES et n'a donc qu'un chapitre à montrer |
 | `1re-pc-cristaux` (ancienne fiche) | 13/09 | idem |
 | `term-es-s01-frise` | — | la grande frise, lien en commentaire sur le hub de terminale |
 
