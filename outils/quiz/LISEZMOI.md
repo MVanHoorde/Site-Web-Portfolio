@@ -209,7 +209,7 @@ Champs communs à toutes les questions :
 
 | Champ | Rôle |
 |---|---|
-| `type` | `qcm`, `vf`, `num`, `ordre`, `zone`, `assoc`, `mot`, `curseur` |
+| `type` | `qcm`, `vf`, `num`, `ordre`, `zone`, `assoc`, `mot`, `curseur` ; `reglage`, `axe`, `tri` (073) ; `legende`, `protocole`, `vecteur` (074) |
 | `enonce` | Texte. Formules LaTeX entre `$…$` (KaTeX, `\ce{}` de mhchem compris), `**gras**`, retour à la ligne. `\$` pour un dollar. |
 | `temps` | Secondes, de 5 à 240 (20 par défaut) |
 | `notion` | Sert au bilan de l'élève et aux statistiques par notion |
@@ -259,6 +259,68 @@ Selon le type :
 - **`curseur`** — `curseur` : `min`, `max`, `pas`, `valeur`, `tolerance`
   (absolue, dans l'unité : tous les points), `marge` (absolue : des points
   partiels décroissants jusque-là ; 3 × la tolérance par défaut), `unite`.
+- **`reglage`**, **`axe`**, **`tri`** (073) et les champs `son`, `devoile`,
+  `lignes` : leur format est écrit en tête de
+  `bdd/schema/073-quiz-types-nouveaux.sql`.
+
+Les trois types du 074 s'écrivent dans le fichier : l'éditeur les garde et les
+nomme, il n'a pas de formulaire pour eux. Tous les trois donnent des **points
+partiels**, et ce que l'élève a posé sans l'envoyer part à la fin du temps.
+
+- **`legende`** — « Légende le schéma » : des étiquettes à poser sur les repères
+  numérotés d'une image.
+
+  ```json
+  "legende": {
+    "src": "assets/img/quiz/…/dosage.svg", "alt": "Une fiole jaugée et une balance",
+    "points": [{ "x": 23.5, "y": 40, "t": "fiole jaugée" }, { "x": 78, "y": 45, "t": "balance" }, …],
+    "leurres": ["bécher"]
+  }
+  ```
+
+  3 à 8 `points`, `x` et `y` en % de l'image ; 0 à 3 `leurres` (facultatif).
+  Textes tous différents, 40 caractères au plus. **L'image ne porte ni numéro ni
+  mot** : Diapason dessine les repères, et écarte ceux qui se toucheraient (un
+  petit trait ramène au point exact). Le titre et `alt` ne donnent pas la
+  réponse : `alt` part pendant la question. Un point par repère juste.
+- **`protocole`** — « Monte le protocole » : choisir les étapes, les ranger,
+  laisser les intrus.
+
+  ```json
+  "protocole": {
+    "etapes": ["Peser le solide dans une coupelle.", "Verser le solide dans la fiole.", "Compléter jusqu'au trait de jauge."],
+    "intrus": [["Chauffer la fiole jaugée.", "Une fiole jaugée ne se chauffe pas : son volume changerait."]]
+  }
+  ```
+
+  3 à 7 `etapes` **dans le bon ordre** ; 0 à 4 `intrus`, chacun avec son
+  pourquoi, montré à la correction. Textes tous différents, 110 caractères au
+  plus. Points : la plus longue suite d'étapes dans le bon ordre, moins le nombre
+  d'intrus posés, jamais sous 0, sur le nombre d'étapes. Un seul ordre est jugé
+  juste : deux étapes qui pourraient s'échanger se réunissent en une seule.
+- **`vecteur`** — « Trace la flèche » : une flèche à tirer sur un quadrillage.
+
+  ```json
+  "vecteur": {
+    "l": 14, "h": 9, "origine": [3, 6], "valeur": [4, -3], "tolerance": 0.5,
+    "nom": "∑F", "echelle": "1 carreau pour 100 N",
+    "donnes": [{ "de": [3, 6], "v": [4, 0], "nom": "F", "indice": "1", "couleur": "violet" },
+               { "de": [3, 6], "v": [0, -3], "nom": "F", "indice": "2", "couleur": "bleu" }],
+    "pieges": [{ "v": [4, 3], "message": "La seconde force est vers le haut." }]
+  }
+  ```
+
+  Tout se compte en carreaux, `x` vers la droite, **`y` vers le bas**. `l` et `h`
+  de 3 à 40 ; `tolerance` de 0 à 5 (0,5 par défaut) ; `pas` : 1, ou 0,5 pour les
+  demi-carreaux. `donnes` : 0 à 4 flèches déjà tracées, `couleur` parmi `violet`,
+  `rouge`, `bleu`, `vert`, `or`. `indice` (16 caractères au plus), `echelle` et
+  `pieges` sont facultatifs. Un `nom` s'écrit sans flèche (`F`, `v`, `AB`, `∑F`) :
+  Diapason la dessine au-dessus des lettres, et sur le F seul pour `∑F`. Deux
+  points : la direction et le sens (à 8° près), la norme (à la tolérance près).
+  La réponse est juste si la pointe tombe à la tolérance près ; les deux bonnes
+  mais la pointe à côté rapportent trois quarts des points. Quand `nom`
+  commence par `∑` et que les `donnes` s'ajoutent jusqu'à `valeur`, la correction
+  montre la construction bout à bout.
 
 ## Bancs d'essai
 
@@ -268,8 +330,11 @@ Selon le type :
   anonymisation, cloisonnement ; `quiz-indice.test.sql` : indice non divulgué
   avant demande, gains divisés par deux avec et sans pari, en solo, champs 053
   au validateur ; `quiz-mise.test.sql` : mise bornée au score, +25 % si juste,
-  perdue sinon, avec indice, réponse partielle, partie sans l'option).
-  **Rejouer 053 recrée l'ancienne `quiz_repondre` : rejouer 062 après.**
+  perdue sinon, avec indice, réponse partielle, partie sans l'option ;
+  `quiz-legende.test.sql` : les trois types du 074, rien de la réponse pendant la
+  question, points partiels, réponses fabriquées, droits).
+  **Rejouer 053 recrée l'ancienne `quiz_repondre` : rejouer 062 après, puis 073,
+  puis 074.** Rejouer 073 seul demande de rejouer 074 juste après.
 - `python -X utf8 _outils/tests/quiz-editeur-parcours.py [dossier_captures]` —
   l'éditeur au navigateur : un quiz créé avec une question de chaque type
   (zone tracée à la souris), un enregistrement refusé tant qu'une question est
@@ -288,6 +353,11 @@ Selon le type :
   au doigt, à la souris et au clavier, images de l'énoncé et de la correction ;
   puis la salle permanente, et une partie en mise libre (une mise gagnée, une
   mise perdue, points vérifiés en base). Aucune requête ne sort de la machine. Demande `psycopg` (voir l'en-tête du script).
+- `python -X utf8 _outils/tests/quiz-legende-parcours.py [dossier_captures] [classe|fin|solo]` —
+  les trois types du 074 au navigateur, au doigt, sur deux iPad et un téléphone,
+  avec l'écran projeté en 1280 × 720 (`classe`) ; la réponse qui part toute seule,
+  le pari et la mise libre (`fin`) ; un entraînement au clavier seul (`solo`).
+  Chaque `quiz_etat` reçu pendant une question est relu : rien de la réponse.
 - `python -X utf8 _outils/tests/quiz-affichage.py <quiz.json> <sortie> [k/n] [motif]` —
   l'écran projeté, **chaque question de chaque quiz**, en vue question puis
   correction, sous six tailles d'écran (1024 × 768, 1280 × 720, 1920 × 1080,

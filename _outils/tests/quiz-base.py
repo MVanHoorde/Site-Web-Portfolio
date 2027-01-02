@@ -6,7 +6,8 @@
 Crée un cluster Postgres temporaire (initdb), pose les doublures de ce
 que Supabase fournit (rôles anon/authenticated, auth.uid(), enseignants,
 est_enseignant, verrouiller_observateurs), rejoue bdd/schema/047-quiz.sql
-DEUX fois (il doit être rejouable), de même 048, 051, 052, 053, 062 et 073, puis
+DEUX fois (il doit être rejouable), de même 048, 051, 052, 053, 062, 073 et 074
+(puis 073 et 074 encore une fois : l'ordre de rejeu annoncé), puis
 _outils/tests/quiz-base.test.sql et les essais propres à chaque fichier.
 Rien ne touche la base de production.
 
@@ -35,6 +36,8 @@ SCHEMA_062 = RACINE / 'bdd' / 'schema' / '062-quiz-mise-libre.sql'
 ESSAIS_062 = Path(__file__).with_name('quiz-mise.test.sql')
 SCHEMA_073 = RACINE / 'bdd' / 'schema' / '073-quiz-types-nouveaux.sql'
 ESSAIS_073 = Path(__file__).with_name('quiz-types.test.sql')
+SCHEMA_074 = RACINE / 'bdd' / 'schema' / '074-quiz-legende-protocole-vecteur.sql'
+ESSAIS_074 = Path(__file__).with_name('quiz-legende.test.sql')
 ESSAIS = Path(__file__).with_name('quiz-base.test.sql')
 
 DOUBLURES = r"""
@@ -126,6 +129,18 @@ def bonne_reponse(q):
     if t == 'tri':
         c = q['tri']['cartes']
         return q, {'tri': [[i, c[k][1]] for i, k in enumerate(ordre_neutre([x[0] for x in c]))]}
+    # 074 : les bons textes d'abord, puis les leurres ou les intrus, mélangés de même
+    if t == 'legende':
+        g = q['legende']
+        o = ordre_neutre([x['t'] for x in g['points']] + g.get('leurres', []))
+        return q, {'legende': [[i, k] for i, k in enumerate(o) if k < len(g['points'])]}
+    if t == 'protocole':
+        g = q['protocole']
+        o = ordre_neutre(g['etapes'] + [x[0] for x in g.get('intrus', [])])
+        return q, {'protocole': [o.index(k) for k in range(len(g['etapes']))]}
+    if t == 'vecteur':           # le croisement le plus proche : la flèche ne se pose pas ailleurs
+        pas = q['vecteur'].get('pas', 1)
+        return q, {'v': [round(x / pas) * pas for x in q['vecteur']['valeur']]}
     return q, {}
 
 
@@ -161,6 +176,11 @@ def main():
                   ('062, rejoué', ['-f', str(SCHEMA_062)]),
                   ('073, nouveaux types', ['-f', str(SCHEMA_073)]),
                   ('073, rejoué', ['-f', str(SCHEMA_073)]),
+                  ('074, légende, protocole, flèche', ['-f', str(SCHEMA_074)]),
+                  ('074, rejoué', ['-f', str(SCHEMA_074)]),
+                  ('073, rejoué après 074', ['-f', str(SCHEMA_073)]),
+                  ('074, rejoué après 073', ['-f', str(SCHEMA_074)]),
+                  ('074, rejoué encore', ['-f', str(SCHEMA_074)]),
                   ('essais', ['-f', str(ESSAIS)]),
                   ('051, gestionnaire et un quiz MS2', ['-c', PREPA_051]),
                   ('051, rejoué avec gestionnaire', ['-f', str(SCHEMA_051)]),
@@ -169,7 +189,8 @@ def main():
                   ('essais à revoir', ['-f', str(ESSAIS_052)]),
                   ('essais indice et calculatrice', ['-f', str(ESSAIS_053)]),
                   ('essais mise libre', ['-f', str(ESSAIS_062)]),
-                  ('essais nouveaux types', ['-f', str(ESSAIS_073)])]
+                  ('essais nouveaux types', ['-f', str(ESSAIS_073)]),
+                  ('essais légende, protocole, flèche', ['-f', str(ESSAIS_074)])]
         for nom, args in etapes:
             r = psql(*args)
             sortie = (r.stdout + r.stderr).strip()

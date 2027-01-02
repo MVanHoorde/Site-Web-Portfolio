@@ -530,6 +530,7 @@
     liste.addEventListener('pointercancel', fin);
     liste.addEventListener('lostpointercapture', fin);
   }
+  Q.glisser = brancherGlisser;             // 074 : « Monte le protocole » range ses étapes de la même façon
 
   function chronoHtml() { return '<div class="chrono" aria-hidden="true"><i id="barre"></i></div>'; }
   function majChrono() {
@@ -688,7 +689,7 @@
         '<div class="bornes"><span>' + Q.ecrireNombre(cu.min) + '</span><span>' + Q.ecrireNombre(cu.max) + '</span></div></div>' +
         '';
     }
-    else if (T) h += (T.note ? '<p class="note">' + T.note + '</p>' : '') + T.saisie(q);   // 073 : courbe, axe, tri
+    else if (T) h += (T.note ? '<p class="note">' + T.note + '</p>' : '') + T.saisie(q);   // 073 et 074
     // les autres types ont toujours leur bouton ; le curseur l'a actif d'emblée
     // le curseur et la remise en ordre l'ont actif d'emblée : toute position est une réponse
     if (q.type !== 'qcm' && q.type !== 'vf') bouton = q.type === 'curseur' || q.type === 'ordre' ? BT_ENVOYER.replace(' disabled', '') : BT_ENVOYER;
@@ -852,7 +853,7 @@
     var idx = S.etat.idx;
     var grille = $('#grille');
     if (grille && bouton) { bouton.classList.add('choisi'); grille.classList.add('envoye'); }
-    var liste = $('#ordre') || $('#reglage') || $('#axe') || $('#tri'); if (liste) liste.classList.add('fige');
+    var liste = $('#ordre') || (Q.types.de(S.etat.question.type) && $('#' + S.etat.question.type)); if (liste) liste.classList.add('fige');
     if (Q.calculatrice) Q.calculatrice.fermer(false);
     app.querySelectorAll('#saisie button, #saisie input, #saisie select').forEach(function (b) { b.disabled = true; });
     var args = { p_jeton: S.joueur.jeton, p_idx: idx, p_reponse: reponse, p_sur: !!S.sur };
@@ -952,10 +953,12 @@
 
   function ecranCorrection(e) {
     var c = e.correction || {};
-    var part = /^partiel:(\d+)$/.exec(c.categorie || '');
+    var part = /^partiel:(\d+)$/.exec(c.categorie || ''), T = Q.types.de(e.question.type);
+    // 074 : la flèche dit laquelle de ses deux moitiés est juste
+    var dit = part ? Q.types.partiel(e.question, +part[1], e) : T && T.dire ? T.dire(c.categorie, e) : '';
     var v = !c.repondu ? ['rien', 'Pas de réponse', 'Le temps est passé.']
           : c.juste ? ['juste', 'Juste !', '+ ' + c.points + ' points']
-          : c.points > 0 ? ['partiel', part && +part[1] < Q.types.total(e.question) / 2 ? 'Quelques points' : 'Presque !', (part ? Q.types.partiel(e.question, +part[1]) + ' · ' : '') + '+ ' + c.points + ' points']
+          : c.points > 0 ? ['partiel', part && +part[1] < Q.types.total(e.question, e) / 2 ? 'Quelques points' : dit && !part ? 'À moitié juste' : 'Presque !', (dit ? dit + ' · ' : '') + '+ ' + c.points + ' points']
           : ['faux', 'Raté', c.points < 0 ? c.points + ' points' + (c.mise ? '' : ' (pari perdu)') : 'Pas de point cette fois'];
     // 062 : la mise libre, gagnée ou perdue
     if (c.mise && c.repondu) v[2] += c.juste ? ' · mise gagnée : + 25 % de ' + pts(c.mise) : ' · mise de ' + pts(c.mise) + ' perdue';

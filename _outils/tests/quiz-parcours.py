@@ -118,6 +118,7 @@ class Base:
         self.c.execute((RACINE / 'bdd' / 'schema' / '053-quiz-indice-calculatrice.sql').read_text(encoding='utf-8'))
         self.c.execute((RACINE / 'bdd' / 'schema' / '062-quiz-mise-libre.sql').read_text(encoding='utf-8'))
         self.c.execute((RACINE / 'bdd' / 'schema' / '073-quiz-types-nouveaux.sql').read_text(encoding='utf-8'))
+        self.c.execute((RACINE / 'bdd' / 'schema' / '074-quiz-legende-protocole-vecteur.sql').read_text(encoding='utf-8'))
         self.c.execute('insert into auth.users values (%s)', (PROF,))
         self.c.execute('insert into public.enseignants values (%s)', (PROF,))
         self.c.autocommit = False

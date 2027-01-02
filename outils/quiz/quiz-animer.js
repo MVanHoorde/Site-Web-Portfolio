@@ -399,7 +399,8 @@
   /* ---------- aperçu : tout, corrigés et points à vérifier compris ---------- */
   var NOMS_TYPES = { qcm: 'QCM', vf: 'Vrai / faux', num: 'Valeur numérique', ordre: 'Remise en ordre', zone: 'Zone sur image',
                      assoc: 'Association', mot: 'Mot à taper', curseur: 'Curseur',
-                     reglage: 'Règle la courbe', axe: 'Place sur l’axe', tri: 'Trie vite' };
+                     reglage: 'Règle la courbe', axe: 'Place sur l’axe', tri: 'Trie vite',
+                     legende: 'Légende le schéma', protocole: 'Monte le protocole', vecteur: 'Trace la flèche' };
   function corrigeTexte(q) {
     if (Q.types.de(q.type)) return Q.types.de(q.type).texte(q);
     if (q.type === 'qcm' || q.type === 'vf') {
@@ -567,7 +568,8 @@
       direScene();
       // tout le monde a répondu : on n'attend pas la fin du chrono
       if (s.phase === 'question' && s.joueurs.length && s.reponses.length >= s.joueurs.length && !P.auto) {
-        P.auto = true; setTimeout(function () { action('corriger'); }, 700);
+        P.auto = true;      // si l'enseignant a déjà enchaîné, la question suivante ne doit pas être corrigée
+        setTimeout(function () { if (P && P.suivi && P.suivi.phase === 'question' && P.suivi.idx === s.idx) action('corriger'); }, 700);
       }
       P.minuteur = setTimeout(rafraichir, s.phase === 'question' ? 800 : s.phase === 'accueil' ? 1500 : 4000);
     }).catch(function (e) {
@@ -887,7 +889,8 @@
     if (c === 'loin') return 'Trop loin';
     var pa = /^partiel:(\d+)$/.exec(c);
     if (pa) return Q.types.partiel(q, +pa[1]);
-    var m = /^piege:(\d+)$/.exec(c);
+    var m = /^piege:(\d+)$/.exec(c), T = Q.types.de(q.type);
+    if (T && T.libelle) return T.libelle(q, c);              // 074 : la flèche
     if (m && q.type === 'mot') return '« ' + q.mot.pieges[+m[1]].mot + ' »';
     if (m && q.type === 'reglage') return 'Réglé sur ' + Q.ecrireNombre(q.reglage.pieges[+m[1]].f) + ' Hz';
     if (m) { var p = q.num.pieges[+m[1]]; return Q.ecrireNombre(p.valeur) + (p.unite ? ' ' + p.unite : ''); }

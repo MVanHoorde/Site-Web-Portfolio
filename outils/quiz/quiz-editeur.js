@@ -30,7 +30,8 @@
   var NOMS = {}; TYPES.forEach(function (t) { NOMS[t[0]] = t[1]; });
   // 073 : ces questions viennent d'un fichier. L'éditeur change leur énoncé, leur temps, leur
   // indice et leur correction ; il garde le reste tel quel.
-  var DE_FICHIER = { reglage: 'Règle la courbe', axe: 'Place sur l\'axe', tri: 'Trie vite' };
+  var DE_FICHIER = { reglage: 'Règle la courbe', axe: 'Place sur l\'axe', tri: 'Trie vite',
+                     legende: 'Légende le schéma', protocole: 'Monte le protocole', vecteur: 'Trace la flèche' };   // les trois derniers : 074
   Object.keys(DE_FICHIER).forEach(function (k) { NOMS[k] = DE_FICHIER[k]; });
   function duFichier(x) {
     var l = [];
