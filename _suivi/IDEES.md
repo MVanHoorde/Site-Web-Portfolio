@@ -180,6 +180,11 @@ Statuts : 💡 à trier · 👍 retenu · 🔄 en cours · ✅ fait · ❌ aband
 
 ## Fonctionnalités du site
 
+- ⏳ **Diapason : compteur de tablettes et bouton Pause** (02/01/2027, pas urgent, dit Loïc : gênant mais pas bloquant).
+  Constat : des tablettes se déconnectent en jeu. Déjà fait : écran gardé allumé, réponse renvoyée après une coupure.
+  Idée : au tableau, « 27 tablettes sur 30 », une Pause (touche P) et une proposition de pause quand plusieurs se taisent ;
+  pas de pause automatique. Demande `vu_le` (`quiz_joueurs`) et `pause_le` (`quiz_parties`), à annoncer aux élèves.
+
 - 💡 **Entraînement illimité aux conversions binaires** (posé le 21/08/2026, en
   écrivant `snt-m1`). Un générateur qui tire des nombres au hasard et laisse
   l'élève s'entraîner autant qu'il veut, avec correction immédiate. **Écarté
