@@ -117,6 +117,7 @@ class Base:
         self.c.execute((RACINE / 'bdd' / 'schema' / '052-quiz-revoir.sql').read_text(encoding='utf-8'))
         self.c.execute((RACINE / 'bdd' / 'schema' / '053-quiz-indice-calculatrice.sql').read_text(encoding='utf-8'))
         self.c.execute((RACINE / 'bdd' / 'schema' / '062-quiz-mise-libre.sql').read_text(encoding='utf-8'))
+        self.c.execute((RACINE / 'bdd' / 'schema' / '073-quiz-types-nouveaux.sql').read_text(encoding='utf-8'))
         self.c.execute('insert into auth.users values (%s)', (PROF,))
         self.c.execute('insert into public.enseignants values (%s)', (PROF,))
         self.c.autocommit = False
@@ -393,8 +394,17 @@ def repondre_nouveaux(e, q, bon, part=False):
         droite = e.evaluate("() => [...document.querySelectorAll('#assoc [data-d]')].map(b => b.lastElementChild.textContent.trim())")
         for i in range(n):
             j = i if bon or (part and i < n // 2) else ((i + 1) % n if not part else (i + 1 - n // 2) % (n - n // 2) + n // 2)
+            d = droite.index(q["paires"][j][1])
+            if i == 0:                       # la première paire au trait, d'un rond à l'autre ; les suivantes en deux appuis
+                e.locator('#assoc').scroll_into_view_if_needed()
+                a, b = [e.locator(f'#assoc {s} .pastille').bounding_box() for s in (f'[data-g="{i}"]', f'[data-d="{d}"]')]
+                a, b = [(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2) for z in (a, b)]
+                e.mouse.move(*a); e.mouse.down(); e.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); e.mouse.move(*b); e.mouse.up()
+                e.wait_for_timeout(120)
+                verifier(e.locator('#assoc .lie').count() == 2, 'association : le trait n’a pas relié les deux cases')
+                continue
             e.click(f'#assoc [data-g="{i}"]')
-            e.click(f'#assoc [data-d="{droite.index(q["paires"][j][1])}"]')
+            e.click(f'#assoc [data-d="{d}"]')
         e.click('#b-valider')
     elif t == 'mot':
         e.fill('#m-val', q['mot']['acceptes'][0].upper() if bon else q['mot']['pieges'][0]['mot'])

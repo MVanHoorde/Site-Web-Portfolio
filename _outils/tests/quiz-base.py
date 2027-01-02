@@ -6,7 +6,7 @@
 Crée un cluster Postgres temporaire (initdb), pose les doublures de ce
 que Supabase fournit (rôles anon/authenticated, auth.uid(), enseignants,
 est_enseignant, verrouiller_observateurs), rejoue bdd/schema/047-quiz.sql
-DEUX fois (il doit être rejouable), de même 048, 051, 052, 053 et 062, puis
+DEUX fois (il doit être rejouable), de même 048, 051, 052, 053, 062 et 073, puis
 _outils/tests/quiz-base.test.sql et les essais propres à chaque fichier.
 Rien ne touche la base de production.
 
@@ -33,6 +33,8 @@ SCHEMA_053 = RACINE / 'bdd' / 'schema' / '053-quiz-indice-calculatrice.sql'
 ESSAIS_053 = Path(__file__).with_name('quiz-indice.test.sql')
 SCHEMA_062 = RACINE / 'bdd' / 'schema' / '062-quiz-mise-libre.sql'
 ESSAIS_062 = Path(__file__).with_name('quiz-mise.test.sql')
+SCHEMA_073 = RACINE / 'bdd' / 'schema' / '073-quiz-types-nouveaux.sql'
+ESSAIS_073 = Path(__file__).with_name('quiz-types.test.sql')
 ESSAIS = Path(__file__).with_name('quiz-base.test.sql')
 
 DOUBLURES = r"""
@@ -86,6 +88,11 @@ def port_libre():
         return s.getsockname()[1]
 
 
+def ordre_neutre(textes):
+    """quiz_ordre_neutre (073) : un brassage tiré du texte, codes des caractères pesés selon leur place."""
+    return [i for _, _, i in sorted((sum(ord(c) * ((k + 1) * 37 % 101 + 1) for k, c in enumerate(t)) % 997, t, i) for i, t in enumerate(textes))]
+
+
 def bonne_reponse(q):
     """La réponse juste d'une question, telle que la page élève l'enverrait
     (mélange neutre pour l'ordre et l'association)."""
@@ -110,6 +117,15 @@ def bonne_reponse(q):
         return q, {'texte': q['mot']['acceptes'][0]}
     if t == 'curseur':
         return q, {'valeur': q['curseur']['valeur']}
+    # 073 : l'identifiant d'une étiquette est son rang dans l'ordre neutre
+    if t == 'reglage':
+        return q, {k: q['reglage'][k]['valeur'] for k in ('f', 'a') if k in q['reglage']}
+    if t == 'axe':
+        e = q['axe']['etiquettes']
+        return q, {'places': [[i, e[k]['v']] for i, k in enumerate(ordre_neutre([x['t'] for x in e]))]}
+    if t == 'tri':
+        c = q['tri']['cartes']
+        return q, {'tri': [[i, c[k][1]] for i, k in enumerate(ordre_neutre([x[0] for x in c]))]}
     return q, {}
 
 
@@ -143,6 +159,8 @@ def main():
                   ('053, rejoué', ['-f', str(SCHEMA_053)]),
                   ('062, mise libre', ['-f', str(SCHEMA_062)]),
                   ('062, rejoué', ['-f', str(SCHEMA_062)]),
+                  ('073, nouveaux types', ['-f', str(SCHEMA_073)]),
+                  ('073, rejoué', ['-f', str(SCHEMA_073)]),
                   ('essais', ['-f', str(ESSAIS)]),
                   ('051, gestionnaire et un quiz MS2', ['-c', PREPA_051]),
                   ('051, rejoué avec gestionnaire', ['-f', str(SCHEMA_051)]),
@@ -150,7 +168,8 @@ def main():
                   ('essais des dossiers', ['-f', str(ESSAIS_051)]),
                   ('essais à revoir', ['-f', str(ESSAIS_052)]),
                   ('essais indice et calculatrice', ['-f', str(ESSAIS_053)]),
-                  ('essais mise libre', ['-f', str(ESSAIS_062)])]
+                  ('essais mise libre', ['-f', str(ESSAIS_062)]),
+                  ('essais nouveaux types', ['-f', str(ESSAIS_073)])]
         for nom, args in etapes:
             r = psql(*args)
             sortie = (r.stdout + r.stderr).strip()

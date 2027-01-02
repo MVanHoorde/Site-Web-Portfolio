@@ -111,8 +111,8 @@
       var tq = '<tr><th>N°</th><th>Question</th><th>Notion</th><th>Réussite</th><th>Répartition</th><th>Temps moyen</th><th>Sans réponse</th>' +
           (avecIndice ? '<th title="Élèves qui ont pris l’indice payant">💡 Indice pris</th>' : '') + '</tr>' +
         lignesQ.map(function (L) {
-          if (!L.joue) return '<tr><td>' + (L.i + 1) + '</td><td colspan="' + (avecIndice ? 7 : 6) + '" class="note">' + '<span class="enonce-court">' + Q.rendre(L.q.enonce) + '</span>' + ' — pas jouée</td></tr>';
-          return '<tr><td>' + (L.i + 1) + '</td><td>' + '<span class="enonce-court">' + Q.rendre(L.q.enonce) + '</span>' + '</td><td>' + esc(L.q.notion || '') + '</td><td>' + jauge(L.p) + '</td>' +
+          if (!L.joue) return '<tr><td>' + (L.i + 1) + '</td><td colspan="' + (avecIndice ? 7 : 6) + '" class="note">' + '<span class="enonce-court">' + Q.rendre(L.q.enonce.replace(/^(\$[^$]+\$) \| .*$/gm, '$1')) + '</span>' + ' — pas jouée</td></tr>';
+          return '<tr><td>' + (L.i + 1) + '</td><td>' + '<span class="enonce-court">' + Q.rendre(L.q.enonce.replace(/^(\$[^$]+\$) \| .*$/gm, '$1')) + '</span>' + '</td><td>' + esc(L.q.notion || '') + '</td><td>' + jauge(L.p) + '</td>' +
             '<td>' + repartition(L.q, parQ[L.i]) + '</td><td>' + seconde(L.t) + '</td><td>' + Math.max(0, joueurs.length - L.n) + '</td>' +
             (avecIndice ? '<td>' + (L.q.indice ? L.ind + ' / ' + joueurs.length : '—') + '</td>' : '') + '</tr>';
         }).join('');
@@ -189,8 +189,8 @@
     var segs = [];
     if (q.type === 'qcm' || q.type === 'vf') {
       var opts = q.options || ['Vrai', 'Faux'], c = opts.map(function () { return 0; }), tot = 0;
-      l.forEach(function (x) { (x.reponse.choix || []).forEach(function (i) { if (c[i] != null) { c[i]++; tot++; } }); });
-      segs = c.map(function (n, i) { return [n / Math.max(1, tot), COULEURS[i], Q.LETTRES[i] + ' : ' + n + ((q.correct || []).indexOf(i) >= 0 ? ' (juste)' : '')]; });
+      l.forEach(function (x) { (Array.isArray(x.reponse.choix) ? x.reponse.choix : []).forEach(function (i) { if (c[i] != null) { c[i]++; tot++; } }); });
+      segs = c.map(function (n, i) { return [n / Math.max(1, tot), COULEURS[i], (q.lignes ? 'ligne ' + (i + 1) : Q.LETTRES[i]) + ' : ' + n + ((q.correct || []).indexOf(i) >= 0 ? ' (juste)' : '')]; });
     } else {
       var j = l.filter(function (x) { return x.juste; }).length;
       segs = [[j / l.length, 'var(--juste)', 'justes : ' + j], [1 - j / l.length, 'var(--encre-2)', 'fausses : ' + (l.length - j)]];
@@ -228,7 +228,7 @@
         '<div class="defile"><table class="tableau"><tr><th>Question</th><th>Notion</th><th>Réussite</th>' + gs.map(function (g) { return '<th>' + esc(g) + '</th>'; }).join('') + '</tr>' +
         ordre.map(function (k) {
           var o = parEnonce[k];
-          return '<tr><td>' + '<span class="enonce-court">' + Q.rendre(k) + '</span>' + '</td><td>' + esc(o.q.notion || '') + '</td><td>' + jauge(pct(o.j, o.n)) + '</td>' +
+          return '<tr><td>' + '<span class="enonce-court">' + Q.rendre(k.replace(/^(\$[^$]+\$) \| .*$/gm, '$1')) + '</span>' + '</td><td>' + esc(o.q.notion || '') + '</td><td>' + jauge(pct(o.j, o.n)) + '</td>' +
             gs.map(function (g) { var x = o.parGroupe[g]; return '<td>' + (x ? pct(x.j, x.n) + ' %' : '') + '</td>'; }).join('') + '</tr>';
         }).join('') + '</table></div></div>';
       $('#b-liste').onclick = liste;

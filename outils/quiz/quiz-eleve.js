@@ -309,13 +309,15 @@
     else if (e.phase === 'question' && S.echeance - performance.now() < 1500) d = 900;   // la correction arrive
     else if (PONT) d = 2000 + Math.random() * 1000;      // la séance : sans temps réel, étalé
     else d = S.rtOk ? 4000 : 1500;
+    // 073 : un indice va sortir — relu juste après, chaque téléphone à un instant à lui
+    if (e && e.phase === 'question' && e.devoile_dans) d = Math.min(d, e.devoile_dans + 80 + Math.random() * 400);
     if (document.hidden) d = Math.max(d, 5000);
     S.minuteur = setTimeout(relire, d);
   }
   function relire() {
     if (!S.joueur) return;
     Q.rpc('quiz_etat', { p_jeton: S.joueur.jeton }, true).then(function (e) {
-      S.echecs = 0; afficher(e); prochaine();
+      S.echecs = 0; afficher(e); prochaine(); garderAllume();
     }).catch(function () {
       S.echecs++;
       if (S.echecs === 3) bandeauReseau(true);
@@ -324,6 +326,21 @@
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.joueur) relire(); });
   window.addEventListener('online', function () { if (S.joueur) relire(); });
+
+  /* L'écran reste allumé pendant une partie en classe : une tablette qui se
+     met en veille pendant la correction décroche, et l'élève la retrouve
+     verrouillée à la question suivante. iPad : à partir d'iPadOS 16.4. */
+  var veille = null, demandee = false;
+  function garderAllume() {
+    var oui = S.joueur && !solo() && S.etat && ['accueil', 'question', 'correction'].indexOf(S.etat.phase) >= 0;
+    if (!oui) { if (veille) veille.release().catch(function () { /* déjà rendue */ }); return; }
+    if (!navigator.wakeLock || veille || demandee || document.hidden) return;
+    demandee = true;
+    navigator.wakeLock.request('screen').then(function (v) {
+      demandee = false; veille = v; v.addEventListener('release', function () { veille = null; });
+    }, function () { demandee = false; });      // refusée (batterie faible) : au prochain geste
+  }
+  document.addEventListener('pointerup', garderAllume);
 
   function bandeauReseau(oui) {
     var b = $('#reseau');
@@ -348,14 +365,15 @@
       if (!precedent || precedent.idx !== e.idx || precedent.phase !== 'question' || Math.abs(ech - S.echeance) > 700) S.echeance = ech;
     }
     if (!precedent || precedent.idx !== e.idx || precedent.phase !== e.phase) {
-      if (e.phase === 'question' && (!precedent || precedent.idx !== e.idx)) { S.brouillon = {}; S.sur = false; S.mise = 0; S.envoi = false; }
+      if (e.phase === 'question' && (!precedent || precedent.idx !== e.idx)) { S.brouillon = {}; S.sur = false; S.mise = 0; S.envoi = false; S.touche = S.parti = S.seule = false; S.avance = 150 + Math.random() * 450; }
     }
     var repondu = !!(e.ma_reponse || S.envoye[e.idx]);
-    var cle = [e.phase, e.idx, e.version, repondu ? 1 : 0].join('|');
-    if (cle === S.cle) { majChrono(); return; }
+    var cle = [e.phase, e.idx, e.phase === 'question' ? '' : e.version, repondu ? 1 : 0].join('|');
+    if (cle === S.cle) { majDevoile(e); majChrono(); return; }
     S.cle = cle;
     direEtat(e);
     clearInterval(S.chronoTimer);
+    Q.son.taire();
     // l'écran change : la calculatrice se ferme (et s'efface à la question suivante)
     if (Q.calculatrice) Q.calculatrice.fermer(!precedent || precedent.idx !== e.idx);
     if (e.phase === 'accueil') ecranAttente(e);
@@ -402,7 +420,17 @@
   function teteQuestion(e) {
     var q = e.question;
     return '<div class="tete-q"><span>Question ' + (e.idx + 1) + ' / ' + e.total + '</span><span>' + esc(q.notion || '') + '</span></div>' +
-      '<p class="enonce">' + Q.rendre(q.enonce) + '</p>' + imageQuestion(q);
+      '<p class="enonce">' + Q.enonce(q.enonce) + '</p>' + imageQuestion(q) + complement(e);
+  }
+  /* 073 — ce qui accompagne l'énoncé : les indices déjà sortis de « Qui
+     suis-je ? », les graphes et les fréquences des sons. En classe, le
+     téléphone ne joue rien : c'est l'ordinateur du professeur qui diffuse. */
+  function complement(e) {
+    return '<div id="devoile">' + Q.types.devoileHtml(e.devoile, e.devoile_total) + '</div>' + (e.phase === 'correction' ? '' : Q.son.vue(e.question.son));
+  }
+  function majDevoile(e) {
+    var z = $('#devoile'); if (!z || !e.devoile || z.querySelectorAll('.su').length === e.devoile.length) return;
+    z.innerHTML = Q.types.devoileHtml(e.devoile, e.devoile_total);
   }
   /* L'image de l'énoncé (pas pour la zone : l'image EST la question) */
   function imageQuestion(q) {
@@ -508,9 +536,36 @@
     var b = $('#barre'); if (!b || !S.etat || S.etat.phase !== 'question') return;
     var duree = (S.etat.question.temps || 20) * 1000, reste = Math.max(0, S.echeance - performance.now());
     b.style.transform = 'scaleX(' + Math.min(1, reste / duree).toFixed(3) + ')';
+    if (reste <= (S.avance || 300) && !S.envoi && !S.envoye[S.etat.idx]) partirSeule();
     if (reste <= 0 && !S.envoi && !S.envoye[S.etat.idx]) {
       var z = $('#saisie'); if (z && !z.dataset.fini) { z.dataset.fini = '1'; finTemps(); }
     }
+  }
+  /* 073 — le temps s'achève : ce que l'élève a déjà placé part tout seul, une
+     demi-seconde avant la fin. Le chrono ne lui laisse que la moitié des
+     points, à proportion de ce qui est juste ; jamais de pari ni de mise à
+     sa place. Rien ne part s'il n'a touché à rien. */
+  function videReponse(r) {
+    return !r || Object.keys(r).every(function (k) {
+      var v = r[k]; return Array.isArray(v) ? !v.length : typeof v === 'number' ? !isFinite(v) : !String(v == null ? '' : v).trim();
+    }) || ('valeur' in r && !isFinite(r.valeur));
+  }
+  function partirSeule() {
+    var v = $('#b-valider'), r = null;
+    if (S.parti || !S.touche || !v || !v.onclick) return;
+    S.parti = true;
+    S.sonde = function (x) { r = x; };
+    try { v.onclick(); } catch (x) { /* rien de lisible */ }
+    S.sonde = null;
+    if (videReponse(r)) return;
+    S.sur = false; S.mise = 0; S.seule = true; envoyer(r);
+  }
+  /* l'élève a-t-il touché à la réponse ? (ni l'indice, ni le pari, ni la calculatrice) */
+  function suivreTouche() {
+    var z = $('#saisie'); if (!z) return;
+    ['input', 'pointerup', 'keydown'].forEach(function (n) {
+      z.addEventListener(n, function (ev) { if (!ev.target.closest('.pari, .outils, .piste-son, #b-valider')) S.touche = true; });
+    });
   }
   function lancerChrono() { majChrono(); S.chronoTimer = setInterval(majChrono, 200); }
 
@@ -572,13 +627,14 @@
     // temps de cocher « Je suis sûr de moi » (retour des BTS MS, 22/11/2026).
     // Sans pari, elle part dès qu'on la touche, comme avant. De même avec la
     // mise libre (062) : on choisit, on règle sa mise, on envoie.
-    var choisir = q.multiple || !!e.pari || !!e.mise;
+    var choisir = q.multiple || !!e.pari || !!e.mise, T = Q.types.de(q.type);
     if (q.type === 'qcm' || q.type === 'vf') {
       var une = q.options.some(function (o) { return String(o).length > 38; });
-      h += '<div class="grille-rep' + (une || q.options.length > 4 ? ' une-colonne' : '') + '" id="grille">' +
+      if (q.lignes) h += '<p class="note">Touche la ligne où l’erreur commence.</p>' + Q.copie;
+      h += '<div class="grille-rep' + (une || q.options.length > 4 ? ' une-colonne' : '') + (q.lignes ? ' lignes' : '') + '" id="grille">' +
         q.options.map(function (o, i) {
           return '<button type="button" class="rep c' + i + '" data-i="' + i + '"' + (choisir ? ' aria-pressed="false"' : '') + '>' +
-            '<span class="lettre">' + Q.LETTRES[i] + '</span><span class="texte">' + Q.rendre(o) + '</span></button>';
+            '<span class="lettre">' + (q.lignes ? i + 1 : Q.LETTRES[i]) + '</span><span class="texte">' + Q.rendre(o) + '</span></button>';
         }).join('') + '</div>';
       if (q.multiple) { h += '<p class="note">Plusieurs réponses sont justes : coche-les toutes, puis envoie.</p>'; bouton = BT_ENVOYER; }
       else if (e.mise) { h += '<p class="note">Touche ta réponse, choisis ta mise, puis envoie.</p>'; bouton = BT_ENVOYER; }
@@ -592,7 +648,7 @@
         '<div class="champ"><label for="n-val">Valeur</label>' +
           '<div class="nombre">' +
             '<button type="button" class="signe" id="n-signe" aria-label="Changer le signe de la valeur" title="Changer le signe">±</button>' +
-            '<input id="n-val" inputmode="decimal" autocomplete="off" placeholder="ex. 1,5">' +
+            '<input id="n-val" inputmode="decimal" autocomplete="off" placeholder="ta réponse">' +
             '<span class="fois10" id="n-fois10" hidden><span class="dix" aria-hidden="true">× 10</span>' +
               '<input id="n-exp" class="exposant" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Exposant de la puissance de 10">' +
               '<button type="button" class="signe petit" id="n-exp-signe" aria-label="Changer le signe de l’exposant" title="Exposant négatif">±</button></span>' +
@@ -619,12 +675,7 @@
       h += '<p class="note">Touche l\'endroit sur l\'image, puis envoie.</p><div class="zone-cadre" id="zone"><img src="' + esc(Q.urlImage(q.zone.src)) + '" alt="' + esc(q.zone.alt || '') + '"></div>' +
         '';
     } else if (q.type === 'assoc') {
-      h += '<p class="note">Touche un élément à gauche, puis son partenaire à droite. Touche une paire pour la défaire.</p>' +
-        '<div class="assoc" id="assoc"><div class="col"><h4>À relier</h4>' +
-          q.gauche.map(function (t, i) { return '<button type="button" data-g="' + i + '"><span class="pastille"></span><span>' + Q.rendre(t) + '</span></button>'; }).join('') +
-        '</div><div class="col"><h4>Avec</h4>' +
-          q.droite.map(function (t, i) { return '<button type="button" data-d="' + i + '"><span class="pastille"></span><span>' + Q.rendre(t) + '</span></button>'; }).join('') +
-        '</div></div>';
+      h += Q.relier.saisie(q);
     } else if (q.type === 'mot') {
       h += '<div class="champ saisie-mot"><label for="m-val">Ta réponse' + (q.indice ? ' <span class="note">(' + esc(q.indice) + ')</span>' : '') + '</label>' +
         '<input id="m-val" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"></div>' +
@@ -637,6 +688,7 @@
         '<div class="bornes"><span>' + Q.ecrireNombre(cu.min) + '</span><span>' + Q.ecrireNombre(cu.max) + '</span></div></div>' +
         '';
     }
+    else if (T) h += (T.note ? '<p class="note">' + T.note + '</p>' : '') + T.saisie(q);   // 073 : courbe, axe, tri
     // les autres types ont toujours leur bouton ; le curseur l'a actif d'emblée
     // le curseur et la remise en ordre l'ont actif d'emblée : toute position est une réponse
     if (q.type !== 'qcm' && q.type !== 'vf') bouton = q.type === 'curseur' || q.type === 'ordre' ? BT_ENVOYER.replace(' disabled', '') : BT_ENVOYER;
@@ -644,7 +696,8 @@
     app.innerHTML = h;
     brancherPari();
     brancherIndice(e);
-    brancherSaisie(e);
+    Q.son.brancher(app, q.son);
+    brancherSaisie(e); suivreTouche();
     var bc = $('#b-calc');
     if (bc) bc.onclick = function () { Q.calculatrice.ouvrir({ surResultat: S.surResultat || null }); };
     lancerChrono();
@@ -773,39 +826,8 @@
       };
       valider.onclick = function () { envoyer(S.brouillon.point); };
     } else if (q.type === 'assoc') {
-      // paires : gauche → position à droite ; chaque paire garde sa couleur
-      var paires = S.brouillon.paires = {}, choixG = null;
-      var peindreA = function () {
-        var rangs = Object.keys(paires).map(Number).sort(function (a, b) { return a - b; });
-        app.querySelectorAll('#assoc button').forEach(function (b) {
-          b.className = ''; b.querySelector('.pastille').textContent = '';
-          var g = b.dataset.g != null ? +b.dataset.g : null, d = b.dataset.d != null ? +b.dataset.d : null, k = -1;
-          if (g != null && paires[g] != null) k = rangs.indexOf(g);
-          if (d != null) rangs.forEach(function (gg, kk) { if (paires[gg] === d) k = kk; });
-          if (k >= 0) { b.classList.add('lie', 'p' + (k % 6)); b.querySelector('.pastille').textContent = k + 1; }
-          if (g != null && g === choixG) b.classList.add('choisi');
-        });
-        valider.disabled = rangs.length !== q.gauche.length;
-      };
-      app.querySelectorAll('#assoc button').forEach(function (b) {
-        b.onclick = function () {
-          if (b.dataset.g != null) {
-            var g = +b.dataset.g;
-            if (paires[g] != null) { delete paires[g]; choixG = null; }
-            else choixG = choixG === g ? null : g;
-          } else {
-            var d = +b.dataset.d, deja = null;
-            Object.keys(paires).forEach(function (gg) { if (paires[gg] === d) deja = gg; });
-            if (deja != null) delete paires[deja];
-            else if (choixG != null) { paires[choixG] = d; choixG = null; }
-          }
-          peindreA();
-        };
-      });
-      peindreA();
-      valider.onclick = function () {
-        envoyer({ paires: Object.keys(paires).map(function (g) { return [+g, paires[g]]; }) });
-      };
+      var lireA = Q.relier.brancher(q, $('#assoc'), function (ok) { valider.disabled = !ok; });
+      valider.onclick = function () { envoyer(lireA()); };
     } else if (q.type === 'mot') {
       var champM = $('#m-val');
       champM.oninput = function () { valider.disabled = champM.value.trim() === ''; };
@@ -817,16 +839,20 @@
       var majC = function () { aff.textContent = Q.ecrireNombre(+r.value); };
       r.oninput = majC; majC();
       valider.onclick = function () { envoyer({ valeur: +r.value }); };
+    } else if (Q.types.de(q.type)) {
+      var lireT = Q.types.de(q.type).brancher(q, $('#' + q.type), function (ok) { valider.disabled = !ok; });
+      valider.onclick = function () { envoyer(lireT()); };
     }
   }
 
   function envoyer(reponse, bouton) {
+    if (S.sonde) return S.sonde(reponse);        // partirSeule() regarde, sans envoyer
     if (S.envoi || !S.etat || S.etat.phase !== 'question') return;
     S.envoi = true;
     var idx = S.etat.idx;
     var grille = $('#grille');
     if (grille && bouton) { bouton.classList.add('choisi'); grille.classList.add('envoye'); }
-    var liste = $('#ordre'); if (liste) liste.classList.add('fige');
+    var liste = $('#ordre') || $('#reglage') || $('#axe') || $('#tri'); if (liste) liste.classList.add('fige');
     if (Q.calculatrice) Q.calculatrice.fermer(false);
     app.querySelectorAll('#saisie button, #saisie input, #saisie select').forEach(function (b) { b.disabled = true; });
     var args = { p_jeton: S.joueur.jeton, p_idx: idx, p_reponse: reponse, p_sur: !!S.sur };
@@ -842,7 +868,15 @@
       var m = String(err && err.message);
       if (/QUIZ_DEJA_REPONDU/.test(m)) { S.envoye[idx] = true; S.cle = ''; return afficher(S.etat); }
       if (/QUIZ_TROP_TARD/.test(m)) return finTemps();
-      // erreur réseau : on laisse réessayer
+      // le réseau a lâché (et non la base qui refuse) : la réponse est gardée
+      // et repart d'elle-même, tant que la question est ouverte
+      if ((err instanceof TypeError || !navigator.onLine) && S.etat && S.etat.idx === idx && S.etat.phase === 'question' && S.echeance - performance.now() > 0) {
+        var er = $('#err'); if (er) er.textContent = 'Connexion perdue : ta réponse est gardée, elle repart toute seule.';
+        S.envoi = true;
+        setTimeout(function () { S.envoi = false; if (S.etat && S.etat.idx === idx && !S.envoye[idx]) envoyer(reponse, bouton); }, 1200);
+        return;
+      }
+      // autre erreur : on laisse réessayer
       if (grille) grille.classList.remove('envoye');
       if (bouton) bouton.classList.remove('choisi');
       if (liste) liste.classList.remove('fige');
@@ -866,6 +900,7 @@
     app.innerHTML = teteQuestion(e) + chronoHtml() +
       '<div class="envoye-msg"><b>Réponse envoyée' + (e.sur || S.sur ? ' — tu as parié' : '') +
       (mm > 0 ? ' — tu as misé ' + pts(mm) : '') + '.</b><br>' +
+      (S.seule ? '<span class="note">Le temps est écoulé : ce que tu avais placé est parti tout seul.</span><br>' : '') +
       (S.indices[e.idx] || e.mon_indice ? '<span class="note">Indice pris : la moitié des points.</span><br>' : '') +
       '<span class="point-attente" aria-hidden="true"></span> Attends la correction au tableau.</div>';
     lancerChrono();
@@ -873,9 +908,11 @@
 
   function bonneReponseHtml(e) {
     var q = e.question, c = e.correction;
+    if (Q.types.de(q.type)) return Q.types.de(q.type).corrige(q, c, e.ma_reponse);
     if (q.type === 'qcm' || q.type === 'vf') {
       return (c.correct || []).map(function (i) {
-        return '<p><b>' + Q.FORMES[i] + ' ' + Q.LETTRES[i] + '</b> · ' + Q.rendre(q.options[i]) + '</p>';
+        return q.lignes ? '<p class="ligne-fausse"><b>Ligne ' + (i + 1) + '</b> <span class="manuscrit">' + Q.rendre(q.options[i]) + '</span></p>'
+          : '<p><b>' + Q.FORMES[i] + ' ' + Q.LETTRES[i] + '</b> · ' + Q.rendre(q.options[i]) + '</p>';
       }).join('');
     }
     if (q.type === 'num') {
@@ -900,7 +937,8 @@
       }).join('') + '</ul>';
     }
     if (q.type === 'mot') {
-      var a = c.acceptes || [], mr = e.ma_reponse;
+      var a = c.acceptes || [], mr = e.ma_reponse, nus = {};
+      a = a.filter(function (x) { var n = String(x).toLowerCase().replace(/^(?:les?|la|une?|des) |^l['’]/, ''); return !nus[n] && (nus[n] = true); }).slice(0, 4);
       return '<p><b>' + esc(a[0] || '') + '</b>' + (a.length > 1 ? ' <span class="note">(accepté aussi : ' + esc(a.slice(1).join(', ')) + ')</span>' : '') + '</p>' +
         (mr && mr.texte ? '<p class="note">Ta réponse : ' + esc(mr.texte) + '</p>' : '');
     }
@@ -917,20 +955,22 @@
     var part = /^partiel:(\d+)$/.exec(c.categorie || '');
     var v = !c.repondu ? ['rien', 'Pas de réponse', 'Le temps est passé.']
           : c.juste ? ['juste', 'Juste !', '+ ' + c.points + ' points']
-          : c.points > 0 ? ['partiel', 'Presque !', (part ? part[1] + ' paire' + (+part[1] > 1 ? 's' : '') + ' juste' + (+part[1] > 1 ? 's' : '') + ' sur ' + e.question.gauche.length + ' · ' : '') + '+ ' + c.points + ' points']
+          : c.points > 0 ? ['partiel', part && +part[1] < Q.types.total(e.question) / 2 ? 'Quelques points' : 'Presque !', (part ? Q.types.partiel(e.question, +part[1]) + ' · ' : '') + '+ ' + c.points + ' points']
           : ['faux', 'Raté', c.points < 0 ? c.points + ' points' + (c.mise ? '' : ' (pari perdu)') : 'Pas de point cette fois'];
     // 062 : la mise libre, gagnée ou perdue
     if (c.mise && c.repondu) v[2] += c.juste ? ' · mise gagnée : + 25 % de ' + pts(c.mise) : ' · mise de ' + pts(c.mise) + ' perdue';
     // 053 : l'indice pris a coûté la moitié des points
     if (c.indice && c.repondu) v[2] += ' · indice pris : moitié des points';
-    var ic = c.image_correction && Q.urlImage(c.image_correction.src);
+    var ic = c.image_correction && Q.urlImage(c.image_correction.src), gr = Q.son.graphes(e.question.son);
     app.innerHTML =
       '<div class="tete-q"><span>Question ' + (e.idx + 1) + ' / ' + e.total + '</span><span>' + esc(e.question.notion || '') + '</span></div>' +
       '<div class="verdict ' + v[0] + '"><div class="titre-affiche">' + v[1] + '</div><p>' + esc(v[2]) + '</p></div>' +
       // l'énoncé et son image restent sous les yeux pendant la correction
-      '<p class="enonce rappel">' + Q.rendre(e.question.enonce) + '</p>' + imageQuestion(e.question).replace('class="q-img"', 'class="q-img petite"') +
+      '<p class="enonce rappel">' + Q.enonce(e.question.enonce) + '</p>' + imageQuestion(e.question).replace('class="q-img"', 'class="q-img petite"') + complement(e) +
+      // les sons qu'on vient d'entendre, avec leur fréquence
+      (gr ? '<div class="encart"><h3>' + (e.question.son.spectre ? 'Les signaux et les spectres' : 'Les signaux') + '</h3>' + gr + '</div>' : '') +
       (c.pourquoi && !c.juste ? '<div class="encart rouge"><h3>Pourquoi ce n\'est pas ça</h3><p>' + Q.rendre(c.pourquoi) + '</p></div>' : '') +
-      (c.juste ? '' : '<div class="encart"><h3>La bonne réponse</h3>' + bonneReponseHtml(e) + '</div>') +
+      (c.juste ? '' : '<div class="encart"><h3>' + (e.question.lignes ? 'L’erreur commence ici' : 'La bonne réponse') + '</h3>' + bonneReponseHtml(e) + '</div>') +
       // 053 : un schéma qui accompagne la solution
       (ic ? '<figure class="encart image-corr"><h3>La correction en image</h3><img src="' + esc(ic) + '" alt="' + esc(c.image_correction.alt || '') + '"></figure>' : '') +
       (c.cours || (c.revoir && !c.juste) ? '<div class="encart"><h3>À retenir</h3>' + (c.cours ? '<p>' + Q.rendre(c.cours) + '</p>' : '') +
@@ -941,6 +981,7 @@
           '<p class="erreur" id="err"></p>' +
           '<button class="bouton rouge" type="button" id="b-suite">' + (e.idx + 1 < e.total ? 'Question suivante' : 'Voir mon bilan') + '</button>'
         : '<div class="score-ligne"><span>Ton score<br><b>' + e.score + '</b></span><span style="text-align:right">Rang<br><b>' + e.rang + '</b> / ' + e.joueurs + '</span></div>');
+    Q.son.brancher(app, e.question.son);
     var b = $('#b-suite'); if (b) b.onclick = function () { avancer('suivante', b); };
   }
 

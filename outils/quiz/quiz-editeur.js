@@ -28,6 +28,18 @@
     ['curseur', 'Curseur', 'Placer une valeur sur une échelle']
   ];
   var NOMS = {}; TYPES.forEach(function (t) { NOMS[t[0]] = t[1]; });
+  // 073 : ces questions viennent d'un fichier. L'éditeur change leur énoncé, leur temps, leur
+  // indice et leur correction ; il garde le reste tel quel.
+  var DE_FICHIER = { reglage: 'Règle la courbe', axe: 'Place sur l\'axe', tri: 'Trie vite' };
+  Object.keys(DE_FICHIER).forEach(function (k) { NOMS[k] = DE_FICHIER[k]; });
+  function duFichier(x) {
+    var l = [];
+    if (DE_FICHIER[x.type]) l.push('« ' + DE_FICHIER[x.type] + ' »');
+    if (x.son) l.push('les sons');
+    if (x.devoile) l.push('les indices de « Qui suis-je ? »');
+    if (x.lignes) l.push('« Trouve l\'erreur »');
+    return l;
+  }
 
   var E = {
     quiz: null,        // métadonnées
@@ -151,7 +163,7 @@
       if (u.autres) { u.autres = u.autres.filter(function (x) { return x && typeof x.valeur === 'number'; }); if (!u.autres.length) delete u.autres; }
       if (u.pieges) {
         u.pieges = u.pieges.filter(function (x) { return x && typeof x.valeur === 'number'; })
-          .map(function (x) { var p = { valeur: x.valeur, message: String(x.message || '').trim() }; if (!vide(x.unite)) p.unite = x.unite.trim(); return p; });
+          .map(function (x) { var p = { valeur: x.valeur, message: String(x.message || '').trim() }; if (!vide(x.unite)) p.unite = x.unite.trim(); if (x.tolerance != null) p.tolerance = x.tolerance; return p; });
         if (!u.pieges.length) delete u.pieges;
       }
     }
@@ -302,7 +314,7 @@
   // remplacées par « … », illisible pour un quiz de terminale). On coupe vers
   // 70 caractères lus, jamais au milieu d'une formule. Rend du HTML.
   function resume(x) {
-    var t = String(x.enonce || '').replace(/\*\*/g, '').trim();
+    var t = String(x.enonce || '').replace(/^(\$[^$]+\$) \| .*$/gm, '$1').replace(/\*\*/g, '').trim();
     if (!t) return esc('(énoncé à écrire)');
     var morceaux = t.split(/(\$[^$]*\$)/), garde = '', lu = 0;
     for (var i = 0; i < morceaux.length; i++) {
@@ -408,7 +420,7 @@
   function bouton(act, texte, attrs) { return '<button type="button" class="ed-mini" data-act="' + act + '"' + (attrs || '') + '>' + texte + '</button>'; }
 
   function formType(x) {
-    var h = '';
+    var h = duFichier(x).length ? '<p class="note large">Réglé dans le fichier du quiz, conservé tel quel : ' + duFichier(x).join(', ') + '.</p>' : '';
     if (x.type === 'qcm' || x.type === 'vf') {
       var opts = x.type === 'vf' && !x.options ? ['Vrai', 'Faux'] : x.options || [];
       h += '<h3>Réponses <span class="note">— cochez la ou les bonnes ; pour chaque fausse, le « pourquoi » montré à l\'élève qui l\'a choisie</span></h3><ol class="ed-options">' +
@@ -517,7 +529,7 @@
     var img = x.image || {};
     box.innerHTML =
       '<div class="ed-q-tete"><h2>Question ' + (E.sel + 1) + '</h2>' +
-        '<label class="ed-type">Type <select id="f-type">' + TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === x.type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
+        '<label class="ed-type">Type <select id="f-type"' + (duFichier(x).length ? ' disabled title="Le type de cette question vient du fichier du quiz"' : '') + '>' + TYPES.concat(DE_FICHIER[x.type] ? [[x.type, NOMS[x.type]]] : []).map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === x.type ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label>' +
         '<label class="ed-type">Temps <input id="f-temps" data-f="temps" data-t="nb" inputmode="numeric" value="' + ecrire(x.temps) + '" size="3"> s</label>' +
       '</div>' +
       (E.erreurs[E.sel] ? '<p class="erreur ed-err">⚠ ' + esc(E.erreurs[E.sel]) + '</p>' : '') +
@@ -667,7 +679,7 @@
    *  L'aperçu : la question telle que projetée, correction affichée
    * ============================================================ */
   function apercuHtml(x) {
-    var h = '<p class="q-enonce">' + (x.enonce ? Q.rendre(x.enonce) : '<span class="note">(énoncé)</span>') + '</p>';
+    var h = '<p class="q-enonce">' + (x.enonce ? Q.rendre(x.enonce.replace(/^(\$[^$]+\$) \| .*$/gm, '$1')) : '<span class="note">(énoncé)</span>') + '</p>';
     var img = x.image && Q.urlImage(x.image.src);
     if (img) h += '<div class="q-image"><img src="' + esc(img) + '" alt="' + esc(x.image.alt || '') + '"></div>';
     else if (x.image_attendue) h += '<div class="reserve-img">Image à fournir : ' + esc(x.image_attendue) + '</div>';

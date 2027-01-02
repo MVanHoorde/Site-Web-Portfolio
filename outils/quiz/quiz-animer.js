@@ -398,11 +398,13 @@
 
   /* ---------- aperçu : tout, corrigés et points à vérifier compris ---------- */
   var NOMS_TYPES = { qcm: 'QCM', vf: 'Vrai / faux', num: 'Valeur numérique', ordre: 'Remise en ordre', zone: 'Zone sur image',
-                     assoc: 'Association', mot: 'Mot à taper', curseur: 'Curseur' };
+                     assoc: 'Association', mot: 'Mot à taper', curseur: 'Curseur',
+                     reglage: 'Règle la courbe', axe: 'Place sur l’axe', tri: 'Trie vite' };
   function corrigeTexte(q) {
+    if (Q.types.de(q.type)) return Q.types.de(q.type).texte(q);
     if (q.type === 'qcm' || q.type === 'vf') {
       var opts = q.options || ['Vrai', 'Faux'];
-      return '<ol type="A" style="margin:4px 0;padding-left:1.6em">' + opts.map(function (o, i) {
+      return '<ol type="' + (q.lignes ? '1' : 'A') + '" style="margin:4px 0;padding-left:1.6em">' + opts.map(function (o, i) {
         var ok = (q.correct || []).indexOf(i) >= 0, why = q.pourquoi && q.pourquoi[i];
         return '<li' + (ok ? ' style="font-weight:700;color:var(--juste)"' : '') + '>' + Q.rendre(o) + (ok ? ' ✓' : '') +
           (why ? '<div class="note">→ ' + Q.rendre(why) + '</div>' : '') + '</li>';
@@ -429,8 +431,12 @@
         return '<section class="panneau" style="margin-top:12px">' +
           '<h3>Question ' + (i + 1) + ' · ' + NOMS_TYPES[q.type] + ' · ' + (q.temps || 20) + ' s' + (q.notion ? ' · ' + esc(q.notion) : '') + (q.bo ? ' · BO : ' + esc(q.bo) : '') + '</h3>' +
           (q.a_verifier ? '<p class="erreur">⚠ À vérifier : ' + esc(q.a_verifier) + '</p>' : '') +
-          '<p><b>' + Q.rendre(q.enonce) + '</b></p>' +
+          '<p><b>' + Q.enonce(q.enonce) + '</b></p>' +
           (img ? '<img src="' + esc(img) + '" alt="' + esc(q.image.alt || '') + '" style="max-width:280px;border:1px solid var(--encre)">' : '') +
+          // 073 : le son (à écouter ici aussi), et les indices de « Qui suis-je ? »
+          (q.son ? '<div data-son="' + i + '">' + Q.son.html(q.son) + '</div>' : '') +
+          (q.devoile ? '<p class="note"><b>Indices dévoilés un par un</b></p>' + Q.types.devoileHtml(q.devoile, q.devoile.length) : '') +
+          (q.lignes ? '<p class="note"><b>Trouve l’erreur</b> : chaque réponse est une ligne du calcul.</p>' : '') +
           (q.image_attendue ? '<div class="reserve-img">Image à fournir : ' + esc(q.image_attendue) + '</div>' : '') +
           corrigeTexte(q) +
           // 053 : ce que le téléphone propose, et l'image de la correction
@@ -442,6 +448,8 @@
           (q.revoir ? '<p class="note">' + Q.revoirHtml(q.revoir) + '</p>' : '') +
           '</section>';
       }).join('');
+    $$('#apercu-corps [data-son]').forEach(function (b) { Q.son.brancher(b, z.questions[+b.dataset.son].son); });
+    $('#d-apercu').addEventListener('close', Q.son.taire, { once: true });
     $('#d-apercu').showModal();
   }
 
@@ -534,7 +542,7 @@
   }
   function sortirScene() {
     if (!P) return;
-    clearTimeout(P.minuteur); clearInterval(P.chrono);
+    clearTimeout(P.minuteur); clearInterval(P.chrono); Q.son.taire();
     if (P.rt) P.rt.fermer();
     document.removeEventListener('keydown', clavier);
     var s = $('.scene'); if (s) s.remove();
@@ -554,7 +562,7 @@
       }
       var vue = s.phase === 'correction' && P.vue === 'classement' && avant && avant.idx === s.idx ? 'classement' : s.phase;
       var cle = vue + '|' + s.idx;
-      if (cle !== P.vueCle) { P.vue = vue; P.vueCle = cle; P.auto = false; dessiner(); }
+      if (cle !== P.vueCle) { P.vue = vue; P.vueCle = cle; P.auto = false; P.presse = null; dessiner(); }
       else majDynamique();
       direScene();
       // tout le monde a répondu : on n'attend pas la fin du chrono
@@ -577,11 +585,23 @@
       rafraichir();
     }).catch(function (e) { if (P) P.enCours = false; if (!/QUIZ_PAS_DE_QUESTION/.test(String(e.message))) erreurGlobale(e); else rafraichir(); });
   }
+  function arreterChrono() {
+    var s = P.suivi, b = $('#b-principal');
+    if (P.presse === s.idx && P.enCours) { P.toutDeSuite = true; return; }
+    if (P.presse === s.idx || s.reponses.length >= s.joueurs.length) return action('corriger');
+    P.toutDeSuite = false;
+    P.presse = s.idx; if (b) b.textContent = 'Corriger tout de suite';
+    if (P.enCours || P.echeance - performance.now() < 4500) return;
+    P.enCours = true;
+    Q.rpc('quiz_piloter', { p_partie: P.partie.id, p_action: 'presser', p_idx: null }).then(function (r) {
+      if (!P) return; P.enCours = false; if (P.toutDeSuite) return action('corriger'); if (P.rt) P.rt.envoyer(r.version); rafraichir();
+    }, function () { if (!P) return; P.enCours = false; action('corriger'); });       // une base sans cette action : comme avant
+  }
   function principal() {
     if (!P || !P.suivi) return;
     var s = P.suivi, n = P.partie.questions.length;
     if (P.vue === 'accueil') action('question', 0);
-    else if (P.vue === 'question') action('corriger');
+    else if (P.vue === 'question') arreterChrono();
     else if (P.vue === 'correction') { P.vue = 'classement'; P.vueCle = 'classement|' + s.idx; dessiner(); direScene(); }
     else if (P.vue === 'classement') { if (s.idx + 1 < n) action('question', s.idx + 1); else action('fin'); }
   }
@@ -589,6 +609,7 @@
     if (document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName)) return;
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); principal(); }
     else if (e.key === 'f' || e.key === 'F') pleinEcran();
+    else if ((e.key === 's' || e.key === 'S') && P && (P.vue === 'question' || P.vue === 'correction')) ecouter();
   }
   function pleinEcran() {
     var d = document.documentElement;
@@ -618,17 +639,62 @@
     };
     var b = $('#b-principal'); if (b) b.onclick = principal;
   }
+  /* 073 — le son de la question, joué par cet ordinateur pour toute la classe */
+  function sonCourant() { return (P.partie.questions[P.suivi.idx] || {}).son; }
+  function ecouter() { Q.son.tout($('.scene'), sonCourant()); }
   function piedAvec(libelle, extra) {
-    return '<span class="aide">Espace ou → pour avancer · F plein écran</span><span class="pousse"></span>' + (extra || '') +
+    var son = (P.vue === 'question' || P.vue === 'correction') && sonCourant();
+    return '<span class="aide">Espace ou → pour avancer · F plein écran' + (son ? ' · S pour réécouter' : '') + '</span><span class="pousse"></span>' + (extra || '') +
       (libelle ? '<button class="bouton rouge" type="button" id="b-principal">' + libelle + '</button>' : '');
   }
 
+  /* 31/12/2026 — une question, sa correction et le classement tiennent sur
+     l'écran projeté sans défiler. D'abord on range mieux : l'image là où elle
+     est la plus grande, les derniers panneaux dans la colonne qui a de la
+     place. Ensuite seulement, le contenu se réduit, jamais sous 60 %. */
+  function reduire(c) {
+    var z = 1; c.style.zoom = '';
+    while (z > 0.63 && c.scrollHeight > c.clientHeight + 1) { z -= 0.03; c.style.zoom = z.toFixed(2); }
+    return z;
+  }
+  function placerImage(c) {               // sous l'énoncé, ou à sa droite
+    var m = $('.q-milieu', c), i = m && $('.q-image', m), t = m && m.firstElementChild, img = i && $('img', i);
+    if (!img || !img.naturalWidth || $('.q-cote', m)) return;
+    var aire = function () { var z = reduire(c), r = img.getBoundingClientRect(); return { z: z, a: r.width * r.height }; };
+    t.appendChild(i); var sous = aire();
+    m.insertBefore(i, t.nextSibling); var cote = aire();
+    if (cote.a < sous.a * 1.1 || cote.z < sous.z - 0.1) t.appendChild(i);
+  }
+  function equilibrer(c) {                // les colonnes de la correction
+    var cols = $$('.col-corr', c), a = cols[0], b = cols[cols.length - 1];
+    if (cols.length < 2) return;
+    c.style.zoom = ''; c.classList.remove('serre');
+    $$('[data-bouge]', a).reverse().forEach(function (p) { p.removeAttribute('data-bouge'); b.appendChild(p); });
+    var trop = function () { return c.scrollHeight > c.clientHeight + 1; };
+    var bas = function (col) { return col.lastElementChild ? col.lastElementChild.getBoundingClientRect().bottom : col.getBoundingClientRect().top; };
+    if (trop()) c.classList.add('serre');
+    while (trop() && b.children.length > 1 && bas(a) + b.lastElementChild.offsetHeight + 14 < bas(b)) {
+      b.lastElementChild.setAttribute('data-bouge', ''); a.appendChild(b.lastElementChild);
+    }
+  }
+  function ajuster() {
+    var c = $('.scene .corps');
+    if (!c || !P || ['question', 'correction', 'classement'].indexOf(P.vue) < 0) return;
+    if (P.vue === 'question') placerImage(c); else if (P.vue === 'correction') equilibrer(c);
+    reduire(c);
+  }
+  window.addEventListener('resize', ajuster);
+  function suivreImages() {
+    ajuster();
+    $$('.scene .corps img').forEach(function (i) { if (!i.complete) i.addEventListener('load', ajuster, { once: true }); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
+  }
   function dessiner() {
-    clearInterval(P.chrono);
+    clearInterval(P.chrono); Q.son.taire();
     if (P.vue === 'accueil') return vueAccueil();
-    if (P.vue === 'question') return vueQuestion();
-    if (P.vue === 'correction') return vueCorrection();
-    if (P.vue === 'classement') return vueClassement();
+    if (P.vue === 'question') { vueQuestion(); return suivreImages(); }
+    if (P.vue === 'correction') { vueCorrection(); return suivreImages(); }
+    if (P.vue === 'classement') { vueClassement(); return suivreImages(); }
     if (P.vue === 'fin') return vueFin();
   }
   function majDynamique() {
@@ -663,11 +729,19 @@
             '<div class="url">sur ' + esc(url.replace(/^https?:\/\//, '')) + '</div></div>' +
         '</div>' +
       '</div>' +
-      '<div class="droite"><div class="entete"><span>Concurrents inscrits</span><span class="nb" id="nb-inscrits">0</span></div>' +
+      '<div class="droite">' + avisSon(p) + '<div class="entete"><span>Concurrents inscrits</span><span class="nb" id="nb-inscrits">0</span></div>' +
         '<div class="inscrits" id="inscrits"></div>' +
         '<p class="note" style="margin-top:auto">Cliquer un nom pour le retirer de la partie. Ceux qui attendaient avec le QR code fixe du quiz entrent d’eux-mêmes.</p></div>' +
       '</div>', piedAvec('Ouvrir la séance'));
+    var essai = $('#essai-son'); if (essai) essai.onclick = function () { Q.son.jouer([{ f: 440, a: [1, 0.35, 0.12], duree: 1, vol: 0.7 }], [essai]); };
     majInscrits();
+  }
+  /* 073 — un quiz qui s'écoute : le dire avant de commencer. Les téléphones,
+     eux, restent muets : seul cet ordinateur joue les sons. */
+  function avisSon(p) {
+    var n = p.questions.filter(function (q) { return q.son; }).length;
+    return n ? '<div class="avis-son"><p><b>Activer le son de l’ordinateur</b>' + n + ' question' + (n > 1 ? 's' : '') + ' de ce quiz ' + (n > 1 ? 's’écoutent' : 's’écoute') + '. Les téléphones restent muets.</p>' +
+      '<button type="button" class="piste-son" id="essai-son">' + Q.son.hp + '<span>Essayer le son</span></button></div>' : '';
   }
   function majInscrits() {
     var box = $('#inscrits'); if (!box) return;
@@ -696,7 +770,7 @@
   // 13/12/2026 : un énoncé long (programme recopié, mise en situation) se
   // projette plus petit, pour tenir à l'écran avec ses réponses.
   function classeEnonce(t) {
-    t = String(t || '');
+    t = String(t || '').replace(/ [|] .*/g, '');
     var lu = t.replace(/\$[^$]*\$/g, function (f) { return new Array(Math.ceil(f.length / 3) + 1).join('x'); }).length + 30 * (t.split('\n').length - 1);
     return 'q-enonce' + (lu > 420 ? ' tres-long' : lu > 200 ? ' long' : '');
   }
@@ -704,15 +778,16 @@
     var img = q.image && Q.urlImage(q.image.src);
     return '<div class="q-entete"><span class="q-num">Question ' + (i + 1) + ' / ' + P.partie.questions.length + '</span>' +
       (q.notion ? '<span class="q-notion">' + esc(q.notion) + '</span>' : '') + '</div>' +
-      '<p class="' + classeEnonce(q.enonce) + '">' + Q.rendre(q.enonce) + '</p>' +
-      { img: img ? '<div class="q-image"><img src="' + esc(img) + '" alt="' + esc(q.image.alt || '') + '"></div>' : '' }.img;
+      // à la correction, l'image passe à droite de l'énoncé : tout tient à l'écran
+      '<div class="q-rappel"><p class="' + classeEnonce(q.enonce) + '">' + Q.enonce(q.enonce) + '</p>' +
+      { img: img ? '<div class="q-image"><img src="' + esc(img) + '" alt="' + esc(q.image.alt || '') + '"></div>' : '' }.img + '</div>';
   }
   function optionsDe(q) { return q.type === 'vf' ? (q.options || ['Vrai', 'Faux']) : q.options; }
   function grilleOptions(q, comptes, correction) {
-    return '<div class="grille-proj' + (correction ? ' corr' : '') + '">' + optionsDe(q).map(function (o, i) {
+    return (q.lignes ? Q.copie : '') + '<div class="grille-proj' + (correction ? ' corr' : '') + (q.lignes ? ' lignes' : '') + '">' + optionsDe(q).map(function (o, i) {
       var bonne = correction && q.correct.indexOf(i) >= 0;
       return '<div class="rep c' + i + (correction ? (bonne ? ' bonne' : ' eteinte') : '') + '"><span class="forme" aria-hidden="true">' + Q.FORMES[i] + '</span>' +
-        '<span><span class="lettre">' + Q.LETTRES[i] + '</span> · ' + Q.rendre(o) + '</span>' +
+        '<span><span class="lettre">' + (q.lignes ? i + 1 : Q.LETTRES[i]) + '</span>' + (q.lignes ? ' <span class="manuscrit">' + Q.rendre(o) + '</span>' : ' · ' + Q.rendre(o)) + '</span>' +
         (comptes ? '<span class="nb">' + comptes[i] + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
@@ -761,8 +836,10 @@
     return e[0] || e[1] ? '<div class="echelle-proj"><span>' + Q.rendre(e[0] || '') + '</span><span class="axe-h" aria-hidden="true"></span><span>' + Q.rendre(e[1] || '') + '</span></div>' : '';
   }
   function vueQuestion() {
-    var s = P.suivi, q = P.partie.questions[s.idx], corps;
-    if (q.type === 'qcm' || q.type === 'vf') corps = grilleOptions(q, null, false);
+    var s = P.suivi, q = P.partie.questions[s.idx], corps, T = Q.types.de(q.type);
+    var gs = Q.son.graphes(q.son);          // les sons, leurs graphes et leurs fréquences : à côté de l'énoncé
+    if (T) corps = T.proj(q);
+    else if (q.type === 'qcm' || q.type === 'vf') corps = grilleOptions(q, null, false);
     else if (q.type === 'num') corps = '<div class="bandeau-saisie">Réponse à taper sur le téléphone' + (q.num.unites && q.num.unites.length > 1 ? ', unité à choisir' : q.num.unites && q.num.unites.length === 1 ? ', en ' + esc(q.num.unites[0]) : '') + '.</div>';
     else if (q.type === 'ordre') corps = echelleProj(q) + '<ol class="ordre-proj' + (q.items.length > 4 ? ' deux' : '') + '">' + q.melange.map(function (k, i) { return '<li><b>' + Q.LETTRES[i] + '</b><span>' + Q.rendre(q.items[k]) + '</span></li>'; }).join('') + '</ol><p class="note">À remettre dans l\'ordre sur le téléphone.</p>';
     else if (q.type === 'assoc') corps = assocProj(q) + '<p class="note">À relier sur le téléphone.</p>';
@@ -771,12 +848,13 @@
     else corps = zoneHtml(q, null, false) + '<p class="note" style="text-align:center">À toucher sur l\'image du téléphone.</p>';
     var img = q.image && Q.urlImage(q.image.src);
     cadre('<div class="corps">' +
-      '<div class="q-entete"><span class="q-num">Question ' + (s.idx + 1) + ' / ' + P.partie.questions.length + '</span>' + (q.notion ? '<span class="q-notion">' + esc(q.notion) + '</span>' : '') + '</div>' +
+      '<div class="q-entete"><span class="q-num">Question ' + (s.idx + 1) + ' / ' + P.partie.questions.length + '</span>' + (q.notion && q.type !== 'mot' ? '<span class="q-notion">' + esc(q.notion) + '</span>' : '') + '</div>' +
       '<div class="q-milieu"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">' +
-        '<p class="' + classeEnonce(q.enonce) + '">' + Q.rendre(q.enonce) + '</p>' + badgesHtml(q) +
+        '<p class="' + classeEnonce(q.enonce) + '">' + Q.enonce(q.enonce) + '</p>' + (q.devoile ? '<div class="devoile-proj" id="devoile"></div>' : '') + badgesHtml(q) +
         (img ? '<div class="q-image"><img src="' + esc(img) + '" alt="' + esc(q.image.alt || '') + '"></div>' : '') + '</div>' +
+        (gs ? '<div class="q-cote sons">' + gs + '</div>' : T && T.cote ? '<div class="q-cote">' + corps + '</div>' : '') +   // la courbe : à côté de l'énoncé
         '<div class="compte"><div class="rond" id="rond"><span id="sec"></span></div><div class="nb-rep"><b id="nb-rep">' + s.reponses.length + '</b>réponses sur <span id="sur-rep">' + s.joueurs.length + '</span></div></div>' +
-      '</div>' + corps + '</div>', piedAvec('Arrêter le chrono'));
+      '</div>' + (T && T.cote && !gs ? '' : corps) + '</div>', piedAvec(P.presse === s.idx ? 'Corriger tout de suite' : 'Arrêter le chrono'));
     var duree = (q.temps || 20) * 1000;
     var tic = function () {
       var reste = Math.max(0, P.echeance - performance.now()), r = $('#rond');
@@ -784,9 +862,19 @@
       r.style.setProperty('--p', (reste / duree).toFixed(3));
       r.classList.toggle('urgent', reste < 5000);
       $('#sec').textContent = Math.ceil(reste / 1000);
-      if (reste <= 0 && !P.auto) { P.auto = true; action('corriger'); }
+      if (q.devoile) {                      // un indice de plus, à l'heure de la base
+        var nd = Q.types.devoiles(q, duree - reste), zd = $('#devoile');
+        if (zd && zd.dataset.n !== String(nd)) { zd.dataset.n = nd; zd.innerHTML = Q.types.devoileHtml(q.devoile.slice(0, nd), q.devoile.length); ajuster(); }
+      }
+      // 02/01/2027 : ce que les élèves ont placé sans l'envoyer part tout seul à la fin du temps ; on l'attend
+      if (reste <= 0 && !P.auto && performance.now() - P.echeance > 900) { P.auto = true; action('corriger'); }
     };
     tic(); P.chrono = setInterval(tic, 100);
+    if (q.son) {
+      Q.son.brancher($('.scene'), q.son);
+      // le son part tout seul à l'arrivée de la question, pas à la reprise d'une partie
+      if (P.echeance - performance.now() > duree - 3000) ecouter();
+    }
   }
 
   /* --- correction --- */
@@ -798,9 +886,10 @@
     if (c === 'proche') return 'Proche';
     if (c === 'loin') return 'Trop loin';
     var pa = /^partiel:(\d+)$/.exec(c);
-    if (pa) return pa[1] + ' paire' + (+pa[1] > 1 ? 's' : '') + ' sur ' + q.paires.length;
+    if (pa) return Q.types.partiel(q, +pa[1]);
     var m = /^piege:(\d+)$/.exec(c);
     if (m && q.type === 'mot') return '« ' + q.mot.pieges[+m[1]].mot + ' »';
+    if (m && q.type === 'reglage') return 'Réglé sur ' + Q.ecrireNombre(q.reglage.pieges[+m[1]].f) + ' Hz';
     if (m) { var p = q.num.pieges[+m[1]]; return Q.ecrireNombre(p.valeur) + (p.unite ? ' ' + p.unite : ''); }
     return c;
   }
@@ -808,7 +897,7 @@
     if (/^\d+$/.test(c)) return q.pourquoi && q.pourquoi[+c];
     if (c === 'unite') return (q.num && q.num.message_unite) || 'La valeur est bonne, mais pas l\'unité.';
     var m = /^piege:(\d+)$/.exec(c);
-    if (m) return (q.type === 'mot' ? q.mot : q.num).pieges[+m[1]].message;
+    if (m) return (q[q.type] || q.num).pieges[+m[1]].message;
     return null;
   }
   function vueCorrection() {
@@ -820,9 +909,11 @@
     rep.forEach(function (r) { if (!r.juste) cats[r.categorie] = (cats[r.categorie] || 0) + 1; });
     var erreurs = Object.keys(cats).filter(function (c) { return messageCategorie(q, c); }).sort(function (a, b) { return cats[b] - cats[a]; });
 
-    if (q.type === 'qcm' || q.type === 'vf') {
+    var T = Q.types.de(q.type);
+    if (T) haut = T.projCorr(q, rep);
+    else if (q.type === 'qcm' || q.type === 'vf') {
       var comptes = optionsDe(q).map(function () { return 0; });
-      rep.forEach(function (r) { (r.reponse.choix || []).forEach(function (i) { if (comptes[i] != null) comptes[i]++; }); });
+      rep.forEach(function (r) { (Array.isArray(r.reponse.choix) ? r.reponse.choix : []).forEach(function (i) { if (comptes[i] != null) comptes[i]++; }); });
       haut = grilleOptions(q, comptes, true);
     } else if (q.type === 'zone') {
       haut = zoneHtml(q, rep, true);
@@ -837,7 +928,7 @@
     else if (q.type === 'curseur') haut = curseurProj(q, rep, true);
     else if (q.type === 'mot') {
       // les mots tapés par la classe, du plus fréquent au plus rare
-      var mots = {}; rep.forEach(function (r) { var w = String((r.reponse && r.reponse.texte) || '').trim().toLowerCase(); if (w) mots[w] = (mots[w] || 0) + 1; });
+      var mots = {}; rep.forEach(function (r) { var w = String((r.reponse && r.reponse.texte) || '').trim().toLowerCase().slice(0, 40); if (w) mots[w] = (mots[w] || 0) + 1; });
       var tri = Object.keys(mots).sort(function (x, y) { return mots[y] - mots[x]; }).slice(0, 8);
       haut = '<div class="bandeau-saisie" style="border-style:solid;border-color:var(--juste)">✓ <b>' + esc(q.mot.acceptes[0]) + '</b>' +
         (tri.length ? '<div class="note" style="margin-top:8px">Tapé en classe : ' + tri.map(function (w) { return esc(w) + ' (' + mots[w] + ')'; }).join(' · ') + '</div>' : '') + '</div>';
@@ -845,6 +936,9 @@
     if (q.type !== 'qcm' && q.type !== 'vf') {
       var toutes = {}; rep.forEach(function (r) { toutes[r.categorie] = (toutes[r.categorie] || 0) + 1; });
       var ordre = Object.keys(toutes).sort(function (a, b) { return (b === 'juste') - (a === 'juste') || toutes[b] - toutes[a]; });
+      if (T && ordre.length > 5) {        // cinq lignes au plus : le reste ensemble
+        var resteC = ordre.splice(4); toutes['autre'] = resteC.reduce(function (n, c) { return n + toutes[c]; }, 0); ordre.push('autre');
+      }
       var max = Math.max.apply(null, [1].concat(ordre.map(function (c) { return toutes[c]; })));
       repart = '<div class="barres">' + ordre.map(function (c) {
         return '<div class="ligne' + (c === 'juste' ? ' bonne' : '') + '"><span>' + esc(libelleCategorie(q, c)) + '</span><span class="piste"><i style="width:' + (toutes[c] / max * 100) + '%"></i></span><span class="n">' + toutes[c] + '</span></div>';
@@ -852,21 +946,28 @@
     }
     var sansRep = total - rep.length;
     var imc = q.image_correction && Q.urlImage(q.image_correction.src);
+    var gr = Q.son.graphes(q.son);
     var droite = (q.cours ? '<div class="panneau"><h3>À retenir</h3><p>' + Q.rendre(q.cours) + '</p>' +
-        (q.revoir && q.revoir.texte ? '<p class="note">Dans le cours : ' + esc(q.revoir.texte) + '</p>' : '') + '</div>' : '') +
-      (erreurs.length ? '<div class="panneau piege"><h3>Erreur la plus fréquente · ' + cats[erreurs[0]] + ' élève' + (cats[erreurs[0]] > 1 ? 's' : '') + '</h3><p>' + Q.rendre(messageCategorie(q, erreurs[0])) + '</p></div>' : '') +
+        (q.revoir && q.revoir.texte ? '<p class="note revoir-proj">Dans le cours : ' + esc(q.revoir.texte) + '</p>' : '') + '</div>' : '') +
+      (erreurs.length ? '<div class="panneau piege"><h3>' + (Object.keys(cats).some(function (c) { return cats[c] > cats[erreurs[0]]; }) ? 'Une erreur à éviter' : 'Erreur la plus fréquente') +
+        (q.lignes ? ' · ligne ' + (+erreurs[0] + 1) : '') + ' · ' + cats[erreurs[0]] + ' élève' + (cats[erreurs[0]] > 1 ? 's' : '') + '</h3><p>' + Q.rendre(messageCategorie(q, erreurs[0])) + '</p></div>' : '') +
       // 053 : l'indice, montré maintenant que la question est close, et combien l'ont pris
       (q.indice ? '<div class="panneau indice"><h3>💡 L\'indice · pris par ' + (s.indices || 0) + ' élève' + ((s.indices || 0) > 1 ? 's' : '') + '</h3><p>' + Q.rendre(q.indice) + '</p></div>' : '') +
-      (imc ? '<div class="panneau"><h3>La correction en image</h3><img class="img-corr" src="' + esc(imc) + '" alt="' + esc(q.image_correction.alt || '') + '"></div>' : '');
-    var bilan = '<div class="correction"><div class="panneau"><h3>Réponses de la classe</h3>' +
+      (imc ? '</div><div class="col-corr"><div class="panneau"><h3>La correction en image</h3><img class="img-corr" src="' + esc(imc) + '" alt="' + esc(q.image_correction.alt || '') + '"></div>' : '');
+    var bilan = '<div class="correction' + (gr ? ' graphe' : imc ? ' trois' : '') + '"><div class="col-corr"><div class="panneau"><h3>Réponses de la classe</h3>' +
         '<div class="grand">' + (rep.length ? Math.round(justes / rep.length * 100) : 0) + ' % de réussite</div>' +
         '<p>' + justes + ' juste' + (justes > 1 ? 's' : '') + ' sur ' + rep.length + ' réponse' + (rep.length > 1 ? 's' : '') + (sansRep > 0 ? ' · ' + sansRep + ' sans réponse' : '') + '</p>' + repart + '</div>' +
-        '<div style="display:flex;flex-direction:column;gap:14px;min-width:0">' + droite + '</div></div>';
+        // des sons : leurs graphes prennent toute la largeur à droite, le reste s'empile à gauche
+        (gr ? droite + '</div><div class="col-corr"><div class="panneau"><h3>' + (q.son.spectre ? 'Les signaux et les spectres' : 'Les signaux') + '</h3>' + gr + '</div>'
+            : '</div><div class="col-corr">' + droite) + '</div></div>';
     // la zone : l'image à gauche, le bilan à droite — tout tient sur un écran 16:9
     // zone et association : la figure à gauche, le bilan à droite — tout tient sur un écran 16:9
-    if (q.type === 'zone' || q.type === 'assoc') bilan = '<div class="zone-corr">' + haut + bilan + '</div>', haut = '';
+    // 073 : les indices de « Qui suis-je ? », au-dessus de la réponse, dans la même colonne
+    if (q.devoile) haut = '<div class="devoile-proj corr">' + Q.types.devoileHtml(q.devoile, q.devoile.length) + haut + '</div>';
+    if (q.type === 'zone' || q.type === 'assoc' || T || q.devoile) bilan = '<div class="zone-corr"><div class="col-corr">' + haut + '</div>' + bilan + '</div>', haut = '';
     cadre('<div class="corps">' + enonceHtml(q, s.idx).replace('class="q-enonce"', 'class="q-enonce corr"') + haut + bilan +
       '</div>', piedAvec('Classement', s.idx + 1 < P.partie.questions.length ? '<button class="bouton creux" type="button" id="b-suivante">Question suivante</button>' : ''));
+    if (q.son) Q.son.brancher($('.scene'), q.son);
     var b = $('#b-suivante'); if (b) b.onclick = function () { action('question', s.idx + 1); };
   }
 
