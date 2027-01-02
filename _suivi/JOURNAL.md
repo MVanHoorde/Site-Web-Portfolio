@@ -12,6 +12,43 @@
 
 ---
 
+## 02/01/2027 — « Point par point » : deuxième audit de Loïc traité, en local
+
+TP6 : figure 1 et tableau redessinés, origine et échelle vérifiées au fur et à mesure avec une aide par degrés, public à 5,1 km pour
+l'échelle, observations à écrire à la tâche 11, lancer de balle comme exemple unique de 12 à 16. TP7 : place pour les calculs, trousse
+(règle, équerre, rapporteur, compas), frottements négligés, consignes à l'infinitif, tâche 17 devenue le gros exercice (deux coordonnées
+et norme avec `sqrt`), boucle fournie. Python pas à pas : mini-questions validées une par une, visibles sur la copie, pas notées. La
+relecture à trois regards a montré que les flèches de 2 cm pour 10 m/s allaient d'un point à un autre : l'échelle du dessin a changé,
+pas l'énoncé. Page « vierge et corrigée » à deux colonnes, hors Git. Bancs : 224 contrôles au navigateur, base verte. Jamais essayé sur
+un vrai iPad ni avec la vraie base. Rien en ligne, 070 pas exécutée.
+
+**Le même jour, retours de Loïc sur l'échelle.** La tâche de l'échelle ouvrait une autre image, vue de plus loin : il s'y perdait. Une
+seule image désormais, avec le public, le pas de tir et les 8 points. Le second personnage de l'exemple de la balle, pris pour le
+public, est retiré. Tableau 1 corrigé d'après un dossier de vol (30 s : 1,997 km ; 25 s à la place de 40 s). Trousse redessinée. Page
+« Ce qui a changé » (avant, maintenant), hors Git. Relecture à deux regards : le film du décollage allait encore à 40 s et la fusée
+retombait, corrigé et contrôlé par le banc ; chiffres des outils agrandis sur iPad. Le renumérotage des TP attend : il est dans son To Do Vocal.
+
+**Le même jour, validation et mise en ligne.** Loïc valide l'ensemble. Le public, à 5,1 km, écrasait la trajectoire : il est à 1,5 km, et
+l'image passe en hauteur, à côté du guide (1 km fait 251 px sur un iPad couché au lieu de 163). Liens dans la page de physique-chimie de
+2nde et dans T2-C1, adresse `?demo` pour les collègues, nouveauté 27. Le fichier 070 n'était pas en base au moment de publier : tout
+s'enregistre, l'envoi répond qu'il n'est pas encore ouvert.
+
+## 31/12/2026 — « Point par point » refait sur l'audit de Loïc, en local
+
+Partie « Observer » validée. Le reste est refait : une liste de tâches numérotées par TP, avec « Maintenant » et « Ensuite », à la place
+des étapes et des « Q5 » ; un guide au-dessus de chaque scène ; « Ma fiche » visible comme en ES ; la vraie Ariane 5 à pointer ; un
+canon entièrement redessiné d'après PhET (`ppp-canon.js`, cotes relevées sur l'original : portée 26,20 m) ; plus de « photo ». Côté
+professeur : cases « À noter ». Sources des images retrouvées, sauf la figure 1. Relecture à trois regards (élève, physique, code) avant
+de rendre : 36 constats, dont deux bloquants (le clic sur « Envoyer » pouvait se perdre ; tablette debout, la question cachait la scène),
+corrigés le soir même. Les contrôles d'aide à la correction ont quitté la page des élèves (`ppp-controles.js`). Bancs : 164 contrôles au
+navigateur, 32 en base. Rien en ligne.
+
+## 29/12/2026 — « Point par point » : TP6 et TP7 de 2nde
+
+Loïc demande une application de pointage plus simple que celle de terminale, à partir de ses deux TP de seconde. Écrit : `outils/point-par-point/` (Python pas à pas en dix leçons, TP6, TP7), `prof/point-par-point.html` (correction), `bdd/schema/070-tp-rendus.sql`, la paire de clés des noms (`_outils/point-par-point/generer-cle.mjs`). Trois erreurs dans les sources : z(30 s) vaut 1,554 au tableau 1 et 1.534 dans les programmes ; le corrigé dit « différence minime » en géocentrique alors que Kourou avance de 18 km en 40 s ; Ariane 6 a volé en juillet 2024. Le banc SQL a trouvé un vrai défaut avant publication : une expression régulière de PostgreSQL ne compte pas au-delà de 255, aucun envoi ne serait passé. Rien n'est publié : l'audit de Loïc d'abord.
+
+---
+
 ## 31/12/2026 — ES 1re, séance 2 du son : deuxième retour de Loïc, puis mise en ligne
 
 Objets de l'échelle générés par Loïc, doigt de la guitare, signal et amplitude, tableau, vidéos replacées. Racines carrées

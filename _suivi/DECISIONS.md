@@ -15,6 +15,39 @@ Statuts : ✅ en vigueur · ~~barré~~ remplacée · ⏳ en attente d'arbitrage
 
 ---
 
+## 29/12/2026 — « Point par point » : les deux TP de mouvement de 2nde en ligne
+
+| Date | Décision | Statut |
+|---|---|---|
+| 29/12/2026 | **Les deux TP de mouvement de 2nde deviennent une seule page**, sur plusieurs semaines (demande de Loïc) : l'ancien TP7 (fusée) devient TP6, l'ancien TP8 (canon) devient TP7. Chacun s'envoie et se note séparément ; l'un ou l'autre peut être évalué. Programme de seconde ; ce qui dépasse est marqué « pas noté ». | ✅ (Loïc) |
+| 29/12/2026 | **Rien ne s'ouvre sans compte** (demande de Loïc). Le professeur connecté a un aperçu qui n'enregistre rien. | ✅ (Loïc) |
+| 29/12/2026 | **Nom et prénom écrits par l'élève, chiffrés sur la tablette** (demande de Loïc) : clé publique dans le dépôt, clé privée sur son PC. Seule exception à « jamais de nom en base » : la base garde un texte qu'elle ne sait pas lire. Les réponses attendues sont dans le même fichier privé, le dépôt étant public. | ✅ (Loïc) |
+| 29/12/2026 | Nom « Point par point », barèmes sur 10, questions ajoutées (pointage, force à tracer, Q10 à Q12), canon fait maison à la place de PhET, z(30 s) = 1,554 km comme dans le tableau 1. | ✅ (Loïc, 02/01/2027, avec l'ensemble) |
+| 31/12/2026 | **Un chemin guidé** : tâches numérotées dans l'ordre, une seule « Maintenant », rien de verrouillé. Plus de « Q5 », plus de « photo ». | ✅ (Loïc) |
+| 31/12/2026 | **Tous les élèves envoient leur TP ; le professeur choisit ensuite les copies qu'il note.** | ✅ (Loïc) |
+| 31/12/2026 | Ce choix reste réservé au professeur. | ✅ (Loïc, 02/01/2027, avec l'ensemble) |
+| 31/12/2026 | Formulations ajoutées à la relecture : système et point d'étude définis ; « uniforme : la valeur de la vitesse reste constante » ; lien vitesse moyenne et vitesse au point M₃ ; durée de 0,1 s écrite ; question de comparaison des flèches à la fin du Python du TP7. | ✅ (Loïc, 02/01/2027, avec l'ensemble) |
+| 31/12/2026 | **Python se fait avec les valeurs officielles du tableau 1**, pas avec le pointage de l'élève. | ✅ (Loïc) |
+| 31/12/2026 | **Le canon reprend la simulation PhET « Mouvement d'un projectile »**, redessinée. Autre voie possible : héberger l'originale telle quelle (licence CC BY-NC). | ✅ (Loïc) |
+| 31/12/2026 | Photo du décollage remplacée par une photo libre du même type de vol. Figure 1 du TP6 : voir le 02/01/2027. | ✅ (Loïc, 02/01/2027, avec l'ensemble) |
+| 02/01/2027 | **Figure 1 et son tableau redessinés** (demande de Loïc), étages d'après une coupe libre d'Ariane 5 ECA. | ✅ (Loïc) |
+| 02/01/2027 | **L'élève essaie d'abord.** Indices, puis exemple, seulement après un essai manqué ; origine et échelle vérifiées au fur et à mesure. | ✅ (Loïc) |
+| 02/01/2027 | **Un seul exemple pour tout le TP : le lancer de balle.** | ✅ (Loïc) |
+| 02/01/2027 | **L'échelle se prend sur le public, à 1,5 km du pas de tir**, distance donnée dans le texte. Plus près qu'en réalité (5,1 km), pour ne pas écraser la trajectoire ; le texte le dit. | ✅ (Loïc) pour le rapprochement ; 1,5 km choisi par Claude |
+| 02/01/2027 | **Direction du vecteur vitesse : colinéaire au vecteur déplacement (le cours) ou tangente à la trajectoire**, les deux acceptées, avec des formulations larges. | ✅ (Loïc) |
+| 02/01/2027 | **Consignes à l'infinitif** (décrire, analyser, commenter) plutôt que des questions. | ✅ (Loïc) |
+| 02/01/2027 | **Un vecteur vitesse ne relie jamais deux points** sur un graphique ou un dessin. | ✅ (Loïc) |
+| 02/01/2027 | **Python : la boucle est fournie**, la norme se calcule avec `sqrt`, chaque leçon a ses mini-questions, visibles par le professeur et pas notées. | ✅ (Loïc) |
+| 02/01/2027 | Tracé à la main : 2 cm pour 10 m/s gardés, échelle du dessin passée à 1 cm pour 0,75 m. | ✅ (Loïc, 02/01/2027, avec l'ensemble) |
+| 02/01/2027 | Barèmes remaniés, toujours sur 10 : TP6, observations 0,5 pris sur les listes ; TP7, explication du programme 0,5 et Python 1, pris sur le tir et la norme. | ✅ (Loïc, 02/01/2027, avec l'ensemble) |
+| 02/01/2027 | **Tableau 1 du TP6 corrigé** (« change les valeurs si elles te paraissent pas bonnes ») : z(30 s) = 1,997 km, et 25 s (0,064 ; 1,165) à la place de 40 s, d'après le dossier de vol VA219. Remplace z(30 s) = 1,554 km du 29/12. | ✅ (Loïc), 0,031 km à 9 s gardé alors qu'il est trop haut |
+| 02/01/2027 | **Une seule image pour l'origine, l'échelle et les points**, avec le public dessus. | ✅ (Loïc) |
+| 02/01/2027 | **Mise en ligne des deux TP**, liens dans la page de physique-chimie de 2nde (« c'est très bien, faut qu'on le mette en place »). Les plus curieux peuvent commencer. | ✅ (Loïc) |
+| 02/01/2027 | **Une version de démonstration sans compte** (`?demo`) pour les collègues, en vue de l'an prochain. | ✅ (Loïc) |
+| 02/01/2027 | **Renumérotage des TP** (deux « TP6 ») : plus tard, une fois les TP finis ; c'est dans le To Do Vocal de Loïc. | ⏳ plus tard (Loïc) |
+
+---
+
 ## 31/12/2026 — Son et musique, second cours (ES 1re)
 
 | Date | Décision | Statut |

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point par point — TP de mouvement, 2nde</title>
+<meta name="description" content="TP6 Trajectoire d'une fusée et TP7 Un tir au canon : pointer, mesurer, tracer avec Python.">
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<link rel="stylesheet" href="ppp.css?v=1">
+</head>
+<!-- sur-place : la fenêtre de connexion s'ouvre ici (progression.js) -->
+<body data-accueil="sur-place">
+<header class="entete"><div class="entete-in">
+  <a class="retour" href="../../pages/2nde-physique-chimie.html">← Physique-chimie 2nde</a>
+  <h1><span>Point par point</span></h1>
+  <p class="sous">Suivre un mouvement, comprendre une force — TP6 et TP7</p>
+</div></header>
+<nav class="nav" aria-label="Les parties" hidden><div class="nav-in">
+  <button type="button" data-page="python">Python pas à pas</button>
+  <button type="button" data-page="tp6">TP6 · La fusée</button>
+  <button type="button" data-page="tp7">TP7 · Le canon</button>
+  <span class="droite"><span id="voyant" role="status"></span><button type="button" id="ouvrir-memo">Mémo Python</button></span>
+</div></nav>
+<main id="page"><p>Un instant…</p></main>
+<footer>
+  <p>©2026 Loïc Van Hoorde – CC BY-NC-SA 4.0. Page construite avec l'aide de Claude (IA). Les images gardent la licence et l'auteur indiqués sous chacune. Exemple de la balle&nbsp;: pictogramme du domaine public (Thadius856 et Parutakupiu), Wikimedia Commons.</p>
+</footer>
+<noscript><p style="padding:20px">Cette page a besoin de JavaScript.</p></noscript>
+
+<!-- ============================================================
+     Le contenu vit dans des gabarits : rien ne s'affiche tant que
+     l'élève n'est pas connecté (ppp-page.js).
+     data-tache="…" : un code de ppp-bareme.js. Le numéro et l'état
+     (fait, maintenant, ensuite) sont ajoutés par la page ; aucun numéro
+     n'est écrit ici. data-num="…" écrit celui d'une autre tâche.
+     class="exemple" : toujours le lancer de balle (ppp-exemple.js ajoute
+     l'en-tête, le dessin et le tableau). Les consignes sont à l'infinitif.
+     Ajouts aux TP d'origine : le pointage, la force à tracer, la fin du
+     TP7 en Python, les exemples et les encadrés « plus ».
+     ============================================================ -->
+
+<template id="g-tp6">
+  <section class="etape">
+    <h3>Observer le lancement</h3>
+    <div class="docs">
+      <div class="doc">
+        <h4>Le contexte</h4>
+        <p>Le programme Ariane, qui développe des lanceurs civils de satellites, a été décidé en 1973 par plusieurs pays européens, puis mené par l'Agence spatiale européenne (ESA). Ariane&nbsp;1 a décollé pour la première fois le 24&nbsp;décembre 1979, à Kourou, en Guyane.</p>
+        <p>Le 10&nbsp;décembre 1999, le premier vol commercial d'Ariane&nbsp;5 a mis en orbite le télescope spatial XMM-Newton. Ariane&nbsp;5 a volé jusqu'en juillet 2023. Ariane&nbsp;6 a pris le relais&nbsp;: son premier vol date du 9&nbsp;juillet 2024.</p>
+      </div>
+      <figure class="doc"><img src="img/ariane-famille.jpg" width="662" height="468" alt="Les fusées Ariane 1 à Ariane 6 alignées par ordre de taille"><figcaption>La famille des lanceurs Ariane. Dessins&nbsp;: ESA/CNES/Arianespace, D.&nbsp;Ducros.</figcaption></figure>
+    </div>
+    <div class="doc large"><h4>Figure 1 — Étapes du vol 183 d'Ariane&nbsp;5</h4>
+      <div class="vol"><div class="vol-cadre">
+        <img src="img/vol-183.svg" width="1200" height="652" alt="Schéma du vol 183 d'Ariane 5, du pas de tir de Kourou jusqu'à l'espace. La fusée s'incline, perd ses étages l'un après l'autre, puis libère deux satellites. Sept étapes sont numérotées.">
+        <div class="vol-table"><table><caption>Vol 183, Ariane&nbsp;5 ECA</caption>
+          <thead><tr><th scope="col"><span class="sr">Étape</span></th><th scope="col">Temps</th><th scope="col">Événement</th><th scope="col">Altitude (km)</th><th scope="col">Vitesse (m·s<sup>−1</sup>)</th></tr></thead><tbody>
+          <tr><th scope="row">1</th><td>2&nbsp;min 22&nbsp;s</td><td>Séparation des deux moteurs à poudre (EAP)</td><td>69</td><td>2&nbsp;014</td></tr>
+          <tr><th scope="row">2</th><td>3&nbsp;min 10&nbsp;s</td><td>Largage de la coiffe</td><td>107</td><td>2&nbsp;214</td></tr>
+          <tr><th scope="row">3</th><td>8&nbsp;min 54&nbsp;s</td><td>Séparation du premier étage (EPC)</td><td>172</td><td>6&nbsp;910</td></tr>
+          <tr><th scope="row">4</th><td>24&nbsp;min 34&nbsp;s</td><td>Extinction du second étage (ESCA)</td><td>649</td><td>9&nbsp;355</td></tr>
+          <tr><th scope="row">5</th><td>26&nbsp;min 53&nbsp;s</td><td>Séparation du premier satellite</td><td>993</td><td></td></tr>
+          <tr><th scope="row">6</th><td>29&nbsp;min 17&nbsp;s</td><td>Séparation de la structure Sylda</td><td>1&nbsp;434</td><td></td></tr>
+          <tr><th scope="row">7</th><td>31&nbsp;min 31&nbsp;s</td><td>Séparation du second satellite</td><td>1&nbsp;902</td><td></td></tr></tbody></table></div>
+      </div></div>
+      <p class="legende">Schéma sans échelle, redessiné d'après un document du cours&nbsp;; étages d'après la coupe d'Ariane&nbsp;5 ECA de M0tty, Wikimedia Commons, CC BY-SA&nbsp;3.0. Ce dessin&nbsp;: CC BY-SA&nbsp;4.0.</p>
+    </div>
+    <div class="q" data-tache="q1"><label for="q1">Indiquer ce qui matérialise la trajectoire sur la figure&nbsp;1.</label><textarea id="q1" data-champ="q1"></textarea></div>
+    <div class="docs">
+      <div class="doc"><h4>Figure 2 — Un lancement photographié</h4>
+        <figure class="etroite"><img src="img/ariane-decollage.jpg" width="797" height="1200" alt="Photographie d'un lancement au crépuscule&nbsp;: la fusée, tout en haut, laisse derrière elle une longue traînée de fumée qui part du sol"><figcaption>Ariane&nbsp;5, vol VA258, 7&nbsp;septembre 2022. Photo&nbsp;: Don-vip, Wikimedia Commons, CC BY-SA 4.0.</figcaption></figure></div>
+      <div class="q" data-tache="q2"><label for="q2a">Expliquer pourquoi on peut visualiser la trajectoire sur la photographie du lancement (figure&nbsp;2).</label><textarea id="q2a" data-champ="q2a"></textarea>
+        <div class="sous-q"><label for="q2b">Définir la trajectoire.</label><textarea id="q2b" data-champ="q2b"></textarea></div></div>
+    </div>
+    <div class="q" data-tache="q3"><p class="enonce">On trace toujours la trajectoire d'un point particulier, dans un référentiel bien précis. Dans la suite du TP, tu utiliseras un tableau de positions, lors d'un tir réussi depuis Kourou. Voici ce qui l'accompagne. Deux passages sont floutés&nbsp;: à toi de les retrouver.</p>
+      <p>«&nbsp;La position est déterminée pour un point situé à la <span class="flou"><span aria-hidden="true">mure au bo bison</span><span class="sr">(passage flouté)</span></span>, dans le référentiel de la <span class="flou"><span aria-hidden="true">lune agricole</span><span class="sr">(passage flouté)</span></span>.&nbsp;» À t&nbsp;=&nbsp;0&nbsp;s, la fusée est posée sur son pas de tir, et la position relevée est x&nbsp;=&nbsp;0 et z&nbsp;=&nbsp;0.</p>
+      <div class="sous-q"><label for="q3a">Identifier le point de la fusée que l'on suit.</label><input type="text" id="q3a" data-champ="q3a" class="long" maxlength="200"></div>
+      <div class="sous-q"><label for="q3b">Préciser le point pris pour origine de l'espace.</label><input type="text" id="q3b" data-champ="q3b" class="long" maxlength="200"></div>
+      <div class="sous-q"><label for="q3c">Indiquer le référentiel retenu ici, et expliquer ce choix.</label><textarea id="q3c" data-champ="q3c"></textarea></div></div>
+    <div class="q" data-tache="q4"><label for="q4a">Citer un autre référentiel classique du cours.</label><input type="text" id="q4a" data-champ="q4a" class="long" maxlength="200">
+      <div class="sous-q"><label for="q4b">Dire si la trajectoire d'Ariane&nbsp;5 serait différente dans ce référentiel, et expliquer pourquoi.</label><textarea id="q4b" data-champ="q4b"></textarea></div></div>
+  </section>
+
+  <section class="etape">
+    <h3>Pointer le décollage</h3>
+    <p>Le <b>système</b> étudié est la fusée. Pointer, c'est relever la position d'un même point de ce système, le <b>point d'étude</b>, image après image. Pour obtenir des kilomètres et non des pixels, on place d'abord l'origine du repère, puis on donne l'échelle&nbsp;: une distance réelle, repérée sur l'image.</p>
+    <div class="manip large" id="fusee">
+      <div class="doc" id="le-public"><h4>Le jour du lancement</h4>
+        <p>Un décollage attire du monde. Sur l'image, le public est à 1,5&nbsp;km du pas de tir. De là, on voit d'abord la fusée monter, et le bruit des moteurs arrive quelques secondes plus tard.</p>
+        <p>En réalité, pour sa sécurité, le public est bien plus loin. Ici, on l'a rapproché pour mieux voir la trajectoire.</p></div>
+    </div>
+    <div class="duo egal">
+        <div class="doc" id="mesures"><h4>Tes mesures et le tableau&nbsp;1</h4>
+          <p>Tes mesures se calculent toutes seules, avec ton origine et ton échelle. Le tableau&nbsp;1 donne les positions d'une fusée Ariane&nbsp;5 lors d'un tir réussi depuis la base de Kourou.</p></div>
+      <div class="rep">
+        <div class="q" data-tache="pa" data-scene="#mesures"><label for="pa">Comparer tes mesures au tableau&nbsp;1, puis expliquer pourquoi tu ne trouves pas exactement les mêmes valeurs.</label><textarea id="pa" data-champ="pa"></textarea></div>
+        <div class="q" data-tache="pb"><label for="pb">Les deux premières positions, à 0&nbsp;s et à 7&nbsp;s, sont identiques. Décrire ce que fait la fusée pendant ces 7&nbsp;secondes.</label><textarea id="pb" data-champ="pb"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="etape">
+    <h3>Tracer la trajectoire avec Python</h3>
+    <p>Pour ajuster la poussée des moteurs, le calculateur de la fusée a besoin d'un suivi très précis de sa trajectoire. Tu vas la tracer avec les valeurs du tableau&nbsp;1, dans un seul programme que tu complètes petit à petit. À chaque tâche, un <b>exemple</b> montre comment faire pour un lancer de balle&nbsp;; ensuite, <b>à toi</b> de faire la même chose pour la fusée.</p>
+    <div class="atelier" data-atelier="tp6">
+      <div class="lecture">
+        <div class="pas" data-tache="lire">
+          <p>Python lit ton programme de haut en bas, une ligne après l'autre. Voici ce que fait chaque ligne du programme de départ.</p>
+          <div class="t-large"><table class="t-gauche"><thead><tr><th scope="col">Ligne</th><th scope="col">Ce qu'elle fait</th></tr></thead><tbody>
+            <tr><td><code>import matplotlib.pyplot as plt</code></td><td>Charge une <b>bibliothèque</b>, la boîte à outils des graphiques, et lui donne un surnom court&nbsp;: <code>plt</code>.</td></tr>
+            <tr><td><code># définition des…</code></td><td>Un commentaire. Tout ce qui suit <code>#</code> est écrit pour toi&nbsp;: Python l'ignore.</td></tr>
+            <tr><td><code>plt.plot(x, z, 'b+')</code></td><td>Place un point par position. <code>b</code>&nbsp;: bleu (<i>blue</i>). <code>+</code>&nbsp;: en forme de croix.</td></tr>
+            <tr><td><code>plt.xlabel(…)</code> et <code>plt.ylabel(…)</code></td><td>Écrivent le nom des axes, avec leur unité.</td></tr>
+            <tr><td><code>plt.show()</code></td><td>Affiche le graphique. Toujours en dernier.</td></tr>
+          </tbody></table></div>
+          <div class="a-toi"><p>Exécuter le programme tel quel, sans rien changer. Il n'est pas terminé&nbsp;: c'est normal s'il ne va pas au bout.</p>
+          <label for="qobs"><b>Noter tes observations&nbsp;: ce que Python répond, et ce qui manque au programme.</b></label><textarea id="qobs" data-champ="qobs"></textarea></div>
+        </div>
+        <div class="pas" data-tache="q5" data-lecon-liee="l4">
+          <h5>L'idée</h5>
+          <p>Une <b>liste</b> range plusieurs valeurs dans l'ordre, sous un seul nom. Elle s'ouvre avec <code>[</code>, se ferme avec <code>]</code>, et une virgule sépare les valeurs. Un nombre à virgule s'écrit donc avec un <b>point</b>&nbsp;: 0,6 devient <code>0.6</code>.</p>
+          <div class="exemple" data-exemple="positions">
+            <p>On a relevé la position de la balle toutes les 0,2&nbsp;s. À 0 et à 0,2&nbsp;s, elle est encore dans la main&nbsp;: la même position est relevée deux fois.</p>
+            <div class="t-large"><table data-balle></table></div>
+            <p>Chaque colonne du tableau donne une valeur à la liste <code>x</code> et une valeur à la liste <code>z</code>. Il y a 7&nbsp;colonnes, donc 7&nbsp;valeurs dans chaque liste, même quand elles se répètent.</p>
+            <pre class="essai">import matplotlib.pyplot as plt
+
+# positions de la balle, en mètres
+x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+z = [0, 0, 0.80, 1.22, 1.23, 0.86, 0.10]
+
+plt.plot(x, z, 'b+')
+plt.xlabel('position x (m)')
+plt.ylabel('position z (m)')
+plt.show()</pre>
+          </div>
+          <div class="a-toi fusee"><p>Sous le commentaire «&nbsp;définition des deux listes&nbsp;», écrire la liste <code>x</code>, puis la liste <code>z</code>, avec les 8&nbsp;valeurs du tableau&nbsp;1, en km. Puis exécuter.</p>
+          <div class="t-large"><table data-tableau1><caption>Tableau&nbsp;1 — Données d'un lancement réussi</caption></table></div></div>
+          <details><summary>Ça bloque&nbsp;?</summary><ul>
+            <li><b>Erreur sur la ligne d'une liste</b>&nbsp;: as-tu écrit <code>0,007</code> ou <code>0007</code>&nbsp;? En Python, c'est <code>0.007</code>, avec un point.</li>
+            <li><b>Erreur sur les crochets</b>&nbsp;: compte les <code>[</code> et les <code>]</code>, puis vérifie qu'il y a une virgule entre deux valeurs, et rien d'autre.</li>
+            <li><b>«&nbsp;pas le même nombre de valeurs&nbsp;»</b>&nbsp;: une liste a 8&nbsp;valeurs, l'autre non. Compte les zéros&nbsp;: il y en a plusieurs au début.</li>
+            <li><b>Le graphique est bizarre</b>&nbsp;: cherche un point oublié, <code>1997</code> au lieu de <code>1.997</code>.</li></ul></details>
+          <h5>Regarder le graphique</h5>
+          <p>Chaque croix est une position de la fusée. Compte-les&nbsp;: tu as pourtant écrit 8&nbsp;positions. Cherche dans le tableau pourquoi il en manque une.</p>
+          <p>La trajectoire a l'air bien plus penchée que sur ton pointage. Regarde les graduations des deux axes&nbsp;: Python étire chaque axe pour remplir la figure.</p>
+        </div>
+        <div class="pas" data-tache="q6" data-lecon-liee="l6">
+          <p>Le dernier élément entre les parenthèses de <code>plt.plot</code> règle l'apparence. C'est un petit code entre guillemets&nbsp;: une couleur, une forme de point, et si on veut un trait.</p>
+          <div class="t-large"><table class="t-gauche"><thead><tr><th scope="col">Couleur</th><th scope="col">Point</th><th scope="col">Trait</th></tr></thead><tbody>
+            <tr><td><code>b</code> bleu</td><td><code>+</code> croix</td><td><code>-</code> trait plein</td></tr>
+            <tr><td><code>r</code> rouge</td><td><code>o</code> rond</td><td><code>--</code> pointillés</td></tr>
+            <tr><td><code>g</code> vert</td><td><code>x</code> croix penchée</td><td>rien&nbsp;: pas de trait</td></tr></tbody></table></div>
+          <div class="exemple"><p>Les positions de la balle en ronds verts, reliés par des pointillés&nbsp;: <code>'go--'</code>.</p>
+          <pre class="essai">import matplotlib.pyplot as plt
+x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+z = [0, 0, 0.80, 1.22, 1.23, 0.86, 0.10]
+plt.plot(x, z, 'go--')
+plt.show()</pre></div>
+          <div class="a-toi fusee"><p>Modifier ta ligne <code>plt.plot</code> pour garder les croix bleues et les relier par un trait plein.</p>
+          <label for="q6"><b>Dire si des segments représentent bien la trajectoire entre deux positions, et expliquer pourquoi. Proposer un moyen de mieux la représenter.</b></label><textarea id="q6" data-champ="q6"></textarea></div>
+        </div>
+        <div class="pas" data-tache="q7" data-lecon-liee="l8">
+          <p><code>plt.plot</code> accepte aussi un seul point&nbsp;: on lui donne son abscisse, puis son ordonnée.</p>
+          <div class="exemple"><p>Lors d'un autre lancer, la balle se trouve au bout de 0,6&nbsp;s au point de coordonnées (1,1&nbsp;;&nbsp;0,9), en m. On l'ajoute, en rond vert.</p>
+          <pre class="essai">import matplotlib.pyplot as plt
+x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+z = [0, 0, 0.80, 1.22, 1.23, 0.86, 0.10]
+plt.plot(x, z, 'b+')
+# la position réelle à 0,6 s
+plt.plot(1.1, 0.9, 'go')
+plt.show()</pre></div>
+          <div class="a-toi fusee"><p>Lors d'un autre lancement, la fusée se trouve au bout de 20&nbsp;secondes au point de coordonnées (0,025&nbsp;;&nbsp;0,435), en km. Représenter cette position par un <b>point rouge</b>&nbsp;: ajouter une instruction <code>plt.plot(…)</code> juste après la première.</p></div>
+          <details><summary>Ça bloque&nbsp;?</summary><ul><li>Le point n'apparaît pas&nbsp;: ta ligne est-elle bien <b>avant</b> <code>plt.show()</code>&nbsp;?</li><li>Il apparaît très loin&nbsp;: as-tu mis des points dans les nombres, et une virgule entre les deux&nbsp;?</li></ul></details>
+        </div>
+        <div class="pas" data-tache="q8" data-lecon-liee="l9">
+          <h5>D'abord, le calcul</h5>
+          <p>La fusée doit rectifier sa trajectoire pour rejoindre la position prévue à 30&nbsp;s. Le <b>vecteur déplacement</b> va de sa position réelle à la position visée&nbsp;: c'est lui que le calculateur utilise pour commander les moteurs.</p>
+          <p>Un vecteur a deux coordonnées&nbsp;: de combien on avance selon x, de combien on monte selon z. On les calcule toujours de la même façon&nbsp;:</p>
+          <p class="formule"><b>arrivée − départ</b></p>
+          <h5>Ensuite, la flèche</h5>
+          <p>La commande <code>plt.quiver</code> dessine une flèche. Elle attend quatre nombres, dans cet ordre&nbsp;:</p>
+          <div class="t-large"><table class="t-gauche"><tbody>
+            <tr><td>1<sup>er</sup> et 2<sup>e</sup></td><td>x et z du <b>point de départ</b> de la flèche</td></tr>
+            <tr><td>3<sup>e</sup> et 4<sup>e</sup></td><td>les deux <b>coordonnées du vecteur</b> (selon x, puis selon z)</td></tr></tbody></table></div>
+          <p>La ligne se termine toujours par <code class="long">angles='xy', scale_units='xy', scale=1</code>, à recopier sans rien changer&nbsp;: la flèche suit alors les graduations du graphique.</p>
+          <div class="exemple"><p>À 0,6&nbsp;s, la balle est en (1,1&nbsp;;&nbsp;0,9). On veut qu'elle rejoigne la position prévue à 0,8&nbsp;s, (1,8&nbsp;;&nbsp;1,23). Son vecteur déplacement a pour coordonnées&nbsp;:</p>
+          <ul><li>selon x&nbsp;: 1,8&nbsp;−&nbsp;1,1&nbsp;=&nbsp;0,7&nbsp;m</li><li>selon z&nbsp;: 1,23&nbsp;−&nbsp;0,9&nbsp;=&nbsp;0,33&nbsp;m</li></ul>
+          <p>Dans le programme, on écrit les soustractions telles quelles&nbsp;: Python fait le calcul.</p>
+          <pre class="essai">import matplotlib.pyplot as plt
+x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+z = [0, 0, 0.80, 1.22, 1.23, 0.86, 0.10]
+plt.plot(x, z, 'b+')
+plt.plot(1.1, 0.9, 'go')
+# de la position réelle à la position prévue
+plt.quiver(1.1, 0.9, 1.8-1.1, 1.23-0.9, angles='xy', scale_units='xy', scale=1)
+plt.show()</pre></div>
+          <div class="a-toi fusee"><p>Repérer le point de départ (position réelle à 20&nbsp;s) et le point d'arrivée (position du tableau à 30&nbsp;s). Représenter le vecteur déplacement que doit suivre la fusée&nbsp;: il part du point rouge et arrive sur la position prévue à 30&nbsp;s.</p>
+          <div class="t-large"><table data-tableau1><caption>Tableau&nbsp;1 — Données d'un lancement réussi</caption></table></div></div>
+          <details><summary>Ça bloque&nbsp;?</summary><ul><li>La flèche part du bon point mais arrive ailleurs&nbsp;: le troisième et le quatrième nombre sont des <b>différences</b>, pas les coordonnées du point d'arrivée.</li><li>Elle est à l'envers&nbsp;: c'est arrivée moins départ, pas le contraire.</li><li>La ligne est longue&nbsp;: vérifie la parenthèse de fin et les guillemets autour de <code>xy</code>.</li></ul></details>
+        </div>
+        <div class="pas" data-tache="q9" data-lecon-liee="l3">
+          <p>La fonction <code>print</code> écrit du texte et des résultats sous le programme. Le texte se met entre guillemets, les calculs non&nbsp;; une virgule les sépare. L'ordinateur calcule avec de tout petits restes&nbsp;: <code>round(nombre, 2)</code> arrondit à 2&nbsp;chiffres après la virgule.</p>
+          <div class="exemple"><p>Les coordonnées du vecteur déplacement de la balle&nbsp;:</p>
+          <pre class="essai">print('sans arrondir :', 1.23-0.9, 'm')
+print('selon x :', round(1.8-1.1, 2), 'm')
+print('selon z :', round(1.23-0.9, 2), 'm')</pre></div>
+          <div class="a-toi fusee"><p>Afficher les deux coordonnées du vecteur déplacement de la fusée, arrondies à 3&nbsp;chiffres après la virgule, avec leur unité.</p></div>
+        </div>
+        <div class="pas" data-tache="cap2"><p>Ton programme trace la trajectoire, la position réelle et le vecteur déplacement. Exécute-le une dernière fois, vérifie le graphique, puis enregistre-le&nbsp;: c'est lui que ton professeur verra.</p><div data-capture-ici></div></div>
+      </div>
+      <div class="programme"><div data-bloc></div></div>
+    </div>
+    <div class="carte plus large"><h4>Pour aller plus loin&nbsp;: vu depuis le centre de la Terre</h4>
+      <p>La Terre tourne sur elle-même. Dans le référentiel géocentrique, le pas de tir de Kourou avance vers l'est à environ 460&nbsp;m·s<sup>−1</sup>, et la fusée posée dessus aussi.</p>
+      <p><label for="d1">Calculer la distance parcourue par le pas de tir en 30&nbsp;s&nbsp;: <input type="text" inputmode="decimal" class="court" id="d1" data-champ="d1" autocomplete="off"> km</label></p>
+      <label for="d2">Pendant ce temps, la fusée monte d'environ 2&nbsp;km. Décrire l'allure de sa trajectoire dans ce référentiel, puis revenir sur ta réponse à la tâche&nbsp;<b data-num="q4"></b>.</label><textarea id="d2" data-champ="d2"></textarea></div>
+  </section>
+
+  <section class="etape" data-envoi><h3>Relire et envoyer</h3></section>
+</template>
+
+<template id="g-tp7">
+  <section class="etape">
+    <h3>Régler le canon et tirer</h3>
+    <div class="docs"><div class="doc"><h4>Le contexte</h4>
+      <p>Cette gravure de 1547 montre les connaissances en balistique (l'étude du mouvement des projectiles) à la fin de la Renaissance. Elles reposent sur l'<i>impetus</i>, une idée née à Alexandrie puis reprise au Moyen Âge pour améliorer les travaux d'Aristote sur le mouvement des corps, et sur ceux d'Albert de Saxe, au XIV<sup>e</sup>&nbsp;siècle. Niccolò Tartaglia, lui, étudie l'artillerie en 1537 dans <i>La Nova Scientia</i>.</p>
+      <p>On étudie ici le tir d'un boulet de canon. Le système étudié est le boulet, dans le référentiel terrestre. On néglige les frottements de l'air.</p></div>
+      <div class="doc"><figure><img src="img/balistique-1547.jpg" width="800" height="512" alt="Gravure ancienne : un canon tire, la trajectoire du projectile est dessinée avec des segments de droite et un arc"><figcaption>Gravure du livre de W.&nbsp;H.&nbsp;Ryff, Nuremberg, 1547. Deutsche Fotothek, domaine public.</figcaption></figure></div></div>
+    <div class="place-canon"></div>
+  </section>
+
+  <section class="etape">
+    <h3>Mesurer, puis calculer des vitesses</h3>
+    <div class="duo">
+      <div class="manip place-canon"></div>
+      <div class="rep">
+        <div class="doc definition"><h4>Définition — Le vecteur déplacement <span class="vec">M<sub>1</sub>M<sub>2</sub></span></h4>
+        <ul><li><b>Direction</b>&nbsp;: la droite (M<sub>1</sub>M<sub>2</sub>)</li><li><b>Sens</b>&nbsp;: celui du mouvement</li><li><b>Norme</b>&nbsp;: la distance entre M<sub>1</sub> et M<sub>2</sub></li></ul></div>
+        <div class="q" data-tache="q1" data-scene><p class="enonce">Mesurer, à l'aide du mètre, la distance entre les points M<sub>3</sub> et M<sub>4</sub>, puis entre les points M<sub>6</sub> et M<sub>7</sub>.</p>
+          <div class="ligne"><label>M<sub>3</sub>M<sub>4</sub> = <input type="text" inputmode="decimal" class="court" data-champ="m34" autocomplete="off" aria-label="Distance M3 M4 en mètres"> m</label><label>M<sub>6</sub>M<sub>7</sub> = <input type="text" inputmode="decimal" class="court" data-champ="m67" autocomplete="off" aria-label="Distance M6 M7 en mètres"> m</label></div></div>
+        <div class="doc definition"><h4>Définition — Le vecteur vitesse moyenne</h4>
+        <p>Entre deux points de la trajectoire, il est colinéaire (parallèle) au vecteur déplacement, et de même sens&nbsp;:</p>
+        <p class="formule"><span class="vec">v<sub>1→2</sub></span> = <span class="frac"><span><span class="vec">M<sub>1</sub>M<sub>2</sub></span></span><span>t<sub>2</sub> − t<sub>1</sub></span></span></p>
+        <p>Sa norme se calcule avec la distance M<sub>1</sub>M<sub>2</sub>, sans flèche&nbsp;:</p>
+        <p class="formule">v<sub>1→2</sub> = <span class="frac"><span>M<sub>1</sub>M<sub>2</sub></span><span>t<sub>2</sub> − t<sub>1</sub></span></span></p></div>
+        <div class="q" data-tache="q2"><p class="enonce">Le boulet laisse un point toutes les 0,1&nbsp;s&nbsp;: t<sub>4</sub> − t<sub>3</sub> = t<sub>7</sub> − t<sub>6</sub> = 0,1&nbsp;s.</p>
+          <label for="q2">Calculer la norme du vecteur vitesse moyenne entre les points M<sub>3</sub> et M<sub>4</sub>, puis entre les points M<sub>6</sub> et M<sub>7</sub>. Écrire les calculs.</label><textarea id="q2" data-champ="q2"></textarea>
+          <div class="ligne"><label>v<sub>3→4</sub> = <input type="text" inputmode="decimal" class="court" data-champ="v34" autocomplete="off" aria-label="Norme de v 3 vers 4"> m·s<sup>−1</sup></label><label>v<sub>6→7</sub> = <input type="text" inputmode="decimal" class="court" data-champ="v67" autocomplete="off" aria-label="Norme de v 6 vers 7"> m·s<sup>−1</sup></label></div></div>
+        <div class="q" data-tache="q3"><p class="enonce">On veut représenter ces deux vecteurs vitesse à l'échelle&nbsp;: <b>2&nbsp;cm pour une vitesse de 10&nbsp;m·s<sup>−1</sup></b>.</p>
+          <label for="q3-7">Calculer la longueur de chaque flèche. Écrire les calculs.</label><textarea id="q3-7" data-champ="q3"></textarea>
+          <div class="ligne"><label>flèche <span class="vec">v<sub>3→4</sub></span>&nbsp;: <input type="text" inputmode="decimal" class="court" data-champ="l34" autocomplete="off" aria-label="Longueur de la flèche v 3 vers 4 en centimètres"> cm</label><label>flèche <span class="vec">v<sub>6→7</sub></span>&nbsp;: <input type="text" inputmode="decimal" class="court" data-champ="l67" autocomplete="off" aria-label="Longueur de la flèche v 6 vers 7 en centimètres"> cm</label></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="etape">
+    <h3>Tracer les vecteurs vitesse</h3>
+    <div class="duo">
+      <div class="manip place-canon"></div>
+      <div class="rep">
+        <div class="doc"><h4>Méthode — tracer un vecteur vitesse</h4><p>Les deux positions sont très proches&nbsp;: 0,1&nbsp;s les sépare. Le vecteur vitesse moyenne entre M<sub>3</sub> et M<sub>4</sub> est donc presque le vecteur vitesse du boulet au point M<sub>3</sub>.</p><ol>
+          <li>La distance réelle entre les deux points&nbsp;: tu l'as mesurée (tâche&nbsp;<b data-num="q1"></b>).</li><li>La norme de la vitesse, puis la longueur de la flèche à l'échelle&nbsp;: tu les as calculées (tâches&nbsp;<b data-num="q2"></b> et&nbsp;<b data-num="q3"></b>).</li>
+          <li>Il reste à tracer la flèche&nbsp;: elle <b>part du premier point</b>, elle est <b>parallèle au déplacement</b>, dans le sens du mouvement, et elle a la longueur calculée, à l'échelle de la règle en cm dessinée en bas.</li></ol></div>
+        <div class="doc" id="rappel-longueurs"><h4>Tes longueurs</h4><p></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="etape">
+    <h3>Décrire l'évolution du vecteur vitesse</h3>
+    <div class="duo">
+      <div class="manip place-canon"></div>
+      <div class="rep">
+        <div class="q" data-tache="q5" data-scene><label for="q5">Décrire l'évolution du vecteur vitesse au cours du temps, à partir des deux vecteurs que tu as tracés.</label><textarea id="q5" data-champ="q5"></textarea></div>
+        <div class="doc definition"><h4>Définition — Mouvement uniforme</h4><p>Un mouvement <b>uniforme</b> correspond à une norme du vecteur vitesse <b>constante</b>.</p></div>
+        <div class="q" data-tache="q6"><p class="enonce">Indiquer si le mouvement du boulet est uniforme.</p>
+          <fieldset data-champ="q6c"><legend class="sr">Le mouvement du boulet est-il uniforme ?</legend><label><input type="radio" value="oui">oui</label><label><input type="radio" value="non">non</label></fieldset>
+          <label for="q6-7">Justifier.</label><textarea id="q6-7" data-champ="q6"></textarea></div>
+        <div class="q" data-tache="q7" data-scene><label for="q7">Cocher «&nbsp;Vecteur vitesse&nbsp;», puis tirer en mode lent. Décrire la <b>direction</b> du vecteur vitesse par rapport à la trajectoire.</label><textarea id="q7" data-champ="q7"></textarea></div>
+        <div class="q" data-tache="q8" data-scene><label for="q8">Décrire l'évolution de la <b>norme</b> du vecteur vitesse, représentée par la longueur de la flèche, du départ du boulet jusqu'au sol.</label><textarea id="q8" data-champ="q8"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="etape">
+    <h3>Trouver la force qui agit sur le boulet</h3>
+    <div class="duo">
+      <div class="manip place-canon"></div>
+      <div class="rep">
+        <div class="doc"><p>Une force modélise l'action d'un objet sur un autre. Le boulet a quitté le canon&nbsp;: chercher ce qui agit encore sur lui.</p></div>
+        <div class="q" data-tache="q9"><p class="enonce">On néglige les frottements de l'air.</p><label for="q9a">Nommer la force qui s'exerce sur le boulet pendant son mouvement.</label><textarea id="q9a" data-champ="q9a"></textarea>
+          <div class="sous-q"><label for="q9b">Décrire l'effet de cette force sur le vecteur vitesse.</label><textarea id="q9b" data-champ="q9b"></textarea></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="etape">
+    <h3>Calculer et tracer les vecteurs vitesse avec Python</h3>
+    <p>Python va calculer et tracer en quelques lignes ce que tu as fait à la main. Comme pour la fusée, tu complètes un seul programme, petit à petit, et l'<b>exemple</b> est toujours le lancer de balle.</p>
+    <div class="atelier" data-atelier="tp7">
+      <div class="lecture">
+        <div class="pas" data-tache="lire" data-lecon-liee="l5">
+          <p>Le programme de départ est déjà écrit. Tu connais presque toutes ses lignes&nbsp;: elles ressemblent à celles du programme de la fusée.</p>
+          <div class="a-toi"><p>Exécuter le programme tel quel, sans rien changer.</p>
+          <label for="qexp"><b>Expliquer ce que fait ce programme, partie par partie.</b></label><textarea id="qexp" data-champ="qexp"></textarea></div>
+        </div>
+        <div class="pas" data-tache="q10" data-lecon-liee="l4 l11">
+          <p>C'est le gros exercice de cette partie. Le but&nbsp;: faire calculer à Python le vecteur vitesse du boulet entre M<sub>3</sub> et M<sub>4</sub>, d'abord ses deux coordonnées, puis sa norme.</p>
+          <h5>Prendre un élément d'une liste</h5>
+          <p>Chaque valeur d'une liste a un numéro, son <b>indice</b>. Python compte à partir de <b>0</b>&nbsp;: <code>x[0]</code> est la première valeur. Ça tombe bien&nbsp;: la position M<sub>3</sub> est à l'indice&nbsp;3, et M<sub>4</sub> à l'indice&nbsp;4.</p>
+          <div class="exemple"><p>Les positions de la balle, toutes les 0,2&nbsp;s. De combien avance-t-elle entre les indices 2 et 3&nbsp;? De x[2]&nbsp;=&nbsp;0,6&nbsp;m à x[3]&nbsp;=&nbsp;1,2&nbsp;m.</p>
+          <div class="t-large"><table data-balle="indices"></table></div>
+          <pre class="essai">x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+print(x[0])
+print(x[3])
+print('elle avance de', x[3] - x[2], 'm')</pre></div>
+          <h5>Calculer les deux coordonnées de la vitesse</h5>
+          <p>Le vecteur vitesse moyenne, c'est le vecteur déplacement divisé par la durée. Un vecteur a deux coordonnées&nbsp;: il y a donc deux calculs, un selon x et un selon z. Entre M<sub>3</sub> et M<sub>4</sub>&nbsp;:</p>
+          <p class="formule deux"><span>v<sub>x&nbsp;3→4</sub> = <span class="frac"><span>x<sub>4</sub> − x<sub>3</sub></span><span>t<sub>4</sub> − t<sub>3</sub></span></span></span> <span>v<sub>z&nbsp;3→4</sub> = <span class="frac"><span>z<sub>4</sub> − z<sub>3</sub></span><span>t<sub>4</sub> − t<sub>3</sub></span></span></span></p>
+          <p>La durée t<sub>4</sub> − t<sub>3</sub> vaut 0,10&nbsp;s&nbsp;: c'est la variable <code>dt</code> du programme. Attention, Python divise avant de soustraire&nbsp;: il faut des <b>parenthèses</b> autour de la soustraction.</p>
+          <div class="exemple"><p>La vitesse de la balle entre les indices 2 et 3. Son nom dans le programme&nbsp;: <code>vx23</code> selon x, <code>vz23</code> selon z.</p>
+          <pre class="essai">x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+z = [0, 0, 0.80, 1.22, 1.23, 0.86, 0.10]
+dt = 0.2
+
+vx23 = (x[3] - x[2]) / dt
+vz23 = (z[3] - z[2]) / dt
+print('selon x :', round(vx23, 1), 'm/s')
+print('selon z :', round(vz23, 1), 'm/s')</pre></div>
+          <h5>Calculer la norme</h5>
+          <p>Les deux coordonnées sont les côtés d'un triangle rectangle, et la norme est son hypoténuse. D'après le théorème de Pythagore&nbsp;:</p>
+          <p class="formule">v<sub>3→4</sub> = <span class="rac"><span class="sr">racine carrée de </span><span class="sous">v<sub>x&nbsp;3→4</sub><sup>2</sup> + v<sub>z&nbsp;3→4</sub><sup>2</sup></span></span></p>
+          <p>En Python, <code>**2</code> veut dire «&nbsp;au carré&nbsp;». La racine carrée s'écrit <code>sqrt(…)</code>, de l'anglais <i>square root</i>. Cette fonction se trouve dans la bibliothèque <code>math</code>&nbsp;: il faut la charger, tout en haut du programme.</p>
+          <div class="exemple"><p>La norme de la vitesse de la balle, avec les coordonnées 3,0 et 2,1&nbsp;m·s<sup>−1</sup> trouvées juste avant.</p>
+          <pre class="essai">from math import sqrt
+
+vx23 = 3.0
+vz23 = 2.1
+v23 = sqrt(vx23**2 + vz23**2)
+print('norme :', round(v23, 1), 'm/s')</pre></div>
+          <div class="a-toi boulet"><ol>
+            <li>Remplacer les <code>...</code> du programme pour calculer <code>vx34</code> et <code>vz34</code>, avec les listes <code>x</code> et <code>z</code> et la durée <code>dt</code>.</li>
+            <li>Charger <code>sqrt</code> tout en haut, puis calculer la norme <code>v34</code>.</li>
+            <li>Afficher les trois valeurs, chacune avec un texte et son unité, arrondies à 1&nbsp;chiffre après la virgule.</li>
+            <li>Comparer la norme à celle que tu as calculée à la main, à la tâche&nbsp;<b data-num="q2"></b>.</li></ol></div>
+          <details><summary>Ça bloque&nbsp;?</summary><ul><li><b>Les valeurs sont énormes ou négatives</b>&nbsp;: regarde les parenthèses, puis l'ordre de la soustraction. C'est arrivée moins départ.</li><li><b><code>name 'sqrt' is not defined</code></b>&nbsp;: la ligne qui charge <code>sqrt</code> manque, ou elle est placée trop bas.</li><li><b>La norme est fausse</b>&nbsp;: as-tu écrit <code>**2</code> deux fois, et le signe + à l'intérieur des parenthèses de <code>sqrt</code>&nbsp;?</li></ul></details>
+        </div>
+        <div class="pas" data-tache="q11" data-lecon-liee="l9">
+          <p>Tu connais déjà <code>plt.quiver</code>, qui dessine une flèche&nbsp;: d'abord le point de départ, ensuite les deux coordonnées du vecteur. Ici, le vecteur est une vitesse. Il faut donc une échelle, comme sur ton tracé à la main.</p>
+          <p>Avec <code>scale=20</code>, une vitesse de 10&nbsp;m·s<sup>−1</sup> est représentée par 0,5&nbsp;m sur le graphique. La flèche s'arrête <b>avant</b> le point suivant, et c'est voulu&nbsp;: un vecteur vitesse n'est pas un vecteur déplacement, il ne relie pas deux positions.</p>
+          <div class="exemple"><p>Le vecteur vitesse de la balle, tracé à partir de sa position d'indice&nbsp;2.</p>
+          <pre class="essai">import matplotlib.pyplot as plt
+x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+z = [0, 0, 0.80, 1.22, 1.23, 0.86, 0.10]
+plt.plot(x, z, 'b+')
+plt.axis('equal')
+vx23 = 3.0
+vz23 = 2.1
+plt.quiver(x[2], z[2], vx23, vz23, color='green', angles='xy', scale_units='xy', scale=10)
+plt.show()</pre></div>
+          <div class="a-toi boulet"><p>Tracer le vecteur vitesse du boulet&nbsp;: il part de M<sub>3</sub> et a pour coordonnées <code>vx34</code> et <code>vz34</code>. Terminer la ligne par <code>angles='xy', scale_units='xy', scale=20</code>.</p></div>
+        </div>
+        <div class="pas" data-tache="q12">
+          <p>Refaire ce calcul pour chaque point serait long. Une <b>boucle</b> répète les lignes décalées vers la droite. Avec <code>for i in range(4):</code>, le nombre <code>i</code> vaut 0, puis 1, 2 et 3.</p>
+          <div class="exemple"><p>De combien la balle avance à chaque fois&nbsp;: 7&nbsp;positions, donc 6&nbsp;déplacements.</p>
+          <pre class="essai">x = [0, 0, 0.6, 1.2, 1.8, 2.4, 3.0]
+for i in range(6):
+    print('de', i, 'à', i+1, ':', round(x[i+1] - x[i], 1), 'm')</pre></div>
+          <div class="a-toi boulet"><p>La boucle est déjà écrite. Elle reprend tes calculs, avec <code>i</code> et <code>i+1</code> à la place de 3 et 4. Il y a 11&nbsp;positions, donc 10&nbsp;vecteurs.</p>
+          <div data-boucle></div>
+          <label for="q12"><b>Décrire ce qui change d'une flèche à l'autre, selon x et selon z.</b></label><textarea id="q12" data-champ="q12"></textarea></div>
+        </div>
+      </div>
+      <div class="programme"><div data-bloc></div></div>
+    </div>
+    <div class="carte plus large"><h4>Pour aller plus loin&nbsp;: toucher la cible</h4>
+      <p>Tout est libre&nbsp;: hauteur, angle et vitesse. Toucher la cible posée à 20&nbsp;m, puis chercher un deuxième réglage qui la touche aussi. À hauteur 0&nbsp;m, chercher l'angle qui envoie le boulet le plus loin.</p>
+      <div id="canon-libre"></div>
+      <label for="d3">Tes réglages et tes remarques</label><textarea id="d3" data-champ="d3"></textarea></div>
+  </section>
+
+  <section class="etape" data-envoi><h3>Relire et envoyer</h3></section>
+</template>
+
+<template id="g-python">
+  <div class="tp-tete"><h2>Python pas à pas</h2><p class="but">Jamais fait de Python, ou presque&nbsp;? Commence ici. Onze leçons courtes&nbsp;: un exemple à modifier, quelques questions à valider une par une, puis un exercice. Rien n'est noté, et tu peux y revenir pendant les TP. Ton professeur voit les leçons que tu as travaillées&nbsp;: ça l'aide à t'aider.</p></div>
+  <ol class="etapes" id="lecons-nav"></ol>
+
+  <section class="carte lecon" data-lecon="l1"><h4></h4>
+    <p>Un programme est une suite d'ordres, un par ligne. <code>print(…)</code> veut dire «&nbsp;affiche&nbsp;». Un texte se met entre guillemets&nbsp;; un calcul, non.</p>
+    <pre class="essai">print('Bonjour')
+print(8 * 7)</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Écris un programme qui affiche le mot <code>Départ</code>, puis, sur la ligne d'après, le résultat de 12&nbsp;×&nbsp;5. La multiplication s'écrit <code>*</code>.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l2"><h4></h4>
+    <p>Une <b>variable</b> est une boîte avec un nom. <code>masse = 3</code> range 3 dans la boîte <code>masse</code>. Le signe <code>=</code> se lit «&nbsp;reçoit&nbsp;».</p>
+    <p>Un nombre à virgule s'écrit avec un <b>point</b>&nbsp;: 1,5 devient <code>1.5</code>. Un nom de variable n'a ni espace ni accent.</p>
+    <pre class="essai">longueur = 4
+largeur = 1.5
+aire = longueur * largeur
+print(aire)</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Range 7,5 dans <code>distance</code> et 2,5 dans <code>duree</code>. Calcule <code>vitesse</code>&nbsp;: la distance divisée par la durée (<code>/</code>). Affiche <code>vitesse</code>.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l3"><h4></h4>
+    <p>L'ordinateur calcule avec des 0 et des 1&nbsp;: il laisse parfois de tout petits restes. <code>round(nombre, 1)</code> arrondit au plus proche, avec 1&nbsp;chiffre après la virgule.</p>
+    <pre class="essai">print(0.1 + 0.2)
+print(round(0.1 + 0.2, 1))</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Affiche le résultat de 7,3&nbsp;−&nbsp;2,1, puis le même arrondi à 1&nbsp;chiffre après la virgule.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l4"><h4></h4>
+    <p>Une <b>liste</b> garde plusieurs valeurs dans l'ordre&nbsp;: crochets autour, virgules entre les valeurs. Chaque valeur a un numéro, son <b>indice</b>, et on compte à partir de <b>0</b>. <code>len(liste)</code> donne le nombre de valeurs.</p>
+    <pre class="essai">temperature = [12.5, 14, 17.2]
+print(temperature[0])
+print(temperature[2])
+print(len(temperature))</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Crée la liste <code>hauteur</code> avec les valeurs 0&nbsp;; 1,2&nbsp;; 1,9 et 2,1. Affiche la deuxième valeur en utilisant son indice.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l5"><h4></h4>
+    <p>Les graphiques se font avec une boîte à outils, la <b>bibliothèque</b> <code>matplotlib</code>. La première ligne la charge. <code>plt.plot</code> place les points&nbsp;: d'abord la liste des abscisses, ensuite celle des ordonnées. <code>plt.show()</code> affiche le tout.</p>
+    <p>Les deux listes doivent avoir le même nombre de valeurs&nbsp;: sinon, Python s'arrête sur une erreur.</p>
+    <pre class="essai">import matplotlib.pyplot as plt
+x = [0, 1, 2, 3]
+z = [0, 2, 3, 3.5]
+plt.plot(x, z, 'b+')
+plt.show()</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Trace les points (0&nbsp;;&nbsp;5), (1&nbsp;;&nbsp;4,8), (2&nbsp;;&nbsp;4,2) et (3&nbsp;;&nbsp;3,2). Range les abscisses dans <code>x</code> et les ordonnées dans <code>z</code>.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l6"><h4></h4>
+    <p>Le petit code entre guillemets règle la couleur, la forme du point et le trait.</p>
+    <div class="t-large"><table class="t-gauche"><thead><tr><th scope="col">Couleur</th><th scope="col">Point</th><th scope="col">Trait</th></tr></thead><tbody><tr><td><code>b</code> bleu</td><td><code>+</code> croix</td><td><code>-</code> trait plein</td></tr><tr><td><code>r</code> rouge</td><td><code>o</code> rond</td><td><code>--</code> pointillés</td></tr><tr><td><code>g</code> vert</td><td><code>x</code> croix penchée</td><td>rien&nbsp;: pas de trait</td></tr></tbody></table></div>
+    <div data-minis></div>
+    <div class="a-toi"><p>Change une seule chose dans ce programme pour obtenir des ronds rouges reliés par des pointillés.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l7"><h4></h4>
+    <p>Un graphique sans nom d'axe ni unité ne veut rien dire. <code>plt.xlabel('…')</code> nomme l'axe horizontal, <code>plt.ylabel('…')</code> l'axe vertical. Ces lignes se placent <b>avant</b> <code>plt.show()</code>.</p>
+    <pre class="essai">import matplotlib.pyplot as plt
+plt.plot([0, 10, 20], [18, 25, 31], 'ro')
+plt.xlabel('temps (min)')
+plt.ylabel('température (°C)')
+plt.show()</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Ajoute les noms des axes&nbsp;: <code>x (m)</code> à l'horizontale, <code>z (m)</code> à la verticale.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l8"><h4></h4>
+    <p>On peut écrire plusieurs <code>plt.plot</code>&nbsp;: tout s'ajoute sur la même figure, jusqu'à <code>plt.show()</code>. Pour un seul point, on donne deux nombres au lieu de deux listes.</p>
+    <div data-minis></div>
+    <div class="a-toi"><p>Ajoute au graphique un rond vert au point (3&nbsp;;&nbsp;2).</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l9"><h4></h4>
+    <p><code>plt.quiver</code> dessine un vecteur. Quatre nombres&nbsp;: le point de départ (x, z), puis les coordonnées du vecteur (de combien il avance, de combien il monte). La fin de la ligne se recopie sans rien changer.</p>
+    <pre class="essai">import matplotlib.pyplot as plt
+plt.quiver(0, 0, 4, 1, angles='xy', scale_units='xy', scale=1)
+plt.axis([-1, 6, -1, 5])
+plt.show()</pre>
+    <div data-minis></div>
+    <div class="a-toi"><p>Trace le vecteur qui part du point (1&nbsp;;&nbsp;1), avance de 3 et monte de 2.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l10"><h4></h4>
+    <p>Une erreur n'est pas grave&nbsp;: Python dit à quelle ligne il s'est arrêté, et pourquoi. Corrige une seule chose, exécute, puis lis le message suivant.</p>
+    <div class="t-large"><table class="t-gauche"><thead><tr><th scope="col">Python écrit</th><th scope="col">Cherche</th></tr></thead><tbody><tr><td><code>SyntaxError</code></td><td>une parenthèse, un crochet, un guillemet ou une virgule qui manque</td></tr><tr><td><code>NameError</code></td><td>un nom mal écrit, ou une variable jamais créée</td></tr><tr><td><code>ValueError</code></td><td>deux listes qui n'ont pas le même nombre de valeurs</td></tr></tbody></table></div>
+    <div data-minis></div>
+    <div class="a-toi"><p>Ce programme contient trois erreurs. Répare-le jusqu'à voir le graphique.</p></div><div data-exo></div></section>
+
+  <section class="carte lecon" data-lecon="l11"><h4></h4>
+    <p><code>**2</code> met un nombre au carré. La racine carrée s'écrit <code>sqrt(…)</code>. Cette fonction n'est pas chargée au départ&nbsp;: elle se trouve dans la bibliothèque <code>math</code>, et la première ligne va la chercher.</p>
+    <pre class="essai">from math import sqrt
+print(5**2)
+print(sqrt(49))
+print(sqrt(3**2 + 4**2))</pre>
+    <p>C'est ce qu'il faut pour calculer la <b>norme</b> d'un vecteur, c'est-à-dire sa longueur, à partir de ses deux coordonnées, avec le théorème de Pythagore. Pour un vecteur vitesse, la norme est la valeur de la vitesse, en m·s<sup>−1</sup>.</p>
+    <div data-minis></div>
+    <div class="a-toi"><p>Un vecteur vitesse a pour coordonnées 6 et 8, en m·s<sup>−1</sup>. Calcule sa norme avec <code>sqrt</code>, range-la dans la variable <code>norme</code>, puis affiche-la.</p></div><div data-exo></div></section>
+</template>
+
+<dialog id="memo" aria-labelledby="memo-t"><div class="dlg">
+  <h2 id="memo-t" style="font-size:24px;margin-bottom:12px">Mémo Python</h2>
+  <div class="t-large"><table class="t-gauche"><thead><tr><th scope="col">Pour…</th><th scope="col">On écrit</th></tr></thead><tbody>
+    <tr><td>afficher</td><td><code>print('v =', v, 'm/s')</code></td></tr>
+    <tr><td>un nombre à virgule</td><td><code>1.5</code> (un point)</td></tr>
+    <tr><td>calculer</td><td><code>+ - * /</code>, au carré <code>**2</code></td></tr>
+    <tr><td>calculer une racine carrée</td><td><code>from math import sqrt</code> tout en haut, puis <code>sqrt(49)</code></td></tr>
+    <tr><td>arrondir à 2 chiffres après la virgule</td><td><code>round(v, 2)</code></td></tr>
+    <tr><td>faire une liste</td><td><code>x = [0, 1.5, 3]</code></td></tr>
+    <tr><td>prendre la première valeur</td><td><code>x[0]</code></td></tr>
+    <tr><td>dessiner une flèche</td><td><code>plt.quiver(1, 1, 3, 2, angles='xy', scale_units='xy', scale=1)</code><br>départ (1&nbsp;;&nbsp;1), puis avance de 3 et monte de 2. Pour une vitesse, changer <code>scale</code>.</td></tr>
+    <tr><td>charger les graphiques</td><td><code>import matplotlib.pyplot as plt</code></td></tr>
+    <tr><td>placer des points</td><td><code>plt.plot(x, z, 'b+')</code></td></tr>
+    <tr><td>nommer un axe</td><td><code>plt.xlabel('x (m)')</code></td></tr>
+    <tr><td>afficher la figure</td><td><code>plt.show()</code>, en dernier</td></tr>
+  </tbody></table></div>
+  <form method="dialog"><button class="btn fort">Fermer</button></form>
+</div></dialog>
+
+<script src="../../assets/js/progression.js?v=37"></script>
+<script src="../../assets/js/prof-api.js?v=5"></script>
+<script src="cle-publique.js"></script>
+<script src="ppp-bareme.js?v=1"></script>
+<script src="ppp-commun.js?v=1"></script>
+<script src="ppp-exemple.js?v=1"></script>
+<script src="ppp-scenes.js?v=1"></script>
+<script src="ppp-trousse.js?v=1"></script>
+<script src="ppp-canon.js?v=1"></script>
+<script src="ppp-python.js?v=1"></script>
+<script src="ppp-checks.js?v=1"></script>
+<script src="ppp-minis.js?v=1"></script>
+<script src="ppp-page.js?v=1"></script>
+</body>
+</html>

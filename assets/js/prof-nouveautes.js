@@ -23,6 +23,31 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 27,
+    date: '2027-01-02',
+    espaces: ['pc2'],
+    titre: 'Physique-chimie 2nde : deux TP de mouvement en ligne',
+    points: [
+      {
+        titre: '🚀 Une fusée, puis un canon',
+        texte: 'L’élève pointe un décollage, tire au canon, mesure des vitesses, puis trace tout avec Python, pas à pas. Les liens sont dans le chapitre « Décrire le mouvement ». Pour l’instant, l’envoi et la correction sont réservés aux classes de Loïc.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>TP6 : trajectoire d’une fusée</span><span class="nv-puce">en ligne</span></div>' +
+            '<div class="nv-ligne"><span>TP7 : un tir au canon</span><span class="nv-puce">en ligne</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '👀 À essayer sans compte',
+        texte: 'Une version de démonstration : tout s’essaie, rien ne s’enregistre.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Point par point</span><a class="nv-bouton" href="../outils/point-par-point/?demo" target="_blank" rel="noopener">Essayer →</a></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 26,
     date: '2027-01-02',
     espaces: ['es1'],

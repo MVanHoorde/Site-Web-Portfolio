@@ -46,8 +46,8 @@
 > | TP4 | Transformation chimique | T1-C2 |
 > | TP5 | Panique à la rentrée | T1-C1 |
 > | TP6 | Quantité de matière | T1-C4 |
-> | TP7 | Trajectoire de la fusée Ariane | T2-C1 |
-> | TP8 | Un tir au canon | T2-C1 |
+> | TP7 → **TP6** | Trajectoire d'une fusée | T2-C1 — en ligne depuis « Point par point » (`outils/point-par-point/`), feuille encore numérotée 7 |
+> | TP8 → **TP7** | Un tir au canon | T2-C1 — idem, feuille encore numérotée 8 |
 > | TP9 | La verrerie au laboratoire | T1-C5 |
 > | TP10 | Dosage par étalonnage | T1-C5 |
 > | TP11 | Échelle de teintes | T1-C5 |
@@ -255,6 +255,9 @@
   vecteurs MVTVC5, unités MVTUN3, bilan MVTBN6 — en base, liens sur la page, QR sur la fiche
   et le diaporama. Journaux : `_quiz/kahoot/journal-modifs/kh-pc2-mvt-*.md`.
 - Diaporama ouvert et exporté par PowerPoint le 25/11 (30 diapositives) ; `mesurer_cadres.ps1` pas lancé.
+- 🆕 **TP6 et TP7 en ligne : « Point par point »** (29/12), `outils/point-par-point/` — validés par Loïc et en ligne le 02/01/2027 ;
+  070 à exécuter pour ouvrir les envois. Démonstration sans compte : `?demo`. Couvre la capacité numérique « vecteurs vitesse en Python » (E6 de l'audit du 04/12). ⏳ Le numéro
+  TP6 est aussi celui de « Quantité de matière » (T1-C4) : renumérotage plus tard (Loïc, 02/01/2027).
 - ⏳ **Restent** : Kahoot « La chronophotographie » à transmettre ; audit des quiz ;
   image du bateau de Galilée (Loïc) ; sens du mouvement de l'ex. 4 ; licences des images
   de la source PPTX.

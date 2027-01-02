@@ -1,0 +1,429 @@
+/* « Point par point » — TP6 et TP7 de physique-chimie, 2nde.
+   Papier du site (style.css) + trait de graphique. Cible : iPad. */
+:root{
+  --encre:#17233c;--encre2:#46526b;--papier:#f3f1ea;--blanc:#fff;--filet:#cfc9b8;--filet2:#e4dfd1;
+  --bleu:#1f5fbf;--bleu-clair:#e8f0fb;--carmin:#8f2d2b;--vert:#1c7a4a;--vert-clair:#e6f3ec;--ambre:#8a5200;--ambre-clair:#fbf1df;
+  --titre:'Space Grotesk','Inter',system-ui,sans-serif;--texte:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{position:relative;margin:0;background:var(--papier);color:var(--encre);font:400 17px/1.6 var(--texte)}
+h1,h2,h3,h4{font-family:var(--titre);line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+a{color:var(--bleu)}
+code,pre{font-family:var(--mono);font-size:.93em}
+code{background:#eceae1;border-radius:4px;padding:.08em .35em;white-space:nowrap}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* --- en-tête : du papier millimétré --- */
+.entete{background-color:#fff;border-bottom:2px solid var(--encre);
+  background-image:linear-gradient(#e7eef8 1px,transparent 1px),linear-gradient(90deg,#e7eef8 1px,transparent 1px),linear-gradient(#cfdcf0 1px,transparent 1px),linear-gradient(90deg,#cfdcf0 1px,transparent 1px);
+  background-size:8px 8px,8px 8px,40px 40px,40px 40px}
+.entete-in{max-width:1240px;margin:0 auto;padding:22px 20px 18px}
+.entete .retour{font-size:15px;background:#fff;padding:2px 6px}
+.entete h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.02em;margin:10px 0 4px}
+.entete h1 span,.entete .sous{background:#fff;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone;margin-left:-6px}
+.entete .sous{font-size:18px;width:fit-content;color:var(--encre2)}
+
+.nav{position:sticky;top:0;z-index:20;background:var(--encre);color:#fff}
+.nav-in{max-width:1240px;margin:0 auto;padding:6px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nav button{font:600 16px var(--titre);color:#fff;background:none;border:0;min-height:44px;padding:0 14px;border-radius:6px;cursor:pointer}
+.nav button[aria-current=page]{background:#fff;color:var(--encre)}
+.nav button:focus-visible{outline-color:#fff}
+.nav .droite{margin-left:auto;display:flex;align-items:center;gap:8px}
+#voyant{font-size:14px;color:#cdd6e6}
+#voyant[data-etat=echec]{background:var(--carmin);color:#fff;padding:4px 10px;border-radius:6px}
+
+main{max-width:1240px;margin:0 auto;padding:26px 20px 90px}
+.bandeau{background:var(--ambre-clair);border:1px solid #e3c994;border-radius:8px;padding:12px 16px;margin:0 0 20px}
+.bandeau p:last-child{margin:0}
+
+/* --- la porte --- */
+.porte{max-width:560px;margin:28px auto;background:#fff;border:1px solid var(--filet);border-radius:10px;padding:26px}
+.porte h2{font-size:25px;margin-bottom:10px}
+.porte label{display:block;font-weight:600;margin:0 0 14px}
+.porte input{margin-top:4px;width:100%}
+.porte .btn{margin-right:8px}
+
+/* --- ma fiche : comme dans le TP d'enseignement scientifique --- */
+.fiche{background:#fff;border:1.5px solid var(--bleu);border-radius:8px;padding:16px 20px;margin:16px 0}
+.fiche h3{font-size:19px;margin-bottom:6px}
+.fiche-champs{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:12px}
+.fiche-champs label{font-weight:600;flex:1 1 220px;max-width:340px}
+.fiche-champs input{display:block;width:100%;margin-top:4px}
+.fiche-sur{font-size:14.5px;color:var(--encre2);margin:10px 0 0;max-width:85ch}
+.fiche.faite{border:1px solid var(--filet);padding:6px 8px 6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.fiche.faite h3{font-size:16px;margin:0}
+.fiche-ok{margin:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.fiche-ok .btn{margin-left:auto;font-size:15px}
+
+/* --- le chemin : les parties (A, B, C), puis les tâches numérotées --- */
+.tp-tete h2{font-size:32px;letter-spacing:-.01em}
+.tp-tete .but{color:var(--encre2);max-width:68ch;margin-top:6px}
+.etapes,.parties,.chemin{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.etapes{margin:14px 0 22px}
+.etapes button{font:500 15px var(--titre);color:var(--encre);background:#fff;border:1px solid var(--filet);border-radius:6px;min-height:44px;padding:0 13px;cursor:pointer}
+.etapes button b{color:var(--bleu);margin-right:5px}
+.etapes .fait::after{content:' ✓';color:var(--vert);font-weight:700}
+.tete-chemin{margin:18px 0 22px;scroll-margin-top:66px}
+.parties button{display:flex;align-items:center;gap:6px;font:600 15.5px var(--titre);color:var(--encre);background:#fff;border:1px solid var(--filet);border-radius:8px 8px 0 0;border-bottom-width:3px;min-height:48px;padding:0 9px 0 7px;cursor:pointer}
+.parties .compte{font:500 13px var(--texte);color:var(--encre2)}
+.parties .fait .compte{color:var(--vert);font-weight:600}
+.parties .ici{border-bottom-color:var(--bleu)}
+.parties [aria-current=step]{background:var(--encre);border-color:var(--encre);color:#fff}
+.parties [aria-current=step] .compte{color:#cdd6e6}
+.lettre{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:5px;background:var(--encre);color:#fff;font:700 15px var(--titre)}
+.parties [aria-current=step] .lettre{background:#fff;color:var(--encre)}
+.chemin{background:#fff;border:1px solid var(--filet);border-top:3px solid var(--encre);border-radius:0 0 8px 8px;padding:10px;gap:4px}
+.chemin li{display:flex;align-items:center}
+.chemin li+li::before{content:'';width:10px;height:2px;background:var(--filet);margin-right:4px}
+.chemin button{display:flex;align-items:center;gap:8px;text-align:left;min-height:48px;padding:3px 12px 3px 6px;border:1.5px dashed var(--filet);border-radius:24px;background:#fff;color:var(--encre2);cursor:pointer;font:600 15px/1.15 var(--titre)}
+.chemin .mots{display:grid}
+.chemin small{font:500 12.5px var(--texte);color:var(--encre2)}
+.n{display:inline-grid;place-items:center;flex:none;min-width:32px;height:32px;padding:0 5px;border-radius:16px;background:#eceae1;color:var(--encre2);font:700 16px var(--titre);font-variant-numeric:tabular-nums}
+.chemin .fait button{border:1.5px solid #a8d3bb;color:var(--encre)}
+.fait>.n,.fait .tache-tete .n,.chemin .fait .n{background:var(--vert);color:#fff}
+.chemin .fait small{color:var(--vert)}
+.chemin .maintenant button{border:2px solid var(--bleu);background:var(--bleu-clair);color:var(--encre)}
+.chemin .maintenant .n,.maintenant .tache-tete .n,.guide .n{background:var(--bleu);color:#fff}
+.chemin .maintenant small{color:var(--bleu);font-weight:700}
+.chemin .ici button{border:2px solid #8fb0de;background:#fff;color:var(--encre)}
+.chemin .ici .n{background:#d5e4fa;color:var(--encre)}
+.chemin .ici small{color:var(--bleu);font-weight:600}
+.ailleurs{background:var(--bleu-clair);border:1px solid #b9cdec;border-radius:8px;padding:6px 8px 6px 14px;margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font-weight:600}
+.etape>h3{font-size:25px;margin:0 0 14px}
+.etape>h3 .lettre{min-width:34px;height:34px;font-size:20px;vertical-align:3px;margin-right:4px}
+.etape>*{max-width:80ch}
+.etape>.large,.etape>.atelier,.etape>.place-canon,.etape>.docs,.etape>.duo,.etape>.bandeau,.etape>.fiche,.etape>[data-bilan]{max-width:none}
+.suite{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--filet)}
+.suite-dire{flex:1 1 100%;margin:0;font-weight:600}
+.suite .fort{margin-left:auto}
+
+.doc,.carte{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:18px 20px;margin:0 0 18px}
+.doc h4,.carte h4{font-size:18px;margin-bottom:8px}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+figure{margin:0}
+figure img{max-width:100%;height:auto;display:block;border-radius:4px}
+figure.etroite img{max-height:330px}
+figcaption,.legende{font-size:14.5px;color:var(--encre2);margin-top:8px}
+
+/* la figure 1 du TP6 : le tableau tient dans le ciel du dessin, ou dessous
+   quand la place manque */
+.vol{container-type:inline-size}
+.vol-cadre>img{width:100%;height:auto;display:block;border-radius:6px}
+.vol-table{overflow-x:auto;margin-top:10px}
+.vol-table table{font-size:15px;border:0;background:none}
+.vol-table caption{font:700 16px var(--titre);color:var(--encre)}
+.vol-table th,.vol-table td{border:0;border-bottom:1px solid #d9dfee;background:none;padding:5px 8px;white-space:nowrap}
+.vol-table thead th{font:600 14px var(--texte);color:#4b2e83;border-bottom:2px solid #6a4ab0}
+.vol-table tr:last-child>*{border-bottom:0}
+.vol-table th:nth-child(3),.vol-table td:nth-child(3){text-align:left;white-space:normal;min-width:10em}
+.vol-table tbody th{color:#4b2e83;font-weight:700}
+@container (min-width:960px){
+  .vol-cadre{position:relative}
+  .vol-table{position:absolute;left:29.2%;right:13.4%;top:32.6%;margin:0;overflow:visible;background:rgba(255,255,255,.93);border-radius:8px;padding:8px 10px 4px}
+  .vol-table table{font-size:clamp(13px,1.28cqw,15px)}
+  .vol-table th,.vol-table td{padding:clamp(1.5px,.32cqw,4.5px) 8px}
+  .vol-table caption{padding-bottom:2px}
+}
+
+/* un passage à retrouver : du faux texte, flouté */
+.flou{filter:blur(5px);-webkit-user-select:none;user-select:none;background:rgba(23,35,60,.1);border-radius:4px;padding:0 4px}
+.definition{background:var(--bleu-clair);border-color:#b9cdec}
+
+/* --- l'exemple : toujours le lancer de balle (ppp-exemple.js) --- */
+.exemple{background:#fdf6e6;border:1px solid #e3c994;border-radius:8px;padding:0 16px 14px;margin:16px 0;overflow:hidden}
+.exemple-titre{display:flex;align-items:center;gap:10px;margin:0 -16px 12px;padding:7px 16px;background:#f7e6c0;font:600 15.5px var(--titre);color:#5f3a00}
+.exemple-titre b{background:#8a5200;color:#fff;border-radius:4px;padding:2px 10px}
+.exemple>:last-child{margin-bottom:0}
+.exemple .essai{background:#fff}
+.balle svg{display:block;width:100%;max-width:430px;height:auto;margin:0 auto 12px;border-radius:6px}
+td.double{background:#fbe7b8}
+/* un tableau de valeurs tient dans la colonne de la leçon, sans défiler */
+.lecture table[data-tableau1],.lecture table[data-balle]{font-size:15px}
+.lecture [data-tableau1] :is(th,td),.lecture [data-balle] :is(th,td){padding:5px 4px;text-align:center;white-space:nowrap}
+.lecture [data-tableau1] th,.lecture [data-balle] th{font-size:14px;padding:5px 6px}
+.fenetre-exemple{max-width:880px}
+.fenetre-exemple .dlg{padding:0 24px 22px}
+.fenetre-exemple .exemple-titre{margin:0 -24px 16px;padding:9px 24px}
+.fenetre-exemple h2{font-size:24px;margin-bottom:12px}
+.cote{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:12px}
+.cote ol{margin:0 0 14px;padding-left:1.3em}
+.cote li{margin-bottom:8px}
+.fin{font-weight:600;background:var(--bleu-clair);border-radius:6px;padding:10px 12px}
+
+/* --- questions --- */
+.q{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:16px 20px 18px;margin:0 0 16px}
+.tache-tete{display:flex;align-items:center;gap:10px;margin-bottom:10px;scroll-margin-top:80px}
+.tache-tete:focus{outline:none}
+.tache-tete h4{font-size:17px;flex:1;margin:0!important}
+.chip{font:600 13.5px var(--texte);color:var(--encre2);white-space:nowrap}
+.fait>.tache-tete .chip{color:var(--vert)}
+.maintenant>.tache-tete .chip{background:var(--bleu);color:#fff;border-radius:12px;padding:2px 11px}
+.q,.pas{scroll-margin-top:80px}
+.q.maintenant,.pas.maintenant{border:2px solid var(--bleu)}
+.q.ensuite{border-style:dashed;background:#fdfcf8}
+.q label,.q .enonce{display:block;font-weight:500;margin-bottom:8px}
+.q .sous-q{margin-top:14px}
+input[type=text],input[type=password],textarea{font:400 17px/1.5 var(--texte);color:var(--encre);background:#fff;border:1.5px solid #9aa3b5;border-radius:6px;padding:9px 11px;min-height:46px}
+textarea{width:100%;min-height:92px;resize:vertical;display:block}
+input.court{width:7.5em;margin:0 6px}
+input.long{width:100%;max-width:36em}
+input[aria-invalid=true]{border-color:var(--carmin)}
+.ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin:6px 0}
+.ligne label,.q .ligne label{display:inline-block;margin:0;font-weight:400}
+fieldset{border:0;padding:0;margin:0 0 10px}
+fieldset label,.q fieldset label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:22px;font-weight:400}
+input[type=radio]{width:22px;height:22px;accent-color:var(--bleu)}
+.dire{font-size:15px;color:var(--ambre);margin:6px 0 0}
+.plus{border:1.5px dashed #a59b80;background:#faf8f1}
+.plus>h4::after{content:'pas noté';font:500 13px var(--texte);color:var(--ambre);background:var(--ambre-clair);border-radius:4px;padding:2px 8px;margin-left:10px;vertical-align:middle}
+
+/* --- boutons --- */
+.btn{font:600 16px var(--titre);color:var(--encre);background:#fff;border:1.5px solid #8d97aa;border-radius:6px;min-height:44px;padding:0 15px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--encre)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.fort{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.btn.bascule[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff}
+.barre{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+
+/* --- scènes --- */
+.duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:22px;align-items:start}
+canvas.scene{display:block;width:100%;height:auto;border:1px solid var(--filet);border-radius:6px;background:#fff;-webkit-user-select:none;user-select:none}
+canvas.vise{cursor:crosshair}
+.duo.egal{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+/* le guide garde sa hauteur d'une tâche à l'autre : la scène ne bouge pas sous le doigt */
+#fusee .guide{min-height:168px}
+/* la scène de la fusée, en hauteur : à l'horizontale, elle prend tout l'écran à gauche du guide */
+/* deux maximums, jamais une hauteur imposée : le dessin garde ses proportions */
+#fusee canvas{width:auto;height:auto;max-width:100%;max-height:clamp(420px,calc(100vh - 290px),860px);margin:0 auto}
+/* téléphone tenu couché : l'image entière dans l'écran */
+@media (max-height:480px) and (max-width:900px){#fusee canvas{max-height:calc(100vh - 20px)}}
+@media (min-width:901px){
+  #fusee{display:grid;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:auto auto auto 1fr;column-gap:22px;align-items:start}
+  #fusee>*{grid-column:2}
+  #fusee canvas{grid-column:1;grid-row:1/span 4;margin:0;max-width:54vw;max-height:clamp(420px,calc(100vh - 78px),860px)}
+}
+.num-image{min-width:9em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--bleu);width:100%;min-height:44px}
+.glisse{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:8px;font-weight:500}
+table{border-collapse:collapse;width:100%;background:#fff}
+caption{text-align:left;font-size:14.5px;color:var(--encre2);padding-bottom:6px}
+th,td{border:1px solid var(--filet);padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums}
+th{background:#f0ede3;font:600 15px var(--titre)}
+tr.courante td{background:var(--bleu-clair)}
+.t-large{overflow-x:auto;margin-bottom:12px}
+.t-gauche th,.t-gauche td{text-align:left}
+
+/* --- le guide : une chose à faire à la fois, au-dessus de la scène --- */
+.guide{background:var(--bleu-clair);border:2px solid var(--bleu);border-radius:8px;padding:12px 16px;margin:0 0 10px}
+.guide-tete{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.guide-tete h4{font-size:18px}
+.guide-phrase{margin:0;min-height:3.2em}
+.guide-phrase sub{font-size:.78em}
+.guide-corps:not(:empty){margin-top:10px}
+.guide-corps .barre:last-child,.guide-corps .capture:last-child{margin-bottom:0}
+.guide-corps .barre:not(:has(>:not([hidden]))){display:none}
+.sous-scene{margin-top:10px}
+.longueur{font-weight:600;font-variant-numeric:tabular-nums}
+.bascule .vec{margin-left:3px}
+.btn.bascule[style]{border-left:7px solid var(--trait)}
+.btn.tracee::after{content:' ✓';color:var(--vert)}
+.btn.tracee[aria-pressed=true]::after{color:#a9e0c1}
+.a-regler{display:flex;flex-wrap:wrap;gap:0 22px;margin:0!important;font-weight:600}
+
+/* --- le canon : ciel, scène, herbe --- */
+.canon{max-width:860px}
+/* partie A, iPad couché : le dessin à gauche, le guide à droite ; du ciel au bouton « Tirer », tout tient à l'écran */
+@media (min-width:901px){
+  .etape>.place-canon .canon{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:22px;align-items:start;max-width:clamp(900px,calc((100vh - 250px)*1.846 + 362px),1222px)}
+  .etape>.place-canon .canon>*{grid-column:1}
+  .etape>.place-canon .canon>.guide{grid-column:2;grid-row:1/span 3;margin:0}
+}
+.tir-boite{border:1px solid #6d7a76;border-radius:8px;overflow:hidden;background:#02ace4}
+.tir-boite canvas.scene{border:0;border-radius:0}
+.ciel-barre{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding:8px 8px 0;background:#02ace4}
+.loupes{display:flex;gap:6px;margin-right:auto}
+.loupe{width:44px;height:44px;border:1px solid #555;border-radius:6px;background:linear-gradient(#fff,#dcdcdc);font:700 26px/1 Arial,sans-serif;color:#111;cursor:pointer}
+.loupe:disabled{color:#9a9a9a;background:#e6e8e9;border-color:#a8adb0;cursor:default}
+.panneau{display:flex;align-items:center;gap:8px;min-height:44px;background:#ffeeda;color:#111;border:1px solid #222;border-radius:9px;padding:4px 12px;font:600 15px var(--texte)}
+button.panneau{cursor:pointer}
+.panneau.inactif{opacity:.55}
+.panneau input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#1f5fbf}
+.icone{display:inline-flex;align-items:center}
+.herbe-barre{background:#00ad4e;padding:4px 10px 10px;display:grid;gap:8px}
+.canon .reglages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.panneau.reglage{display:block;background:#ebebeb;padding:5px 8px 3px}
+.reglage-tete{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.reglage output{background:#fff;border:1px solid #ccc;padding:0 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reglage-piste{display:flex;align-items:center;gap:6px}
+.reglage-piste button{flex:none;width:44px;height:40px;border:1px solid #777;border-radius:5px;background:#fff;color:#111;font-size:15px;cursor:pointer}
+.reglage-piste input{min-width:0;min-height:40px}
+.gestes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.carre{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:6px;cursor:pointer;color:#fff;font:700 17px var(--titre)}
+.carre.tir{background:linear-gradient(#ff4b45,#e80e0e);border:1px solid #8f0b0b}
+.carre.gomme{background:linear-gradient(#ffef62,#f5d800);border:1px solid #9a8700}
+.carre:disabled{background:#8b9197;border-color:#6d7378;cursor:default}
+.rond{width:46px;height:46px;border-radius:50%;border:1px solid #33506e;background:radial-gradient(circle at 35% 30%,#dff0ff,#99ceff 60%,#6fb2ee);display:grid;place-items:center;cursor:pointer;padding:0}
+.rond.petit:disabled{background:#cfd3d6;opacity:.6;cursor:default}
+.rond.refaire{background:radial-gradient(circle at 35% 30%,#ffc067,#f79722 60%,#dd7c0a);border-color:#9b5605;margin-left:auto}
+.allure{margin:0;display:grid;color:#06210f}
+.allure label{display:flex;align-items:center;gap:7px;font:600 15px var(--texte);min-height:26px;margin:0}
+.canon .legende{margin:8px 0 0;font-size:13px}
+/* la trousse : règle, équerre, rapporteur, compas (ppp-trousse.js) */
+.trousse{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.trousse>span{font:600 15px var(--titre);margin:0 4px 0 6px;color:#06210f}
+.trousse button{width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #555;border-radius:6px;background:linear-gradient(#fff,#dcdcdc);cursor:pointer}
+.trousse button[aria-pressed=true]{background:#ffeeda;border:3px solid var(--encre)}
+
+/* --- enregistrer --- */
+.capture{margin:0 0 10px}
+.capture .barre{margin-bottom:0}
+.capture-info{margin:0;font-weight:600;font-size:15px;color:var(--ambre)}
+.capture.faite .capture-info{color:var(--vert)}
+.capture-vue{margin:4px 0 0}
+.capture-vue img{max-width:min(100%,460px);height:auto;display:block;border:1px solid #b9cdec;border-radius:4px}
+.consignes{list-style:none;margin:6px 0 12px;padding:0}
+.consignes li{padding:3px 0 3px 30px;position:relative}
+.coche{position:absolute;left:2px;font-weight:700;color:#7d8699}
+.consignes .ok .coche{color:var(--vert)}
+.consignes .groupe{font-weight:600;color:var(--encre2)}
+.consignes .groupe.ok,.consignes .groupe.maintenant{color:var(--encre)}
+.consignes .groupe.maintenant .coche{color:var(--bleu)}
+.consignes .groupe~li:not(.groupe){margin-left:16px}
+.consignes-titre{font:600 16px var(--titre);margin:14px 0 0}
+
+/* --- l'atelier Python : le programme à gauche (ce qui se manipule), la leçon à droite --- */
+.atelier{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:'programme lecture';gap:22px;align-items:start;scroll-margin-top:66px}
+.atelier .lecture{grid-area:lecture}
+.atelier .programme{grid-area:programme;position:sticky;top:66px;background:#fff;border:1px solid var(--filet);border-radius:8px;padding:14px 16px;max-height:calc(100vh - 80px);overflow:auto}
+.pas-suite{margin-top:16px}
+.pas{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:18px 20px}
+.pas h4{font-size:20px;margin-bottom:10px}
+.pas h5{font:600 16.5px var(--titre);margin:18px 0 6px}
+.a-toi{border:1.5px solid var(--bleu);border-radius:8px;padding:12px 16px;margin:16px 0}
+.a-toi>:last-child{margin-bottom:0}
+.a-toi.fusee::before{content:'À toi : la fusée'!important}
+.a-toi.boulet::before{content:'À toi : le boulet'!important}
+.a-toi ol{margin:0;padding-left:1.3em}
+.a-toi li{margin-bottom:6px}
+.a-toi::before{content:'À toi';display:block;font:700 15px var(--titre);color:var(--bleu);margin-bottom:4px}
+code.long{white-space:normal}
+/* un programme fourni, à lire : pas à exécuter ni à taper */
+.fourni{background:#f6f4ec;border-radius:6px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.55}
+.verrou{background:var(--bleu-clair);border-radius:6px;padding:8px 12px;font-weight:600}
+.vers-lecon{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:16px 0 0;font-size:15px;color:var(--encre2)}
+.vers-lecon .btn{font-size:15px;min-height:44px;text-align:left}
+details{margin:12px 0}
+summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--bleu)}
+summary::before{content:'▸';margin-right:8px}
+details[open]>summary::before{content:'▾'}
+.essai{background:#f6f4ec;border-radius:8px;padding:12px 14px;margin:12px 0}
+.essai-titre{font:600 14.5px var(--titre);color:var(--encre2);margin:0 0 6px}
+.editeur{border:1.5px solid #9aa3b5;border-radius:6px;overflow:hidden;background:#fff;margin-bottom:8px}
+.code-simple{font:400 15px/1.6 var(--mono);border:0;border-radius:0;white-space:pre}
+.cm-editor{font-size:15px;background:#fff}
+.cm-editor.cm-focused{outline:none}
+.editeur:focus-within{border-color:var(--bleu)}
+.cm-scroller{font-family:var(--mono)!important;line-height:1.6!important}
+.cm-gutters{background:#f4f2ea!important;color:#79808f!important;border-right:1px solid var(--filet2)!important}
+.cm-ligne-erreur{background:#fbe3e1}
+.tok-keyword{color:#8a2be2}.tok-string{color:#1c7a4a}.tok-number{color:#b0460b}.tok-comment{color:#6a7284;font-style:italic}
+.touches{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.touche{font:600 16px var(--mono);min-width:40px;min-height:40px;border:1px solid var(--filet);border-radius:5px;background:#faf9f3;color:var(--encre);cursor:pointer}
+.essai .touches{display:none}
+.sortie{border:1px solid var(--filet);border-radius:6px;background:#fff;padding:10px 12px;margin-bottom:10px}
+.sortie pre{margin:0;white-space:pre-wrap;font-size:15px}
+.sortie .figure{max-width:100%;height:auto;display:block}
+.sortie p{margin:4px 0}
+.sortie .note{color:var(--encre2);font-size:15px}
+.sortie .erreur{color:var(--carmin)}
+.sortie .brut{font-size:14px;color:var(--encre2)}
+.sortie .indice{background:var(--ambre-clair);border-radius:5px;padding:8px 10px}
+.py-voyant{font-size:14px;color:var(--encre2)}
+.lecon{scroll-margin-top:80px}
+.lecon:focus{outline:none}
+.lecon.reussie>h4::after{content:' ✓';color:var(--vert)}
+.etapes small{font:500 13px var(--texte);color:var(--encre2);margin-left:7px}
+.minis-titre{font:600 16px var(--titre);margin:18px 0 8px}
+.minis{list-style:none;counter-reset:mini;margin:0 0 16px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.minis li{counter-increment:mini;border:1px solid var(--filet);border-radius:8px;padding:12px 14px;background:#fdfcf8}
+.minis li.ok{border-color:#a8d3bb;background:var(--vert-clair)}
+.mini-q{font-weight:600;margin:0 0 8px}
+.mini-q::before{content:counter(mini) '. ';color:var(--bleu)}
+.mini-form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.mini-form fieldset{display:flex;flex-wrap:wrap;gap:0 22px;margin:0;flex:1 1 100%}
+.mini-form fieldset label{margin:0;cursor:pointer}
+.mini-form input[type=text]{flex:0 1 24em;min-width:0}
+.mono{font-family:var(--mono);font-size:15px}
+.mini-dire{margin:8px 0 0}
+.minis .non .mini-dire{color:var(--carmin)}
+.mini-rep{margin:0;font-weight:600;color:var(--vert)}
+.minis .ok .fourni{background:#fff}
+
+/* --- écriture scientifique --- */
+.vec{position:relative;display:inline-block;padding-top:.28em;line-height:1.15;white-space:nowrap}
+.vec::before{content:'';position:absolute;left:0;right:2px;top:.12em;height:1.5px;background:currentColor}
+.vec::after{content:'';position:absolute;right:0;top:calc(.12em - 2.4px);border-left:5.5px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 .25em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .35em 2px}
+.frac>span:last-child{padding:2px .35em 0}
+.formule.deux{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px}
+/* la racine : un crochet et sa barre, dessinés d'un seul tenant */
+.rac{position:relative;display:inline-block;white-space:nowrap;padding:.2em .1em 0 .72em;margin:0 .06em;line-height:1.25}
+.rac::before{content:'';position:absolute;left:0;top:0;width:.64em;height:100%;background:currentColor;clip-path:polygon(0% 59.2%,25% 50%,48.4% 81.7%,85.9% 0%,100% 0%,100% 5.8%,94.5% 5.8%,53.1% 99.2%,43.8% 99.2%,18% 60.8%,4.7% 65.4%)}
+.rac::after{content:'';position:absolute;left:.6em;right:0;top:0;height:5.834%;background:currentColor}
+.place-canon{margin:0 0 18px;scroll-margin-top:66px}
+.manip{scroll-margin-top:66px;min-width:0}
+.rep{min-width:0}
+.doc>:last-child,.carte>:last-child,.q>:last-child,.pas>:last-child{margin-bottom:0}
+sub,sup{line-height:0;font-size:.75em}
+.formule{font-size:19px;text-align:center;margin:12px 0}
+
+/* --- envoi, correction --- */
+.bilans{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:6px 18px;align-items:start}
+.bilans h4{margin:10px 0 6px}
+.bilan{list-style:none;margin:0 0 12px;padding:0;background:#fff;border:1px solid var(--filet);border-radius:8px}
+.bilan li{display:flex;align-items:center;gap:4px 10px;padding:6px 10px;border-top:1px solid var(--filet2);min-height:56px}
+.bilan li:first-child{border-top:0}
+.bilan .t{flex:1}
+.bilan .etat{font-weight:600;font-size:15px;color:var(--ambre);white-space:nowrap}
+.bilan .fait .etat{color:var(--vert)}
+.bilan .btn{font-size:15px;white-space:nowrap}
+.envoyer .btn{font-size:19px;min-height:54px;padding:0 24px}
+.rendu{background:var(--vert-clair);border:1px solid #a8d3bb;border-radius:8px;padding:18px 20px;margin-bottom:20px}
+.rendu .note-finale{font:700 34px var(--titre)}
+dialog{border:1px solid var(--encre);border-radius:10px;padding:0;max-width:760px;width:calc(100% - 32px);color:var(--encre)}
+dialog::backdrop{background:rgba(23,35,60,.5)}
+dialog .dlg{padding:22px 24px}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 90px;font-size:14px;color:var(--encre2)}
+/* le badge du compte défile avec l'en-tête : fixe, il couvrirait un bouton */
+body .acc-badge{position:absolute;top:18px;right:18px}
+/* la page impose un compte : ni « continuer sans compte », ni bandeau d'invité */
+.acc-bandeau,.acc-pied:has([data-invite]){display:none!important}
+
+/* tes mesures, à côté du tableau 1 */
+.mesures td,.mesures th{text-align:center;padding:5px 6px;line-height:1.35}
+.mesures .a-toi-col{background:#f3f7fd;font-weight:600}
+.mesures th.a-toi-col{background:var(--bleu-clair)}
+.mesures .courante td{background:#d5e4fa}
+/* le canon reste sous les yeux pendant qu'on répond */
+.duo>.place-canon{position:sticky;top:66px}
+
+@media (max-width:900px){
+  .duo,.duo.egal{grid-template-columns:minmax(0,1fr)}
+  .duo>.place-canon{position:static}
+  .atelier{grid-template-columns:minmax(0,1fr);grid-template-areas:'lecture' 'programme'}
+  .atelier .programme{position:static;max-height:none}
+  .nav{position:static}
+  .tache-tete,.tete-chemin,.manip,.manip .guide,.place-canon,.atelier,.q,.pas{scroll-margin-top:12px}
+}
+@media (max-width:700px){.cote{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .t-gauche code{white-space:normal}
+  .canon .reglages{grid-template-columns:1fr}
+  .chemin li+li::before{display:none}
+  .chemin .ensuite small,.chemin .fait small{display:none}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

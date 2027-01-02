@@ -39,6 +39,7 @@
 | toucher au **client** de progression | `assets/js/progression.js` — 🔴 **partagé SNT, CFA, ES, outils et chapitres PC** : `?v=` à incrémenter dans **55 fichiers** | 9 500 |
 | **produire un outil du livret CFA** | `_modeles/gabarit-outil-CFA.html` + un `cfa/outil-NN-….html` existant | 6 000 |
 | toucher à **Padago** (pads à serrures) 🆕 | `outils/padago/padago-commun.js` puis l'éditeur ou le mode élève · base : `bdd/schema/030-padago.sql`, fichiers des autrices `043` | 12 000 |
+| toucher à **Point par point** (TP6 et TP7 de 2nde) 🆕 | `outils/point-par-point/LISEZMOI.md` · base : `bdd/schema/070-tp-rendus.sql` · bancs `_outils/tests/ppp-base.py` et `ppp-page.py` | 3 000 |
 | toucher au **TP noté d'ES 1re** (« Trois façons de produire un son ») 🆕 | `_suivi/es1-verification.md` §13.8 · barème `assets/js/tp-son-bareme.js` · élève `assets/js/es-tp.js` · professeur `prof/tp-son.html` · base `bdd/schema/072-tp-seance-es1.sql` · bancs `_outils/tests/tps-base.py` et `tps-page.py` | 3 000 |
 | toucher à l'**EMC seconde** (Labyrinthe de Nina) 🆕 | `_suivi/AUDIT-EMC.md` puis `assets/js/emc-commun.js` · base : `bdd/schema/031-emc.sql` · bancs `_outils/tests/emc-*` | 10 000 |
 | toucher à la **pré-correction IA** | `ia-snt/README.md` + `ia-snt/moteur.mjs` | 4 000 |
