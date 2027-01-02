@@ -23,6 +23,30 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 26,
+    date: '2027-01-02',
+    espaces: ['es1'],
+    titre: 'ES 1re, « Son et musique » : quatre quiz Diapason dans le cours',
+    points: [
+      {
+        titre: '🎵 Un bouton au bon endroit',
+        texte: 'Un quiz pour commencer la séance 1, un bilan à la fin de chaque séance, un grand quiz avant l’évaluation. L’élève clique dans son cours et s’entraîne seul, sans compte.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Diapason : le bilan de la séance</span><span class="nv-bouton">Jouer →</span></div>' +
+          '</div>'
+      },
+      {
+        titre: '👂 De nouvelles questions',
+        texte: 'Écouter un son, régler une courbe, placer sur un axe, trier des cartes, trouver l’erreur dans une copie.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Trouve l’erreur : T = 20 ms, f = 50 s</span><span class="nv-puce">ligne 3</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 25,
     date: '2026-12-31',
     espaces: ['es1'],

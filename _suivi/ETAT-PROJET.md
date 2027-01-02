@@ -12,11 +12,14 @@
 > précisément censé éviter. La suite des passes vit dans `JOURNAL.md`, qui est
 > fait pour ça ; ici ne restent que l'état courant et ce qui bloque.
 >
-> **ES 1re, Son et musique : ouvert aux élèves le 31/12/2026** (séance 1 ; TP noté le 22 janvier).
-> La séance 2, « Notes et décibels » (refaite le 31/12, passée avant le TP), est ouverte depuis le 31/12/2026. Restent : coller le SQL 072 avant le 22 janvier ;
+> **ES 1re, Son et musique : ouvert aux élèves le 31/12/2026** (TP noté le 22 janvier). Cours et fiches validés par Loïc le 02/01/2027.
+> La séance 2, « Notes et décibels » (refaite le 31/12, passée avant le TP), est ouverte depuis le 31/12/2026 (SQL 072 collé). Restent :
 > relire la séance 4, « Réviser », fermée aux élèves, avant l'évaluation du 1er février ;
 > vérifier le schéma du montage de la corde sur les photos de Loïc. Cours les 11 et 18 janvier, évaluation courte
 > le 1er février, TP les 29 janvier et 5 février. Détail : `es1-verification.md`, §13.8 et §13.9.
+> **Forme de la Terre** : réécrite, masquée, à auditer plus tard (To Do Vocal, 15 janvier). Le reste de la création en ES 1re est clos.
+> **Diapason, quatre quiz sur le son et six nouvelles façons de questionner** : en ligne depuis le 02/01/2027, avec des boutons dans le cours.
+> Le grand quiz n'est pas audité. À trancher : le bouton Pause. Détail : `es1-verification.md`, §13.11.
 > vérifier le schéma du montage de la corde sur les photos de Loïc. Cours les 11 et 18 janvier, évaluation courte
 > le 1er février, TP les 29 janvier et 5 février. Détail : `es1-verification.md`, §13.8 et §13.9.
 >

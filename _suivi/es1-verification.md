@@ -13,7 +13,7 @@
 
 ## 0bis. 🔴 Masqué aux élèves — à rétablir dès qu'on retravaille l'ES 1re
 
-**Ouverts aux élèves : la nucléosynthèse, la radioactivité, les cristaux, et son et musique** (radioactivité ouverte le 04/10/2026 ; cristaux ouverts le 13/11/2026, validés par Loïc après les deux audits du 12/11 — l'ancienne fiche `1re-pc-cristaux.html` n'est plus liée, ES-14 ; son et musique ouvert le 31/12/2026, séance 1 seule, TP au 22/01, séances 3 et 4 fermées : §13.9).
+**Ouverts aux élèves : la nucléosynthèse, la radioactivité, les cristaux, et son et musique** (radioactivité ouverte le 04/10/2026 ; cristaux ouverts le 13/11/2026, validés par Loïc après les deux audits du 12/11 — l'ancienne fiche `1re-pc-cristaux.html` n'est plus liée, ES-14 ; son et musique ouvert le 31/12/2026, séances 1 et 2, TP au 22/01, séance « Réviser » fermée : §13.9 et §13.10).
 Rien n'est supprimé ; ce qui reste masqué porte le repère **`MASQUÉ-ES1`**
 (`grep -rn MASQUÉ-ES1 pages/`). Les **fiches de séance sont rétablies depuis le
 03/10/2026** (V1 à auditer) ; la séance 3 de la nucléosynthèse, de révision, n'en a
@@ -1088,3 +1088,43 @@ Remplace le §13.6 pour le TP. À relire : `retour-tp.html`, dans `_a-deposer/es
   ⏳ La fiche imprimée de l'outil 7 (`fiches/fiche-2nde-o7-…` et son PDF) garde les anciennes racines, et son verso déborde sur le pied de page.
 - **En ligne et ouvert aux élèves depuis le 31/12/2026** (accord de Loïc), avec les racines redessinées, le §5 du guide d'ES et l'édition 25
   des nouveautés. La séance 4, « Réviser », reste fermée (`data-fermee`) : jamais relue par Loïc.
+
+### 13.11 Diapason : quatre quiz sur le son, six nouvelles façons de questionner (31/12, en ligne le 02/01/2027)
+
+- **Quiz** (sources avec corrigés hors Git, `_quiz/es1-son/`) : « Son : les réflexes de seconde » (14 questions), « Son pur, son composé : le bilan » (16),
+  « Des notes et des décibels : le bilan » (16), « Son et musique : le grand quiz » (30). Ils ne sont ni en base ni liés depuis la page de cours.
+- **Nouvelles façons** (`bdd/schema/073-quiz-types-nouveaux.sql`, `outils/quiz/quiz-types.js`) : types `reglage` (Règle la courbe), `axe` (Place sur l'axe),
+  `tri` (Trie vite) ; champs `son` (écoute, jouée par l'écran projeté), `devoile` (Qui suis-je ?), `lignes` (Trouve l'erreur). La base juge tout ;
+  le téléphone ne reçoit jamais la réponse avant la correction.
+- **Écran projeté** : une question ou une correction trop haute se réduit toute seule (`ajuster()`), pour tous les quiz, anciens compris.
+- **Essais** : `quiz-types-parcours.py` (classe et seul), `quiz-types.test.sql`, `quiz-parcours.py`, `quiz-affichage.py` (six tailles d'écran).
+- **Avant toute publication** : `quiz-editeur.js` ne connaît que huit types ; ouvrir un de ces quiz dans l'éditeur pourrait lui faire perdre les nouveaux champs.
+  Ordre : éditeur et mode d'emploi, SQL 073 collé par Loïc, site avec `assets/img/quiz/es1-son/`, import, nouveauté pour les collègues.
+- **Relecture indépendante, trois angles** (31/12, 62 constats) : fond des questions, code et base, parcours d'un élève. Traités, sauf un point
+  laissé à Loïc : les écoutes à deux ou trois réponses, contre sa règle des six propositions.
+- 🔴 **Défaut ancien, en ligne depuis le 25/11/2026 (0c11004), corrigé en local** : `lireNombre()` (`quiz-commun.js`) prenait « 10… » pour une
+  puissance de dix. « 100 », « 1 000 » étaient lus 1, « 1024 » lu 10²⁴, « 1,105 » lu 100 000. Questions en service impossibles à réussir :
+  `kh-pc2-matiere-diagnostic` Q22, `snt-codage-s2` Q2 et Q8, `kh-snt-systemes-binaire` Q11, `ms1-a3-kirchhoff` Q9,
+  `kh-snt-systemes-s3-brancher` Q14, `kh-snt-photo-2-image` Q10. **Publié le 02/01/2027** (959f80c, `quiz-commun.js?v=6`).
+- **Écran projeté, mesuré avec sept joueurs qui répondent, six tailles d'écran** : 0 constat sur les 76 questions nouvelles, sur 179 anciennes
+  et sur les 34 énoncés à formule. Une « correction en image » a sa propre colonne ; une formule de l'énoncé ne se coupe plus après « = ».
+- **Audit** : `_quiz/es1-son/audit/Audit Diapason.bat` ouvre la page (`localhost:8150`) ; remarques de Loïc dans `audit/remarques.json`.
+- Jamais essayés : un vrai iPad ou iPhone, les sons à l'oreille, la durée avec une vraie classe.
+- **Audit de Loïc (02/01/2027) : trois quiz audités et repris, en local.** Le grand quiz suit les mêmes principes, sans audit pour l'instant.
+  Quatre quiz renommés par séance : 14, 16, 17 et 30 questions. Page des seules modifications : `localhost:8150/audit/changements`.
+  - Graphes et fréquences affichés avec les sons dès la question ; son joué par le tableau seul, tablettes muettes en classe.
+  - Une réponse placée mais non envoyée part toute seule à la fin du temps (jamais un pari ni une mise). « Arrêter le chrono » laisse 4 s :
+    action `presser` de `quiz_piloter` (073), avec repli sur `corriger` si la base ne la connaît pas.
+  - Axe : rond à tirer, boutons − et +, graduations fines, échelle fixe. « À relier » : trait tiré ou deux appuis.
+  - « Trouve l'erreur » en copie manuscrite (police Caveat hébergée dans `outils/quiz/fonts/`). Formule encadrée, seule, avec sa légende.
+  - Points proportionnels puis pondérés par le temps ; temps allongés pour les rangements et les axes.
+  - Tablettes : écran gardé allumé pendant la partie ; une réponse envoyée pendant une coupure repart toute seule.
+  - Cours, étape 2.3 : encart replié « Pour aller plus loin : le calcul du niveau » (terminale, non évalué), en ligne.
+- **Essais du 02/01** : parcours en classe, seul et fin du temps, parcours ancien, base, éditeur, dossiers, démo de formation 21 : sans faute ;
+  affichage des 77 questions et de leurs corrections sur six tailles d'écran : 0 constat.
+- **Validé par Loïc, moteur et encart en ligne (b7b4e58).** Éditeur : garde les nouvelles questions intactes (`quiz-editeur-types.py`), sans savoir en créer. Statistiques : s'ouvrent sans erreur.
+- **Tout est en service (02/01/2027)** : SQL 073 collé, quatre quiz importés et visibles des élèves, quatre boutons dans le cours (1.1, 1.4, 2.4), Nouveauté 26. L'ancien Kahoot du chapitre reste chez le professeur seul.
+- **À trancher par Loïc** : un compteur de tablettes et un bouton Pause côté professeur (deux colonnes en base, à annoncer aux élèves).
+
+- **Cours et fiches PDF validés par Loïc le 02/01/2027, en ligne (92411a0)** : rappels de seconde en tête de la fiche 1 ; fiche 2 : formule et tableau centrés, un signal et
+  une fréquence sous chaque corde, le la sur cinq octaves. Un écart est nécessaire entre « À retenir » et la figure suivante, sinon l'export les garde d'un bloc.
