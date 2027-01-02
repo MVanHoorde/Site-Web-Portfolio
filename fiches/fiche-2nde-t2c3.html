@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Fiche élève — Thème 2 · Chapitre 3 — Le principe d'inertie</title>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<!-- ============================================================
+     FICHE ÉLÈVE — Thème 2 · Chapitre 3 — Le principe d'inertie
+     🔴 FICHIER GÉNÉRÉ — ne pas éditer à la main.
+     Source : _outils/fiches/fiche_t2c3.py + gabarit_fiche.py + page_cours.py
+     Régénérer après toute modification du cours en ligne.
+     ============================================================ -->
+<style>
+  /* Notation vecteur — copie de la feuille commune des chapitres (13/11/2026) */
+  .vec { position:relative; display:inline-block; padding-top:.34em; line-height:1;
+    font-style:inherit; white-space:nowrap; text-indent:0; }
+  .vec::before { content:""; position:absolute; left:.06em; right:.1em; top:.16em;
+    border-top:.07em solid currentColor; }
+  .vec::after { content:""; position:absolute; right:.07em; top:.06em; width:.18em; height:.18em;
+    border-top:.07em solid currentColor; border-right:.07em solid currentColor;
+    transform:rotate(45deg); transform-origin:center; }
+  .vec sub { line-height:1; }
+  /* Norme d'un vecteur : doubles barres tracées en CSS — copie de la page */
+  .norme { position:relative; display:inline-block; padding:0 .32em; line-height:1; white-space:nowrap; }
+  .norme::before, .norme::after { content:""; position:absolute; top:.02em; bottom:-.28em; width:.16em;
+    border-left:.07em solid currentColor; border-right:.07em solid currentColor; }
+  .norme::before { left:.02em; }
+  .norme::after { right:.02em; }
+  /* Texte IMPRIMÉ dans un cadre */
+  .encart.imp p, .encart.imp li { font-size:9.6pt; line-height:1.42; }
+  .encart.imp p:last-child { margin-bottom:0; }
+  .encart.imp ul, .encart.imp ol { margin:.4mm 0 1mm 4.5mm; }
+  .encart.imp li { margin-bottom:.5mm; text-align:justify; }
+  .notation-f { border:1px dashed var(--encre); border-radius:2mm; }
+  .notation-f .etq { color:var(--encre); }
+  .encart p.chips-f { text-align:center; font-style:italic; font-size:13pt; margin:.5mm 0 1.4mm; }
+  .chips-f .sep { display:inline-block; width:12mm; }
+  .histoire-f { border:1px solid #8a6d3b; border-radius:2mm; background:#fbf7ee; }
+  .histoire-f .etq { color:#8a6d3b; }
+  .histoire-f h4 { font-family:'Space Grotesk',sans-serif; font-size:9.6pt; margin:0 0 1mm; }
+  .histoire-f img { width:100%; height:auto; display:block; border:1px solid #8a6d3b; }
+  .encart.histoire-f p.credit { font-family:'IBM Plex Mono',monospace; font-size:6.6pt;
+    color:#8a6d3b; line-height:1.35; margin-top:.8mm; text-align:left; }
+  .encart.histoire-f p.citation { font-style:italic; text-align:center; margin:1.5mm 0 .3mm; }
+  .encart.histoire-f p.source-cit { font-family:'IBM Plex Mono',monospace; font-size:7pt;
+    color:#8a6d3b; text-align:center; }
+  @media print { .histoire-f { background:#fbf7ee; } }
+  p.transition-f { font-style:italic; font-size:10.3pt; border-left:2.5px solid var(--h-beta);
+    padding-left:3mm; margin:3.5mm 0 1.5mm; text-align:left; }
+  p.cours-f { font-size:9.6pt; line-height:1.45; }
+  table.cote { width:100%; border-collapse:collapse; }
+  table.cote td { vertical-align:top; padding:0; }
+  table.cote td + td { padding-left:4mm; }
+  .schema ul.forces-f { margin:.5mm 0 .5mm 3.5mm; }
+  .schema ul.forces-f li { margin-bottom:.4mm; }
+  .eq-f { text-align:center; font-style:italic; font-size:11pt; white-space:nowrap; margin:1mm 0 1.4mm; }
+
+  /* Une caractéristique à écrire : son nom imprimé sur la première ligne */
+  .ligne-etq { display:block; height:7.4mm; border-bottom:1.3px dotted var(--encre);
+    padding-top:2.4mm; font-size:9.6pt; line-height:1.2; }
+  /* Place pour une équation écrite au tableau, ou une relation à recopier */
+  .eq-vide { border:1px dashed #cfc9b8; border-radius:1.5mm; background:#fff;
+    margin:1.2mm auto 2mm; }
+  /* Sous-étapes du poids (1, 2, 3), comme sur la page */
+  p.etape-f { font-family:'Space Grotesk',sans-serif; font-size:9.6pt; font-weight:600;
+    margin:3.5mm 0 1.2mm; text-align:left; }
+  p.etape-f .n { display:inline-block; width:4.8mm; height:4.8mm; border-radius:50%;
+    background:var(--h-beta); color:#fff; text-align:center; line-height:4.8mm;
+    font-family:'IBM Plex Mono',monospace; font-size:7pt; margin-right:2mm;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .demo-f { border-left:3px solid #f0cf6e; background:#fffdf4; }
+  .demo-f .etq { color:var(--or-fonce); }
+  table.demo-grille { width:100%; border-collapse:collapse; margin-top:.5mm; }
+  table.demo-grille td { width:50%; vertical-align:top; padding:1mm 2.5mm 0 0; }
+  table.demo-grille td + td { padding:1mm 0 0 2.5mm; border-left:1px dotted #e3cf8e; }
+  table.demo-grille p { text-align:left; margin-bottom:.6mm; }
+  /* Le schéma des forces gravitationnelles, redessiné par l'élève */
+  .dessin-f { border-left:3px solid var(--h-gamma); }
+  .dessin-f .etq { color:var(--h-gamma); }
+  .dessin-f .legende { font-family:'IBM Plex Mono',monospace; font-size:7.3pt; color:var(--gris);
+    line-height:1.5; margin-top:1.5mm; text-align:left; }
+  /* Formule réécrite par l'élève : la case de gauche est vide */
+  table.formule-s td.eq-libre { width:50%; vertical-align:top; padding:2mm 3mm;
+    border-right:1px dashed var(--grille); }
+  table.formule-s td.eq-libre .etq { font-family:'IBM Plex Mono',monospace; font-size:7.3pt;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--gris); }
+  /* Définition à deux colonnes : action de contact / action à distance */
+  table.tab-def-f { width:100%; border-collapse:collapse; margin:1mm 0 .5mm; }
+  table.tab-def-f th, table.tab-def-f td { border:1px solid var(--grille); padding:1.2mm 2.5mm;
+    vertical-align:top; width:50%; }
+  table.tab-def-f th { font-family:'Space Grotesk',sans-serif; font-size:9pt; text-align:center; }
+  table.tab-def-f img { display:block; margin:0 auto 1mm; height:auto; }
+  table.tab-def-f .legende { font-family:'IBM Plex Mono',monospace; font-size:7.3pt;
+    color:var(--gris); line-height:1.5; text-align:left; margin:0; }
+  /* Tableaux retranscrits (astres, intensité de la pesanteur) */
+  table.t td.astre { text-align:left; }
+  table.t th.coupe, table.t td.coupe { border-left:3px double var(--encre); }
+  table.t tr.reference td { font-weight:600; background:#f6f1df; }
+  table.t td.repere { outline:1.6px solid var(--h-alpha); outline-offset:-2px; font-weight:600; }
+  @media print { table.t tr.reference td { background:#f6f1df;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  /* Vidéos côte à côte */
+  table.qr-rangee { width:100%; border-collapse:separate; border-spacing:3mm 0; margin:0 -3mm; }
+  table.qr-rangee td { vertical-align:top; padding:0; }
+  table.qr-rangee .qr-ligne { margin:1.2mm 0 1.8mm; }
+  .qr-trio table { width:100%; border-collapse:collapse; margin-top:1.2mm; }
+  .qr-trio td { width:33.3%; text-align:center; vertical-align:top; padding:0 1mm; }
+  .qr-trio .vign svg { width:15mm; height:15mm; margin:0 auto; }
+  .qr-trio .mini { display:block; line-height:1.3; margin-top:.6mm; }
+  /* Légende d'une figure posée hors de son cadre (image 6) */
+  p.legende-f { font-family:'IBM Plex Mono',monospace; font-size:7.3pt; color:var(--gris);
+    line-height:1.5; text-align:left; margin:0 0 1mm; }
+  /* Sonde du paginateur : la colonne réelle fait 133 mm (sans effet sur la fiche) */
+  .sonde { width:133mm; }
+</style><style>
+  /* le bandeau couvre tout le cartouche ; le surtitre ne se justifie pas */
+  .cartouche img.fond { height:100%; object-fit:cover; }
+  .cartouche .dedans .ct-theme { text-align:left; }
+  /* renvois côte à côte : largeurs égales, titres sur une ligne */
+  table.qr-rangee { table-layout:fixed; width:calc(100% + 6mm); }
+  /* formule : la case, puis les grandeurs sur toute la largeur */
+  .formule-l { border-radius:2.5mm; }
+  .formule-l .etq { color:var(--gris); }
+  .formule-l .etq.suite { border-top:1px dashed var(--grille); padding-top:1.6mm; margin-bottom:1mm; }
+  p.grandeur { font-size:9.6pt; line-height:1.3; text-align:left; margin:0 0 1.5mm; }
+  p.grandeur i { display:inline-block; min-width:13mm; font-size:11pt; }
+  .unite { display:inline-block; width:30mm; border-bottom:1.2px dotted var(--encre); height:4mm; }
+  .schema.seul img { width:100%; height:auto; display:block; }
+  /* textes repris de la page */
+  .nb { white-space:nowrap; }
+  .terme { font-weight:600; }
+  .video-chip { color:inherit; text-decoration:none; }
+  .cours-f a, .legende a, .legende-f a { color:inherit; text-decoration:none; }
+  .cours-f .frac, .enonce-f .frac, .etape-i .frac, .etape-ecrite .frac, .legende .frac, .encart.imp .frac { font-size:.86em; }
+  .cours-f .frac .haut, .enonce-f .frac .haut, .etape-i .frac .haut, .etape-ecrite .frac .haut, .encart.imp .frac .haut { padding:0 1mm .3mm; border-bottom-width:1.1px; }
+  .cours-f .frac .bas, .enonce-f .frac .bas, .etape-i .frac .bas, .etape-ecrite .frac .bas, .encart.imp .frac .bas { padding:.3mm 1mm 0; }
+  .enonce-f p, .enonce-f li { font-size:9.4pt; line-height:1.42; text-align:left; margin-bottom:.8mm; }
+  .enonce-f p.question { font-style:italic; }
+  .enonce-f p.donnees { font-family:'IBM Plex Mono',monospace; font-size:7.6pt; color:var(--gris); }
+  .enonce-f p.donnees i { font-family:'Spectral',serif; font-size:9pt; }
+  .enonce-f ul, .enonce-f ol { margin:.4mm 0 1mm 5mm; }
+  .encart.imp p.eq-ligne { text-align:center; font-style:italic; font-size:11pt; white-space:nowrap; margin:1mm 0 1.4mm; }
+  /* méthode : le dessin à gauche, l'étape écrite en face */
+  table.methode-t, table.methode-g { width:100%; border-collapse:collapse; }
+  table.methode-t td { vertical-align:top; padding:0 0 1.6mm; }
+  table.methode-t td.rom-m { width:8mm; text-align:right; padding-right:1.6mm; font-family:'IBM Plex Mono',monospace;
+    font-weight:600; font-size:9pt; color:var(--or-fonce); padding-top:2mm; }
+  .methode-f img { width:100%; height:auto; display:block; border:1px solid #d8d3c4; border-radius:1.5mm; }
+  p.etape-ecrite { font-size:9.6pt; line-height:1.45; text-align:left; margin:1.8mm 0 0; }
+  table.methode-g td { width:50%; vertical-align:top; padding:0 1.5mm 2mm 0; }
+  table.methode-g td + td { padding:0 0 2mm 1.5mm; }
+  p.etape-i { font-size:9.1pt; line-height:1.36; text-align:left; margin:1mm 0 0; }
+  p.etape-i b { font-family:'IBM Plex Mono',monospace; font-size:8.4pt; color:var(--or-fonce); margin-right:1mm; }
+  table.eq-paire { width:100%; border-collapse:collapse; }
+  table.eq-paire td { width:50%; padding:0 1.5mm; }
+</style><style>
+  table.paire-i { width:100%; border-collapse:collapse; }
+  table.paire-i td { vertical-align:middle; padding:0 1mm; }
+  table.paire-i img { width:100%; height:auto; display:block; }
+  table.tab-f { width:100%; border-collapse:collapse; margin:1.5mm 0 3mm; }
+  table.tab-f caption { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:9.6pt;
+    text-align:left; margin-bottom:1mm; }
+  table.tab-f th, table.tab-f td { border:1px solid var(--encre); padding:1.2mm 2mm; font-size:9pt;
+    line-height:1.35; text-align:left; vertical-align:top; }
+  table.tab-f th { font-family:'Space Grotesk',sans-serif; font-size:8.4pt; background:#f1ede1;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .mini-q { display:block; font-family:'IBM Plex Mono',monospace; font-size:7.6pt;
+    color:var(--gris); margin:1.5mm 0 0; }
+</style>
+<style>
+  :root {
+    --encre:#141a26; --papier:#fdfcf8; --grille:#e8e4d8;
+    --h-alpha:#d6402b; --h-beta:#1d9aaa; --h-gamma:#4a3f9e; --gris:#6b6f7a;
+    --or-fonce:#b28a1d; --vert-fonce:#4c8a58;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background:#9aa0ab; }
+  body { font-family:'Spectral', Georgia, serif; color:var(--encre);
+         font-size:10.5pt; line-height:1.5; }
+  .feuille { width:210mm; min-height:297mm; margin:8mm auto; padding:10mm 13mm 16mm;
+    background:var(--papier); position:relative; box-shadow:0 2px 14px rgba(0,0,0,.28);
+    display:flex; flex-direction:column; }
+  /* ⚠ NE PAS RETIRER. À l'impression, .feuille passe en hauteur FIXE : tout
+     enfant flex y devient compressible. Le cartouche (height:60mm,
+     overflow:hidden) était alors écrasé à zéro et disparaissait du PDF —
+     titre, logo et introduction compris — sans que rien ne le signale à
+     l'écran. Seul .corps doit absorber la place restante ; le reste garde sa
+     taille, et un vrai débordement redevient visible (donc mesurable). */
+  .feuille > *:not(.corps) { flex-shrink:0; }
+  @page { size:A4; margin:0; }
+  @media print {
+    html, body { background:#fff; }
+    .feuille { margin:0; box-shadow:none; height:296mm; min-height:0; overflow:hidden;
+               page-break-after:always; background:#fff; }
+    .feuille:last-child { page-break-after:auto; }
+    .encart, .formule-s, .schema, table.t th, .deblocage, .qr, .qr-ligne { background:#fff; }
+  }
+  .bande { height:3.5px; background:var(--encre); position:relative; margin-bottom:3.5mm; }
+  .bande i { position:absolute; top:0; bottom:0; width:3px; }
+  .bande i:nth-child(1){ left:18%; background:var(--h-gamma); }
+  .bande i:nth-child(2){ left:31%; background:var(--h-beta); }
+  .bande i:nth-child(3){ left:76%; background:var(--h-alpha); }
+
+  h1 { font-family:'Space Grotesk',sans-serif; font-size:13.5pt; line-height:1.15; }
+  .sous { font-family:'IBM Plex Mono',monospace; font-size:7.6pt; color:var(--gris);
+    margin:1mm 0 2mm; }
+  .sous .rouge { color:var(--h-alpha); }
+
+  /* Cartouche d'identification. L'image de fond est posée en absolu sous le
+     texte ; elle est déjà délavée dans le fichier, on ne compte pas sur une
+     opacité CSS que les moteurs d'impression rendent mal.
+     ⚠ .logo DOIT porter une largeur, voir le commentaire de cartouche(). */
+  .cartouche { position:relative; height:60mm; overflow:hidden;
+    border:1.6px solid var(--encre); border-radius:2.5mm;
+    margin-bottom:3mm; background:#fff; }
+  .cartouche .fond { position:absolute; top:0; left:0; width:100%; }
+  .cartouche .dedans { position:relative; padding:4mm 5mm 3.5mm; }
+  table.ct-tete { width:100%; border-collapse:collapse; table-layout:fixed; }
+  table.ct-tete td { vertical-align:top; padding:0; }
+  .ct-theme { font-family:'IBM Plex Mono',monospace; font-size:8pt;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--h-alpha);
+    margin-bottom:1.5mm; }
+  .cartouche h1 { font-family:'Space Grotesk',sans-serif; font-size:15pt;
+    line-height:1.14; margin-bottom:0; }
+  .logo { width:32mm; height:auto; display:block; }
+  .ct-intro { font-size:9.2pt; line-height:1.42; margin:2.5mm 0 3mm;
+    padding-left:3mm; border-left:2.5px solid var(--h-beta); text-align:left; }
+  table.ct-pied { width:100%; border-collapse:collapse;
+    font-family:'IBM Plex Mono',monospace; font-size:7.6pt; color:var(--gris);
+    border-top:1px solid var(--grille); }
+  table.ct-pied td { padding:2mm 0 0; }
+  table.ct-pied b { color:var(--encre); font-size:8.4pt; }
+  .ct-nature { text-align:right; color:var(--h-alpha); }
+
+  table.idligne { width:100%; border-collapse:collapse; margin-bottom:3.5mm;
+    font-family:'IBM Plex Mono',monospace; font-size:8.5pt; }
+  table.idligne td { padding:0 2mm 0 0; vertical-align:bottom; }
+  table.idligne td.etire { border-bottom:1.3px dotted var(--encre); height:5mm; }
+
+  .corps { display:grid; grid-template-columns:minmax(0,1fr) 46mm; column-gap:5mm;
+           align-items:stretch; flex:1; }
+  .principal { min-width:0; }
+  aside.marge-notes { border-left:1px dashed var(--gris); padding-left:3mm;
+    display:flex; flex-direction:column; }
+  aside.marge-notes .etq-notes { font-family:'IBM Plex Mono',monospace; font-size:7pt;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin-bottom:1.5mm; }
+  /* Lignes de notes : des blocs empilés, pas un dégradé répété — le dégradé
+     était arrondi par le moteur et l'interligne sautait d'un demi-millimètre. */
+  aside.marge-notes .zone { flex:1; min-height:30mm; overflow:hidden; }
+  aside.marge-notes .zone i { display:block; height:7.6mm;
+    border-bottom:.9px solid var(--grille); }
+
+  h2 { font-family:'Space Grotesk',sans-serif; font-size:11.5pt; margin:6mm 0 2.5mm;
+       border-top:2.5px solid var(--encre); padding-top:2mm; overflow:hidden; }
+  h2 .n { font-family:'IBM Plex Mono',monospace; font-size:8pt; color:var(--h-beta);
+    margin-right:2.5mm; }
+  .principal h2:first-child { margin-top:0; }
+  .suite { font-family:'IBM Plex Mono',monospace; font-size:7.6pt; color:var(--gris);
+    letter-spacing:.1em; text-transform:uppercase; margin:0 0 2mm;
+    border-top:2.5px solid var(--encre); padding-top:2mm; }
+  .suite .n { color:var(--h-beta); }
+  .ss { font-family:'Space Grotesk',sans-serif; font-size:9.6pt; font-weight:600;
+    color:var(--h-beta); margin:4mm 0 1.4mm; padding-bottom:.6mm;
+    border-bottom:1px solid var(--grille); }
+
+  p { margin-bottom:1.4mm; text-align:justify; }
+  sub, sup { font-size:.68em; }
+  .trou { display:inline-block; border-bottom:1.3px dotted var(--encre);
+          min-width:24mm; height:1.05em; vertical-align:-1px; }
+  .trou.court { min-width:14mm; } .trou.long { min-width:46mm; }
+  .ligne { display:block; border-bottom:1.3px dotted var(--encre); height:7.4mm; }
+
+  .encart { border:1px solid var(--encre); border-radius:0 2mm 2mm 0;
+    padding:2.2mm 3mm 2.4mm; margin:2mm 0 3.2mm; background:#fff; }
+  .encart .etq { font-family:'IBM Plex Mono',monospace; font-size:7.3pt; letter-spacing:.08em;
+    text-transform:uppercase; margin-bottom:1mm; }
+  .definition { border-left:3px solid var(--h-beta); }
+  .definition .etq { color:var(--h-beta); }
+  .propriete { border-left:3px solid var(--h-gamma); }
+  .propriete .etq { color:var(--h-gamma); }
+  .exercice-f { border-left:3px solid var(--h-alpha); background:#fdfdfb; }
+  .exercice-f .etq { color:var(--h-alpha); }
+  .attention-f { border-left:3px solid var(--h-alpha); background:#fffaf9; }
+  .attention-f .etq { color:var(--h-alpha); }
+  .methode-f { border-left:3px solid #f0cf6e; background:#fffdf4; }
+  .methode-f .etq { color:var(--or-fonce); }
+  .methode-f ol { list-style:none; counter-reset:met; margin:0 0 0 9mm; }
+  .methode-f li { counter-increment:met; position:relative; margin-bottom:1.6mm; }
+  .methode-f li::before { content:counter(met,upper-roman) "."; position:absolute;
+    left:-9mm; width:7mm; text-align:right;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--or-fonce); }
+
+  table.formule-s { border:1px solid var(--encre); border-radius:2.5mm;
+    border-collapse:collapse; width:100%; margin:2mm 0 3.2mm; background:#fff; }
+  table.formule-s td { vertical-align:middle; }
+  .formule-s .eq { font-family:'Spectral',serif; font-style:italic; font-size:14.5pt;
+    text-align:center; padding:6mm 2mm; border-right:1px dashed var(--grille);
+    white-space:nowrap; }
+  .formule-s .grandeurs { padding:2mm 3mm; }
+  .formule-s .grandeurs .etq { font-family:'IBM Plex Mono',monospace; font-size:7.3pt;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--gris); margin-bottom:1mm; }
+  .boite { display:inline-block; width:13mm; height:7.6mm; border:1.2px solid var(--encre);
+           border-radius:1mm; vertical-align:middle; margin:0 .6mm; }
+  .boite.pt { width:9mm; height:6.6mm; }
+
+  .frac { display:inline-block; vertical-align:middle; text-align:center;
+          font-style:normal; }
+  .frac .haut { display:block; border-bottom:1.6px solid var(--encre);
+                padding:0 2.5mm 1.2mm; white-space:nowrap; }
+  .frac .bas  { display:block; padding:1.2mm 2.5mm 0; }
+
+  .a-connaitre { border:1.3px solid var(--h-alpha); border-radius:2mm;
+    padding:1.8mm 3mm; margin:1.8mm 0 2mm; background:#fff;
+    font-family:'Space Grotesk',sans-serif; font-size:10pt; }
+
+  table.t { border-collapse:collapse; width:100%; font-size:9pt; }
+  table.t th, table.t td { border:1px solid var(--encre); padding:1.2mm 2mm; text-align:center; }
+  table.t th { font-family:'Space Grotesk',sans-serif; font-size:8pt; background:var(--papier); }
+  td.vide { height:15mm; }
+
+
+  .mini { font-family:'IBM Plex Mono',monospace; font-size:7.3pt; color:var(--gris); }
+  .question-f { font-style:italic; font-size:9.3pt; }
+  /* place vierge pour un tableau tracé par l'élève : ni cadre ni lignes,
+     la mention seule, en haut à gauche */
+  .espace-tableau { margin-top:2mm; }
+  .espace-tableau .mini { font-style:italic; opacity:.8; }
+  svg { display:block; }
+  .schema { border:1px solid var(--grille); border-radius:2mm; padding:2mm;
+            margin:2.4mm 0 3mm; background:#fff; }
+  .schema svg, .schema img { width:100%; height:auto; display:block; }
+  .schema .legende { font-family:'IBM Plex Mono',monospace; font-size:7.3pt; color:var(--gris);
+    margin-top:1mm; line-height:1.5; text-align:justify; }
+
+  .qr-ligne { border:1px solid var(--grille); border-left:3px solid var(--h-beta);
+    border-radius:0 2mm 2mm 0; padding:1.8mm 2.5mm; margin:1.8mm 0 2.4mm;
+    background:#fff; overflow:hidden; }
+  .qr-ligne .vignette { float:left; width:14mm; margin-right:3mm; }
+  .qr-ligne .vignette svg { width:14mm; height:14mm; display:block; }
+  .qr-ligne b { font-family:'Space Grotesk',sans-serif; font-size:9pt; }
+  .qr-ligne .mini { line-height:1.35; }
+
+  .etq-essentiel { font-family:'IBM Plex Mono',monospace; font-size:7.6pt;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--h-beta);
+    margin:5mm 0 1.5mm; border-top:1px solid var(--grille); padding-top:2mm; }
+
+  /* ⚠ « table > tr > td » ne matche jamais : les moteurs insèrent un tbody
+     implicite. Toujours écrire « table.x td ». */
+  table.duo { width:100%; border-collapse:collapse; }
+  table.duo td { vertical-align:top; padding:0; }
+  table.duo td + td { padding-left:5mm; }
+
+  .pied { position:absolute; bottom:6mm; left:13mm; right:13mm;
+          font-family:'IBM Plex Mono',monospace; font-size:7pt; color:var(--gris);
+          overflow:hidden; }
+  .pied span:first-child { float:left; }
+  .pied span:last-child { float:right; }
+  .pied b { color:var(--encre); font-size:7.8pt; font-weight:600; }
+
+  table.cloture { width:100%; border-collapse:separate; border-spacing:4mm 0;
+    margin:3mm -4mm 4mm; }
+  table.cloture td { vertical-align:top; }
+  .deblocage { border:1.4px solid var(--encre); border-left:4px solid var(--h-gamma);
+    border-radius:0 2mm 2mm 0; padding:2.5mm 3mm; background:#fff; }
+  .deblocage .titre-debl { font-family:'Space Grotesk',sans-serif; font-weight:600; }
+  .deblocage p i { width:6.5mm; height:7.5mm; border:1.2px solid var(--encre);
+    border-radius:1mm; display:inline-block; margin-right:1.5mm; vertical-align:middle; }
+  .qr { border:1.4px solid var(--encre); border-radius:2mm; padding:1.6mm;
+        text-align:center; background:#fff; }
+  .qr svg { width:17mm; height:17mm; margin:0 auto; }
+  .qr .mini { text-align:center; line-height:1.25; display:block;
+              margin-top:.6mm; white-space:nowrap; }
+</style>
+</head>
+<body>
+<style>
+  figure svg.fig-t2c3 { width:100%; height:auto; display:block; margin:0 auto;
+    background:#fff; border:1px solid var(--grille); border-radius:10px; }
+  .t2c3-v { font-family:'Spectral',Georgia,serif; font-style:italic; }
+</style>
+
+<!-- ================= PAGE 1/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="cartouche">
+    <img class="fond" src="../assets/img/pc/2nde-pc-t2-c3/t2c3-bobsleigh-bandeau.jpg" alt="">
+    <div class="dedans">
+      <table class="ct-tete"><tr>
+        <td>
+          <p class="ct-theme">Thème 2 · Mouvement et interactions — Physique-Chimie</p>
+          <h1>Chapitre 3 — Le principe d'inertie</h1>
+        </td>
+        <td style="width:32mm"><img class="logo" src="../assets/img/logo-isaac-lycee.png" alt="Lycée Isaac de l'Étoile"></td>
+      </tr></table>
+      <p class="ct-intro">Une idée paraît évidente : pour avancer à vitesse constante, il faudrait pousser sans arrêt. Elle est fausse, et le <i>principe d'inertie</i> dit pourquoi. Il relie les forces au mouvement.</p>
+      <table class="ct-pied"><tr>
+        <td><b>M. Van Hoorde</b> · Seconde générale · année 2026 / 2027</td>
+        <td class="ct-nature">fiche de cours — à compléter en classe</td>
+      </tr></table>
+    </div>
+  </div>
+  <table class="idligne"><tr>
+    <td style="width:11mm"><b>Nom</b></td><td class="etire"></td>
+    <td style="width:15mm;padding-left:3mm"><b>Prénom</b></td><td class="etire"></td>
+    <td style="width:14mm;padding-left:3mm"><b>Classe</b></td><td class="etire" style="width:22mm"></td>
+  </tr></table>
+  <div class="corps">
+    <div class="principal">
+      <h2><span class="n">01</span> Définitions</h2>
+      <div class="encart definition imp">
+        <div class="etq">Définition — Système au repos</div>
+        <p>Le <span class="terme">repos</span> en physique signifie pour un objet d'être stationnaire par rapport à un référentiel particulier ou par rapport à un autre objet. Son vecteur vitesse</p><span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <table class="cote"><tr><td style="width:64%">      <div class="encart propriete imp">
+        <div class="etq">Attention !</div>
+        <p><strong>Le repos n'existe que par rapport à un référentiel.</strong> Dans l'univers il n'y a pas de repos absolu.</p>
+    <p>Par exemple, la Terre tourne autour du Soleil qui tourne autour du centre de la galaxie et ainsi de suite.</p>
+    <p>Ainsi, le chat est en mouvement dans le référentiel héliocentrique par exemple.</p>
+      </div>
+</td><td><div class="schema"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-chat-coussins-source.png" alt="Un chat noir endormi au sommet d'une pile de coussins" width="468" height="600" style="aspect-ratio:468/600;display:block;width:34mm;height:auto;margin:0 auto;"><p class="legende" style="text-align:left;"><b class="fig-num">Image 1</b> — Ce chat est au repos dans le référentiel terrestre.</p></div></td></tr></table>
+      <p class="transition-f">→ Faire bouger un chat endormi est facile. Faire bouger un camion l'est beaucoup moins&nbsp;: sa résistance au mouvement a un nom.</p>
+      <div class="encart definition imp">
+        <div class="etq">Définition — Inertie</div>
+        <p>L'<span class="terme">inertie</span> d'un système est la difficulté à le mettre en mouvement ou à modifier son mouvement. Plus la masse du système est grande,</p><span class="ligne"></span><span class="ligne"></span>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 1/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 2/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">01</span> · définitions</p>
+      <div class="schema" style="max-width:126mm;margin-left:auto;margin-right:auto">
+        <table class="paire-i"><tr><td style="width:43%"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-bobsleigh-depart.jpg" alt="Quatre bobeurs poussent leur bobsleigh au départ" width="645" height="479" style="aspect-ratio:645/479;"></td><td><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-camion-pousse.jpg" alt="Une dizaine de personnes poussent un camion" width="800" height="448" style="aspect-ratio:800/448;"></td></tr></table>
+        <p class="legende" style="text-align:left;"><b class="fig-num">Image 2</b> — Il est plus difficile de mettre un camion en mouvement qu'un bobsleigh&nbsp;: pour lui donner la même vitesse dans le même temps, il faut pousser beaucoup plus fort, car sa masse est bien plus grande. Les frottements n'expliquent pas tout. Sans eux, une petite poussée suffirait pour faire avancer le camion, mais il prendrait de la vitesse très lentement.</p>
+      </div>
+      <table class="qr-rangee"><tr><td>      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM13 2h2v1h-2zM16 2h1v1h-1zM20 2h4v1h-4zM25 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h3v1h-3zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h4v1h-4zM16 4h2v1h-2zM21 4h1v1h-1zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h8v1h-8zM22 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h3v1h-3zM19 7h1v1h-1zM21 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h1v1h-1zM18 9h1v1h-1zM21 9h5v1h-5zM2 10h1v1h-1zM4 10h5v1h-5zM11 10h6v1h-6zM19 10h1v1h-1zM21 10h1v1h-1zM24 10h2v1h-2zM28 10h5v1h-5zM4 11h4v1h-4zM10 11h4v1h-4zM15 11h2v1h-2zM18 11h5v1h-5zM24 11h2v1h-2zM28 11h2v1h-2zM31 11h4v1h-4zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h12v1h-12zM24 12h1v1h-1zM26 12h3v1h-3zM30 12h1v1h-1zM32 12h1v1h-1zM3 13h2v1h-2zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h2v1h-2zM15 13h1v1h-1zM19 13h4v1h-4zM25 13h1v1h-1zM30 13h5v1h-5zM3 14h1v1h-1zM5 14h2v1h-2zM8 14h3v1h-3zM14 14h1v1h-1zM16 14h3v1h-3zM21 14h7v1h-7zM29 14h3v1h-3zM2 15h1v1h-1zM6 15h2v1h-2zM9 15h5v1h-5zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM23 15h1v1h-1zM26 15h2v1h-2zM32 15h3v1h-3zM2 16h1v1h-1zM4 16h2v1h-2zM8 16h3v1h-3zM13 16h2v1h-2zM16 16h3v1h-3zM22 16h3v1h-3zM27 16h3v1h-3zM31 16h1v1h-1zM33 16h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM15 17h3v1h-3zM23 17h2v1h-2zM27 17h2v1h-2zM31 17h2v1h-2zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h3v1h-3zM14 18h4v1h-4zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h2v1h-2zM29 18h2v1h-2zM34 18h1v1h-1zM4 19h2v1h-2zM7 19h1v1h-1zM12 19h1v1h-1zM15 19h2v1h-2zM18 19h1v1h-1zM20 19h2v1h-2zM23 19h7v1h-7zM31 19h4v1h-4zM2 20h1v1h-1zM4 20h6v1h-6zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM22 20h2v1h-2zM29 20h2v1h-2zM32 20h2v1h-2zM2 21h3v1h-3zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h2v1h-2zM17 21h2v1h-2zM22 21h4v1h-4zM27 21h1v1h-1zM29 21h5v1h-5zM3 22h1v1h-1zM6 22h3v1h-3zM10 22h2v1h-2zM13 22h2v1h-2zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM30 22h2v1h-2zM33 22h2v1h-2zM2 23h1v1h-1zM4 23h1v1h-1zM9 23h3v1h-3zM14 23h6v1h-6zM22 23h3v1h-3zM27 23h3v1h-3zM34 23h1v1h-1zM2 24h1v1h-1zM4 24h2v1h-2zM8 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM23 24h2v1h-2zM27 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM2 25h1v1h-1zM4 25h1v1h-1zM9 25h2v1h-2zM13 25h3v1h-3zM18 25h1v1h-1zM21 25h3v1h-3zM27 25h2v1h-2zM30 25h1v1h-1zM32 25h3v1h-3zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h5v1h-5zM18 26h2v1h-2zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h6v1h-6zM34 26h1v1h-1zM10 27h4v1h-4zM18 27h2v1h-2zM21 27h2v1h-2zM24 27h3v1h-3zM30 27h1v1h-1zM32 27h3v1h-3zM2 28h7v1h-7zM13 28h7v1h-7zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM16 29h2v1h-2zM19 29h3v1h-3zM25 29h2v1h-2zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h4v1h-4zM17 30h2v1h-2zM22 30h3v1h-3zM26 30h6v1h-6zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM16 31h2v1h-2zM20 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h4v1h-4zM16 32h4v1h-4zM22 32h8v1h-8zM31 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM15 33h1v1h-1zM17 33h1v1h-1zM23 33h2v1h-2zM26 33h1v1h-1zM28 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM10 34h4v1h-4zM15 34h3v1h-3zM19 34h1v1h-1zM24 34h3v1h-3zM29 34h1v1h-1zM33 34h1v1h-1z"/></svg></div>
+        <div><b>Réviser en vidéo</b><br><span class="mini">chaîne C'est pas sorcier</span></div>
+      </div>
+</td><td>      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM10 2h2v1h-2zM14 2h1v1h-1zM17 2h4v1h-4zM24 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h2v1h-2zM18 3h2v1h-2zM21 3h2v1h-2zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h2v1h-2zM15 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM13 5h2v1h-2zM16 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM24 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h2v1h-2zM14 6h3v1h-3zM20 6h3v1h-3zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h4v1h-4zM15 7h2v1h-2zM18 7h1v1h-1zM20 7h2v1h-2zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM13 9h1v1h-1zM17 9h4v1h-4zM23 9h1v1h-1zM25 9h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM8 10h4v1h-4zM14 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h9v1h-9zM34 10h1v1h-1zM2 11h3v1h-3zM9 11h1v1h-1zM12 11h1v1h-1zM14 11h2v1h-2zM17 11h1v1h-1zM20 11h1v1h-1zM23 11h3v1h-3zM27 11h1v1h-1zM31 11h3v1h-3zM8 12h1v1h-1zM10 12h2v1h-2zM13 12h1v1h-1zM17 12h3v1h-3zM25 12h2v1h-2zM28 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM19 13h2v1h-2zM22 13h2v1h-2zM27 13h1v1h-1zM34 13h1v1h-1zM2 14h1v1h-1zM5 14h4v1h-4zM12 14h2v1h-2zM15 14h2v1h-2zM20 14h3v1h-3zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h2v1h-2zM3 15h3v1h-3zM7 15h1v1h-1zM9 15h3v1h-3zM14 15h1v1h-1zM18 15h2v1h-2zM21 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM32 15h1v1h-1zM3 16h2v1h-2zM8 16h1v1h-1zM10 16h2v1h-2zM13 16h1v1h-1zM15 16h1v1h-1zM18 16h4v1h-4zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h2v1h-2zM3 17h4v1h-4zM11 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM21 17h3v1h-3zM25 17h4v1h-4zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h3v1h-3zM14 18h6v1h-6zM23 18h2v1h-2zM28 18h1v1h-1zM30 18h1v1h-1zM33 18h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM13 19h8v1h-8zM23 19h1v1h-1zM25 19h1v1h-1zM31 19h3v1h-3zM3 20h1v1h-1zM7 20h2v1h-2zM13 20h1v1h-1zM15 20h3v1h-3zM20 20h1v1h-1zM22 20h1v1h-1zM25 20h5v1h-5zM31 20h1v1h-1zM33 20h1v1h-1zM2 21h5v1h-5zM9 21h3v1h-3zM13 21h1v1h-1zM15 21h3v1h-3zM21 21h1v1h-1zM24 21h2v1h-2zM28 21h2v1h-2zM33 21h1v1h-1zM2 22h1v1h-1zM5 22h5v1h-5zM11 22h2v1h-2zM14 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM24 22h2v1h-2zM28 22h2v1h-2zM31 22h1v1h-1zM33 22h1v1h-1zM2 23h1v1h-1zM4 23h2v1h-2zM7 23h1v1h-1zM9 23h3v1h-3zM13 23h1v1h-1zM15 23h1v1h-1zM19 23h4v1h-4zM25 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM33 23h1v1h-1zM6 24h1v1h-1zM8 24h3v1h-3zM12 24h2v1h-2zM17 24h1v1h-1zM20 24h1v1h-1zM22 24h2v1h-2zM25 24h1v1h-1zM30 24h1v1h-1zM33 24h1v1h-1zM5 25h1v1h-1zM9 25h2v1h-2zM12 25h1v1h-1zM15 25h1v1h-1zM17 25h4v1h-4zM23 25h1v1h-1zM30 25h1v1h-1zM34 25h1v1h-1zM2 26h4v1h-4zM7 26h6v1h-6zM14 26h3v1h-3zM19 26h3v1h-3zM23 26h1v1h-1zM26 26h6v1h-6zM10 27h3v1h-3zM15 27h4v1h-4zM20 27h1v1h-1zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h2v1h-2zM2 28h7v1h-7zM10 28h2v1h-2zM13 28h3v1h-3zM17 28h3v1h-3zM22 28h3v1h-3zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h2v1h-2zM33 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM12 29h4v1h-4zM19 29h5v1h-5zM26 29h1v1h-1zM30 29h1v1h-1zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h2v1h-2zM14 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM12 31h4v1h-4zM18 31h2v1h-2zM21 31h1v1h-1zM23 31h2v1h-2zM26 31h1v1h-1zM28 31h3v1h-3zM32 31h2v1h-2zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM20 32h2v1h-2zM25 32h2v1h-2zM28 32h4v1h-4zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM13 33h3v1h-3zM19 33h1v1h-1zM21 33h4v1h-4zM26 33h2v1h-2zM2 34h7v1h-7zM10 34h1v1h-1zM13 34h5v1h-5zM19 34h1v1h-1zM22 34h5v1h-5zM28 34h1v1h-1zM34 34h1v1h-1z"/></svg></div>
+        <div><b>Animation</b><br><span class="mini">physique.ostralo.net</span></div>
+      </div>
+</td></tr></table>
+      <p class="transition-f">→ Un système subit souvent plusieurs forces à la fois. Pour savoir comment il va se comporter, on les additionne.</p>
+      <div class="encart definition imp">
+        <div class="etq">Définition — Résultante des forces</div>
+        <p>La <span class="terme">résultante des forces</span>, notée ∑<span class="vec">F</span>, est la force obtenue par l'addition vectorielle de toutes les forces exercées sur le système par d'autres objets.</p>
+      </div>
+      <div class="schema" style="max-width:124mm;margin-left:auto;margin-right:auto">
+        <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-f3-t t2c3-f3-d" class="fig-t2c3">
+    <title id="t2c3-f3-t">Image 3 — l'addition vectorielle des forces qui s'appliquent sur la fusée</title>
+    <desc id="t2c3-f3-d">À gauche, une fusée au décollage : de son point G partent la force de poussée F, vers le haut, et le poids P, vers le bas, plus de deux fois plus court. À droite, à la même échelle, l'addition : le vecteur F monte ; le vecteur P part de la hauteur où finit F et redescend ; la résultante, somme de F, en pointillé or, va du départ de F à l'arrivée de P. Elle est dirigée vers le haut et sa longueur est la différence des deux autres.</desc>
+    <path d="M112 222Q130 288 148 222Z" fill="#ffe2a8"/>
+    <path d="M104 184L80 230L104 219ZM156 184L180 230L156 219Z" fill="#e8955c" stroke="#5d6270" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M130 80C150 102 156 134 156 168V222H104V168C104 134 110 102 130 80Z" fill="#eef2f7" stroke="#5d6270" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M130 80C141 92 148 107 152 124H108C112 107 119 92 130 80Z" fill="#e8955c" stroke="#5d6270" stroke-width="1.6" stroke-linejoin="round"/>
+    <line x1="130" y1="176" x2="130" y2="38.6" stroke="#4a3f9e" stroke-width="2.6"/><path d="M130 29L134.6 41L125.4 41Z" fill="#4a3f9e"/>
+    <line x1="130" y1="176" x2="130" y2="233.9" stroke="#d6402b" stroke-width="2.6"/><path d="M130 243.5L125.4 231.5L134.6 231.5Z" fill="#d6402b"/>
+    <circle cx="130" cy="176" r="3.6" fill="#141a26"/><text x="120" y="174" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">G</text>
+    <text x="142" y="62" font-family="'Spectral',Georgia,serif" font-size="21" fill="#4a3f9e" font-style="italic">F</text><path d="M143.7 44.4H155M150.8 41.2L155 44.4L150.8 47.5" stroke="#4a3f9e" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="168" y="262" font-family="'Spectral',Georgia,serif" font-size="21" fill="#d6402b" font-style="italic">P</text><path d="M169.7 244.4H181M176.8 241.2L181 244.4L176.8 247.5" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="164" y1="252" x2="136" y2="236" stroke="#5d6270" stroke-width="1"/>
+    <line x1="302" y1="250" x2="570" y2="250" stroke="#cfc9b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="320" y1="103" x2="456" y2="103" stroke="#cfc9b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="430" y1="170.5" x2="570" y2="170.5" stroke="#cfc9b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="320" y1="250" x2="320" y2="112.6" stroke="#4a3f9e" stroke-width="2.6"/><path d="M320 103L324.6 115L315.4 115Z" fill="#4a3f9e"/>
+    <line x1="430" y1="103" x2="430" y2="160.9" stroke="#d6402b" stroke-width="2.6"/><path d="M430 170.5L425.4 158.5L434.6 158.5Z" fill="#d6402b"/>
+    <line x1="540" y1="250" x2="540" y2="180.1" stroke="#b28a1d" stroke-width="3" stroke-dasharray="7 4"/><path d="M540 170.5L544.6 182.5L535.4 182.5Z" fill="#b28a1d"/>
+    <text x="334" y="184.5" font-family="'Spectral',Georgia,serif" font-size="21" fill="#4a3f9e" font-style="italic">F</text><path d="M335.7 166.9H347M342.8 163.7L347 166.9L342.8 170" stroke="#4a3f9e" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="444" y="144.8" font-family="'Spectral',Georgia,serif" font-size="21" fill="#d6402b" font-style="italic">P</text><path d="M445.7 127.1H457M452.8 124L457 127.1L452.8 130.3" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="554" y="218.2" font-family="'Spectral',Georgia,serif" font-size="21" fill="#b28a1d">∑</text><text x="570.4" y="218.2" font-family="'Spectral',Georgia,serif" font-size="21" fill="#b28a1d" font-style="italic">F</text><path d="M572.1 200.6H583.4M579.1 197.5L583.4 200.6L579.1 203.8" stroke="#b28a1d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="378" y="222" font-family="'Spectral',Georgia,serif" font-size="26" fill="#141a26" text-anchor="middle">+</text>
+    <text x="490" y="222" font-family="'Spectral',Georgia,serif" font-size="26" fill="#141a26" text-anchor="middle">=</text>
+  </svg>
+        <p class="legende" style="text-align:left;"><b class="fig-num">Image 3</b> — La résultante des forces ∑<span class="vec">F</span> est l'addition vectorielle des vecteurs représentant les forces <span class="vec">P</span> et <span class="vec">F</span> qui s'appliquent sur la fusée.</p>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 2/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 3/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">01</span> · définitions</p>
+      <p class="transition-f">→ Comment additionner des flèches&nbsp;? En les mettant bout à bout.</p>
+      <div class="encart methode-f">
+        <div class="etq">Méthode — Construire la résultante</div>
+        <table class="methode-t"><tr><td class="vign-m" style="width:67mm"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-methode-resultante-1.jpg" alt="Construction de la résultante, étape 1" width="960" height="675" style="aspect-ratio:960/675;"></td><td class="rom-m">I</td><td class="txt-m"><p class="etape-ecrite">Choisir une échelle, par exemple <span class="nb">1 cm</span> pour <span class="nb">100 N</span>, et un point de départ.</p></td></tr><tr><td class="vign-m" style="width:67mm"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-methode-resultante-2.jpg" alt="Construction de la résultante, étape 2" width="960" height="675" style="aspect-ratio:960/675;"></td><td class="rom-m">II</td><td class="txt-m"><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span></td></tr><tr><td class="vign-m" style="width:67mm"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-methode-resultante-3.jpg" alt="Construction de la résultante, étape 3" width="960" height="675" style="aspect-ratio:960/675;"></td><td class="rom-m">III</td><td class="txt-m"><p class="etape-ecrite">Placer l'origine de chaque force suivante à l'extrémité de la précédente, sans changer sa direction, son sens ni sa longueur.</p></td></tr><tr><td class="vign-m" style="width:67mm"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-methode-resultante-4.jpg" alt="Construction de la résultante, étape 4" width="960" height="675" style="aspect-ratio:960/675;"></td><td class="rom-m">IV</td><td class="txt-m"><p class="etape-ecrite">Tracer la résultante ∑<span class="vec">F</span>, de l'origine de la première force à l'extrémité de la dernière.</p></td></tr></table><p class="legende-f"></p>      <p class="cours-f">Mettre les flèches bout à bout, c'est utiliser la relation de Chasles du chapitre 1. L'ordre des forces ne change pas le résultat. Si l'on revient au point de départ, la résultante est nulle&nbsp;: ∑<span class="vec">F</span> = <span class="vec">0</span>.</p>
+
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 3/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 4/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">01</span> · définitions</p>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 1 — Somme de vecteurs</div>
+                <div class="enonce-f"><p class="question">Représenter la somme de ces vecteurs.</p></div>
+        <div class="schema" style="max-width:122mm;margin:1.5mm auto;"><svg viewBox="0 0 700 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-e1-t t2c3-e1-d" class="fig-t2c3">
+      <title id="t2c3-e1-t">Exercice 1 — les vecteurs à additionner</title>
+      <desc id="t2c3-e1-d">Deux groupes de vecteurs séparés par un trait pointillé. À gauche, deux vecteurs partent d'un même point : F 1 descend vers la gauche, F 2 descend verticalement et est plus court. À droite, quatre vecteurs partent d'un même point : F 1, le plus long, vers la gauche en descendant ; F 2, vers la gauche en montant ; F 3, vers la droite en montant ; F 4, le plus court, vers la droite en descendant.</desc>
+      <line x1="150" y1="30" x2="63.1" y2="135" stroke="#4a3f9e" stroke-width="2.6"/><path d="M57 142.4L61.1 130.2L68.2 136.1Z" fill="#4a3f9e"/>
+      <line x1="150" y1="30" x2="150" y2="111.2" stroke="#4a3f9e" stroke-width="2.6"/><path d="M150 120.8L145.4 108.8L154.6 108.8Z" fill="#4a3f9e"/>
+      <path d="M73.7 60.4H92.9M88.9 57.4L92.9 60.4L88.9 63.4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="72.1" y="77.2" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">F<tspan font-size="68%" dy="4.8">1</tspan></text><path d="M73.7 60.4H92.9M88.9 57.4L92.9 60.4L88.9 63.4" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M163.4 67H182.6M178.5 64L182.6 67L178.5 70" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="161.8" y="83.8" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">F<tspan font-size="68%" dy="4.8">2</tspan></text><path d="M163.4 67H182.6M178.5 64L182.6 67L178.5 70" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="552" y1="78" x2="424.4" y2="132.4" stroke="#4a3f9e" stroke-width="2.6"/><path d="M415.6 136.2L424.8 127.3L428.4 135.7Z" fill="#4a3f9e"/>
+      <line x1="552" y1="78" x2="500.9" y2="48.6" stroke="#4a3f9e" stroke-width="2.6"/><path d="M492.6 43.8L505.3 45.8L500.7 53.7Z" fill="#4a3f9e"/>
+      <line x1="552" y1="78" x2="632.1" y2="44.5" stroke="#4a3f9e" stroke-width="2.6"/><path d="M641 40.8L631.7 49.6L628.2 41.2Z" fill="#4a3f9e"/>
+      <line x1="552" y1="78" x2="573" y2="121" stroke="#4a3f9e" stroke-width="2.6"/><path d="M577.2 129.6L567.8 120.8L576 116.8Z" fill="#4a3f9e"/>
+      <path d="M458.9 79.9H478.1M474 76.9L478.1 79.9L474 82.9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="457.3" y="96.7" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">F<tspan font-size="68%" dy="4.8">1</tspan></text><path d="M458.9 79.9H478.1M474 76.9L478.1 79.9L474 82.9" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M507.7 21.4H526.9M522.9 18.4L526.9 21.4L522.9 24.4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="506.1" y="38.2" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">F<tspan font-size="68%" dy="4.8">2</tspan></text><path d="M507.7 21.4H526.9M522.9 18.4L526.9 21.4L522.9 24.4" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M589.3 24.7H608.5M604.4 21.7L608.5 24.7L604.4 27.7" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="587.7" y="41.5" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">F<tspan font-size="68%" dy="4.8">3</tspan></text><path d="M589.3 24.7H608.5M604.4 21.7L608.5 24.7L604.4 27.7" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M583 92.3H602.2M598.1 89.3L602.2 92.3L598.1 95.3" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="581.4" y="109.1" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">F<tspan font-size="68%" dy="4.8">4</tspan></text><path d="M583 92.3H602.2M598.1 89.3L602.2 92.3L598.1 95.3" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="150" cy="30" r="3.6" fill="#141a26"/>
+      <circle cx="552" cy="78" r="3.6" fill="#141a26"/>
+      <line x1="330" y1="12" x2="330" y2="160" stroke="#5d6270" stroke-width="1.3" stroke-dasharray="5 4"/>
+    </svg></div>
+        <div class="espace-tableau" style="height:50mm"><span class="mini">place pour tes constructions</span></div>
+
+      </div>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 2 — Le skieur</div>
+                <table class="cote"><tr><td>        <div class="enonce-f"><p>Le skieur représenté ci-contre descend une piste inclinée de <span class="nb">30°</span> par rapport à l'horizontale. Il subit quatre forces.</p>
+<ul class="donnees-liste">
+        <li>Son poids. <span class="nb"><i>P</i> = 700 N</span></li>
+        <li>La réaction du sol, perpendiculaire à la piste. <span class="nb"><i>R</i> = 610 N</span></li>
+        <li>Les frottements de la neige sur ses skis. <span class="nb"><i>f</i><sub>S</sub> = 50 N</span>.</li>
+        <li>Les frottements de l'air. <span class="nb"><i>f</i><sub>A</sub> = 100 N</span></li>
+      </ul>
+<p class="question">1 – En respectant l'approximation du point matériel, représenter la situation par un schéma, à une échelle bien choisie.</p>
+<p class="question">2 – Retrouver la résultante des forces qui s'appliquent sur le skieur.</p>
+<p class="donnees">Donnée&nbsp;: les forces de frottement sont toujours colinéaires au déplacement du système, et de sens opposé.</p></div>
+</td><td style="width:35mm"><div class="schema seul"><img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-skieur-source.jpg" alt="Un skieur en descente sur une pente enneigée" width="450" height="405" style="aspect-ratio:450/405;"></div></td></tr></table>
+        <div class="espace-tableau" style="height:77mm"><span class="mini">1 – place pour ton schéma (1 cm pour 200 N tient dans ce cadre)</span></div>
+
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 4/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 5/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">01</span> · définitions</p>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 2 (suite) — La résultante</div>
+        <div class="espace-tableau" style="height:108mm"><span class="mini">2 – place pour ta construction</span></div><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <h2><span class="n">02</span> Le principe d'inertie</h2>
+      <p class="transition-f">→ Tu sais maintenant additionner les forces. Que dit leur résultante du mouvement du système&nbsp;? C'est tout l'objet du principe d'inertie.</p>
+      <p class="ss">A · Le principe</p>
+      <div class="encart propriete imp">
+        <div class="etq">Propriété — Principe d'inertie</div>
+        <p>Dans le référentiel adapté (terrestre, géocentrique pour un satellite, héliocentrique pour une planète), si les forces qui s'exercent sur un système <strong>se compensent</strong>, c'est-à-dire si leur résultante est nulle (∑<span class="vec">F</span> = <span class="vec">0</span>), ou si elles sont négligeables, alors&nbsp;:</p>
+  <ul class="cours">
+    <li>il est <strong>au repos s'il n'a pas de vitesse initiale</strong>&nbsp;;</li></ul><ul><li>il a un</li></ul><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 5/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 6/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">02</span> · le principe d'inertie</p>
+      <div class="schema" style="max-width:68mm;margin-left:auto;margin-right:auto">
+        <svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-f4-t t2c3-f4-d" class="fig-t2c3">
+    <title id="t2c3-f4-t">Image 4 — les forces qui s'appliquent sur le chat</title>
+    <desc id="t2c3-f4-d">Le dessin du chat endormi sur une pile de coussins. Deux vecteurs de même longueur partent d'un même point situé sur le chat : la réaction R, en bleu, vers le haut, et le poids P, en rouge, vers le bas. Ils sont opposés : leur somme est nulle.</desc>
+    <defs><marker id="t2c3-f4-m1d9aaa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d9aaa"/></marker><marker id="t2c3-f4-md6402b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6402b"/></marker></defs>
+    <image x="40" y="62" width="177" height="227" href="../assets/img/pc/2nde-pc-t2-c3/t2c3-chat-coussins-source.png" preserveAspectRatio="xMidYMid meet"/>
+    <line x1="128.6" y1="104.2" x2="128.6" y2="16.2" stroke="#1d9aaa" stroke-width="2.6" marker-end="url(#t2c3-f4-m1d9aaa)"/>
+    <line x1="128.6" y1="104.2" x2="128.6" y2="192.2" stroke="#d6402b" stroke-width="2.6" marker-end="url(#t2c3-f4-md6402b)"/>
+    <circle cx="128.6" cy="104.2" r="3.2" fill="#141a26"/>
+    <rect x="138.6" y="32.2" width="22" height="28" rx="4" fill="#fff" opacity=".85"/>
+    <text x="143.9" y="54.2" class="t2c3-v" fill="#1d9aaa" font-size="18">R</text><path d="M145.7 38.7H155.6M152 36.1L155.6 38.7L152 41.3" stroke="#1d9aaa" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="92.6" y="158.2" width="22" height="28" rx="4" fill="#fff" opacity=".85"/>
+    <text x="98.2" y="180.2" class="t2c3-v" fill="#d6402b" font-size="18">P</text><path d="M100 164.7H109.4M105.8 162.1L109.4 164.7L105.8 167.3" stroke="#d6402b" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+        <p class="legende" style="text-align:left;"><b class="fig-num">Image 4</b> — Les deux forces qui s'exercent sur le chat&nbsp;: la réaction du coussin <span class="vec">R</span> et son poids <span class="vec">P</span>. Le chat est modélisé par un point&nbsp;: les deux forces partent de ce point.</p>
+      </div>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 3 — Le chat</div>
+                <div class="enonce-f"><p class="question">Retrouver la résultante des forces qui s'appliquent sur ce chat.</p></div>
+        <div class="espace-tableau" style="height:52mm"><span class="mini">place pour ton schéma</span></div>
+<span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <p class="ss">B · Sa réciproque</p>
+      <p class="transition-f">→ Le principe part des forces pour conclure sur le mouvement. On peut aussi faire le chemin dans l'autre sens.</p>
+      <div class="encart propriete imp">
+        <div class="etq">Propriété — Réciproque</div>
+        <p>Réciproquement, dans le référentiel adapté, si un système est au repos ou en mouvement rectiligne uniforme, les forces qui s'exercent sur lui se compensent.</p>
+      </div>
+      <p class="cours-f">C'est ce qui justifie l'égalité admise au chapitre 2&nbsp;: pour un objet immobile sur une table, <span class="vec">R</span> = −<span class="vec">P</span>.</p>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 6/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 7/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">02</span> · le principe d'inertie</p>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 4 — Repos ou mouvement&nbsp;?</div>
+                <div class="enonce-f"><p class="question">Les systèmes suivants sont-ils au repos ou en mouvement&nbsp;? On suppose qu'ils n'ont pas de vitesse initiale.</p></div>
+        <div class="schema" style="max-width:122mm;margin:1.5mm auto;"><svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-e4-t t2c3-e4-d" class="fig-t2c3">
+      <title id="t2c3-e4-t">Exercice 4 — les deux systèmes</title>
+      <desc id="t2c3-e4-d">Deux systèmes séparés par un trait pointillé. À gauche, un point G d'où partent trois vecteurs de même longueur : la réaction R vers le haut, la force F vers la droite et le poids P vers le bas. À droite, une bille en fer de centre G est suspendue à une potence par un fil incliné, et attirée par un aimant placé à sa droite. Trois forces s'exercent sur elle : la tension T du fil, vers le haut à gauche le long du fil ; la force F de l'aimant, vers la droite ; le poids P, vers le bas. F et P ont la même longueur, T est plus long.</desc>
+      <line x1="62" y1="160" x2="62" y2="57.6" stroke="#1d9aaa" stroke-width="2.6"/><path d="M62 48L66.6 60L57.4 60Z" fill="#1d9aaa"/>
+      <line x1="62" y1="160" x2="164.4" y2="160" stroke="#4a3f9e" stroke-width="2.6"/><path d="M174 160L162 164.6L162 155.4Z" fill="#4a3f9e"/>
+      <line x1="62" y1="160" x2="62" y2="262.4" stroke="#d6402b" stroke-width="2.6"/><path d="M62 272L57.4 260L66.6 260Z" fill="#d6402b"/>
+      <circle cx="62" cy="160" r="3.6" fill="#141a26"/><text x="50" y="166" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">G</text>
+      <text x="76" y="100" font-family="'Spectral',Georgia,serif" font-size="20" fill="#1d9aaa" font-style="italic">R</text><path d="M77.6 83.2H88.4M84.4 80.2L88.4 83.2L84.4 86.2" stroke="#1d9aaa" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="112" y="146" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic">F</text><path d="M113.6 129.2H124.4M120.4 126.2L124.4 129.2L120.4 132.2" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="76" y="244" font-family="'Spectral',Georgia,serif" font-size="20" fill="#d6402b" font-style="italic">P</text><path d="M77.6 227.2H88.4M84.4 224.2L88.4 227.2L84.4 230.2" stroke="#d6402b" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="212" y1="14" x2="212" y2="306" stroke="#5d6270" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <path d="M238 298H338M288 298V24M272 34H400" stroke="#b9bbc2" stroke-width="9" fill="none"/>
+      <line x1="354" y1="34" x2="460.8" y2="140.8" stroke="#141a26" stroke-width="1.8"/>
+      <circle cx="482" cy="162" r="30" fill="#e4e6ea" stroke="#5d6270" stroke-width="1.6"/>
+      <line x1="482" y1="162" x2="550.4" y2="162" stroke="#4a3f9e" stroke-width="2.6"/><path d="M560 162L548 166.6L548 157.4Z" fill="#4a3f9e"/>
+      <line x1="482" y1="162" x2="482" y2="230.4" stroke="#d6402b" stroke-width="2.6"/><path d="M482 240L477.4 228L486.6 228Z" fill="#d6402b"/>
+      <line x1="460.8" y1="140.8" x2="389.6" y2="69.6" stroke="#4c8a58" stroke-width="2.6"/><path d="M382.8 62.8L394.5 68L388 74.5Z" fill="#4c8a58"/>
+      <circle cx="460.8" cy="140.8" r="3.6" fill="#141a26"/>
+      <circle cx="482" cy="162" r="3.6" fill="#141a26"/>
+      <text x="473" y="180" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="end">G</text>
+      <text x="536" y="148" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic">F</text><path d="M537.6 131.2H548.4M544.4 128.2L548.4 131.2L544.4 134.2" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="494" y="232" font-family="'Spectral',Georgia,serif" font-size="20" fill="#d6402b" font-style="italic">P</text><path d="M495.6 215.2H506.4M502.3 212.2L506.4 215.2L502.3 218.2" stroke="#d6402b" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="430" y="84" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4c8a58" font-style="italic">T</text><path d="M431.6 67.2H442.4M438.3 64.2L442.4 67.2L438.3 70.2" stroke="#4c8a58" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="590" y="148" width="26" height="28" fill="#b9bbc2" stroke="#5d6270" stroke-width="1.4"/>
+      <rect x="616" y="148" width="66" height="28" fill="#fff" stroke="#5d6270" stroke-width="1.4"/>
+      <text x="636" y="198" font-family="'IBM Plex Mono',monospace" font-size="14" fill="#5d6270" text-anchor="middle">aimant</text>
+      <text x="444" y="222" font-family="'IBM Plex Mono',monospace" font-size="14" fill="#5d6270" text-anchor="end">bille en fer</text>
+      <line x1="430" y1="208" x2="456" y2="186" stroke="#5d6270" stroke-width="1"/>
+    </svg></div>
+        <div class="espace-tableau" style="height:42mm"><span class="mini">place pour tes constructions</span></div>
+<span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="33" height="33" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h5v1h-5zM19 2h1v1h-1zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM13 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h3v1h-3zM19 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM19 5h3v1h-3zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM12 6h3v1h-3zM17 6h4v1h-4zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h4v1h-4zM18 7h3v1h-3zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h5v1h-5zM20 9h3v1h-3zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h2v1h-2zM11 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM25 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM2 11h2v1h-2zM5 11h3v1h-3zM9 11h5v1h-5zM18 11h2v1h-2zM21 11h1v1h-1zM24 11h2v1h-2zM29 11h2v1h-2zM3 12h4v1h-4zM8 12h4v1h-4zM13 12h1v1h-1zM15 12h4v1h-4zM21 12h1v1h-1zM24 12h2v1h-2zM27 12h2v1h-2zM30 12h1v1h-1zM4 13h1v1h-1zM6 13h2v1h-2zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM16 13h2v1h-2zM20 13h1v1h-1zM23 13h5v1h-5zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h2v1h-2zM12 14h6v1h-6zM21 14h2v1h-2zM24 14h2v1h-2zM30 14h1v1h-1zM3 15h1v1h-1zM6 15h1v1h-1zM10 15h3v1h-3zM15 15h5v1h-5zM21 15h2v1h-2zM24 15h1v1h-1zM29 15h2v1h-2zM2 16h3v1h-3zM6 16h1v1h-1zM8 16h1v1h-1zM13 16h2v1h-2zM17 16h3v1h-3zM21 16h2v1h-2zM24 16h1v1h-1zM30 16h1v1h-1zM2 17h1v1h-1zM5 17h2v1h-2zM9 17h5v1h-5zM15 17h1v1h-1zM20 17h2v1h-2zM23 17h1v1h-1zM25 17h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM8 18h3v1h-3zM12 18h2v1h-2zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h2v1h-2zM24 18h1v1h-1zM30 18h1v1h-1zM4 19h2v1h-2zM9 19h3v1h-3zM17 19h3v1h-3zM21 19h2v1h-2zM24 19h2v1h-2zM28 19h3v1h-3zM2 20h2v1h-2zM5 20h2v1h-2zM8 20h3v1h-3zM15 20h3v1h-3zM21 20h2v1h-2zM27 20h1v1h-1zM30 20h1v1h-1zM6 21h2v1h-2zM10 21h2v1h-2zM13 21h2v1h-2zM16 21h2v1h-2zM20 21h2v1h-2zM23 21h3v1h-3zM2 22h4v1h-4zM7 22h2v1h-2zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h3v1h-3zM18 22h1v1h-1zM21 22h7v1h-7zM29 22h1v1h-1zM10 23h1v1h-1zM14 23h3v1h-3zM18 23h2v1h-2zM22 23h1v1h-1zM26 23h3v1h-3zM30 23h1v1h-1zM2 24h7v1h-7zM10 24h2v1h-2zM13 24h2v1h-2zM17 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM30 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM13 25h3v1h-3zM18 25h1v1h-1zM21 25h2v1h-2zM26 25h1v1h-1zM29 25h2v1h-2zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM11 26h1v1h-1zM14 26h2v1h-2zM18 26h2v1h-2zM21 26h7v1h-7zM29 26h2v1h-2zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM11 27h2v1h-2zM14 27h2v1h-2zM18 27h1v1h-1zM20 27h2v1h-2zM23 27h1v1h-1zM25 27h4v1h-4zM30 27h1v1h-1zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM22 28h2v1h-2zM26 28h1v1h-1zM29 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM16 29h2v1h-2zM20 29h1v1h-1zM22 29h2v1h-2zM25 29h3v1h-3zM2 30h7v1h-7zM10 30h1v1h-1zM13 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM26 30h1v1h-1zM30 30h1v1h-1z"/></svg></div>
+        <div><b>Animation — forces et mouvement</b><br><span class="mini">geogebra.org</span></div>
+      </div>
+      <h2><span class="n">03</span> La contraposée du principe d'inertie</h2>
+      <p class="transition-f">→ Le skieur de l'exercice 2 descend de plus en plus vite&nbsp;; une planète tourne autour du Soleil. Ni l'un ni l'autre n'est au repos ou en mouvement rectiligne uniforme. Que dire des forces qu'ils subissent&nbsp;?</p>
+      <p class="cours-f">Une contraposée se lit à l'envers. S'il pleut, le sol est mouillé. Le sol n'est pas mouillé&nbsp;? Alors il ne pleut pas. Faisons pareil avec le principe d'inertie.</p>
+      <div class="encart propriete imp">
+        <div class="etq">Propriété — Contraposée</div>
+        <p><strong>Dans le référentiel adapté, si un système n'est ni au repos ni en mouvement rectiligne uniforme, alors les forces qui s'exercent sur lui ne se compensent pas.</strong> La réciproque est également vraie.</p>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 7/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 8/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">03</span> · la contraposée du principe d'inertie</p>
+      <p class="cours-f">Tu sais reconnaître un mouvement rectiligne uniforme à son vecteur vitesse&nbsp;: il ne change pas. Dès qu'il change, en norme ou en direction, les forces ne se compensent pas.</p>
+      <div class="schema" style="max-width:100mm;margin-left:auto;margin-right:auto">
+        <img src="../assets/img/pc/2nde-pc-t2-c3/t2c3-systeme-solaire.jpg" alt="Vue d'artiste du système solaire" width="900" height="512" style="aspect-ratio:900/512;">
+        <p class="legende" style="text-align:left;"><b class="fig-num">Image 5</b> — Dans le référentiel héliocentrique, les planètes n'ont pas un mouvement rectiligne uniforme. D'après la contraposée, les forces qu'elles subissent ne se compensent pas&nbsp;: la force gravitationnelle exercée par le Soleil n'est compensée par aucune autre.</p>
+      </div>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 5 — Quel système&nbsp;?</div>
+                <div class="enonce-f"><p class="question">Ces systèmes ont tous une vitesse initiale non nulle. Lequel peut être à l'origine de la chronophotographie&nbsp;?</p></div>
+        <div class="schema" style="max-width:124mm;margin:1.5mm auto;"><svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-e5-t t2c3-e5-d" class="fig-t2c3">
+      <title id="t2c3-e5-t">Exercice 5 — trois systèmes et une chronophotographie</title>
+      <desc id="t2c3-e5-d">Trois systèmes de forme triangulaire, côte à côte, avec les forces qui s'exercent sur chacun. Le système de gauche subit trois forces : une vers le haut, une vers le haut à gauche, une plus longue vers le bas à droite. Le système du milieu en subit deux : une vers le haut, une vers le bas légèrement à droite. Le système de droite en subit trois : une vers le haut à gauche, une vers le bas, une courte vers la droite. En dessous, la chronophotographie : huit positions alignées et régulièrement espacées.</desc>
+      <polygon points="89.8,119.8 211.8,119.8 150.8,222.2" fill="#f4f2ec" stroke="#5d6270" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="150.8" cy="155.8" r="4" fill="#141a26"/><line x1="150.8" y1="155.8" x2="150.8" y2="41.6" stroke="#4a3f9e" stroke-width="3.2"/><path d="M150.8 32L155.4 44L146.2 44Z" fill="#4a3f9e"/>
+      <circle cx="123.4" cy="177" r="4" fill="#141a26"/><line x1="123.4" y1="177" x2="53.6" y2="139.2" stroke="#4a3f9e" stroke-width="3.2"/><path d="M45.2 134.6L57.9 136.3L53.6 144.3Z" fill="#4a3f9e"/>
+      <circle cx="178" cy="171.4" r="4" fill="#141a26"/><line x1="178" y1="171.4" x2="252.1" y2="328.9" stroke="#4a3f9e" stroke-width="3.2"/><path d="M256.2 337.6L247 328.7L255.2 324.8Z" fill="#4a3f9e"/>
+      <polygon points="413.6,200 486.5,123 538,244.7" fill="#f4f2ec" stroke="#5d6270" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="431.2" cy="185" r="4" fill="#141a26"/><line x1="431.2" y1="185" x2="431.2" y2="70.8" stroke="#4a3f9e" stroke-width="3.2"/><path d="M431.2 61.2L435.8 73.2L426.6 73.2Z" fill="#4a3f9e"/>
+      <circle cx="496.4" cy="201.4" r="4" fill="#141a26"/><line x1="496.4" y1="201.4" x2="532.6" y2="305.3" stroke="#4a3f9e" stroke-width="3.2"/><path d="M535.8 314.4L527.5 304.6L536.2 301.6Z" fill="#4a3f9e"/>
+      <polygon points="711.3,194.9 804.4,96.4 805.4,190.6" fill="#f4f2ec" stroke="#5d6270" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="774.2" cy="162.6" r="4" fill="#141a26"/><line x1="774.2" y1="162.6" x2="672.8" y2="67.8" stroke="#4a3f9e" stroke-width="3.2"/><path d="M665.8 61.2L677.7 66.1L671.4 72.7Z" fill="#4a3f9e"/>
+      <circle cx="766.4" cy="193" r="4" fill="#141a26"/><line x1="766.4" y1="193" x2="780.7" y2="296.7" stroke="#4a3f9e" stroke-width="3.2"/><path d="M782 306.2L775.8 294.9L784.9 293.7Z" fill="#4a3f9e"/>
+      <circle cx="807.4" cy="149.2" r="4" fill="#141a26"/><line x1="807.4" y1="149.2" x2="846.8" y2="157.6" stroke="#4a3f9e" stroke-width="3.2"/><path d="M856.2 159.6L843.5 161.6L845.4 152.6Z" fill="#4a3f9e"/>
+      <line x1="20" y1="356" x2="880" y2="356" stroke="#e8e4d8" stroke-width="1.6"/>
+      <text x="440" y="400" font-family="'IBM Plex Mono',monospace" font-size="18" fill="#5d6270" text-anchor="end">chronophotographie</text>
+      <path d="M476 388L488 400M476 400L488 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M524 388L536 400M524 400L536 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M572 388L584 400M572 400L584 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M620 388L632 400M620 400L632 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M668 388L680 400M668 400L680 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M716 388L728 400M716 400L728 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M764 388L776 400M764 400L776 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M812 388L824 400M812 400L824 388" stroke="#141a26" stroke-width="2.2" stroke-linecap="round"/>
+    </svg></div>
+        <div class="espace-tableau" style="height:42mm"><span class="mini">place pour tes constructions</span></div>
+<span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 8/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 9/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">03</span> · la contraposée du principe d'inertie</p>
+      <p class="transition-f">→ Tu connais maintenant quatre énoncés. Pars de ce que tu sais, dans la colonne de gauche&nbsp;: le tableau te dit lequel citer.</p>
+      <table class="tab-f">
+  <caption>Quel énoncé utiliser&nbsp;?</caption>
+  <thead><tr><th>Ce que je sais</th><th>Ce que j'en déduis</th><th>L'énoncé à citer</th></tr></thead>
+  <tbody>
+    <tr><td>Les forces se compensent</td><td>Repos ou mouvement rectiligne uniforme, selon la vitesse initiale</td><td>Principe d'inertie</td></tr>
+    <tr><td>Repos ou mouvement rectiligne uniforme</td><td>Les forces se compensent</td><td>Réciproque</td></tr>
+    <tr><td>Ni repos, ni mouvement rectiligne uniforme</td><td>Les forces ne se compensent pas</td><td>Contraposée</td></tr>
+    <tr><td>Les forces ne se compensent pas</td><td>Ni repos, ni mouvement rectiligne uniforme</td><td>Réciproque de la contraposée</td></tr>
+  </tbody>
+</table>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 6 — Du mouvement aux forces</div>
+                <div class="enonce-f"><p class="question">1 – Pour chaque système, étudié dans le référentiel terrestre, dire si les forces se compensent. Nommer l'énoncé utilisé.</p>
+<ul class="cours">
+    <li>Un cycliste freine en ligne droite.</li>
+    <li>Une cabine de manège tourne à vitesse constante.</li>
+    <li>Un palet glisse sur la glace en ligne droite, à vitesse constante.</li>
+  </ul>
+<p class="question">2 – Le skieur de l'exercice 2 descend de plus en plus vite. Est-ce en accord avec la résultante trouvée&nbsp;? Justifier.</p></div>
+<span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <table class="qr-rangee"><tr><td>      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM11 2h1v1h-1zM14 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM23 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h4v1h-4zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h2v1h-2zM17 4h1v1h-1zM19 4h3v1h-3zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM13 5h1v1h-1zM17 5h1v1h-1zM23 5h3v1h-3zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM19 6h2v1h-2zM24 6h2v1h-2zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h3v1h-3zM15 7h2v1h-2zM18 7h2v1h-2zM22 7h3v1h-3zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM24 9h2v1h-2zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h4v1h-4zM15 10h3v1h-3zM19 10h1v1h-1zM24 10h1v1h-1zM27 10h2v1h-2zM31 10h3v1h-3zM2 11h3v1h-3zM6 11h2v1h-2zM10 11h1v1h-1zM13 11h1v1h-1zM17 11h1v1h-1zM20 11h2v1h-2zM23 11h1v1h-1zM25 11h1v1h-1zM30 11h4v1h-4zM2 12h1v1h-1zM4 12h6v1h-6zM11 12h4v1h-4zM17 12h2v1h-2zM20 12h1v1h-1zM23 12h2v1h-2zM26 12h3v1h-3zM30 12h1v1h-1zM32 12h2v1h-2zM3 13h4v1h-4zM9 13h2v1h-2zM13 13h2v1h-2zM16 13h2v1h-2zM21 13h2v1h-2zM24 13h2v1h-2zM27 13h7v1h-7zM2 14h1v1h-1zM5 14h1v1h-1zM8 14h2v1h-2zM12 14h9v1h-9zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM33 14h1v1h-1zM2 15h1v1h-1zM4 15h3v1h-3zM11 15h1v1h-1zM13 15h4v1h-4zM18 15h2v1h-2zM22 15h1v1h-1zM24 15h3v1h-3zM29 15h1v1h-1zM31 15h4v1h-4zM2 16h1v1h-1zM7 16h3v1h-3zM15 16h2v1h-2zM21 16h1v1h-1zM23 16h2v1h-2zM27 16h2v1h-2zM30 16h1v1h-1zM32 16h2v1h-2zM2 17h2v1h-2zM5 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h2v1h-2zM32 17h1v1h-1zM34 17h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM7 18h2v1h-2zM11 18h3v1h-3zM15 18h1v1h-1zM19 18h3v1h-3zM24 18h1v1h-1zM26 18h2v1h-2zM29 18h3v1h-3zM34 18h1v1h-1zM6 19h1v1h-1zM10 19h3v1h-3zM14 19h8v1h-8zM24 19h5v1h-5zM31 19h2v1h-2zM3 20h2v1h-2zM7 20h4v1h-4zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM21 20h1v1h-1zM25 20h1v1h-1zM27 20h3v1h-3zM31 20h2v1h-2zM34 20h1v1h-1zM4 21h2v1h-2zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h2v1h-2zM16 21h1v1h-1zM18 21h3v1h-3zM22 21h1v1h-1zM24 21h2v1h-2zM28 21h1v1h-1zM30 21h4v1h-4zM3 22h2v1h-2zM8 22h1v1h-1zM10 22h3v1h-3zM14 22h1v1h-1zM16 22h3v1h-3zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM33 22h2v1h-2zM2 23h1v1h-1zM9 23h2v1h-2zM12 23h1v1h-1zM15 23h1v1h-1zM18 23h3v1h-3zM22 23h1v1h-1zM25 23h1v1h-1zM28 23h3v1h-3zM32 23h1v1h-1zM2 24h1v1h-1zM8 24h1v1h-1zM12 24h3v1h-3zM16 24h4v1h-4zM22 24h3v1h-3zM26 24h2v1h-2zM33 24h1v1h-1zM2 25h1v1h-1zM6 25h2v1h-2zM9 25h5v1h-5zM16 25h1v1h-1zM25 25h4v1h-4zM30 25h3v1h-3zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h4v1h-4zM13 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM21 26h2v1h-2zM25 26h7v1h-7zM33 26h2v1h-2zM10 27h2v1h-2zM14 27h1v1h-1zM17 27h2v1h-2zM21 27h2v1h-2zM24 27h3v1h-3zM30 27h1v1h-1zM32 27h3v1h-3zM2 28h7v1h-7zM12 28h2v1h-2zM15 28h4v1h-4zM20 28h1v1h-1zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM14 29h3v1h-3zM18 29h1v1h-1zM21 29h2v1h-2zM25 29h2v1h-2zM30 29h3v1h-3zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM12 30h3v1h-3zM16 30h2v1h-2zM20 30h1v1h-1zM23 30h1v1h-1zM26 30h6v1h-6zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM11 31h3v1h-3zM16 31h1v1h-1zM18 31h1v1h-1zM22 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM29 31h3v1h-3zM33 31h2v1h-2zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h2v1h-2zM15 32h1v1h-1zM18 32h1v1h-1zM22 32h2v1h-2zM26 32h1v1h-1zM29 32h6v1h-6zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM16 33h3v1h-3zM21 33h2v1h-2zM24 33h1v1h-1zM26 33h1v1h-1zM28 33h3v1h-3zM32 33h1v1h-1zM2 34h7v1h-7zM10 34h1v1h-1zM13 34h1v1h-1zM15 34h2v1h-2zM19 34h1v1h-1zM21 34h1v1h-1zM24 34h4v1h-4zM29 34h1v1h-1zM31 34h1v1h-1zM33 34h1v1h-1z"/></svg></div>
+        <div><b>Réviser en vidéo (1/2)</b><br><span class="mini">chaîne Paul Olivier</span></div>
+      </div>
+</td><td>      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM11 2h1v1h-1zM13 2h2v1h-2zM16 2h1v1h-1zM20 2h4v1h-4zM25 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM13 3h2v1h-2zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM16 4h2v1h-2zM21 4h1v1h-1zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h8v1h-8zM22 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h2v1h-2zM19 7h1v1h-1zM21 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM21 9h5v1h-5zM2 10h1v1h-1zM4 10h5v1h-5zM11 10h6v1h-6zM19 10h1v1h-1zM21 10h1v1h-1zM24 10h2v1h-2zM28 10h5v1h-5zM2 11h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h2v1h-2zM15 11h2v1h-2zM18 11h5v1h-5zM24 11h2v1h-2zM28 11h2v1h-2zM31 11h4v1h-4zM3 12h2v1h-2zM6 12h6v1h-6zM13 12h7v1h-7zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h2v1h-2zM2 13h3v1h-3zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h3v1h-3zM15 13h1v1h-1zM19 13h4v1h-4zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h4v1h-4zM3 14h1v1h-1zM5 14h1v1h-1zM7 14h4v1h-4zM14 14h1v1h-1zM16 14h3v1h-3zM21 14h7v1h-7zM31 14h1v1h-1zM2 15h1v1h-1zM5 15h2v1h-2zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM23 15h1v1h-1zM26 15h2v1h-2zM33 15h2v1h-2zM2 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h2v1h-2zM16 16h3v1h-3zM22 16h3v1h-3zM27 16h2v1h-2zM32 16h2v1h-2zM3 17h3v1h-3zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h5v1h-5zM23 17h2v1h-2zM26 17h3v1h-3zM30 17h3v1h-3zM2 18h1v1h-1zM6 18h3v1h-3zM13 18h5v1h-5zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h2v1h-2zM29 18h4v1h-4zM34 18h1v1h-1zM4 19h2v1h-2zM7 19h1v1h-1zM12 19h1v1h-1zM15 19h2v1h-2zM18 19h1v1h-1zM20 19h2v1h-2zM23 19h7v1h-7zM31 19h4v1h-4zM4 20h6v1h-6zM12 20h2v1h-2zM17 20h1v1h-1zM20 20h1v1h-1zM22 20h2v1h-2zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h2v1h-2zM16 21h3v1h-3zM22 21h4v1h-4zM28 21h6v1h-6zM2 22h1v1h-1zM7 22h2v1h-2zM10 22h6v1h-6zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM26 22h2v1h-2zM29 22h1v1h-1zM31 22h1v1h-1zM33 22h2v1h-2zM2 23h1v1h-1zM4 23h2v1h-2zM7 23h1v1h-1zM10 23h2v1h-2zM14 23h6v1h-6zM22 23h3v1h-3zM27 23h2v1h-2zM31 23h2v1h-2zM34 23h1v1h-1zM2 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM23 24h2v1h-2zM27 24h1v1h-1zM29 24h1v1h-1zM33 24h1v1h-1zM2 25h1v1h-1zM4 25h2v1h-2zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM21 25h3v1h-3zM26 25h4v1h-4zM32 25h3v1h-3zM2 26h1v1h-1zM5 26h2v1h-2zM8 26h5v1h-5zM18 26h2v1h-2zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h6v1h-6zM34 26h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM18 27h2v1h-2zM21 27h2v1h-2zM24 27h3v1h-3zM30 27h1v1h-1zM32 27h3v1h-3zM2 28h7v1h-7zM12 28h4v1h-4zM17 28h3v1h-3zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM16 29h2v1h-2zM19 29h3v1h-3zM25 29h2v1h-2zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h4v1h-4zM17 30h2v1h-2zM22 30h3v1h-3zM26 30h6v1h-6zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM14 31h1v1h-1zM17 31h1v1h-1zM20 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h5v1h-5zM16 32h4v1h-4zM22 32h8v1h-8zM31 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h2v1h-2zM15 33h1v1h-1zM17 33h1v1h-1zM23 33h3v1h-3zM27 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM10 34h3v1h-3zM15 34h3v1h-3zM19 34h1v1h-1zM24 34h1v1h-1zM26 34h4v1h-4zM31 34h3v1h-3z"/></svg></div>
+        <div><b>Réviser en vidéo (2/2)</b><br><span class="mini">chaîne Paul Olivier</span></div>
+      </div>
+</td></tr></table>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 9/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 10/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <h2><span class="n">04</span> Chute libre</h2>
+      <p class="transition-f">→ On retire d'un coup les coussins du chat de l'image 4. Plus de coussin sous ses pattes, donc plus de réaction&nbsp;: il ne reste que son poids. Que devient son mouvement&nbsp;?</p>
+      <div class="encart definition">
+        <div class="etq">Définition — Chute libre</div>
+        <span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <p class="cours-f"><strong>D'abord, les forces.</strong> Sur le coussin, la réaction <span class="vec">R</span> compensait le poids <span class="vec">P</span>&nbsp;: le chat restait au repos. En l'air, plus rien ne compense le poids. La résultante n'est pas nulle.</p>
+      <p class="eq-f">∑<span class="vec">F</span> = <span class="vec">P</span> ≠ <span class="vec">0</span></p>
+      <div class="schema" style="max-width:88mm;margin-left:auto;margin-right:auto">
+        <table class="paire-i"><tr><td style="width:50%"><svg viewBox="0 0 330 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-f6c-t t2c3-f6c-d" class="fig-t2c3">
+      <title id="t2c3-f6c-t">Image 6, à gauche — le chat sur ses coussins</title>
+      <desc id="t2c3-f6c-d">Le chat dort sur sa pile de coussins. Deux forces de même longueur partent de lui : la réaction R vers le haut et le poids P vers le bas. Leur somme est nulle.</desc>
+      <text x="165" y="28" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="middle">Sur les coussins</text>
+      <text x="165" y="48" font-family="'IBM Plex Mono',monospace" font-size="13" fill="#5d6270" text-anchor="middle">les forces se compensent</text>
+      <line x1="14" y1="318" x2="316" y2="318" stroke="#b9b2a0" stroke-width="1.6"/>
+      <image x="80.2" y="145.3" width="171.0" height="168.7" href="../assets/img/pc/2nde-pc-t2-c3/t2c3-coussins-seuls.png"/>
+      <image x="113.2" y="97.8" width="120.1" height="98.0" href="../assets/img/pc/2nde-pc-t2-c3/t2c3-chat-seul.png"/>
+      <line x1="157.7" y1="133.6" x2="157.7" y2="79.2" stroke="#1d9aaa" stroke-width="2.6"/><path d="M157.7 69.6L162.3 81.6L153.1 81.6Z" fill="#1d9aaa"/>
+      <line x1="157.7" y1="133.6" x2="157.7" y2="188" stroke="#d6402b" stroke-width="2.6"/><path d="M157.7 197.6L153.1 185.6L162.3 185.6Z" fill="#d6402b"/>
+      <circle cx="157.7" cy="133.6" r="3.6" fill="#141a26"/>
+      <path d="M171.4 71.9H182.7M178.5 68.8L182.7 71.9L178.5 75.1" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="169.7" y="89.6" font-family="'Spectral',Georgia,serif" font-size="21" fill="#1d9aaa" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">R</text><path d="M171.4 71.9H182.7M178.5 68.8L182.7 71.9L178.5 75.1" stroke="#1d9aaa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M171.4 177.9H182.7M178.5 174.8L182.7 177.9L178.5 181.1" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="169.7" y="195.6" font-family="'Spectral',Georgia,serif" font-size="21" fill="#d6402b" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">P</text><path d="M171.4 177.9H182.7M178.5 174.8L182.7 177.9L178.5 181.1" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="132" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#b28a1d">∑</text><text x="150.7" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#b28a1d" font-style="italic">F</text><path d="M152.6 335.8H165.6M160.7 332.2L165.6 335.8L160.7 339.4" stroke="#b28a1d" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="181" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#141a26" text-anchor="middle">=</text>
+      <text x="195" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#141a26" font-style="italic">0</text><path d="M196.9 335.8H209.9M205 332.2L209.9 335.8L205 339.4" stroke="#141a26" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></td><td><svg viewBox="0 0 330 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-f6d-t t2c3-f6d-d" class="fig-t2c3">
+      <title id="t2c3-f6d-t">Image 6, à droite — le chat perd ses coussins</title>
+      <desc id="t2c3-f6d-d">La pile de coussins vient d'être retirée d'un coup, sur le côté. Le chat est en l'air, plus rien ne le touche : il ne reste que son poids P, vers le bas. La somme des forces est égale au poids, elle n'est pas nulle.</desc>
+      <text x="165" y="28" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="middle">Sans les coussins</text>
+      <text x="165" y="48" font-family="'IBM Plex Mono',monospace" font-size="13" fill="#5d6270" text-anchor="middle">le poids reste seul</text>
+      <line x1="14" y1="318" x2="316" y2="318" stroke="#b9b2a0" stroke-width="1.6"/>
+      <g transform="rotate(5 240 310)"><image x="158" y="152" width="162" height="159.8" href="../assets/img/pc/2nde-pc-t2-c3/t2c3-coussins-seuls.png"/></g>
+      <line x1="128" y1="196" x2="148" y2="196" stroke="#8b8f98" stroke-width="2"/><line x1="116" y1="222" x2="146" y2="222" stroke="#8b8f98" stroke-width="2"/><line x1="126" y1="248" x2="146" y2="248" stroke="#8b8f98" stroke-width="2"/><line x1="112" y1="274" x2="146" y2="274" stroke="#8b8f98" stroke-width="2"/>
+      <image x="34" y="97.8" width="120.1" height="98.0" href="../assets/img/pc/2nde-pc-t2-c3/t2c3-chat-seul.png"/>
+      <line x1="78.5" y1="133.6" x2="78.5" y2="188" stroke="#d6402b" stroke-width="2.6"/><path d="M78.5 197.6L73.9 185.6L83 185.6Z" fill="#d6402b"/>
+      <circle cx="78.5" cy="133.6" r="3.6" fill="#141a26"/>
+      <path d="M52.1 181.9H63.5M59.2 178.8L63.5 181.9L59.2 185.1" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="50.5" y="199.6" font-family="'Spectral',Georgia,serif" font-size="21" fill="#d6402b" font-style="italic" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">P</text><path d="M52.1 181.9H63.5M59.2 178.8L63.5 181.9L59.2 185.1" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="112" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#b28a1d">∑</text><text x="130.7" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#b28a1d" font-style="italic">F</text><path d="M132.6 335.8H145.6M140.7 332.2L145.6 335.8L140.7 339.4" stroke="#b28a1d" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="161" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#141a26" text-anchor="middle">=</text>
+      <text x="174" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#d6402b" font-style="italic">P</text><path d="M175.9 335.8H188.9M184 332.2L188.9 335.8L184 339.4" stroke="#d6402b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="206" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#141a26" text-anchor="middle">≠</text>
+      <text x="219" y="356" font-family="'Spectral',Georgia,serif" font-size="24" fill="#141a26" font-style="italic">0</text><path d="M220.9 335.8H233.9M229 332.2L233.9 335.8L229 339.4" stroke="#141a26" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></td></tr></table>
+        <p class="legende" style="text-align:left;"><b class="fig-num">Image 6</b> — Le chat de l'image 4 perd ses coussins. À gauche, la réaction <span class="vec">R</span> compense le poids <span class="vec">P</span>. À droite, plus rien ne le soutient&nbsp;: le poids est la seule force.</p>
+      </div>
+      <p class="cours-f"><strong>Ensuite, le mouvement.</strong> Les forces ne se compensent pas. Tu l'as vu dans la partie 03&nbsp;: le chat ne peut donc être ni au repos, ni en mouvement rectiligne uniforme. Son vecteur vitesse change. Comment&nbsp;? Pense au skieur&nbsp;: la résultante était dirigée vers le bas de la piste, et il descendait de plus en plus vite. Ici, la résultante est verticale, vers le bas&nbsp;: le chat tombe tout droit, de plus en plus vite.</p>
+      <p class="cours-f"><strong>Enfin, la preuve en images.</strong> Dans l'exercice 5, les positions étaient régulièrement espacées&nbsp;: le mouvement était uniforme. Sur l'image 7, à droite, elles s'écartent de plus en plus&nbsp;: la vitesse augmente.</p>
+      <div class="schema" style="max-width:90mm;margin-left:auto;margin-right:auto">
+        <table class="paire-i"><tr><td style="width:50%"><svg viewBox="0 0 330 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-f6a-t t2c3-f6a-d" class="fig-t2c3">
+  <title id="t2c3-f6a-t">Image 7, à gauche — les forces se compensent</title>
+  <desc id="t2c3-f6a-d">Un palet glisse sur la glace en ligne droite. Cinq positions, prises à intervalles de temps égaux, sont régulièrement espacées, et le vecteur vitesse a partout la même longueur. En dessous, les deux forces : la réaction R vers le haut et le poids P vers le bas, de même longueur. La somme des forces est nulle.</desc>
+  <text x="165" y="34" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="middle">Les forces se compensent</text>
+  <text x="165" y="57" font-family="'IBM Plex Mono',monospace" font-size="13" fill="#5d6270" text-anchor="middle">un palet glisse sur la glace</text>
+  <line x1="16" y1="116" x2="316" y2="116" stroke="#cfc9b8" stroke-width="1.3" stroke-dasharray="4 5"/>
+  <line x1="40" y1="116" x2="68.4" y2="116" stroke="#4a3f9e" stroke-width="2.8"/><path d="M78 116L66 120.6L66 111.4Z" fill="#4a3f9e"/>
+  <line x1="98" y1="116" x2="126.4" y2="116" stroke="#4a3f9e" stroke-width="2.8"/><path d="M136 116L124 120.6L124 111.4Z" fill="#4a3f9e"/>
+  <line x1="156" y1="116" x2="184.4" y2="116" stroke="#4a3f9e" stroke-width="2.8"/><path d="M194 116L182 120.6L182 111.4Z" fill="#4a3f9e"/>
+  <line x1="214" y1="116" x2="242.4" y2="116" stroke="#4a3f9e" stroke-width="2.8"/><path d="M252 116L240 120.6L240 111.4Z" fill="#4a3f9e"/>
+  <line x1="272" y1="116" x2="300.4" y2="116" stroke="#4a3f9e" stroke-width="2.8"/><path d="M310 116L298 120.6L298 111.4Z" fill="#4a3f9e"/>
+  <circle cx="40" cy="116" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="98" cy="116" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="156" cy="116" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="214" cy="116" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="272" cy="116" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <text x="53" y="102" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic">v</text><path d="M54.6 85.2H65.4M61.4 82.2L65.4 85.2L61.4 88.2" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="45.6" y1="146" x2="92.4" y2="146" stroke="#5d6270" stroke-width="1.3"/><path d="M98 146L91 148.7L91 143.3Z" fill="#5d6270"/><path d="M40 146L47 143.3L47 148.7Z" fill="#5d6270"/>
+  <line x1="103.6" y1="146" x2="150.4" y2="146" stroke="#5d6270" stroke-width="1.3"/><path d="M156 146L149 148.7L149 143.3Z" fill="#5d6270"/><path d="M98 146L105 143.3L105 148.7Z" fill="#5d6270"/>
+  <line x1="161.6" y1="146" x2="208.4" y2="146" stroke="#5d6270" stroke-width="1.3"/><path d="M214 146L207 148.7L207 143.3Z" fill="#5d6270"/><path d="M156 146L163 143.3L163 148.7Z" fill="#5d6270"/>
+  <line x1="219.6" y1="146" x2="266.4" y2="146" stroke="#5d6270" stroke-width="1.3"/><path d="M272 146L265 148.7L265 143.3Z" fill="#5d6270"/><path d="M214 146L221 143.3L221 148.7Z" fill="#5d6270"/>
+  <line x1="40" y1="128" x2="40" y2="152" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="98" y1="128" x2="98" y2="152" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="156" y1="128" x2="156" y2="152" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="214" y1="128" x2="214" y2="152" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="272" y1="128" x2="272" y2="152" stroke="#cfc9b8" stroke-width="1.1"/>
+  <text x="156" y="172" font-family="'IBM Plex Mono',monospace" font-size="13" fill="#5d6270" text-anchor="middle">des écarts tous égaux</text>
+  <line x1="104" y1="290" x2="104" y2="229.6" stroke="#1d9aaa" stroke-width="3"/><path d="M104 220L108.6 232L99.4 232Z" fill="#1d9aaa"/>
+  <line x1="104" y1="290" x2="104" y2="350.4" stroke="#d6402b" stroke-width="3"/><path d="M104 360L99.4 348L108.6 348Z" fill="#d6402b"/>
+  <circle cx="104" cy="290" r="3.6" fill="#141a26"/>
+  <text x="118" y="256" font-family="'Spectral',Georgia,serif" font-size="22" fill="#1d9aaa" font-style="italic">R</text><path d="M119.8 237.5H131.6M127.2 234.2L131.6 237.5L127.2 240.8" stroke="#1d9aaa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="118" y="338" font-family="'Spectral',Georgia,serif" font-size="22" fill="#d6402b" font-style="italic">P</text><path d="M119.8 319.5H131.6M127.2 316.2L131.6 319.5L127.2 322.8" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="182" y="298" font-family="'Spectral',Georgia,serif" font-size="25" fill="#b28a1d">∑</text><text x="201.5" y="298" font-family="'Spectral',Georgia,serif" font-size="25" fill="#b28a1d" font-style="italic">F</text><path d="M203.5 277H217M211.9 273.2L217 277L211.9 280.8" stroke="#b28a1d" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="228" y="298" font-family="'Spectral',Georgia,serif" font-size="25" fill="#141a26" text-anchor="middle">=</text>
+  <text x="244" y="298" font-family="'Spectral',Georgia,serif" font-size="25" fill="#141a26" font-style="italic">0</text><path d="M246 277H259.5M254.4 273.2L259.5 277L254.4 280.8" stroke="#141a26" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="165" y="416" font-family="'Space Grotesk',sans-serif" font-size="15.5" fill="#4a3f9e" font-weight="600" text-anchor="middle">Le vecteur vitesse ne change pas.</text>
+</svg></td><td><svg viewBox="0 0 330 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-f6b-t t2c3-f6b-d" class="fig-t2c3">
+  <title id="t2c3-f6b-t">Image 7, à droite — la chute libre</title>
+  <desc id="t2c3-f6b-d">Une bille lâchée sans vitesse tombe verticalement. Six positions, prises à intervalles de temps égaux, sont de plus en plus écartées, et le vecteur vitesse est de plus en plus long. Le poids, dessiné à cinq positions, garde la même longueur. La somme des forces est égale au poids : elle n'est pas nulle.</desc>
+  <text x="165" y="34" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="middle">Le poids est la seule force</text>
+  <text x="165" y="57" font-family="'IBM Plex Mono',monospace" font-size="13" fill="#5d6270" text-anchor="middle">une bille lâchée sans vitesse</text>
+  <line x1="92" y1="76" x2="92" y2="396" stroke="#cfc9b8" stroke-width="1.3" stroke-dasharray="4 5"/>
+  <line x1="74" y1="92" x2="74" y2="116.4" stroke="#d6402b" stroke-width="2.8"/><path d="M74 126L69.4 114L78.6 114Z" fill="#d6402b"/>
+  <line x1="74" y1="132" x2="74" y2="156.4" stroke="#d6402b" stroke-width="2.8"/><path d="M74 166L69.4 154L78.6 154Z" fill="#d6402b"/>
+  <line x1="74" y1="182" x2="74" y2="206.4" stroke="#d6402b" stroke-width="2.8"/><path d="M74 216L69.4 204L78.6 204Z" fill="#d6402b"/>
+  <line x1="74" y1="252" x2="74" y2="276.4" stroke="#d6402b" stroke-width="2.8"/><path d="M74 286L69.4 274L78.6 274Z" fill="#d6402b"/>
+  <line x1="74" y1="342" x2="74" y2="366.4" stroke="#d6402b" stroke-width="2.8"/><path d="M74 376L69.4 364L78.6 364Z" fill="#d6402b"/>
+  <line x1="110" y1="102" x2="110" y2="107.2" stroke="#4a3f9e" stroke-width="2.8"/><path d="M110 112L107.7 106L112.3 106Z" fill="#4a3f9e"/>
+  <line x1="110" y1="132" x2="110" y2="142.4" stroke="#4a3f9e" stroke-width="2.8"/><path d="M110 152L105.4 140L114.6 140Z" fill="#4a3f9e"/>
+  <line x1="110" y1="182" x2="110" y2="202.4" stroke="#4a3f9e" stroke-width="2.8"/><path d="M110 212L105.4 200L114.6 200Z" fill="#4a3f9e"/>
+  <line x1="110" y1="252" x2="110" y2="282.4" stroke="#4a3f9e" stroke-width="2.8"/><path d="M110 292L105.4 280L114.6 280Z" fill="#4a3f9e"/>
+  <line x1="110" y1="342" x2="110" y2="382.4" stroke="#4a3f9e" stroke-width="2.8"/><path d="M110 392L105.4 380L114.6 380Z" fill="#4a3f9e"/>
+  <circle cx="92" cy="92" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="92" cy="102" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="92" cy="132" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="92" cy="182" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="92" cy="252" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <circle cx="92" cy="342" r="6.5" fill="#e8955c" stroke="#141a26" stroke-width="1.5"/>
+  <text x="44" y="278" font-family="'Spectral',Georgia,serif" font-size="20" fill="#d6402b" font-style="italic">P</text><path d="M45.6 261.2H56.4M52.3 258.2L56.4 261.2L52.3 264.2" stroke="#d6402b" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="119" y="282" font-family="'Spectral',Georgia,serif" font-size="20" fill="#4a3f9e" font-style="italic">v</text><path d="M120.6 265.2H131.4M127.4 262.2L131.4 265.2L127.4 268.2" stroke="#4a3f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="158" y1="107.6" x2="158" y2="126.4" stroke="#5d6270" stroke-width="1.3"/><path d="M158 132L155.3 125L160.7 125Z" fill="#5d6270"/><path d="M158 102L160.7 109L155.3 109Z" fill="#5d6270"/>
+  <line x1="158" y1="137.6" x2="158" y2="176.4" stroke="#5d6270" stroke-width="1.3"/><path d="M158 182L155.3 175L160.7 175Z" fill="#5d6270"/><path d="M158 132L160.7 139L155.3 139Z" fill="#5d6270"/>
+  <line x1="158" y1="187.6" x2="158" y2="246.4" stroke="#5d6270" stroke-width="1.3"/><path d="M158 252L155.3 245L160.7 245Z" fill="#5d6270"/><path d="M158 182L160.7 189L155.3 189Z" fill="#5d6270"/>
+  <line x1="158" y1="257.6" x2="158" y2="336.4" stroke="#5d6270" stroke-width="1.3"/><path d="M158 342L155.3 335L160.7 335Z" fill="#5d6270"/><path d="M158 252L160.7 259L155.3 259Z" fill="#5d6270"/>
+  <line x1="150" y1="102" x2="166" y2="102" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="150" y1="132" x2="166" y2="132" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="150" y1="182" x2="166" y2="182" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="150" y1="252" x2="166" y2="252" stroke="#cfc9b8" stroke-width="1.1"/>
+  <line x1="150" y1="342" x2="166" y2="342" stroke="#cfc9b8" stroke-width="1.1"/>
+  <text x="174" y="300" font-family="'IBM Plex Mono',monospace" font-size="12.5" fill="#5d6270">des écarts de</text>
+  <text x="174" y="316" font-family="'IBM Plex Mono',monospace" font-size="12.5" fill="#5d6270">plus en plus grands</text>
+  <text x="182" y="190" font-family="'Spectral',Georgia,serif" font-size="25" fill="#b28a1d">∑</text><text x="201.5" y="190" font-family="'Spectral',Georgia,serif" font-size="25" fill="#b28a1d" font-style="italic">F</text><path d="M203.5 169H217M211.9 165.2L217 169L211.9 172.8" stroke="#b28a1d" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="228" y="190" font-family="'Spectral',Georgia,serif" font-size="25" fill="#141a26" text-anchor="middle">=</text>
+  <text x="243" y="190" font-family="'Spectral',Georgia,serif" font-size="25" fill="#d6402b" font-style="italic">P</text><path d="M245 169H258.5M253.4 165.2L258.5 169L253.4 172.8" stroke="#d6402b" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="275" y="190" font-family="'Spectral',Georgia,serif" font-size="25" fill="#141a26" text-anchor="middle">≠</text>
+  <text x="290" y="190" font-family="'Spectral',Georgia,serif" font-size="25" fill="#141a26" font-style="italic">0</text><path d="M292 169H305.5M300.4 165.2L305.5 169L300.4 172.8" stroke="#141a26" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="165" y="416" font-family="'Space Grotesk',sans-serif" font-size="15.5" fill="#4a3f9e" font-weight="600" text-anchor="middle">Le vecteur vitesse change.</text>
+</svg></td></tr></table>
+        <p class="legende" style="text-align:left;"><b class="fig-num">Image 7</b> — Les positions sont prises à intervalles de temps égaux. À gauche, les forces se compensent&nbsp;: le mouvement est rectiligne uniforme. À droite, le poids est seul&nbsp;: la bille va de plus en plus vite, et pourtant son poids reste le même.</p>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 10/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 11/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">04</span> · chute libre</p>
+      <div class="encart propriete imp">
+        <div class="etq">Propriété — Mouvement de chute libre</div>
+        <p>Lâché sans vitesse ou lancé verticalement, un corps en chute libre a un <strong>mouvement rectiligne vertical non uniforme</strong>.</p><ul><li>Quand il descend, sa vitesse</li></ul><span class="ligne"></span><ul><li>Quand il monte, sa vitesse</li></ul><span class="ligne"></span><span class="ligne"></span><p style="margin-top:2.5mm">Dans les deux cas, la seule force est le poids, et ce poids reste le même du début à la fin.</p>
+      </div>
+      <div class="encart exercice-f">
+        <div class="etq">Exercice 7 — La fusée, moteurs coupés</div>
+                <div class="enonce-f"><p>La fusée de l'image 3 monte verticalement. Soudain, ses moteurs s'arrêtent. On néglige les frottements de l'air.</p>
+<ol class="cours">
+    <li>Quelle force disparaît&nbsp;? La fusée est-elle en chute libre&nbsp;?</li>
+    <li>La fusée s'arrête-t-elle aussitôt de monter&nbsp;? Justifier.</li>
+    <li>Décrire la suite de son mouvement.</li>
+  </ol></div>
+        <div class="schema" style="max-width:84mm;margin:1.5mm auto;"><svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t2c3-e7-t t2c3-e7-d" class="fig-t2c3">
+    <title id="t2c3-e7-t">Rappel de l'image 3 — l'addition vectorielle des forces qui s'appliquent sur la fusée</title>
+    <desc id="t2c3-e7-d">À gauche, une fusée au décollage : de son point G partent la force de poussée F, vers le haut, et le poids P, vers le bas, plus de deux fois plus court. À droite, à la même échelle, l'addition : le vecteur F monte ; le vecteur P part de la hauteur où finit F et redescend ; la résultante, somme de F, en pointillé or, va du départ de F à l'arrivée de P. Elle est dirigée vers le haut et sa longueur est la différence des deux autres.</desc>
+    <path d="M112 222Q130 288 148 222Z" fill="#ffe2a8"/>
+    <path d="M104 184L80 230L104 219ZM156 184L180 230L156 219Z" fill="#e8955c" stroke="#5d6270" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M130 80C150 102 156 134 156 168V222H104V168C104 134 110 102 130 80Z" fill="#eef2f7" stroke="#5d6270" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M130 80C141 92 148 107 152 124H108C112 107 119 92 130 80Z" fill="#e8955c" stroke="#5d6270" stroke-width="1.6" stroke-linejoin="round"/>
+    <line x1="130" y1="176" x2="130" y2="38.6" stroke="#4a3f9e" stroke-width="2.6"/><path d="M130 29L134.6 41L125.4 41Z" fill="#4a3f9e"/>
+    <line x1="130" y1="176" x2="130" y2="233.9" stroke="#d6402b" stroke-width="2.6"/><path d="M130 243.5L125.4 231.5L134.6 231.5Z" fill="#d6402b"/>
+    <circle cx="130" cy="176" r="3.6" fill="#141a26"/><text x="120" y="174" font-family="'Space Grotesk',sans-serif" font-size="17" fill="#141a26" font-weight="600" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">G</text>
+    <text x="142" y="62" font-family="'Spectral',Georgia,serif" font-size="21" fill="#4a3f9e" font-style="italic">F</text><path d="M143.7 44.4H155M150.8 41.2L155 44.4L150.8 47.5" stroke="#4a3f9e" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="168" y="262" font-family="'Spectral',Georgia,serif" font-size="21" fill="#d6402b" font-style="italic">P</text><path d="M169.7 244.4H181M176.8 241.2L181 244.4L176.8 247.5" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="164" y1="252" x2="136" y2="236" stroke="#5d6270" stroke-width="1"/>
+    <line x1="302" y1="250" x2="570" y2="250" stroke="#cfc9b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="320" y1="103" x2="456" y2="103" stroke="#cfc9b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="430" y1="170.5" x2="570" y2="170.5" stroke="#cfc9b8" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <line x1="320" y1="250" x2="320" y2="112.6" stroke="#4a3f9e" stroke-width="2.6"/><path d="M320 103L324.6 115L315.4 115Z" fill="#4a3f9e"/>
+    <line x1="430" y1="103" x2="430" y2="160.9" stroke="#d6402b" stroke-width="2.6"/><path d="M430 170.5L425.4 158.5L434.6 158.5Z" fill="#d6402b"/>
+    <line x1="540" y1="250" x2="540" y2="180.1" stroke="#b28a1d" stroke-width="3" stroke-dasharray="7 4"/><path d="M540 170.5L544.6 182.5L535.4 182.5Z" fill="#b28a1d"/>
+    <text x="334" y="184.5" font-family="'Spectral',Georgia,serif" font-size="21" fill="#4a3f9e" font-style="italic">F</text><path d="M335.7 166.9H347M342.8 163.7L347 166.9L342.8 170" stroke="#4a3f9e" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="444" y="144.8" font-family="'Spectral',Georgia,serif" font-size="21" fill="#d6402b" font-style="italic">P</text><path d="M445.7 127.1H457M452.8 124L457 127.1L452.8 130.3" stroke="#d6402b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="554" y="218.2" font-family="'Spectral',Georgia,serif" font-size="21" fill="#b28a1d">∑</text><text x="570.4" y="218.2" font-family="'Spectral',Georgia,serif" font-size="21" fill="#b28a1d" font-style="italic">F</text><path d="M572.1 200.6H583.4M579.1 197.5L583.4 200.6L579.1 203.8" stroke="#b28a1d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="378" y="222" font-family="'Spectral',Georgia,serif" font-size="26" fill="#141a26" text-anchor="middle">+</text>
+    <text x="490" y="222" font-family="'Spectral',Georgia,serif" font-size="26" fill="#141a26" text-anchor="middle">=</text>
+  </svg></div>
+<span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 11/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+<!-- ================= PAGE 12/12 ================= -->
+<div class="feuille">
+  <div class="bande"><i></i><i></i><i></i></div>
+  <div class="corps">
+    <div class="principal">
+      <p class="suite"><span class="n">04</span> · chute libre</p>
+      <p class="transition-f">→ La Terre attire une boule de bowling bien plus fort qu'une plume. La boule tombe-t-elle plus vite pour autant&nbsp;?</p>
+      <div class="encart exercice-f">
+        <div class="etq">Expérience — La boule et la plume</div>
+        <div class="enonce-f"><p class="question">Dans une pièce vidée de son air, on lâche au même instant, de la même hauteur, une boule de bowling et une plume. Laquelle touche le sol la première&nbsp;?</p></div><span class="mini-q">ma prévision</span><span class="ligne"></span><span class="ligne"></span><span class="mini-q">ce que montre la vidéo, sur la page du cours</span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+      </div>
+      <div class="encart propriete imp">
+        <div class="etq">Remarque — Et dans l'air ?</div>
+        <p>L'air freine les objets qui tombent. La plume est très légère&nbsp;: les frottements compensent vite presque tout son poids, et elle traîne derrière la boule. Pour un objet lourd et compact qui tombe de quelques mètres, ces frottements sont négligeables devant le poids&nbsp;: on peut parler de chute libre.</p>
+      </div>
+      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM11 2h1v1h-1zM13 2h2v1h-2zM16 2h1v1h-1zM20 2h4v1h-4zM25 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h3v1h-3zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h2v1h-2zM16 4h2v1h-2zM21 4h1v1h-1zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h5v1h-5zM22 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h5v1h-5zM19 7h1v1h-1zM21 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h1v1h-1zM18 9h1v1h-1zM21 9h5v1h-5zM2 10h1v1h-1zM4 10h5v1h-5zM11 10h2v1h-2zM14 10h3v1h-3zM19 10h1v1h-1zM21 10h1v1h-1zM24 10h2v1h-2zM28 10h5v1h-5zM4 11h4v1h-4zM10 11h4v1h-4zM15 11h2v1h-2zM18 11h5v1h-5zM24 11h2v1h-2zM28 11h2v1h-2zM31 11h2v1h-2zM3 12h2v1h-2zM8 12h4v1h-4zM13 12h7v1h-7zM24 12h1v1h-1zM26 12h3v1h-3zM30 12h1v1h-1zM32 12h2v1h-2zM2 13h3v1h-3zM9 13h1v1h-1zM12 13h2v1h-2zM15 13h1v1h-1zM19 13h4v1h-4zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h3v1h-3zM2 14h1v1h-1zM5 14h1v1h-1zM7 14h5v1h-5zM16 14h3v1h-3zM21 14h7v1h-7zM29 14h3v1h-3zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h2v1h-2zM10 15h4v1h-4zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h2v1h-2zM23 15h1v1h-1zM26 15h1v1h-1zM31 15h1v1h-1zM33 15h2v1h-2zM2 16h1v1h-1zM5 16h1v1h-1zM8 16h2v1h-2zM16 16h3v1h-3zM22 16h3v1h-3zM27 16h3v1h-3zM33 16h1v1h-1zM3 17h3v1h-3zM7 17h1v1h-1zM10 17h1v1h-1zM13 17h5v1h-5zM23 17h3v1h-3zM27 17h2v1h-2zM32 17h1v1h-1zM2 18h1v1h-1zM6 18h4v1h-4zM13 18h5v1h-5zM19 18h2v1h-2zM24 18h1v1h-1zM26 18h2v1h-2zM29 18h3v1h-3zM34 18h1v1h-1zM4 19h4v1h-4zM12 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM20 19h2v1h-2zM23 19h7v1h-7zM31 19h3v1h-3zM2 20h4v1h-4zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h3v1h-3zM20 20h1v1h-1zM22 20h2v1h-2zM27 20h4v1h-4zM32 20h2v1h-2zM3 21h2v1h-2zM9 21h1v1h-1zM11 21h3v1h-3zM15 21h4v1h-4zM22 21h4v1h-4zM29 21h5v1h-5zM2 22h2v1h-2zM7 22h2v1h-2zM10 22h1v1h-1zM12 22h3v1h-3zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM29 22h3v1h-3zM33 22h2v1h-2zM2 23h1v1h-1zM4 23h1v1h-1zM10 23h2v1h-2zM13 23h1v1h-1zM15 23h1v1h-1zM17 23h3v1h-3zM22 23h4v1h-4zM28 23h1v1h-1zM32 23h1v1h-1zM34 23h1v1h-1zM2 24h1v1h-1zM4 24h2v1h-2zM8 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM23 24h2v1h-2zM27 24h1v1h-1zM31 24h3v1h-3zM2 25h1v1h-1zM4 25h2v1h-2zM10 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM21 25h3v1h-3zM25 25h4v1h-4zM31 25h4v1h-4zM2 26h1v1h-1zM5 26h2v1h-2zM8 26h5v1h-5zM18 26h2v1h-2zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h6v1h-6zM34 26h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM18 27h2v1h-2zM21 27h2v1h-2zM24 27h3v1h-3zM30 27h1v1h-1zM32 27h3v1h-3zM2 28h7v1h-7zM11 28h1v1h-1zM13 28h2v1h-2zM16 28h4v1h-4zM24 28h3v1h-3zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM14 29h2v1h-2zM17 29h1v1h-1zM19 29h3v1h-3zM25 29h2v1h-2zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h4v1h-4zM15 30h4v1h-4zM22 30h3v1h-3zM26 30h6v1h-6zM33 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM14 31h1v1h-1zM16 31h2v1h-2zM20 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h3v1h-3zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h4v1h-4zM16 32h4v1h-4zM22 32h8v1h-8zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM15 33h1v1h-1zM17 33h1v1h-1zM23 33h2v1h-2zM27 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM10 34h4v1h-4zM15 34h3v1h-3zM19 34h1v1h-1zM24 34h6v1h-6zM31 34h1v1h-1zM33 34h1v1h-1z"/></svg></div>
+        <div><b>Réviser en vidéo</b><br><span class="mini">chaîne Paul Olivier</span></div>
+      </div>
+      <table class="qr-rangee"><tr><td>      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM10 2h1v1h-1zM13 2h2v1h-2zM16 2h1v1h-1zM20 2h4v1h-4zM25 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM16 3h1v1h-1zM19 3h1v1h-1zM25 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h4v1h-4zM18 4h1v1h-1zM20 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM14 6h2v1h-2zM18 6h1v1h-1zM20 6h1v1h-1zM23 6h4v1h-4zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM16 7h5v1h-5zM23 7h1v1h-1zM25 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h3v1h-3zM14 9h1v1h-1zM17 9h5v1h-5zM24 9h1v1h-1zM26 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM7 10h3v1h-3zM16 10h5v1h-5zM23 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM31 10h1v1h-1zM33 10h2v1h-2zM2 11h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h2v1h-2zM15 11h2v1h-2zM18 11h5v1h-5zM24 11h2v1h-2zM28 11h2v1h-2zM31 11h2v1h-2zM34 11h1v1h-1zM5 12h2v1h-2zM8 12h2v1h-2zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h4v1h-4zM27 12h5v1h-5zM33 12h2v1h-2zM2 13h5v1h-5zM12 13h3v1h-3zM17 13h3v1h-3zM22 13h6v1h-6zM29 13h1v1h-1zM31 13h1v1h-1zM34 13h1v1h-1zM2 14h2v1h-2zM5 14h1v1h-1zM7 14h4v1h-4zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h3v1h-3zM21 14h7v1h-7zM29 14h1v1h-1zM31 14h1v1h-1zM33 14h2v1h-2zM3 15h1v1h-1zM6 15h1v1h-1zM9 15h2v1h-2zM12 15h2v1h-2zM15 15h2v1h-2zM22 15h1v1h-1zM25 15h1v1h-1zM28 15h2v1h-2zM31 15h3v1h-3zM3 16h2v1h-2zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h3v1h-3zM14 16h3v1h-3zM20 16h3v1h-3zM26 16h1v1h-1zM28 16h2v1h-2zM31 16h1v1h-1zM3 17h1v1h-1zM7 17h1v1h-1zM13 17h1v1h-1zM15 17h3v1h-3zM23 17h2v1h-2zM26 17h3v1h-3zM30 17h3v1h-3zM5 18h2v1h-2zM8 18h4v1h-4zM13 18h1v1h-1zM15 18h1v1h-1zM22 18h4v1h-4zM27 18h2v1h-2zM30 18h2v1h-2zM2 19h3v1h-3zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM16 19h2v1h-2zM25 19h1v1h-1zM28 19h1v1h-1zM30 19h2v1h-2zM4 20h2v1h-2zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h3v1h-3zM20 20h1v1h-1zM22 20h2v1h-2zM28 20h3v1h-3zM32 20h2v1h-2zM2 21h2v1h-2zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h2v1h-2zM12 21h1v1h-1zM14 21h2v1h-2zM18 21h3v1h-3zM24 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h2v1h-2zM2 22h2v1h-2zM8 22h2v1h-2zM12 22h2v1h-2zM15 22h2v1h-2zM18 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM29 22h4v1h-4zM34 22h1v1h-1zM2 23h2v1h-2zM5 23h1v1h-1zM11 23h2v1h-2zM15 23h1v1h-1zM17 23h3v1h-3zM22 23h3v1h-3zM28 23h1v1h-1zM31 23h2v1h-2zM34 23h1v1h-1zM4 24h2v1h-2zM7 24h2v1h-2zM11 24h3v1h-3zM17 24h1v1h-1zM20 24h3v1h-3zM24 24h6v1h-6zM31 24h4v1h-4zM3 25h1v1h-1zM6 25h1v1h-1zM10 25h4v1h-4zM17 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM24 25h3v1h-3zM28 25h1v1h-1zM30 25h2v1h-2zM34 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h6v1h-6zM18 26h2v1h-2zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h6v1h-6zM34 26h1v1h-1zM10 27h3v1h-3zM14 27h1v1h-1zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h2v1h-2zM26 27h1v1h-1zM30 27h2v1h-2zM33 27h1v1h-1zM2 28h7v1h-7zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h2v1h-2zM19 28h3v1h-3zM23 28h1v1h-1zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM33 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h2v1h-2zM14 29h2v1h-2zM17 29h1v1h-1zM19 29h3v1h-3zM25 29h2v1h-2zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM18 30h3v1h-3zM24 30h7v1h-7zM32 30h3v1h-3zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h2v1h-2zM14 31h3v1h-3zM18 31h1v1h-1zM21 31h1v1h-1zM24 31h3v1h-3zM29 31h1v1h-1zM32 31h3v1h-3zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h5v1h-5zM16 32h4v1h-4zM22 32h8v1h-8zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h6v1h-6zM19 33h2v1h-2zM22 33h1v1h-1zM24 33h1v1h-1zM26 33h2v1h-2zM29 33h2v1h-2zM34 33h1v1h-1zM2 34h7v1h-7zM10 34h1v1h-1zM13 34h2v1h-2zM16 34h1v1h-1zM18 34h4v1h-4zM23 34h1v1h-1zM25 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM32 34h1v1h-1z"/></svg></div>
+        <div><b>Tout le cours (1/2)</b><br><span class="mini">Les génies des sciences</span></div>
+      </div>
+</td><td>      <div class="qr-ligne">
+        <div class="vignette"><svg viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="37" height="37" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM10 2h1v1h-1zM13 2h2v1h-2zM16 2h1v1h-1zM20 2h4v1h-4zM25 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h3v1h-3zM16 3h1v1h-1zM19 3h1v1h-1zM25 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h6v1h-6zM18 4h1v1h-1zM20 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h3v1h-3zM14 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h2v1h-2zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM23 6h4v1h-4zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM16 7h5v1h-5zM23 7h1v1h-1zM25 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h3v1h-3zM17 9h5v1h-5zM24 9h1v1h-1zM26 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM7 10h3v1h-3zM13 10h1v1h-1zM16 10h5v1h-5zM23 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM31 10h1v1h-1zM33 10h2v1h-2zM4 11h4v1h-4zM10 11h4v1h-4zM15 11h2v1h-2zM18 11h5v1h-5zM24 11h2v1h-2zM28 11h2v1h-2zM31 11h3v1h-3zM2 12h2v1h-2zM5 12h5v1h-5zM11 12h2v1h-2zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h4v1h-4zM28 12h4v1h-4zM33 12h2v1h-2zM3 13h4v1h-4zM11 13h1v1h-1zM13 13h2v1h-2zM17 13h3v1h-3zM22 13h8v1h-8zM31 13h1v1h-1zM34 13h1v1h-1zM2 14h1v1h-1zM8 14h5v1h-5zM14 14h1v1h-1zM16 14h3v1h-3zM21 14h7v1h-7zM30 14h2v1h-2zM34 14h1v1h-1zM5 15h2v1h-2zM9 15h2v1h-2zM13 15h4v1h-4zM22 15h1v1h-1zM25 15h1v1h-1zM27 15h3v1h-3zM31 15h3v1h-3zM3 16h4v1h-4zM8 16h2v1h-2zM11 16h3v1h-3zM15 16h2v1h-2zM20 16h3v1h-3zM28 16h4v1h-4zM3 17h1v1h-1zM7 17h1v1h-1zM9 17h2v1h-2zM15 17h3v1h-3zM23 17h2v1h-2zM26 17h3v1h-3zM31 17h2v1h-2zM4 18h3v1h-3zM8 18h4v1h-4zM13 18h1v1h-1zM15 18h1v1h-1zM22 18h3v1h-3zM27 18h2v1h-2zM30 18h1v1h-1zM2 19h3v1h-3zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h4v1h-4zM25 19h1v1h-1zM28 19h1v1h-1zM30 19h2v1h-2zM33 19h2v1h-2zM2 20h1v1h-1zM4 20h6v1h-6zM13 20h1v1h-1zM16 20h2v1h-2zM20 20h1v1h-1zM22 20h2v1h-2zM29 20h2v1h-2zM32 20h2v1h-2zM2 21h2v1h-2zM5 21h1v1h-1zM9 21h4v1h-4zM14 21h1v1h-1zM18 21h3v1h-3zM24 21h1v1h-1zM26 21h2v1h-2zM30 21h1v1h-1zM33 21h2v1h-2zM3 22h1v1h-1zM7 22h3v1h-3zM13 22h2v1h-2zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h2v1h-2zM34 22h1v1h-1zM2 23h2v1h-2zM10 23h3v1h-3zM15 23h5v1h-5zM22 23h5v1h-5zM32 23h1v1h-1zM34 23h1v1h-1zM4 24h1v1h-1zM7 24h2v1h-2zM11 24h2v1h-2zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h3v1h-3zM24 24h2v1h-2zM27 24h2v1h-2zM30 24h1v1h-1zM32 24h3v1h-3zM3 25h2v1h-2zM6 25h1v1h-1zM9 25h5v1h-5zM17 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM24 25h3v1h-3zM28 25h1v1h-1zM30 25h2v1h-2zM34 25h1v1h-1zM2 26h1v1h-1zM5 26h2v1h-2zM8 26h5v1h-5zM18 26h2v1h-2zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h5v1h-5zM32 26h1v1h-1zM34 26h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h2v1h-2zM26 27h1v1h-1zM30 27h2v1h-2zM33 27h1v1h-1zM2 28h7v1h-7zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h2v1h-2zM19 28h3v1h-3zM23 28h1v1h-1zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM33 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h1v1h-1zM17 29h1v1h-1zM19 29h3v1h-3zM25 29h2v1h-2zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h2v1h-2zM14 30h1v1h-1zM18 30h3v1h-3zM24 30h7v1h-7zM32 30h3v1h-3zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h3v1h-3zM15 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM24 31h3v1h-3zM29 31h1v1h-1zM32 31h3v1h-3zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h5v1h-5zM16 32h4v1h-4zM22 32h8v1h-8zM31 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h6v1h-6zM19 33h2v1h-2zM22 33h1v1h-1zM24 33h1v1h-1zM26 33h5v1h-5zM34 33h1v1h-1zM2 34h7v1h-7zM10 34h1v1h-1zM14 34h1v1h-1zM16 34h1v1h-1zM18 34h4v1h-4zM23 34h1v1h-1zM25 34h1v1h-1zM27 34h2v1h-2zM30 34h3v1h-3z"/></svg></div>
+        <div><b>Tout le cours (2/2)</b><br><span class="mini">chaîne nicolas galiot</span></div>
+      </div>
+</td></tr></table>
+      <p class="etq-essentiel">L'essentiel du chapitre, avec mes mots</p>
+      <span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span><span class="ligne"></span>
+
+    </div>
+    <aside class="marge-notes"><span class="etq-notes">notes</span>
+      <div class="zone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+  </div>
+  <table class="cloture"><tr>
+    <td><div class="deblocage">
+      <p style="margin-bottom:1.5mm"><span class="titre-debl">Fin du chapitre —</span>
+      code de déblocage du cours en ligne :</p>
+      <p style="margin:0"><i></i><i></i><i></i><i></i><i></i><i></i></p>
+    </div></td>
+    <td style="width:26mm"><div class="qr">
+      <svg viewBox="0 0 45 45" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="45" height="45" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM12 2h3v1h-3zM16 2h1v1h-1zM18 2h6v1h-6zM25 2h1v1h-1zM27 2h1v1h-1zM33 2h2v1h-2zM36 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM13 3h2v1h-2zM16 3h2v1h-2zM19 3h1v1h-1zM22 3h2v1h-2zM26 3h5v1h-5zM34 3h1v1h-1zM36 3h1v1h-1zM42 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h3v1h-3zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h3v1h-3zM22 4h4v1h-4zM27 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h3v1h-3zM42 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h4v1h-4zM15 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM25 5h2v1h-2zM28 5h4v1h-4zM33 5h1v1h-1zM36 5h1v1h-1zM38 5h3v1h-3zM42 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h2v1h-2zM13 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h3v1h-3zM24 6h2v1h-2zM27 6h1v1h-1zM30 6h5v1h-5zM36 6h1v1h-1zM38 6h3v1h-3zM42 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h2v1h-2zM16 7h1v1h-1zM18 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM26 7h5v1h-5zM34 7h1v1h-1zM36 7h1v1h-1zM42 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h7v1h-7zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h1v1h-1zM17 9h2v1h-2zM23 9h1v1h-1zM28 9h1v1h-1zM30 9h1v1h-1zM33 9h2v1h-2zM2 10h1v1h-1zM4 10h5v1h-5zM11 10h2v1h-2zM15 10h2v1h-2zM18 10h2v1h-2zM22 10h1v1h-1zM24 10h5v1h-5zM31 10h1v1h-1zM36 10h5v1h-5zM2 11h1v1h-1zM10 11h2v1h-2zM14 11h1v1h-1zM16 11h3v1h-3zM20 11h3v1h-3zM25 11h2v1h-2zM30 11h1v1h-1zM33 11h4v1h-4zM38 11h1v1h-1zM40 11h3v1h-3zM6 12h1v1h-1zM8 12h7v1h-7zM16 12h2v1h-2zM19 12h1v1h-1zM23 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM34 12h5v1h-5zM2 13h2v1h-2zM5 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM23 13h2v1h-2zM29 13h1v1h-1zM33 13h2v1h-2zM37 13h3v1h-3zM41 13h2v1h-2zM5 14h6v1h-6zM12 14h2v1h-2zM15 14h5v1h-5zM21 14h2v1h-2zM24 14h1v1h-1zM26 14h3v1h-3zM30 14h2v1h-2zM33 14h2v1h-2zM37 14h1v1h-1zM39 14h2v1h-2zM42 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM11 15h2v1h-2zM14 15h2v1h-2zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM27 15h3v1h-3zM32 15h9v1h-9zM42 15h1v1h-1zM3 16h3v1h-3zM8 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h2v1h-2zM22 16h1v1h-1zM25 16h2v1h-2zM28 16h3v1h-3zM35 16h1v1h-1zM37 16h5v1h-5zM5 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM15 17h2v1h-2zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h3v1h-3zM28 17h2v1h-2zM32 17h1v1h-1zM36 17h1v1h-1zM42 17h1v1h-1zM2 18h1v1h-1zM4 18h2v1h-2zM8 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h3v1h-3zM24 18h10v1h-10zM35 18h1v1h-1zM37 18h1v1h-1zM40 18h1v1h-1zM42 18h1v1h-1zM3 19h2v1h-2zM11 19h1v1h-1zM13 19h4v1h-4zM20 19h2v1h-2zM25 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM33 19h1v1h-1zM36 19h3v1h-3zM41 19h2v1h-2zM2 20h1v1h-1zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM14 20h2v1h-2zM17 20h2v1h-2zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM29 20h2v1h-2zM34 20h1v1h-1zM38 20h1v1h-1zM40 20h1v1h-1zM4 21h2v1h-2zM9 21h1v1h-1zM11 21h3v1h-3zM17 21h2v1h-2zM22 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM33 21h1v1h-1zM35 21h1v1h-1zM38 21h2v1h-2zM2 22h4v1h-4zM7 22h2v1h-2zM10 22h1v1h-1zM15 22h3v1h-3zM20 22h1v1h-1zM23 22h4v1h-4zM29 22h1v1h-1zM31 22h1v1h-1zM34 22h1v1h-1zM40 22h3v1h-3zM5 23h3v1h-3zM9 23h5v1h-5zM15 23h2v1h-2zM18 23h1v1h-1zM21 23h3v1h-3zM25 23h1v1h-1zM27 23h2v1h-2zM30 23h1v1h-1zM32 23h1v1h-1zM34 23h6v1h-6zM41 23h2v1h-2zM2 24h1v1h-1zM5 24h1v1h-1zM7 24h2v1h-2zM11 24h2v1h-2zM14 24h1v1h-1zM17 24h1v1h-1zM19 24h2v1h-2zM24 24h1v1h-1zM27 24h3v1h-3zM31 24h1v1h-1zM34 24h1v1h-1zM36 24h1v1h-1zM38 24h2v1h-2zM3 25h1v1h-1zM6 25h1v1h-1zM11 25h4v1h-4zM20 25h1v1h-1zM23 25h3v1h-3zM28 25h2v1h-2zM32 25h1v1h-1zM34 25h1v1h-1zM37 25h3v1h-3zM42 25h1v1h-1zM2 26h2v1h-2zM5 26h1v1h-1zM7 26h2v1h-2zM10 26h1v1h-1zM19 26h2v1h-2zM24 26h6v1h-6zM31 26h1v1h-1zM33 26h1v1h-1zM39 26h4v1h-4zM5 27h1v1h-1zM7 27h1v1h-1zM18 27h1v1h-1zM20 27h3v1h-3zM25 27h1v1h-1zM28 27h1v1h-1zM30 27h1v1h-1zM32 27h2v1h-2zM36 27h4v1h-4zM41 27h2v1h-2zM3 28h1v1h-1zM8 28h7v1h-7zM17 28h2v1h-2zM24 28h1v1h-1zM26 28h1v1h-1zM28 28h2v1h-2zM31 28h2v1h-2zM34 28h1v1h-1zM38 28h1v1h-1zM4 29h3v1h-3zM15 29h1v1h-1zM22 29h3v1h-3zM30 29h1v1h-1zM32 29h3v1h-3zM37 29h3v1h-3zM3 30h2v1h-2zM8 30h2v1h-2zM11 30h6v1h-6zM18 30h2v1h-2zM27 30h2v1h-2zM31 30h3v1h-3zM35 30h1v1h-1zM39 30h4v1h-4zM2 31h5v1h-5zM11 31h1v1h-1zM15 31h2v1h-2zM18 31h2v1h-2zM22 31h1v1h-1zM26 31h1v1h-1zM29 31h2v1h-2zM32 31h11v1h-11zM2 32h1v1h-1zM5 32h1v1h-1zM8 32h1v1h-1zM10 32h2v1h-2zM14 32h3v1h-3zM18 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM31 32h2v1h-2zM35 32h3v1h-3zM39 32h3v1h-3zM2 33h1v1h-1zM9 33h2v1h-2zM12 33h2v1h-2zM16 33h1v1h-1zM21 33h4v1h-4zM26 33h1v1h-1zM30 33h1v1h-1zM32 33h5v1h-5zM38 33h2v1h-2zM42 33h1v1h-1zM2 34h1v1h-1zM4 34h3v1h-3zM8 34h2v1h-2zM11 34h7v1h-7zM19 34h1v1h-1zM21 34h1v1h-1zM24 34h1v1h-1zM26 34h3v1h-3zM31 34h9v1h-9zM41 34h1v1h-1zM10 35h1v1h-1zM12 35h2v1h-2zM15 35h11v1h-11zM27 35h2v1h-2zM30 35h3v1h-3zM34 35h1v1h-1zM38 35h5v1h-5zM2 36h7v1h-7zM11 36h4v1h-4zM19 36h1v1h-1zM23 36h1v1h-1zM26 36h5v1h-5zM33 36h2v1h-2zM36 36h1v1h-1zM38 36h1v1h-1zM40 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM10 37h3v1h-3zM15 37h3v1h-3zM19 37h2v1h-2zM23 37h5v1h-5zM29 37h2v1h-2zM32 37h3v1h-3zM38 37h2v1h-2zM41 37h2v1h-2zM2 38h1v1h-1zM4 38h3v1h-3zM8 38h1v1h-1zM10 38h3v1h-3zM15 38h1v1h-1zM17 38h2v1h-2zM22 38h2v1h-2zM26 38h1v1h-1zM28 38h1v1h-1zM30 38h1v1h-1zM32 38h1v1h-1zM34 38h5v1h-5zM40 38h1v1h-1zM42 38h1v1h-1zM2 39h1v1h-1zM4 39h3v1h-3zM8 39h1v1h-1zM10 39h2v1h-2zM13 39h2v1h-2zM16 39h2v1h-2zM20 39h3v1h-3zM24 39h2v1h-2zM29 39h2v1h-2zM32 39h1v1h-1zM35 39h1v1h-1zM37 39h1v1h-1zM2 40h1v1h-1zM4 40h3v1h-3zM8 40h1v1h-1zM10 40h2v1h-2zM15 40h2v1h-2zM22 40h2v1h-2zM26 40h2v1h-2zM29 40h2v1h-2zM32 40h1v1h-1zM35 40h4v1h-4zM40 40h1v1h-1zM2 41h1v1h-1zM8 41h1v1h-1zM11 41h1v1h-1zM13 41h2v1h-2zM17 41h2v1h-2zM21 41h5v1h-5zM29 41h2v1h-2zM34 41h1v1h-1zM38 41h2v1h-2zM41 41h1v1h-1zM2 42h7v1h-7zM10 42h2v1h-2zM13 42h1v1h-1zM19 42h4v1h-4zM24 42h1v1h-1zM26 42h3v1h-3zM31 42h1v1h-1zM37 42h4v1h-4z"/></svg>
+      <span class="mini">le cours</span>
+    </div></td>
+    <td style="width:26mm"><div class="qr">
+      <svg viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="41" height="41" fill="#fff"/><path fill="#141a26" shape-rendering="crispEdges" d="M2 2h7v1h-7zM10 2h2v1h-2zM13 2h1v1h-1zM15 2h4v1h-4zM22 2h2v1h-2zM27 2h1v1h-1zM32 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM14 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h2v1h-2zM27 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM38 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM17 4h3v1h-3zM21 4h1v1h-1zM23 4h8v1h-8zM32 4h1v1h-1zM34 4h3v1h-3zM38 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM13 5h2v1h-2zM17 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM27 5h4v1h-4zM32 5h1v1h-1zM34 5h3v1h-3zM38 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM12 6h1v1h-1zM16 6h1v1h-1zM22 6h3v1h-3zM28 6h1v1h-1zM32 6h1v1h-1zM34 6h3v1h-3zM38 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h5v1h-5zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM26 7h2v1h-2zM30 7h1v1h-1zM32 7h1v1h-1zM38 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h7v1h-7zM13 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM26 9h1v1h-1zM29 9h2v1h-2zM2 10h1v1h-1zM4 10h1v1h-1zM8 10h2v1h-2zM11 10h3v1h-3zM18 10h2v1h-2zM21 10h2v1h-2zM25 10h2v1h-2zM28 10h1v1h-1zM30 10h1v1h-1zM33 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM6 11h1v1h-1zM9 11h2v1h-2zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h4v1h-4zM25 11h2v1h-2zM29 11h2v1h-2zM32 11h2v1h-2zM35 11h4v1h-4zM2 12h1v1h-1zM4 12h2v1h-2zM7 12h2v1h-2zM10 12h2v1h-2zM13 12h4v1h-4zM18 12h1v1h-1zM21 12h2v1h-2zM25 12h3v1h-3zM29 12h1v1h-1zM33 12h4v1h-4zM38 12h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM6 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM16 13h3v1h-3zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h2v1h-2zM30 13h2v1h-2zM33 13h1v1h-1zM35 13h1v1h-1zM2 14h2v1h-2zM5 14h2v1h-2zM8 14h3v1h-3zM12 14h1v1h-1zM16 14h1v1h-1zM22 14h1v1h-1zM29 14h2v1h-2zM32 14h2v1h-2zM35 14h1v1h-1zM38 14h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM17 15h2v1h-2zM21 15h3v1h-3zM25 15h3v1h-3zM29 15h5v1h-5zM35 15h1v1h-1zM38 15h1v1h-1zM2 16h1v1h-1zM5 16h2v1h-2zM8 16h4v1h-4zM13 16h1v1h-1zM16 16h8v1h-8zM25 16h2v1h-2zM29 16h1v1h-1zM31 16h1v1h-1zM35 16h2v1h-2zM38 16h1v1h-1zM2 17h1v1h-1zM6 17h1v1h-1zM10 17h2v1h-2zM13 17h3v1h-3zM17 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM28 17h4v1h-4zM33 17h3v1h-3zM37 17h2v1h-2zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM11 18h3v1h-3zM17 18h3v1h-3zM21 18h2v1h-2zM26 18h1v1h-1zM32 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h2v1h-2zM14 19h1v1h-1zM21 19h3v1h-3zM25 19h1v1h-1zM29 19h2v1h-2zM32 19h2v1h-2zM36 19h3v1h-3zM2 20h2v1h-2zM5 20h1v1h-1zM7 20h4v1h-4zM13 20h3v1h-3zM17 20h3v1h-3zM21 20h7v1h-7zM29 20h1v1h-1zM32 20h1v1h-1zM34 20h1v1h-1zM36 20h1v1h-1zM38 20h1v1h-1zM2 21h1v1h-1zM5 21h3v1h-3zM14 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM32 21h2v1h-2zM35 21h1v1h-1zM3 22h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM17 22h1v1h-1zM26 22h1v1h-1zM28 22h3v1h-3zM32 22h2v1h-2zM35 22h1v1h-1zM37 22h1v1h-1zM3 23h2v1h-2zM6 23h1v1h-1zM11 23h2v1h-2zM15 23h5v1h-5zM21 23h3v1h-3zM25 23h3v1h-3zM29 23h2v1h-2zM32 23h1v1h-1zM38 23h1v1h-1zM2 24h1v1h-1zM4 24h2v1h-2zM7 24h3v1h-3zM12 24h4v1h-4zM17 24h1v1h-1zM21 24h1v1h-1zM23 24h1v1h-1zM25 24h6v1h-6zM35 24h2v1h-2zM38 24h1v1h-1zM4 25h4v1h-4zM9 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM17 25h2v1h-2zM26 25h1v1h-1zM28 25h1v1h-1zM33 25h3v1h-3zM38 25h1v1h-1zM2 26h2v1h-2zM5 26h1v1h-1zM8 26h1v1h-1zM10 26h3v1h-3zM14 26h1v1h-1zM16 26h1v1h-1zM18 26h2v1h-2zM22 26h1v1h-1zM24 26h2v1h-2zM32 26h1v1h-1zM38 26h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM12 27h3v1h-3zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h7v1h-7zM29 27h5v1h-5zM35 27h2v1h-2zM38 27h1v1h-1zM2 28h3v1h-3zM6 28h5v1h-5zM14 28h5v1h-5zM20 28h2v1h-2zM25 28h1v1h-1zM29 28h1v1h-1zM31 28h2v1h-2zM38 28h1v1h-1zM4 29h3v1h-3zM10 29h2v1h-2zM13 29h2v1h-2zM17 29h2v1h-2zM24 29h1v1h-1zM26 29h1v1h-1zM29 29h3v1h-3zM33 29h2v1h-2zM37 29h2v1h-2zM2 30h2v1h-2zM6 30h5v1h-5zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM20 30h3v1h-3zM24 30h2v1h-2zM30 30h6v1h-6zM37 30h2v1h-2zM10 31h4v1h-4zM15 31h4v1h-4zM21 31h3v1h-3zM25 31h3v1h-3zM30 31h1v1h-1zM34 31h1v1h-1zM38 31h1v1h-1zM2 32h7v1h-7zM10 32h1v1h-1zM13 32h2v1h-2zM16 32h3v1h-3zM21 32h1v1h-1zM25 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM38 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM13 33h1v1h-1zM15 33h2v1h-2zM20 33h2v1h-2zM24 33h1v1h-1zM29 33h2v1h-2zM34 33h1v1h-1zM2 34h1v1h-1zM4 34h3v1h-3zM8 34h1v1h-1zM11 34h2v1h-2zM16 34h4v1h-4zM21 34h2v1h-2zM26 34h1v1h-1zM29 34h6v1h-6zM38 34h1v1h-1zM2 35h1v1h-1zM4 35h3v1h-3zM8 35h1v1h-1zM12 35h5v1h-5zM18 35h9v1h-9zM30 35h2v1h-2zM34 35h4v1h-4zM2 36h1v1h-1zM4 36h3v1h-3zM8 36h1v1h-1zM10 36h3v1h-3zM14 36h2v1h-2zM17 36h3v1h-3zM21 36h1v1h-1zM25 36h2v1h-2zM31 36h1v1h-1zM33 36h2v1h-2zM38 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM11 37h7v1h-7zM20 37h2v1h-2zM24 37h1v1h-1zM26 37h1v1h-1zM28 37h1v1h-1zM30 37h1v1h-1zM34 37h2v1h-2zM2 38h7v1h-7zM10 38h3v1h-3zM14 38h1v1h-1zM16 38h2v1h-2zM19 38h1v1h-1zM21 38h1v1h-1zM23 38h1v1h-1zM25 38h2v1h-2zM29 38h2v1h-2zM33 38h1v1h-1zM35 38h1v1h-1zM38 38h1v1h-1z"/></svg>
+      <span class="mini">le quiz Diapason</span>
+    </div></td>
+  </tr></table>
+  <div class="pied"><span><b>M. Van Hoorde</b> · Fiche élève — Thème 2 · Chapitre 3</span><span>page 12/12 · lycée Isaac de l'Étoile</span></div>
+</div>
+
+</body>
+</html>
