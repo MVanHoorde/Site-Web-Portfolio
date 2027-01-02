@@ -23,6 +23,33 @@
  * ============================================================ */
 window.PROF_NOUVEAUTES = [
   {
+    n: 28,
+    date: '2027-01-02',
+    espaces: ['pc2'],
+    titre: 'Physique-chimie 2nde : solutions aqueuses et principe d’inertie',
+    points: [
+      {
+        titre: '📘 Deux chapitres repris',
+        texte: 'Schémas redessinés, méthodes animées étape par étape, et une fiche élève à imprimer pour chaque chapitre.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Les solutions aqueuses</span><a class="nv-bouton" href="../pages/2nde-pc-t1-c5-solutions-aqueuses.html" target="_blank" rel="noopener">Ouvrir →</a></div>' +
+            '<div class="nv-ligne"><span>Le principe d’inertie</span><a class="nv-bouton" href="../pages/2nde-pc-t2-c3-principe-d-inertie.html" target="_blank" rel="noopener">Ouvrir →</a></div>' +
+          '</div>'
+      },
+      {
+        titre: '🎵 Huit quiz Diapason, trois nouvelles questions',
+        texte: 'Ils remplacent les Kahoot de ces deux chapitres. L’élève y légende un schéma, monte un protocole ou trace une flèche.',
+        visuel:
+          '<div class="nv-ecran">' +
+            '<div class="nv-ligne"><span>Légende le schéma</span><span class="nv-puce">nouveau</span></div>' +
+            '<div class="nv-ligne"><span>Monte le protocole</span><span class="nv-puce">nouveau</span></div>' +
+            '<div class="nv-ligne"><span>Trace la flèche</span><span class="nv-puce">nouveau</span></div>' +
+          '</div>'
+      }
+    ]
+  },
+  {
     n: 27,
     date: '2027-01-02',
     espaces: ['pc2'],
