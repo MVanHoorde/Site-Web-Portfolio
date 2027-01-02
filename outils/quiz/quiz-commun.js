@@ -69,8 +69,10 @@
       .replace(/[\s  ]/g, '')
       .replace(/[−–]/g, '-')
       .replace(/,/g, '.')
-      .replace(/(?:[×x*]|\.)10\^?\(?([+-]?\d+)\)?$/i, 'e$1')
-      .replace(/^10\^?\(?([+-]?\d+)\)?$/, '1e$1');
+      // une puissance de 10 porte un signe × ou un accent ^ : sans eux, « 100 »
+      // se lisait 10 puissance 0, et « 1 000 » aussi (corrigé le 31/12/2026)
+      .replace(/(?:[×x*]10\^?|\.10\^)\(?([+-]?\d+)\)?$/i, 'e$1')
+      .replace(/^10(?:\^|(?=[+-]))\(?([+-]?\d+)\)?$/, '1e$1');
     if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN;
     return parseFloat(s);
   }
